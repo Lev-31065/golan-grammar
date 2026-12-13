@@ -81,7 +81,7 @@ let pushPast = 0;        // how long I have held the arrow with my sled turned a
 let turnBlendAt = -Infinity, turnBlendBy = 0; // (just broke free to turn further, or came back onto the path: how the drawing of the sled is eased across, see raceRender)
 let turnBlendRoam = false, turnBlendWas = null; // (…roaming or not, and which way the sled was drawn, in the last frame drawn)
 let eagleAt = -Infinity, eagleFromX = 0, eagleStopY = 0, eagleSpeedNow = 0, myEagleCount = 0; // an EAGLE is carrying me: since when, from where sideways, where it puts me down, how fast (eagleStart)
-let draftFor = 0, drafting = false, draftTips = 0; // SLIPSTREAM: how long I have been right behind a sled, am I getting its speed now, how often the tip showed
+let draftFor = 0, drafting = false, draftId = null; // SLIPSTREAM: how long I have been right behind a sled, am I getting its speed now, which sled it is
 let dragHeading = 0; const DRAG_HERE = { x: 0, z: 0, heading: 0 }; // (which way the path ran where a penguin caught me: it drags me across that)
 let dragAt = -Infinity, dragDir = 0, myDragCount = 0; // a PENGUIN caught me: when, which way it drags me (-1 left, 1 right), and how many times it has happened (the referee counts)
 let dragTime = 0, dragPull = 0, dragKeep = 1, dragTurn = Math.PI / 2; // (how long, how fast, how slowed, and which way round from straight ahead this drag is)
@@ -208,7 +208,7 @@ function easyNudge(side) {
     const cut = gameTime >= raceInfo.startAt ? easyShortcutNear(me, side) : null;
     if (cut) {
       easyPlan = cut;
-      showToast("🤫 A secret shortcut!", "🤫 קִצּוּר דֶּרֶךְ סוֹדִי!");
+      // (No pop-up: the sound says it. Daniel 2026-12-14: fewer pop-ups.)
       playSound("item");
     }
   } else easyLane = Math.max(-most, Math.min(most, easyLane + side));
@@ -840,11 +840,12 @@ function raceUpdate(dt) {
     // (Found a SECRET shortcut? Say so, once for each one.)
     if (onShortcut && segment.fork.secretSide && lastSecret !== segment.fork) {
       lastSecret = segment.fork;
-      showToast("🤫 A secret shortcut!", "🤫 קִצּוּר דֶּרֶךְ סוֹדִי!");
+      // (No pop-up: the sound says it. Daniel 2026-12-14: fewer pop-ups.)
       playSound("item");
     }
     const anona = gameTime < anonaUntil; // (I ate an anona: a burst of speed)
     const orange = gameTime < orangeUntil; // (I ate an orange: a huge burst, for a moment)
+    draftId = null;
     const drafting = !inDeepSnow && !flying && slipstream(me, dt); // (right behind another sled: faster)
     const vehicle = rideEffects(me.look); // (what I ride: its top speed, how fast it speeds up, how it does in deep snow)
     const top = RACE.maxSpeed * vehicle.top * (inDeepSnow ? deepSnowSpeed() : 1) * (drafting ? RACE.draftSpeed : 1)
@@ -1077,18 +1078,17 @@ function hardCrash(hit) {
 // Answers true while I am in a slipstream.
 function slipstream(me, dt) {
   let behind = false;
+  draftId = null;
   for (const other of Object.values(players)) {
     if (other.id === client.myId || other.finished) continue;
     const seen = otherSleds.get(other.id);
     if ((seen && seen.air > 150) || other.y < me.y + RACE.sledLength * 0.5 || other.y - me.y > RACE.draftReach) continue;
-    if (Math.abs(other.x - me.x) < RACE.draftSide) { behind = true; break; }
+    if (Math.abs(other.x - me.x) < RACE.draftSide) { behind = true; draftId = other.id; break; }
   }
   draftFor = behind ? draftFor + dt : 0;
   const on = draftFor >= RACE.draftAfter;
-  if (on && !drafting) {
-    playSound("swish");
-    if (draftTips < 2) { draftTips += 1; showToast("💨 Slipstream! Stay right behind a sled to go faster", "💨 זֶרֶם אֲוִיר! הִשָּׁאֲרוּ מֵאֲחוֹרֵי מִזְחֶלֶת"); }
-  }
+  if (on && !drafting) playSound("swish");
+  // (No pop-up any more: the snow behind that sled turns orange, then green once I get its speed. Daniel 2026-12-14.)
   drafting = on;
   return on;
 }
@@ -1260,7 +1260,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   if (trail && lastSecret !== trail.trail) {
     // (Found a secret trail? Say so, once for each one.)
     lastSecret = trail.trail;
-    showToast("🤫 A secret trail!", "🤫 שְׁבִיל סוֹדִי!");
+    // (No pop-up: the sound says it. Daniel 2026-12-14: fewer pop-ups.)
     playSound("item");
   }
 
@@ -1507,7 +1507,7 @@ function returnToPath(me, auto) {
   bounceFrom = y;
   bounceTo = y;
   playSound("boing");
-  if (auto) showToast("↩ Back on the path", "↩ חֲזָרָה לַשְּׁבִיל");
+  // (No "Back on the path" pop-up: you can see it. Daniel 2026-12-14.)
 }
 
 // ---------- Answer gates ----------
@@ -1851,6 +1851,7 @@ function raceRender() {
       bounce: myAir > 0 || inWater ? 0 : inDeepSnow ? Math.sin(gameTime * 30) * 0.12 : Math.sin(gameTime * 18) * 0.03 * fraction,
       wobble: (sinceCrash < 0.7 ? Math.exp(-5 * sinceCrash) * Math.sin(sinceCrash * 24) * 0.3 * crashDir : 0) // rocking after a crash…
         + (sinceBump < 0.5 ? Math.exp(-7 * sinceBump) * Math.sin(sinceBump * 26) * 0.14 * bumpDir : 0),      // …and a little after bumping a sled
+      draft: racing && draftId ? { id: draftId, on: drafting } : null, // (slipstream: tint the snow behind that sled)
       speed: fraction, carve: myCarve, twist: myTwist, deep: inDeepSnow || mySkid, // (for the snow spray: a skid throws up lots of it)
       shake: shake / 8,
     }, w, h);
@@ -2108,6 +2109,7 @@ function raceOnPhase(phase) {
     eagleAt = -Infinity;
     draftFor = 0;
     drafting = false;
+    draftId = null;
     dragAt = -Infinity;
     dragMore = false;
     penguinStranded = false;
@@ -2173,7 +2175,7 @@ PHONE_GAMES.race = {
   clear: raceClear,
   onKey: (key) => { if (key === " ") useMyItem(); else if (key === "b") useMyItem("drop"); else if (key === "r" && myPlayer()) returnToPath(myPlayer()); }, // Space = use my gift (throw a rimon); B = drop a rimon behind me
   applySnapshot: raceApplySnapshot,
-  onEvent: () => {},
+  onEvent: raceOnEvent,
   onPhase: raceOnPhase,
   update: raceUpdate,
   render: raceRender,
@@ -2185,4 +2187,19 @@ PHONE_GAMES.race = {
 function quizSpeechInstead() {
   if (client.mode !== "race" || client.phase !== "playing" || !gateQuestion) return null;
   return [{ card: null, lines: [englishLine(gateQuestion.entry)] }];
+}
+
+// Something the referee says happened. "hit" = my gift (mango, pigeon, rimon, penguin…) got
+// another racer: a 💥 pops up in the corner of my screen for a moment, instead of a
+// "You got …" message (Daniel 2026-12-14: fewer pop-ups).
+function raceOnEvent(e) {
+  if (e.kind === "hit" && e.to === client.myId) showHitPop();
+}
+function showHitPop() {
+  const pop = document.createElement("div");
+  pop.className = "hit-pop";
+  pop.textContent = "💥";
+  pop.setAttribute("aria-hidden", "true");
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 900);
 }

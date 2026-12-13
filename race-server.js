@@ -226,9 +226,7 @@ function raceUseItem(p, how, heading) {
   } else if (kind === "gas") {
     // A thick cloud pours out behind the sled for a few seconds. (The phones of the sleds behind it do the rest.)
     p.gasUntil = server.time + RACE.gasTime;
-    for (const q of Object.values(server.players)) {
-      if (!q.bot && q !== p && q.y < p.y && p.y - q.y < RACE.gasReach) toast(`☁️ ${p.name}'s gas! You can hardly see!`, "☁️ עֲנַן גַּז! קָשֶׁה לִרְאוֹת!", q.id);
-    }
+    // (No pop-up for the sleds behind: they see the cloud. Daniel 2026-12-14: fewer pop-ups.)
   } else if (kind === "banana") {
     // Behind the sled. (Its owner can't slip on it for the first second.)
     race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y - 350, speed: 0, owner: p.id, ownerSafeUntil: server.time + 1, until: server.time + RACE.bananaLife });
@@ -538,7 +536,7 @@ function raceDrag(q, thing) {
     q.speed = Math.min(q.speed, RACE.maxSpeed * q.dragKeep);
   } else toast(first ? "🐧 A penguin caught the leader! It's dragging you way off the path! Find your own way back!" : "🐧 A penguin caught you! It's dragging you off the path! Find your own way back!", "🐧 פִּינְגְּוִין תָּפַס אֶתְכֶם! תִּמְצְאוּ אֶת הַדֶּרֶךְ חֲזָרָה!", q.id);
   const owner = server.players[thing.owner];
-  if (owner && !owner.bot && owner.id !== q.id) toast(`🐧 Your penguin caught ${q.name}!`, `🐧 הַפִּינְגְּוִין תָּפַס אֶת ${q.name}!`, owner.id);
+  if (owner && !owner.bot && owner.id !== q.id) server.events.push({ kind: "hit", to: owner.id }); // (a 💥 pops up on their phone)
 }
 
 // A rimon blows up: EVERY sled close enough spins out, even one that was hit a moment ago
@@ -567,13 +565,8 @@ function raceHit(q, thing) {
     q.spinUntil = server.time + spinLength(thing.kind);
   }
   const owner = server.players[thing.owner];
-  if (!q.bot) {
-    if (thing.kind === "banana") toast("🍌 You slipped on a banana peel!", "🍌 הֶחֱלַקְתֶּם עַל קְלִפַּת בָּנָנָה!", q.id);
-    else if (thing.kind === "pigeon") toast(`🕊️ ${owner && owner.id !== q.id ? owner.name + "'s pigeon" : "A pigeon"} dived at you!`, "🕊️ יוֹנָה תָּקְפָה אֶתְכֶם!", q.id);
-    else if (thing.kind === "rimon") toast(`💥 ${owner && owner.id !== q.id ? owner.name + "'s rimon" : "A rimon"} blew up next to you!`, "💥 רִמּוֹן הִתְפּוֹצֵץ לְיָדְכֶם!", q.id);
-    else toast(`🥭 ${owner ? owner.name + "'s mango" : "A mango"} hit you!`, "🥭 מַנְגּוֹ פָּגַע בָּכֶם!", q.id);
-  }
-  if (owner && !owner.bot && owner.id !== q.id) toast(`🎯 You got ${q.name}!`, `🎯 פְּגִיעָה! ${q.name}`, owner.id);
+  // (No "a mango hit you" pop-up any more: the spin and the question say it. Daniel 2026-12-14: fewer pop-ups.)
+  if (owner && !owner.bot && owner.id !== q.id) server.events.push({ kind: "hit", to: owner.id }); // (a 💥 pops up on their phone, instead of "You got …": Daniel 2026-12-14)
 }
 
 // ---------- Mountain goats ----------

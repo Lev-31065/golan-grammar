@@ -1454,3 +1454,63 @@ a.tile { text-decoration: none; color: inherit; }
   .hub-title .he { font-size: 26px; }
   .game-card .hub-icon { font-size: 52px; }
 }
+
+/* ---------- Race: a 💥 in the corner when my gift hits someone (race-game.js showHitPop, Daniel 2026-12-14) ---------- */
+.hit-pop {
+  position: fixed;
+  top: 76px;
+  right: 18px;
+  z-index: 6;
+  font-size: 46px;
+  line-height: 1;
+  pointer-events: none;
+  animation: hit-pop 0.9s ease-out forwards;
+}
+@keyframes hit-pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  20%  { transform: scale(1.25); opacity: 1; }
+  40%  { transform: scale(1); }
+  75%  { opacity: 1; }
+  100% { transform: scale(1.1); opacity: 0; }
+}
+
+/* ---------- Capture the Flag: smaller messages (Daniel 2026-12-14) ---------- */
+body[data-site="ctf"] .toast { padding: 5px 11px; font-size: 13px; border-radius: 9px; }
+
+/* ---------- Race: the steering arrows are HALF-CIRCLES OPEN AT THE TOP (a bowl), so they look
+   like they reach up into the screen: the whole half of the screen above them steers too.
+   (Daniel 2026-12-14, from a tester.) ---------- */
+.steer-pad {
+  width: 112px;
+  height: 60px;
+  justify-content: flex-end;
+  padding-bottom: 2px;
+  border-top: 0;
+  border-radius: 0 0 56px 56px;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0));
+  box-shadow: none;
+}
+.steer-pad .steer-arrow { font-size: 24px; line-height: 24px; }
+.steer-pad.easy { width: 136px; height: 70px; border-radius: 0 0 68px 68px; }
+.steer-pad.secret { box-shadow: 0 6px 18px 4px rgba(250, 204, 21, 0.75); }
+@media (min-width: 640px) {
+  .skid-left { left: 140px; }
+  .skid-right { right: 140px; }
+  .steer-pad:not([hidden]) ~ .toast-area { left: 248px; right: 248px; }
+  .steer-pad.easy:not([hidden]) ~ .toast-area { left: 164px; right: 164px; }
+}
+
+/* ---------- Race waiting room: the vehicle WHEEL (looks.js renderVehicleStrip, Daniel 2026-12-14) ----------
+   The one in the middle is the one you ride: the strip can roll every card to the middle
+   (the empty space at both ends), and a little ▼ marks the middle. */
+.vehicle-wheel { position: relative; }
+.vehicle-wheel::before {
+  content: "▼"; position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+  color: #16a34a; font-size: 12px; line-height: 12px; z-index: 1; pointer-events: none;
+}
+.vehicle-strip { scroll-snap-type: x mandatory; padding: 8px calc(50% - 48px) 8px; scrollbar-width: none; }
+.vehicle-strip::-webkit-scrollbar { display: none; }
+.vehicle-card { transition: transform 0.08s linear, opacity 0.08s linear; }
+.vehicle-card.locked { opacity: 1; }
+.vehicle-card.middle { border-color: #16a34a; }
+.vehicle-card.middle.locked { border-color: #d97706; }

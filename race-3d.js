@@ -2750,13 +2750,16 @@ function gasPuffs(sled, pointing, dt) {
 
 const TRAIL_POINTS = 44, TRAIL_STEP = 1.8;
 
-function sledTrail(id, sled, groundY, pointing, index, off) {
+// tint (optional) = [red, green, blue]: I am in this sled's SLIPSTREAM, so a soft, wide band of that colour
+// is painted on the snow behind it, fading out where the slipstream ends (Daniel 2026-12-14).
+const DRAFT_ORANGE = [0.98, 0.55, 0.13], DRAFT_GREEN = [0.13, 0.77, 0.37];
+function sledTrail(id, sled, groundY, pointing, index, off, tint) {
   const w3 = world3d;
   let trail = w3.trails.get(id);
   if (!trail) {
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((TRAIL_POINTS - 1) * 12 * 3), 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array((TRAIL_POINTS - 1) * 12 * 4), 4)); // (red, green, blue + how solid)
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((TRAIL_POINTS - 1) * 18 * 3), 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(new Float32Array((TRAIL_POINTS - 1) * 18 * 4), 4)); // (red, green, blue + how solid; 12 corners a step for the two tracks, 6 for the slipstream band)
     const mesh = new THREE.Mesh(geo, w3.trailPaint);
     mesh.frustumCulled = false;
     w3.scene.add(mesh);
@@ -2789,6 +2792,23 @@ function sledTrail(id, sled, groundY, pointing, index, off) {
     for (const runner of [-1, 1]) {
       corner(a, runner, -1, fa); corner(a, runner, 1, fa); corner(b, runner, 1, fb);
       corner(a, runner, -1, fa); corner(b, runner, 1, fb); corner(b, runner, -1, fb);
+    }
+  }
+  if (tint) {
+    const wide = RACE.draftSide * RW3 * 0.6, reach = RACE.draftReach * U3;
+    const band = (p, side, fade) => {
+      pos[v * 3] = p.x + p.rx * side * wide; pos[v * 3 + 1] = p.y + 0.01; pos[v * 3 + 2] = p.z + p.rz * side * wide;
+      col[v * 4] = tint[0]; col[v * 4 + 1] = tint[1]; col[v * 4 + 2] = tint[2]; col[v * 4 + 3] = fade;
+      v++;
+    };
+    let far = 0;
+    for (let i = 0; i < pts.length - 1 && far < reach; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const fa = 0.3 * (1 - far / reach);
+      far += Math.hypot(b.x - a.x, b.z - a.z);
+      const fb = 0.3 * Math.max(0, 1 - far / reach);
+      band(a, -1, fa); band(a, 1, fa); band(b, 1, fb);
+      band(a, -1, fa); band(b, 1, fb); band(b, -1, fb);
     }
   }
   trail.mesh.geometry.setDrawRange(0, v);
@@ -2948,7 +2968,7 @@ function drawRace3d(view, w, h) {
 
   // The sleds.
   const seen = new Set();
-  const place = (id, color, o, name, carve, deep, amount, charge) => {
+  const place = (id, color, o, name, carve, deep, amount, charge, tint) => {
     let sled = w3.sleds.get(id);
     const look = o.look || "none";
     if (sled && (sled.userData.color !== color || sled.userData.look !== look)) { disposeGroup(sled); sled = null; }
@@ -2957,7 +2977,7 @@ function drawRace3d(view, w, h) {
     poseSled(sled, o, view.time, dt);
     // Its tracks in the snow, and the snow it sprays up (not while it is flying, or floating in the lake).
     const off = o.air > 30 || Boolean(o.float);
-    sledTrail(id, sled, SPOT.y, SPOT.heading + o.turn, SPOT.index, off);
+    sledTrail(id, sled, SPOT.y, SPOT.heading + o.turn, SPOT.index, off, tint);
     if (!off) sledSpray(sled, SPOT.heading + o.turn, o.speed, carve, deep, SPOT.index, dt, amount * Math.max(0.5, w3.quality), charge);
     if (o.gas) gasPuffs(sled, SPOT.heading + o.turn, dt); // (the gas gift: a thick cloud pours out behind it)
     sled.position.y += o.bounce || 0;
@@ -2983,7 +3003,7 @@ function drawRace3d(view, w, h) {
       place(other.id, other.color, {
         along: other.y, side: other.x, turn: other.turn, wobble: 0, bounce: 0,
         air: other.air || 0, spin: other.spin || 0, float: other.float, speed: other.speed || 0, gas: other.gas, look: other.look,
-      }, other.name, carve, deep, 0.6, 0);
+      }, other.name, carve, deep, 0.6, 0, view.draft && view.draft.id === other.id ? (view.draft.on ? DRAFT_GREEN : DRAFT_ORANGE) : null);
       const now = w3.sleds.get(other.id).userData;
       now.lastTurn = other.turn; now.carve = carve;
     }

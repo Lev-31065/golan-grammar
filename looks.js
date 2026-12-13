@@ -502,11 +502,14 @@ function statIcon(icon, stat) {
   }
 }
 
-// ---------- The vehicle strip in the race's waiting room ----------
-// Every vehicle in a row that scrolls sideways. Tap one you have: you ride it. Tap one you don't
-// have yet: the shop opens on it. late = a race is going on and I'd join in the middle (then I
-// ride a sled this race: race-server.js).
-let vehicleStripKey = "";
+// ---------- The vehicle wheel in the race's waiting room ----------
+// Every vehicle in a row, like a scroll wheel turned on its side (Daniel 2026-12-14, from a tester):
+// the one in the MIDDLE is the one you ride, and you see a few on each side, smaller and fainter.
+// Swipe it, or tap a vehicle to roll it to the middle. When it stops on one you have, you ride it.
+// When it stops on one you don't have yet (🔒 and its price), it rolls back to yours a moment
+// later. (No shop here: you buy vehicles in the shop at the farm.)
+// late = a race is going on and I'd join in the middle (then I ride a sled this race: race-server.js).
+let vehicleStripKey = "", vehicleSettle = null, vehicleBack = null;
 function renderVehicleStrip(late) {
   const strip = document.getElementById("vehicle-strip");
   if (!strip) return;
@@ -516,27 +519,84 @@ function renderVehicleStrip(late) {
   if (key === vehicleStripKey && strip.childElementCount) return; // (nothing changed: the lobby redraws often)
   vehicleStripKey = key;
   strip.textContent = "";
+  let chosen = null;
   for (const mount of MOUNTS) {
     const card = document.createElement("button");
     card.type = "button";
     const mine = canWear("mount", mount);
     card.className = "vehicle-card" + (mount.id === now ? " chosen" : "") + (mine ? "" : " locked");
+    card.dataset.mount = mount.id;
     const name = document.createElement("span");
     name.className = "look-name";
     setBilingual(name, mount.en, mount.he);
     const status = document.createElement("span");
     status.className = "look-status";
-    status.textContent = mount.id === now ? "✓" : mine ? "" : (wallet >= mount.cost && isLoggedIn() ? "🛍️ " : "🔒 ") + `⭐ ${mount.cost}`;
+    status.textContent = mount.id === now ? "✓" : mine ? "" : `🔒 ⭐ ${mount.cost}`;
     card.append(lookPicture(shopDress("mount", mount), 64, "look-picture"), name, vehicleStats(mount), status);
-    card.addEventListener("click", () => {
-      if (mine) { if (mount.id !== now) wearIt("mount", mount); renderVehicleStrip(late); return; }
-      shop.tab = "mount"; shop.pick = mount.id; // (not mine yet: open the shop on it)
-      drawLooks();
-      looksEl.hidden = false;
-    });
+    card.addEventListener("click", () => vehicleRollTo(strip, card, true));
     strip.appendChild(card);
-    if (mount.id === now) requestAnimationFrame(() => { strip.scrollLeft = card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2; }); // (the one I ride in the middle)
+    if (mount.id === now) chosen = card;
   }
+  if (!strip.dataset.wheel) {
+    strip.dataset.wheel = "1";
+    strip.addEventListener("scroll", () => {
+      vehicleWheelLook(strip);
+      clearTimeout(vehicleSettle);
+      clearTimeout(vehicleBack);
+      vehicleSettle = setTimeout(() => vehicleSettled(strip), 160); // (it stopped moving)
+    }, { passive: true });
+  }
+  // The one I ride in the middle (right away: no rolling when the wheel is drawn again).
+  requestAnimationFrame(() => {
+    if (chosen) vehicleRollTo(strip, chosen, false);
+    vehicleWheelLook(strip);
+  });
+}
+
+// Roll the wheel so this card is in the middle.
+function vehicleRollTo(strip, card, smooth) {
+  const left = card.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2;
+  if (smooth && strip.scrollTo) strip.scrollTo({ left, behavior: "smooth" });
+  else strip.scrollLeft = left;
+}
+
+// The card nearest the middle of the wheel.
+function vehicleInMiddle(strip) {
+  const middle = strip.scrollLeft + strip.clientWidth / 2;
+  let best = null, bestGap = Infinity;
+  for (const card of strip.children) {
+    const gap = Math.abs(card.offsetLeft + card.offsetWidth / 2 - middle);
+    if (gap < bestGap) { best = card; bestGap = gap; }
+  }
+  return best;
+}
+
+// Cards further from the middle are smaller and fainter, like the sides of a wheel.
+function vehicleWheelLook(strip) {
+  const middle = strip.scrollLeft + strip.clientWidth / 2, reach = strip.clientWidth / 2 || 1;
+  const inMiddle = vehicleInMiddle(strip);
+  for (const card of strip.children) {
+    const away = Math.min(1, Math.abs(card.offsetLeft + card.offsetWidth / 2 - middle) / reach);
+    card.style.transform = `scale(${(1 - away * 0.28).toFixed(3)})`;
+    card.style.opacity = (card.classList.contains("locked") ? 0.75 : 1) * (1 - away * 0.55);
+    card.classList.toggle("middle", card === inMiddle);
+  }
+}
+
+// The wheel stopped: ride what's in the middle, or (not mine yet) roll back to what I ride.
+function vehicleSettled(strip) {
+  const card = vehicleInMiddle(strip);
+  if (!card) return;
+  const mount = MOUNTS.find((m) => m.id === card.dataset.mount);
+  if (!mount) return;
+  if (canWear("mount", mount)) {
+    if (mount.id !== myMount()) { wearIt("mount", mount); renderVehicleStrip(!document.getElementById("vehicle-late").hidden); }
+    return;
+  }
+  vehicleBack = setTimeout(() => {
+    const mine = strip.querySelector(".vehicle-card.chosen");
+    if (mine) vehicleRollTo(strip, mine, true);
+  }, 1200);
 }
 
 // ---------- After a game ----------

@@ -152,10 +152,8 @@ function serverAddPlayer(id, name, look, now = false) {
   serverGame().newPlayer(p); // the game's own fields (position, health, items…)
   server.players[id] = p;
   const playerName = p.name;
-  if (serverGame().teams === false) {
-    // A game without teams (like the race): just "joined".
-    toast(`👋 ${playerName} joined the game`, `${playerName} הִצְטָרֵף/הִצְטָרְפָה לַמִּשְׂחָק`);
-  } else {
+  // (The race says nothing: you see who is in the room. Daniel 2026-12-14: fewer pop-ups.)
+  if (serverGame().teams !== false) {
     toast(`👋 ${playerName} joined the ${TEAM_NAMES[team]} team`, `${playerName} הִצְטָרֵף/הִצְטָרְפָה ${TEAM_HE[team].toTeam}`);
   }
 }
@@ -166,7 +164,7 @@ function serverRemovePlayer(id) {
   serverGame().playerLeaving(p);
   server.pastTeams[p.name] = p.team; // remember their team in case they come back
   delete server.players[id];
-  toast(`👋 ${p.name} left the game`, `${p.name} יָצָא/יָצְאָה מֵהַמִּשְׂחָק`);
+  if (serverGame().teams !== false) toast(`👋 ${p.name} left the game`, `${p.name} יָצָא/יָצְאָה מֵהַמִּשְׂחָק`);
 }
 
 // ---------- Messages from phones ----------
