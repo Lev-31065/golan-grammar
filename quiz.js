@@ -101,7 +101,7 @@ function closeQuiz() {
   if (wasOpen && quiz.missed.length > 0) {
     const missed = quiz.missed;
     quiz.missed = [];
-    quizSafely("voice", () => speakSteps(missed.map((entry) => ({ card: entry, lines: [englishLine(entry), hebrewLine(entry)] }))));
+    quizSafely("voice", () => speakSteps(speechInstead() || missed.map((entry) => ({ card: entry, lines: [englishLine(entry), hebrewLine(entry)] }))));
   }
 }
 
@@ -210,7 +210,7 @@ function choose(button) {
     // (If the reward shows its own message, like "You earned the Hammer!",
     // that message simply replaces this one.)
     closeQuiz();
-    quizSafely("voice", () => speakSteps(steps));
+    quizSafely("voice", () => speakSteps(speechInstead() || steps));
     quizSafely("message", () => showToast("✅ Correct!", "נָכוֹן!"));
     // The reward ALWAYS runs, even if something above went wrong.
     if (onCorrect) quizSafely("reward", onCorrect);
@@ -244,3 +244,11 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape" && quiz.closable) closeQuiz();
 });
+
+// Something more urgent to say than the read-back after a popup, or null. In the race: the question
+// on the gate just ahead (a hit question answered right before a gate used to keep reading words
+// back over it, so the gate's question was never heard: Spanish tester, 2026-12-13). race-game.js
+// sets quizSpeechInstead.
+function speechInstead() {
+  try { return typeof quizSpeechInstead === "function" ? quizSpeechInstead() : null; } catch (error) { return null; }
+}

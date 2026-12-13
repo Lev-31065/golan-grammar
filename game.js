@@ -367,13 +367,13 @@ function openPlayScreen(classGame) {
 // "Play Game" = a PUBLIC game: pick which game, and you are dropped into a room with
 // whoever else is playing it right now (playPublic, further down).
 // "Private room" under it = the screen with a nickname, "Create a room" and "Join" with a code.
-// On a game's own page (site.js: SITE_GAME), ▶ goes straight into that game: no "pick a game".
+// On a game's own page (site.js: SITE_GAME), the same screen asks "public game or private room?"
+// (with masculine / feminine on it too). Daniel 2026-12-13.
 document.getElementById("play-game-button").addEventListener("click", () => {
   client.pickingPublic = true;
   setModesMessage("");
   setModeButtons(true);
   enterFullscreen();
-  if (SITE_GAME) { pickMode(SITE_GAME); return; }
   showScreen("modes");
 });
 document.getElementById("private-button").addEventListener("click", () => openPlayScreen(false));
@@ -509,24 +509,37 @@ for (const button of document.querySelectorAll(".mode-button[data-mode]")) {
   button.addEventListener("click", () => pickMode(button.dataset.mode));
 }
 
-// The first time someone picks Mt Hermon Racing (no easy-mode choice saved yet): ask if they want
-// to start with self-steering (easy mode). Their answer is saved, so it is only asked once; the
-// easy-mode button in the room still switches it later (Daniel 2026-12-13).
+// ASSISTED STEERING (it was called easy mode): ask before a race (Daniel 2026-12-13, after the
+// Spanish tester):
+//   • a guest: once each time they open the game (a guest may be somebody new on this phone);
+//   • a logged-in player: only the first time ever. Their answer is saved with their account
+//     (progress.assist), so a new phone doesn't ask again.
+// The switch in the room still changes it later (race-game.js).
 const easyAskEl = document.getElementById("easy-ask");
-let easyAskThen = null; // (what to do after the answer: go on to the race)
+let easyAskThen = null;    // (what to do after the answer: go on to the race)
+let easyAskedNow = false;  // (a guest was already asked since the game opened)
 function askEasyFirst(then) {
-  let saved = null;
-  try { saved = localStorage.getItem(EASY_KEY); } catch (error) { /* (private browsing: ask every time) */ }
-  if (saved === "1" || saved === "0") { then(); return; }
+  const loggedIn = typeof account !== "undefined" && Boolean(account.user);
+  const asked = loggedIn ? progress.assist !== undefined : easyAskedNow;
+  if (asked) { then(); return; }
   easyAskThen = then;
   easyAskEl.hidden = false;
 }
 function answerEasyAsk(easy) {
-  try { localStorage.setItem(EASY_KEY, easy ? "1" : "0"); } catch (error) { /* (it just won't be remembered) */ }
+  setAssist(easy);
+  easyAskedNow = true;
   easyAskEl.hidden = true;
   const then = easyAskThen;
   easyAskThen = null;
   if (then) then();
+}
+// Assisted steering on or off: remembered on this phone, and with my account if I'm logged in.
+function setAssist(on) {
+  try { localStorage.setItem(EASY_KEY, on ? "1" : "0"); } catch (error) { /* (it just won't be remembered) */ }
+  if (typeof account !== "undefined" && account.user) {
+    progress.assist = on;
+    saveProgress();
+  }
 }
 document.getElementById("easy-ask-yes").addEventListener("click", () => answerEasyAsk(true));
 document.getElementById("easy-ask-no").addEventListener("click", () => answerEasyAsk(false));

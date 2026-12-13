@@ -163,16 +163,17 @@ let easyPressed = 0;      // the arrow that is held right now (so one press = on
 let easyRepeatAt = 0;     // …and when holding it changes lane again
 let easyShown = null;     // (what the lobby button says right now, so we only rewrite it when it changes)
 
-// Does this player want easy mode? (Their saved choice, or: yes for guests, no for logged-in players.)
+// Does this player want assisted steering (easy mode)? Logged in: the choice saved with the account;
+// else this phone's saved choice; else: yes for guests, no for logged-in players.
 function raceEasy() {
+  if (typeof account !== "undefined" && account.user && progress.assist !== undefined) return Boolean(progress.assist);
   let saved = null;
   try { saved = localStorage.getItem(EASY_KEY); } catch (error) { /* (private browsing: no saved choice) */ }
   if (saved === "1" || saved === "0") return saved === "1";
   return !(typeof account !== "undefined" && account.user);
 }
 easyButton.addEventListener("click", () => {
-  const now = !raceEasy();
-  try { localStorage.setItem(EASY_KEY, now ? "1" : "0"); } catch (error) { /* (it just won't be remembered) */ }
+  setAssist(!raceEasy()); // (game.js: on this phone, and with my account)
   showEasyButton();
 });
 function showEasyButton() {
@@ -182,7 +183,7 @@ function showEasyButton() {
   easyButton.classList.toggle("on", on);
   easyButton.setAttribute("aria-checked", on ? "true" : "false");
   // (A switch, Daniel 2026-12-13: green and slid right = on. Short: it shares a row with the shop button.)
-  setBilingual(document.getElementById("easy-label"), "🐣 Easy mode", "מַצָּב קַל");
+  setBilingual(document.getElementById("easy-label"), "🧭 Assisted steering", "הֶגֶה מְסַיֵּעַ");
 }
 
 // How many lanes there are on each side of the middle lane here (1 on a normal stretch = 3 lanes in all).
@@ -2178,3 +2179,10 @@ PHONE_GAMES.race = {
   render: raceRender,
   updateHud: raceUpdateHud,
 };
+
+// After a popup in the race (a hit question, a rock): if a gate question is waiting, say THAT
+// instead of reading back the popup's words (quiz.js speechInstead). Spanish tester 2026-12-13.
+function quizSpeechInstead() {
+  if (client.mode !== "race" || client.phase !== "playing" || !gateQuestion) return null;
+  return [{ card: null, lines: [englishLine(gateQuestion.entry)] }];
+}

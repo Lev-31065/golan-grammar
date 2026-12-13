@@ -98,6 +98,8 @@ A sled race on the snow, even alone | Una carrera de trineos en la nieve, inclus
 Capture the Flag | Captura la Bandera | Flaggenjagd
 Two teams, one flag each | Dos equipos, una bandera cada uno | Zwei Teams, jedes hat eine Flagge
 With a code, for friends or a class | Con un código, para amigos o una clase | Mit Code, für Freunde oder eine Klasse
+Public game | Juego público | Öffentliches Spiel
+Join whoever is playing now. Friends can join too | Únete a quien esté jugando ahora. Tus amigos también pueden unirse | Spiel mit allen, die gerade spielen. Freunde können auch mitmachen
 🏠 Home | 🏠 Inicio | 🏠 Start
 Your nickname | Tu apodo | Dein Spitzname
 Create a room | Crear una sala | Raum erstellen
@@ -170,9 +172,9 @@ Level {} | Nivel {} | Level {}
 🚪 Leave the game? | 🚪 ¿Salir del juego? | 🚪 Spiel verlassen?
 Yes, leave | Sí, salir | Ja, verlassen
 No, stay | No, me quedo | Nein, bleiben
-🐣 Start with self-steering? | 🐣 ¿Empezar con dirección automática? | 🐣 Mit Selbstlenkung anfangen?
+🧭 Start with assisted steering? | 🧭 ¿Empezar con dirección asistida? | 🧭 Mit Lenkhilfe anfangen?
 The sled follows the path by itself, and you only change lanes. You can change this any time in the room. | El trineo sigue el camino solo, y tú solo cambias de carril. Puedes cambiarlo cuando quieras en la sala. | Der Schlitten folgt der Piste von selbst, und du wechselst nur die Spur. Du kannst das jederzeit im Raum ändern.
-Yes, I want to start with self-steering | Sí, quiero empezar con dirección automática | Ja, ich möchte mit Selbstlenkung anfangen
+Yes, start with assisted steering | Sí, empezar con dirección asistida | Ja, mit Lenkhilfe anfangen
 No, I have some experience with games | No, ya tengo algo de experiencia con juegos | Nein, ich habe etwas Erfahrung mit Spielen
 You're the host: if you leave, the room closes for everyone. | Eres el anfitrión: si sales, la sala se cierra para todos. | Du bist der Gastgeber: Wenn du gehst, schließt der Raum für alle.
 To come back later, join room {} again. | Para volver después, entra otra vez a la sala {}. | Um später zurückzukommen, tritt Raum {} wieder bei.
@@ -257,7 +259,7 @@ Right | Derecha | Rechts
 ↩ Back on the path | ↩ De vuelta en el camino | ↩ Zurück auf der Piste
 How to play | Cómo jugar | So wird gespielt
 🛷 Your sled goes by itself. Hold the <b>left</b> or <b>right</b> side of the screen to steer. | 🛷 Tu trineo avanza solo. Mantén presionado el lado <b>izquierdo</b> o <b>derecho</b> de la pantalla para girar. | 🛷 Dein Schlitten fährt von selbst. Halte die <b>linke</b> oder <b>rechte</b> Seite des Bildschirms gedrückt, um zu lenken.
-🐣 <b>Easy mode:</b> the sled follows the path by itself. Tap the arrows to change lanes (that is how you pick an answer at a gate, pass another sled, and choose a way where the path splits). An arrow glowing gold? Go to that edge of the path and tap it once more: a secret shortcut! | 🐣 <b>Modo fácil:</b> el trineo sigue el camino solo. Toca las flechas para cambiar de carril (así eliges una respuesta en una puerta, rebasas a otro trineo y escoges el camino donde se divide). ¿Una flecha brilla dorada? Ve a esa orilla del camino y tócala otra vez: ¡un atajo secreto! | 🐣 <b>Einfacher Modus:</b> Der Schlitten folgt der Piste von selbst. Tippe auf die Pfeile, um die Spur zu wechseln (so wählst du an einem Tor eine Antwort, überholst einen Schlitten und wählst den Weg, wo sich die Piste teilt). Ein Pfeil leuchtet golden? Fahr an diesen Rand der Piste und tippe noch einmal: eine geheime Abkürzung!
+🧭 <b>Assisted steering:</b> the sled follows the path by itself. Tap the arrows to change lanes (that is how you pick an answer at a gate, pass another sled, and choose a way where the path splits). An arrow glowing gold? Go to that edge of the path and tap it once more: a secret shortcut! | 🧭 <b>Dirección asistida:</b> el trineo sigue el camino solo. Toca las flechas para cambiar de carril (así eliges una respuesta en una puerta, rebasas a otro trineo y escoges el camino donde se divide). ¿Una flecha brilla dorada? Ve a esa orilla del camino y tócala otra vez: ¡un atajo secreto! | 🧭 <b>Lenkhilfe:</b> Der Schlitten folgt der Piste von selbst. Tippe auf die Pfeile, um die Spur zu wechseln (so wählst du an einem Tor eine Antwort, überholst einen Schlitten und wählst den Weg, wo sich die Piste teilt). Ein Pfeil leuchtet golden? Fahr an diesen Rand der Piste und tippe noch einmal: eine geheime Abkürzung!
 💨 A sharp bend? Hold the <b>skid button</b> next to the arrow on that side: the sled skids and turns much sharper, but it slows down. | 💨 ¿Una curva cerrada? Mantén presionado el <b>botón de derrape</b> junto a la flecha de ese lado: el trineo derrapa y gira mucho más cerrado, pero frena. | 💨 Eine scharfe Kurve? Halte den <b>Rutsch-Knopf</b> neben dem Pfeil auf dieser Seite: Der Schlitten rutscht und lenkt viel schärfer, wird aber langsamer.
 ❄️ You can leave the path and go any way you like! The deep snow is a bit slower, and there are trees and rocks. The <b>Back to the path</b> button puts you back. | ❄️ ¡Puedes salir del camino e ir por donde quieras! La nieve profunda es un poco más lenta, y hay árboles y rocas. El botón <b>Volver al camino</b> te regresa. | ❄️ Du kannst die Piste verlassen und fahren, wohin du willst! Im Tiefschnee bist du etwas langsamer, und es gibt Bäume und Felsen. Der Knopf <b>Zurück zur Piste</b> bringt dich zurück.
 🤫 Look for <b>secret shortcuts</b>: a gap in the rocks on a zigzag, or a narrow trail between the trees. | 🤫 Busca <b>atajos secretos</b>: un hueco entre las rocas en un zigzag, o un sendero angosto entre los árboles. | 🤫 Such nach <b>geheimen Abkürzungen</b>: eine Lücke in den Felsen im Zickzack oder ein schmaler Pfad zwischen den Bäumen.
@@ -265,9 +267,9 @@ How to play | Cómo jugar | So wird gespielt
 🎁 The gifts: a <b>mango</b> (thrown ahead), a <b>rimon</b> (throw it ahead or drop it behind you, and it blows up), a <b>gas cloud</b>, an <b>orange</b> (a huge burst of speed), a <b>penguin</b> (it slides all the way to the sled in first place and drags it off the path), a <b>pigeon</b> (it flies to the sled in first place and makes it spin out) or an <b>eagle</b> (it carries you far down the mountain). Hit by a mango, a rimon or a pigeon? Answer a question to wipe the mess off your screen. Further back in the race you get more pigeons, penguins and eagles. Riding right behind another sled = a <b>slipstream</b>: you go faster. | 🎁 Los regalos: un <b>mango</b> (se lanza hacia adelante), una <b>granada</b> (lánzala hacia adelante o suéltala atrás, y explota), una <b>nube de gas</b>, una <b>naranja</b> (un gran impulso de velocidad), un <b>pingüino</b> (se desliza hasta el trineo en primer lugar y lo saca del camino), una <b>paloma</b> (vuela al trineo en primer lugar y lo hace girar) o un <b>águila</b> (te lleva lejos montaña abajo). ¿Te pegó un mango, una granada o una paloma? Responde una pregunta para limpiar tu pantalla. Más atrás en la carrera recibes más palomas, pingüinos y águilas. Ir justo detrás de otro trineo = <b>rebufo</b>: vas más rápido. | 🎁 Die Geschenke: eine <b>Mango</b> (nach vorne geworfen), ein <b>Granatapfel</b> (nach vorne werfen oder hinter dir fallen lassen, und er explodiert), eine <b>Gaswolke</b>, eine <b>Orange</b> (ein riesiger Geschwindigkeitsschub), ein <b>Pinguin</b> (er rutscht bis zum Schlitten auf Platz 1 und zieht ihn von der Piste), eine <b>Taube</b> (sie fliegt zum Schlitten auf Platz 1 und bringt ihn ins Schleudern) oder ein <b>Adler</b> (er trägt dich weit den Berg hinunter). Von einer Mango, einem Granatapfel oder einer Taube getroffen? Beantworte eine Frage, um deinen Bildschirm sauber zu wischen. Weiter hinten im Rennen bekommst du mehr Tauben, Pinguine und Adler. Direkt hinter einem anderen Schlitten fahren = <b>Windschatten</b>: Du wirst schneller.
 ↪️ In the curves, steer to the inside or you'll slide out. | ↪️ En las curvas, gira hacia adentro o te vas a salir. | ↪️ Lenk in den Kurven nach innen, sonst rutschst du raus.
 🏁 Slide all the way down from Mt Hermon to the <b>Kinneret</b>. First one there wins! | 🏁 Deslízate desde el Monte Hermón hasta el <b>Kinéret</b>. ¡El primero en llegar gana! | 🏁 Rutsch vom Hermon ganz hinunter zum <b>See Genezareth</b>. Wer zuerst ankommt, gewinnt!
-🐣 Easy mode: ON | 🐣 Modo fácil: ACTIVADO | 🐣 Einfacher Modus: AN
-🐣 Easy mode: off | 🐣 Modo fácil: apagado | 🐣 Einfacher Modus: aus
-🐣 Easy mode | 🐣 Modo fácil | 🐣 Einfacher Modus
+🧭 Assisted steering: ON | 🧭 Dirección asistida: ACTIVADA | 🧭 Lenkhilfe: AN
+🧭 Assisted steering: off | 🧭 Dirección asistida: apagada | 🧭 Lenkhilfe: aus
+🧭 Assisted steering | 🧭 Dirección asistida | 🧭 Lenkhilfe
 🤫 A secret shortcut! | 🤫 ¡Un atajo secreto! | 🤫 Eine geheime Abkürzung!
 🤫 A secret trail! | 🤫 ¡Un sendero secreto! | 🤫 Ein geheimer Pfad!
 🦅 Too close to a gate! Use the eagle after it | 🦅 ¡Muy cerca de una puerta! Usa el águila después | 🦅 Zu nah an einem Tor! Benutz den Adler danach
@@ -329,7 +331,7 @@ Skid! | ¡Derrape! | Rutschen!
 Boost! | ¡Turbo! | Turbo!
 ❄️ Off the path — slow! | ❄️ Fuera del camino: ¡lento! | ❄️ Neben der Piste – langsam!
 Go! | ¡Ya! | Los!
-Easy mode: the sled follows the path by itself | Modo fácil: el trineo sigue el camino solo | Einfacher Modus: Der Schlitten folgt der Piste von selbst
+Assisted steering: the sled follows the path by itself | Dirección asistida: el trineo sigue el camino solo | Lenkhilfe: Der Schlitten folgt der Piste von selbst
 Tap ◀ or ▶ to change lanes | Toca ◀ o ▶ para cambiar de carril | Tippe auf ◀ oder ▶, um die Spur zu wechseln
 Hold ◀ or ▶ (or anywhere on that side) to turn | Mantén ◀ o ▶ (o cualquier parte de ese lado) para girar | Halte ◀ oder ▶ (oder irgendwo auf der Seite), um zu lenken
 Skid buttons: only for a very sharp bend (sharper, but slower) | Botones de derrape: solo para curvas muy cerradas (más cerrado, pero más lento) | Rutsch-Knöpfe: nur für sehr scharfe Kurven (schärfer, aber langsamer)

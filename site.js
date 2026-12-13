@@ -77,14 +77,17 @@ function siteWrite(element, english, hebrew) {
     document.getElementById("game-card-icon").textContent = game.icon;
     siteWrite(document.getElementById("game-card-name"), game.english, game.hebrew);
   }
-  // On a game's page, the "pick a game" screen only shows this game (it is where "Finding a
-  // game…" shows, and its button tries again if that didn't work).
+  // On a game's page, ▶ opens the "pick a game" screen as "public or private?" (Daniel 2026-12-13):
+  // the per-game buttons hide, and "Public game" plays this page's game. (It is also where
+  // "Finding a game…" shows, and the button tries again if that didn't work.)
+  const publicButton = document.getElementById("modes-public");
   if (game) {
     for (const button of document.querySelectorAll(".mode-button[data-mode]")) {
-      if (button.dataset.mode !== SITE_GAME) button.style.display = "none";
+      if (button !== publicButton) button.style.display = "none";
     }
+    publicButton.dataset.mode = SITE_GAME;
     siteWrite(document.getElementById("modes-title"), `${game.icon} ${game.english}`, game.hebrew);
-  }
+  } else publicButton.removeAttribute("data-mode"); // (the main page: one button per game instead)
   // The main page's buttons: one per game, each a link to that game's page.
   for (const link of document.querySelectorAll("[data-site-link]")) {
     link.href = siteLink(link.dataset.siteLink || null);

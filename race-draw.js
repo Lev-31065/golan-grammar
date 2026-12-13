@@ -1157,7 +1157,7 @@ function drawSteerHint(ctx, w, h, size, easy) {
     drawTextInBox(ctx, small, w / 2, top + boxH * at2, boxW - 16, boxH * 0.16, size * 0.55, "#e2e8f0", smallLang === "he", 600);
   };
   if (easy) {
-    tip("הַמִּזְחֶלֶת נוֹסַעַת לְבַד", "Easy mode: the sled follows the path by itself", 0.16, 0.36, "#ffffff");
+    tip("הַמִּזְחֶלֶת נוֹסַעַת לְבַד", "Assisted steering: the sled follows the path by itself", 0.16, 0.36, "#ffffff");
     tip("◀ ▶ הַחִצִּים: מַחֲלִיפִים נָתִיב", "Tap ◀ or ▶ to change lanes", 0.62, 0.84, "#fde047");
     return;
   }

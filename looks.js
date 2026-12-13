@@ -32,19 +32,43 @@ function ownedList() {
 function ownsIt(kind, item) {
   return Boolean(item) && (item.cost === 0 || ownedList().includes(kind + ":" + item.id));
 }
-// Points spent so far: the price of everything I bought.
+// Points spent so far: what I PAID for everything I bought (progress.paid: the price on the day I
+// bought it), or today's price for things bought before prices were remembered.
+// (Daniel 2026-12-13: raising prices must not push anyone under 0, and must never give things away.)
 function spentPoints() {
   let spent = 0;
+  const paid = progress.paid || {};
   for (const key of ownedList()) {
     const [kind, id] = key.split(":");
     const item = shopFind(kind, id);
-    if (item) spent += item.cost;
+    if (paid[key] !== undefined) spent += paid[key];
+    else if (item) spent += item.cost;
   }
   return spent;
 }
-// The points I can still spend.
+// The points I can still spend (never under 0).
 function walletPoints() {
-  return Math.max(0, masteryPoints() - spentPoints());
+  settlePrices();
+  return Math.max(0, masteryPoints() + (progress.forgiven || 0) - spentPoints());
+}
+// ONCE per account (progress.paidV): remember what was paid for everything already bought, and if
+// the price rise of 2026-12-13 put me under 0, forgive that (progress.forgiven), so I start again
+// at 0 and right answers count up from there. Only once the account's own progress has loaded
+// (not a phone's half copy), so it can't be used to get points twice. Anything that puts someone
+// under 0 later (like buying on two phones at once) is NOT forgiven.
+function settlePrices() {
+  if (progress.paidV === 1 || !isLoggedIn() || typeof account === "undefined" || !account.checked || !account.synced) return;
+  const paid = Object.assign({}, progress.paid || {});
+  for (const key of ownedList()) {
+    const [kind, id] = key.split(":");
+    const item = shopFind(kind, id);
+    if (paid[key] === undefined && item) paid[key] = item.cost;
+  }
+  progress.paid = paid;
+  const under = spentPoints() - masteryPoints() - (progress.forgiven || 0);
+  if (under > 0) progress.forgiven = (progress.forgiven || 0) + under;
+  progress.paidV = 1;
+  saveProgress();
 }
 
 // ---------- What I wear ----------
@@ -114,8 +138,8 @@ function updateMasteryLine() {
   // it is earned − spent, and never under 0). Daniel 2026-12-13.
   const detail = document.getElementById("points-detail");
   if (detail) {
-    const spent = spentPoints();
-    if (isLoggedIn() && (points > 0 || spent > 0)) setBilingual(detail, `Earned ${points} · spent ${spent}`, `הִרְוַחְתֶּם ${points} · הוֹצֵאתֶם ${spent}`);
+    const spent = spentPoints(), earned = points + (progress.forgiven || 0); // (forgiven: the one-time reset after the price rise, settlePrices)
+    if (isLoggedIn() && (earned > 0 || spent > 0)) setBilingual(detail, `Earned ${earned} · spent ${spent}`, `הִרְוַחְתֶּם ${earned} · הוֹצֵאתֶם ${spent}`);
     else detail.textContent = "";
   }
   // The farm (home screen): just "⭐ 37", the points I can spend.
@@ -264,6 +288,7 @@ function shopActionTap() {
   if (!ownsIt(kind, item)) {
     if (walletPoints() < item.cost) return;
     progress.owned = [...ownedList(), kind + ":" + item.id];
+    progress.paid = Object.assign({}, progress.paid || {}, { [kind + ":" + item.id]: item.cost }); // (what I paid: a later price change doesn't change it)
     showToast(`🛍️ You bought: ${item.icon} ${item.en}`, `🛍️ קְנִיתֶם: ${item.he}`);
   }
   wearIt(kind, item);

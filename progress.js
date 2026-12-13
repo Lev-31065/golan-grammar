@@ -88,6 +88,12 @@ function mergeProgress(a, b) {
   merged.farm = pickFarm(a.farm, b.farm); // my farm: its food and the points waiting (farm.js)
   // Everything I bought in the shop, on either phone (each one only once, so nothing is paid twice).
   merged.owned = [...new Set([...(a.owned || []), ...(b.owned || [])])];
+  // What I paid for each (the higher one, if the two copies differ: never anything for free), and the
+  // points forgiven once after the 2026-12-13 price rise (looks.js settlePrices).
+  merged.paid = mergeCounts(a.paid, b.paid);
+  merged.forgiven = Math.max(a.forgiven || 0, b.forgiven || 0);
+  merged.paidV = Math.max(a.paidV || 0, b.paidV || 0) || undefined;
+  merged.assist = a.assist !== undefined ? a.assist : b.assist; // assisted steering on or off (game.js setAssist)
   return merged;
 }
 
