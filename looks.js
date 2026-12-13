@@ -532,7 +532,7 @@ function renderVehicleStrip(late) {
     const status = document.createElement("span");
     status.className = "look-status";
     status.textContent = mount.id === now ? "✓" : mine ? "" : `🔒 ⭐ ${mount.cost}`;
-    card.append(lookPicture(shopDress("mount", mount), 64, "look-picture"), name, vehicleStats(mount), status);
+    card.append(lookPicture(shopDress("mount", mount), 84, "look-picture"), name, vehicleStats(mount), status);
     card.addEventListener("click", () => vehicleRollTo(strip, card, true));
     strip.appendChild(card);
     if (mount.id === now) chosen = card;

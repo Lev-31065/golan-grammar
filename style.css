@@ -1514,3 +1514,37 @@ body[data-site="ctf"] .toast { padding: 5px 11px; font-size: 13px; border-radius
 .vehicle-card.locked { opacity: 1; }
 .vehicle-card.middle { border-color: #16a34a; }
 .vehicle-card.middle.locked { border-color: #d97706; }
+
+/* ---------- The pick-a-game screen, tidier (Daniel 2026-12-14) ---------- */
+/* Back and the title on one line (Back on the left, the title in the middle). */
+.modes-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; margin-bottom: 8px; }
+.modes-head .back-button { position: absolute; left: 0; top: 50%; transform: translateY(-50%); margin: 0; }
+.modes-head h2 { margin: 0 64px; }
+/* Masculine / feminine: a slim SWITCH between the two words. */
+.modes-gender .gender-row { direction: ltr; justify-content: center; align-items: center; gap: 8px; }
+.modes-gender .gender-button { flex: none; padding: 2px 4px; border: 0; background: none; color: #9ca3af; font-size: 14px; display: flex; flex-direction: column; line-height: 1.1; }
+.modes-gender .gender-button .en { font-size: 11px; margin-top: 0; }
+.modes-gender .gender-button.picked { background: none; color: #1e3a8a; font-weight: 800; }
+.gender-switch { position: relative; flex: none; width: 46px; height: 26px; padding: 0; border: 0; border-radius: 13px; background: #93c5fd; cursor: pointer; }
+.gender-switch .knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35); transition: transform 0.2s; }
+.gender-switch.on .knob { transform: translateX(20px); }
+/* Public game / Private room: the Hebrew and English names on ONE line. */
+.mode-button.one-line .mode-text b { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.mode-button.one-line .mode-text b .en { font-weight: 600; font-size: 15px; color: #374151; }
+.mode-button.one-line { padding: 10px 12px; }
+
+/* ---------- The race's waiting room, much shorter (Daniel 2026-12-14) ---------- */
+#lobby #deck-label, #lobby #deck-progress { display: none; }   /* (no words above and below the level) */
+#lobby .deck-picker { margin-bottom: 6px; }
+.vehicle-picker { margin: 4px 0; }
+.vehicle-picker > .field-label { margin-bottom: 0; }
+.lobby-row .easy-button { flex-direction: row; padding: 6px; }
+/* Squarer vehicle cards: a bigger picture, the name on one line, the 4 stats in 2 columns. */
+.vehicle-strip { padding: 8px calc(50% - 66px) 6px; }
+.vehicle-card { flex: 0 0 132px; padding: 4px; gap: 2px; }
+.vehicle-card .look-picture { width: 84px; height: 84px; }
+.vehicle-card .look-name { flex-direction: row; gap: 5px; align-items: baseline; }
+.vehicle-card .vehicle-stats { display: grid; grid-template-columns: auto auto; gap: 2px 6px; margin: 0; }
+.vehicle-card .vehicle-bars { gap: 1px; }
+.vehicle-card .vehicle-bars i { width: 6px; }
+.vehicle-card .look-status { min-height: 0; line-height: 14px; }

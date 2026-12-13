@@ -351,7 +351,7 @@ const TRANSLATE = {
 // segments (race-track.js), each RACE.segmentLength long.
 const RACE = {
   // The path: one long ride from the top of Mt Hermon down to the Kinneret (race-track.js).
-  countdown: 10,          // seconds of 10… 9… 8… before the sleds can go (was 3: time to turn the phone and read the steering tips)
+  countdown: 5,           // seconds of 5… 4… 3… before the sleds can go (was 10; Daniel 2026-12-14: 5 for now. A start sound plays when the race screen opens)
   segmentLength: 200,     // how long one piece of the path is
   roadWidth: 2000,        // the measuring stick for widths: the widths below are in these
   pathWidth: 1.05,        // half the width of the normal path (most of the way)
@@ -844,7 +844,7 @@ const PUBLIC = {
 // Shown small on the home screen, so you can check that a phone has the NEWEST copy of
 // the game (phones keep old copies for a while). Change it with every upload, together
 // with the ?v=… after each script and style.css in index.html.
-const GAME_VERSION = "2026-12-14b";
+const GAME_VERSION = "2026-12-14c";
 
 // ---------- Helpers ----------
 

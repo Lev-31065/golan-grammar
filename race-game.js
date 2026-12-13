@@ -2059,6 +2059,7 @@ function raceOnPhase(phase) {
   raceWinnerEl.hidden = true;
   dropHitQuestion(); // (a new race, or the end of one: no mess or owed question from before)
   if (phase === "playing") {
+    playSound("ready"); // (the race screen just opened: the countdown starts. Daniel 2026-12-14)
     mySpeed = 0;
     mySteer = 0;
     myCarve = 0;

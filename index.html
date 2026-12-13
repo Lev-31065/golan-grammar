@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-14b">
+  <link rel="stylesheet" href="style.css?v=2026-12-14c">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -336,12 +336,17 @@
   <!-- ===== GAME MODES: after "Create a room", pick which game to play ===== -->
   <div id="modes" class="screen" hidden>
     <div class="panel home-panel modes-panel">
-      <button id="modes-back" class="back-button" type="button"><span class="he" lang="he" dir="rtl">חֲזָרָה</span><span class="en">← Back</span></button>
-      <h2 id="modes-title"><span class="he" lang="he" dir="rtl">אֵיזֶה מִשְׂחָק?</span><span class="en">Pick a game</span></h2>
+      <!-- Back and the title on one line (Daniel 2026-12-14). -->
+      <div class="modes-head">
+        <button id="modes-back" class="back-button" type="button"><span class="he" lang="he" dir="rtl">חֲזָרָה</span><span class="en">← Back</span></button>
+        <h2 id="modes-title"><span class="he" lang="he" dir="rtl">אֵיזֶה מִשְׂחָק?</span><span class="en">Pick a game</span></h2>
+      </div>
       <!-- Masculine or feminine, here too (Daniel 2026-12-10): the same choice as in the farm's menu. -->
       <div class="gender-picker modes-gender">
         <div class="gender-row">
           <button class="gender-button" data-gender="m" type="button"><span class="he" lang="he" dir="rtl">אֲנִי רוֹצֶה</span><span class="en">Masculine</span></button>
+          <!-- A switch between the two words (Daniel 2026-12-14): tap it to flip. -->
+          <button class="gender-switch" type="button" role="switch" aria-label="Masculine or feminine"><span class="knob"></span></button>
           <button class="gender-button" data-gender="f" type="button"><span class="he" lang="he" dir="rtl">אֲנִי רוֹצָה</span><span class="en">Feminine</span></button>
         </div>
       </div>
@@ -358,12 +363,12 @@
       </button>
       <!-- On a game's own page, ▶ asks: a public game or a private room? (Daniel 2026-12-13.)
            site.js gives this button the page's game (data-mode), and hides the per-game buttons above. -->
-      <button id="modes-public" class="mode-button site-game-only" data-mode="" type="button">
+      <button id="modes-public" class="mode-button one-line site-game-only" data-mode="" type="button">
         <span class="mode-icon">🌍</span>
         <span class="mode-text"><b><span class="he" lang="he" dir="rtl">מִשְׂחָק צִבּוּרִי</span><span class="en">Public game</span></b><small><span class="he" lang="he" dir="rtl">מִצְטָרְפִים לְמִי שֶׁמְּשַׂחֵק עַכְשָׁו. גַּם חֲבֵרִים יְכוֹלִים לְהִצְטָרֵף</span><span class="en">Join whoever is playing now. Friends can join too</span></small></span>
       </button>
       <!-- A private room with a code, for friends or a class (only when picking a public game: game.js). -->
-      <button id="modes-private" class="mode-button mode-private" type="button">
+      <button id="modes-private" class="mode-button mode-private one-line" type="button">
         <span class="mode-icon">🔒</span>
         <span class="mode-text"><b><span class="he" lang="he" dir="rtl">חֶדֶר פְּרָטִי</span><span class="en">Private room</span></b><small><span class="he" lang="he" dir="rtl">עִם קוֹד, לַחֲבֵרִים אוֹ לַכִּתָּה</span><span class="en">With a code, for friends or a class</span></small></span>
       </button>
@@ -608,36 +613,36 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="map.js?v=2026-12-14b"></script>
-  <script src="rules.js?v=2026-12-14b"></script>
-  <script src="site.js?v=2026-12-14b"></script>
-  <script src="ui-text.js?v=2026-12-14b"></script>
-  <script src="course.js?v=2026-12-14b"></script>
-  <script src="sound.js?v=2026-12-14b"></script>
-  <script src="speech.js?v=2026-12-14b"></script>
-  <script src="levels-b.js?v=2026-12-14b"></script>
-  <script src="levels-es.js?v=2026-12-14b"></script>
-  <script src="levels-de.js?v=2026-12-14b"></script>
-  <script src="words.js?v=2026-12-14b"></script>
-  <script src="progress.js?v=2026-12-14b"></script>
-  <script src="account.js?v=2026-12-14b"></script>
-  <script src="stats.js?v=2026-12-14b"></script>
-  <script src="decks.js?v=2026-12-14b"></script>
-  <script src="looks.js?v=2026-12-14b"></script>
-  <script src="quiz.js?v=2026-12-14b"></script>
-  <script src="ctf-draw.js?v=2026-12-14b"></script>
-  <script src="race-track.js?v=2026-12-14b"></script>
-  <script src="race-draw.js?v=2026-12-14b"></script>
-  <script src="three.min.js?v=2026-12-14b"></script>
-  <script src="race-3d.js?v=2026-12-14b"></script>
-  <script src="network.js?v=2026-12-14b"></script>
-  <script src="server.js?v=2026-12-14b"></script>
-  <script src="ctf-server.js?v=2026-12-14b"></script>
-  <script src="ctf-bots.js?v=2026-12-14b"></script>
-  <script src="race-server.js?v=2026-12-14b"></script>
-  <script src="game.js?v=2026-12-14b"></script>
-  <script src="ctf-game.js?v=2026-12-14b"></script>
-  <script src="race-game.js?v=2026-12-14b"></script>
-  <script src="farm.js?v=2026-12-14b"></script>
+  <script src="map.js?v=2026-12-14c"></script>
+  <script src="rules.js?v=2026-12-14c"></script>
+  <script src="site.js?v=2026-12-14c"></script>
+  <script src="ui-text.js?v=2026-12-14c"></script>
+  <script src="course.js?v=2026-12-14c"></script>
+  <script src="sound.js?v=2026-12-14c"></script>
+  <script src="speech.js?v=2026-12-14c"></script>
+  <script src="levels-b.js?v=2026-12-14c"></script>
+  <script src="levels-es.js?v=2026-12-14c"></script>
+  <script src="levels-de.js?v=2026-12-14c"></script>
+  <script src="words.js?v=2026-12-14c"></script>
+  <script src="progress.js?v=2026-12-14c"></script>
+  <script src="account.js?v=2026-12-14c"></script>
+  <script src="stats.js?v=2026-12-14c"></script>
+  <script src="decks.js?v=2026-12-14c"></script>
+  <script src="looks.js?v=2026-12-14c"></script>
+  <script src="quiz.js?v=2026-12-14c"></script>
+  <script src="ctf-draw.js?v=2026-12-14c"></script>
+  <script src="race-track.js?v=2026-12-14c"></script>
+  <script src="race-draw.js?v=2026-12-14c"></script>
+  <script src="three.min.js?v=2026-12-14c"></script>
+  <script src="race-3d.js?v=2026-12-14c"></script>
+  <script src="network.js?v=2026-12-14c"></script>
+  <script src="server.js?v=2026-12-14c"></script>
+  <script src="ctf-server.js?v=2026-12-14c"></script>
+  <script src="ctf-bots.js?v=2026-12-14c"></script>
+  <script src="race-server.js?v=2026-12-14c"></script>
+  <script src="game.js?v=2026-12-14c"></script>
+  <script src="ctf-game.js?v=2026-12-14c"></script>
+  <script src="race-game.js?v=2026-12-14c"></script>
+  <script src="farm.js?v=2026-12-14c"></script>
 </body>
 </html>

@@ -386,8 +386,12 @@ document.getElementById("back-button").addEventListener("click", () => {
 // Masculine / feminine buttons. The picked one is highlighted (words.js remembers the choice).
 // (There are two sets: in the farm's menu and on the pick-a-game screen. data-gender = "m" or "f".)
 const genderButtons = document.querySelectorAll(".gender-button[data-gender]");
+// On the pick-a-game screen there is also a SWITCH between the two words: tap it to flip (Daniel 2026-12-14).
+const genderSwitches = document.querySelectorAll(".gender-switch");
+for (const toggle of genderSwitches) toggle.addEventListener("click", () => { setMyGender(myGender === "f" ? "m" : "f"); showGenderChoice(); });
 function showGenderChoice() {
   for (const button of genderButtons) button.classList.toggle("picked", button.dataset.gender === myGender);
+  for (const toggle of genderSwitches) { toggle.classList.toggle("on", myGender === "f"); toggle.setAttribute("aria-checked", String(myGender === "f")); }
 }
 for (const button of genderButtons) {
   button.addEventListener("click", () => {
