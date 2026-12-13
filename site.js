@@ -67,14 +67,8 @@ function siteWrite(element, english, hebrew) {
   const game = SITE_GAMES[SITE_GAME];
   // The browser tab's name.
   document.title = game ? `${game.english} · ${SITE.english}` : `${SITE.english} · ${SITE.hebrew}`;
-  // "Add to Home Screen" on a game's page makes an app of THAT game (its name, and it opens there):
-  // manifest-race.json, manifest-ctf.json (Android), and the name under the icon (iPhone).
-  if (game) {
-    const manifest = document.querySelector('link[rel="manifest"]');
-    if (manifest) manifest.href = `manifest-${SITE_GAME}.json`;
-    const appName = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-    if (appName) appName.content = game.english;
-  }
+  // ("Add to Home Screen" always makes ONE app for the whole site, "Golan Grammar": manifest.json.
+  // Daniel 2026-12-13: save Golan Grammar as a whole, not each game.)
   // The menu's title: this game's name, or the site's name on the main page.
   if (game) siteWrite(document.getElementById("menu-title"), `${game.icon} ${game.english}`, game.hebrew);
   else siteWrite(document.getElementById("menu-title"), SITE.english, SITE.hebrew);
