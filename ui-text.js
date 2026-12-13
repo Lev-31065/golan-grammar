@@ -34,6 +34,7 @@ Got it | Entendido | Verstanden
 Language | Idioma | Sprache
 Pick language to learn | Elige qué idioma aprender | Sprache zum Lernen wählen
 ⭐ {} mastery points to spend | ⭐ {} puntos de dominio para gastar | ⭐ {} Meisterpunkte zum Ausgeben
+Earned {} · spent {} | Ganaste {} · gastaste {} | Verdient {} · ausgegeben {}
 ⭐ {} mastery points are waiting: log in to keep them | ⭐ {} puntos de dominio te esperan: inicia sesión para guardarlos | ⭐ {} Meisterpunkte warten auf dich: melde dich an, um sie zu behalten
 ⭐ Every right answer = 1 mastery point | ⭐ Cada respuesta correcta = 1 punto de dominio | ⭐ Jede richtige Antwort = 1 Meisterpunkt
 📚 Every question you answer is saved to your account. | 📚 Cada pregunta que respondes se guarda en tu cuenta. | 📚 Jede Frage, die du beantwortest, wird in deinem Konto gespeichert.

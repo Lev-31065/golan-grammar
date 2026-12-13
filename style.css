@@ -1088,6 +1088,8 @@ body[data-game="race"] .drop-button { top: 142px; }
 
 /* ---------- Mastery points and the "My look" picker (looks.js) ---------- */
 .mastery-points { margin: 4px 0 0; color: #92400e; font-size: 15px; font-weight: 700; text-align: center; }
+.points-detail { margin: 2px 0 0; color: #6b7280; font-size: 12px; text-align: center; }
+.points-detail:empty { display: none; }
 .looks-panel { width: min(600px, 100%); text-align: center; }
 .looks-points { margin: 0 0 6px; color: #92400e; font-size: 18px; font-weight: 800; text-align: center; }
 /* The big picture (race look, with the Capture the Flag player in its corner) and the buy button */

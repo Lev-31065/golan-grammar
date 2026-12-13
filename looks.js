@@ -110,6 +110,14 @@ function updateMasteryLine() {
   } else {
     setBilingual(masteryLine, "⭐ Every right answer = 1 mastery point", "⭐ כָּל תְּשׁוּבָה נְכוֹנָה = נְקֻדַּת שְׁלִיטָה");
   }
+  // Under it, small: everything I ever earned and everything I spent (so "to spend" adds up:
+  // it is earned − spent, and never under 0). Daniel 2026-12-13.
+  const detail = document.getElementById("points-detail");
+  if (detail) {
+    const spent = spentPoints();
+    if (isLoggedIn() && (points > 0 || spent > 0)) setBilingual(detail, `Earned ${points} · spent ${spent}`, `הִרְוַחְתֶּם ${points} · הוֹצֵאתֶם ${spent}`);
+    else detail.textContent = "";
+  }
   // The farm (home screen): just "⭐ 37", the points I can spend.
   const chip = document.getElementById("farm-points");
   if (chip) chip.textContent = typeof account !== "undefined" && !account.checked ? "⭐ ⏳" : `⭐ ${walletPoints()}`; // (⏳ = still loading: account.js)
