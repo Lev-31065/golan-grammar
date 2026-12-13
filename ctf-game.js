@@ -154,7 +154,7 @@ function startBuying(id) {
       } else if (item.kind === "spear") {
         showToast(`${item.icon} +1 Spear! Touch an enemy with the tip to knock them out.`, `חֲנִית +1! נוֹגְעִים בְּאוֹיֵב עִם הַחֹד כְּדֵי לְהַפִּיל אוֹתוֹ.`);
       } else if (item.kind === "throw") {
-        showToast(`${item.icon} +${item.perBuy} ${item.name}! Drag from the Throw button to aim.`, `${item.nameHe} +${item.perBuy}! גּוֹרְרִים מִכַּפְתּוֹר הַזְּרִיקָה כְּדֵי לְכַוֵּן.`);
+        showToast(`${item.icon} +${item.perBuy} ${item.name}! Tap Throw to hit the nearest enemy, or drag to aim.`, `${item.nameHe} +${item.perBuy}! לוֹחֲצִים עַל ״לִזְרֹק״ וְזֶה עָף לָאוֹיֵב הֲכִי קָרוֹב, אוֹ גּוֹרְרִים כְּדֵי לְכַוֵּן.`);
       } else {
         showToast(`${item.icon} You got the ${item.name}! It's in your toolbar.`, `יֵשׁ ${item.nameHe}! הוּא בְּסַרְגֵּל הַכֵּלִים.`);
       }
@@ -279,10 +279,25 @@ function canThrow(p) {
   return Boolean(heldThrowable(p)) && !isBusy() && !p.carrying;
 }
 
-// Which way the throw goes: where you dragged, or (a tiny drag) the way you're facing.
+// Which way the throw goes: where you dragged, or (a tap, a tiny drag) auto-aim: at the nearest
+// enemy I can see in range, else the way I'm facing (Daniel 2026-12-13).
 function aimAngle(p) {
-  if (Math.hypot(aim.dx, aim.dy) < AIM_DEADZONE) return p.facing;
+  if (Math.hypot(aim.dx, aim.dy) < AIM_DEADZONE) return autoAimAngle(p);
   return Math.atan2(aim.dy, aim.dx);
+}
+function autoAimAngle(p) {
+  const item = heldThrowable(p);
+  const reach = (item ? item.range : 0) * AUTO_AIM_REACH;
+  let best = null, nearest = Infinity;
+  for (const other of Object.values(players)) {
+    if (other.team === p.team || !other.alive || (other.inLog && other.inLog !== myLogNumber())) continue;
+    const gap = Math.hypot(other.x - p.x, other.y - p.y);
+    if (gap > 1 && gap < reach && gap < nearest) { nearest = gap; best = other; }
+  }
+  if (!best) return p.facing;
+  const angle = Math.atan2(best.y - p.y, best.x - p.x);
+  if (myLog && !throwFitsLog(myLog, angle)) return p.facing; // (inside a log: only out of its open end)
+  return angle;
 }
 
 throwButton.addEventListener("pointerdown", (event) => {

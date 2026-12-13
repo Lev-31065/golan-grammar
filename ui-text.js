@@ -376,7 +376,7 @@ Owned ✓ | Ya es tuyo ✓ | Gehört dir ✓
 {} You put on the {}! Bushes don't slow you down now. | {} ¡Te pusiste las {}! Ahora los arbustos no te frenan. | {} Du hast die {} an! Büsche bremsen dich jetzt nicht mehr.
 {} You got a Pomegranate tree! Walk to a good spot and press Plant. | {} ¡Tienes un granado! Camina a un buen lugar y toca Plantar. | {} Du hast einen Granatapfelbaum! Geh an eine gute Stelle und drück auf Pflanzen.
 {} +1 Spear! Touch an enemy with the tip to knock them out. | {} ¡+1 lanza! Toca a un enemigo con la punta para noquearlo. | {} +1 Speer! Berühr einen Gegner mit der Spitze, um ihn k. o. zu schlagen.
-{} +{} {}! Drag from the Throw button to aim. | {} ¡+{} {}! Arrastra desde el botón Lanzar para apuntar. | {} +{} {}! Wisch vom Werfen-Knopf aus, um zu zielen.
+{} +{} {}! Tap Throw to hit the nearest enemy, or drag to aim. | {} ¡+{} {}! Toca Lanzar para darle al enemigo más cercano, o arrastra para apuntar. | {} +{} {}! Tippe auf Werfen, um den nächsten Gegner zu treffen, oder wisch, um zu zielen.
 {} You got the {}! It's in your toolbar. | {} ¡Conseguiste: {}! Está en tu barra. | {} Du hast: {}! Es ist in deiner Leiste.
 Blue team wins! | ¡Gana el equipo azul! | Das blaue Team gewinnt!
 Red team wins! | ¡Gana el equipo rojo! | Das rote Team gewinnt!

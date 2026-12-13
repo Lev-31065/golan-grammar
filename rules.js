@@ -164,8 +164,13 @@ function setItemIcon(element, id) {
   }
 }
 
-// The Throw button: dragging less than this (screen pixels) = throw the way you're facing.
-const AIM_DEADZONE = 15;
+// The Throw button: dragging less than this (screen pixels) = a TAP: thrown at the nearest enemy in
+// range (or the way you're facing, if nobody is). Was 15: a finger that wobbled a little aimed the
+// wrong way by mistake (Daniel 2026-12-13).
+const AIM_DEADZONE = 35;
+// A tap aims at an enemy up to this many times the thing's range away (a bit further than it flies:
+// they may run into it).
+const AUTO_AIM_REACH = 1.2;
 
 // ---------- B levels and review checkpoints (words.js) ----------
 // A B level = its own hand-written sentences (levels-b.js) + this many random extras:
@@ -839,7 +844,7 @@ const PUBLIC = {
 // Shown small on the home screen, so you can check that a phone has the NEWEST copy of
 // the game (phones keep old copies for a while). Change it with every upload, together
 // with the ?v=… after each script and style.css in index.html.
-const GAME_VERSION = "2026-12-13u";
+const GAME_VERSION = "2026-12-13v";
 
 // ---------- Helpers ----------
 
