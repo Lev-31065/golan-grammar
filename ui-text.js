@@ -16,7 +16,8 @@ Logged in | Sesión iniciada | Angemeldet
 Animals | Animales | Tiere
 Play | Jugar | Spielen
 Vehicles | Vehículos | Fahrzeuge
-⚔️ Battle of the Golan | ⚔️ La Batalla del Golán | ⚔️ Die Schlacht um den Golan
+Golan Grammar | Golan Grammar | Golan Grammar
+All games | Todos los juegos | Alle Spiele
 Masculine | Estoy listo | Ich bin bereit
 Feminine | Estoy lista | Ich bin bereit
 Private room | Sala privada | Privater Raum

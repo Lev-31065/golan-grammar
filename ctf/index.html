@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- ctf/index.html — the link to send for Capture the Flag. It only forwards to the shared page
+     with ?game=ctf (site.js), keeping anything after the ? (like ?room=KZTP). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capture the Flag · Golan Grammar</title>
+  <script>
+    location.replace("../?game=ctf" + location.search.replace(/^\?/, "&") + location.hash);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=../?game=ctf"></noscript>
+</head>
+<body>
+  <p><a href="../?game=ctf">Capture the Flag</a></p>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- racing/index.html — the link to send for Mt Hermon Racing. It only forwards to the shared page
+     with ?game=race (site.js), keeping anything after the ? (like ?room=KZTP). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mt Hermon Racing · Golan Grammar</title>
+  <script>
+    location.replace("../?game=race" + location.search.replace(/^\?/, "&") + location.hash);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=../?game=race"></noscript>
+</head>
+<body>
+  <p><a href="../?game=race">Mt Hermon Racing</a></p>
+</body>
+</html>

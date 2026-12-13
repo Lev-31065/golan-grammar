@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#2d4a22">
   <!-- Lets the game fill the whole screen when saved to an iPhone's home screen -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Battle of the Golan</title>
+  <title>Golan Grammar</title>
   <!-- The little picture in the browser tab: a ⚔️ emoji -->
   <!-- The app icon (a sled rider on Mt Hermon): the browser tab, and a phone's home screen
        (manifest.json for Android; apple-touch-icon.png for iPhones). -->
@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-13t">
+  <link rel="stylesheet" href="style.css?v=2026-12-13u">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -124,8 +124,10 @@
            explains them): the language I learn, a private room, and my decks (logged in only). -->
       <div class="farm-quick">
         <button id="menu-button" class="farm-chip farm-round" type="button" aria-label="Menu · תַּפְרִיט">☰</button>
+        <!-- Back to the main page with all the games (only on a game's own page: site.js, style.css). -->
+        <a id="quick-games" class="farm-chip farm-round farm-quick-icon site-game-only" data-site-link="" aria-label="All games · כָּל הַמִּשְׂחָקִים">🎮</a>
         <button id="quick-course" class="farm-chip farm-round farm-quick-icon" type="button" aria-label="Pick language to learn">🌐</button>
-        <button id="quick-private" class="farm-chip farm-round farm-quick-icon" type="button" aria-label="Private room">🔒</button>
+        <button id="quick-private" class="farm-chip farm-round farm-quick-icon site-game-only" type="button" aria-label="Private room">🔒</button>
         <button id="quick-decks" class="farm-chip farm-round farm-quick-icon" type="button" aria-label="Decks" hidden>🗂️</button>
       </div>
       <!-- Logging in is optional (account.js). It saves your progress to your account. -->
@@ -134,21 +136,38 @@
     </div>
     <!-- My points, pinned on the barn, and the food, pinned on the feed bin (farm.js: farmPins
          moves them with the 3D picture). -->
-    <p id="farm-points" class="farm-chip farm-points farm-pin"></p>
-    <p id="farm-food" class="farm-chip farm-food farm-pin"></p>
-    <div class="farm-bottom">
+    <p id="farm-points" class="farm-chip farm-points farm-pin site-farm-only"></p>
+    <p id="farm-food" class="farm-chip farm-food farm-pin site-farm-only"></p>
+
+    <!-- THE MAIN PAGE (Golan Grammar, a link with no ?game=): one big button per game, each a
+         link to that game's own page (site.js fills in the links). A new game = one more button. -->
+    <div id="hub" class="hub site-hub-only">
+      <h1 class="hub-title"><span class="he" lang="he" dir="rtl">דִּקְדּוּק הַגּוֹלָן</span><span class="en">Golan Grammar</span></h1>
+      <div class="hub-games">
+        <a class="hub-game" data-site-link="race"><span class="hub-icon">🛷</span><b><span class="he" lang="he" dir="rtl">מֵרוֹץ הַחֶרְמוֹן</span><span class="en">Mt Hermon Racing</span></b></a>
+        <a class="hub-game" data-site-link="ctf"><span class="hub-icon">🚩</span><b><span class="he" lang="he" dir="rtl">תְּפִיסַת הַדֶּגֶל</span><span class="en">Capture the Flag</span></b></a>
+      </div>
+    </div>
+    <!-- A game's page without the farm (Capture the Flag): the game's name over ▶ (site.js writes it). -->
+    <div id="game-card" class="game-card site-plain-only">
+      <span id="game-card-icon" class="hub-icon"></span>
+      <b id="game-card-name"></b>
+    </div>
+
+    <div class="farm-bottom site-game-only">
       <!-- The shop, in two doors: animals and vehicles (looks.js: openShop). Inside you can switch. -->
-      <button id="shop-animals" class="farm-chip farm-shop" type="button"><span class="farm-shop-icon">🐾</span><span class="he" lang="he" dir="rtl">חַיּוֹת</span><span class="en">Animals</span></button>
+      <button id="shop-animals" class="farm-chip farm-shop site-farm-only" type="button"><span class="farm-shop-icon">🐾</span><span class="he" lang="he" dir="rtl">חַיּוֹת</span><span class="en">Animals</span></button>
       <!-- Play needs no words: just ▶ (Daniel 2026-12-09). -->
       <button id="play-game-button" class="big-button play-game-button farm-play" type="button"><span class="farm-play-icon">▶</span><span class="farm-play-words"><span class="he" lang="he" dir="rtl">לְשַׂחֵק</span><span class="en">Play</span></span></button>
-      <button id="shop-vehicles" class="farm-chip farm-shop" type="button"><span class="farm-shop-icon">🛷</span><span class="he" lang="he" dir="rtl">כְּלֵי רְכִיבָה</span><span class="en">Vehicles</span></button>
+      <button id="shop-vehicles" class="farm-chip farm-shop site-farm-only" type="button"><span class="farm-shop-icon">🛷</span><span class="he" lang="he" dir="rtl">כְּלֵי רְכִיבָה</span><span class="en">Vehicles</span></button>
     </div>
 
     <!-- The MENU (☰): everything that used to be on the home screen. -->
     <div id="farm-menu" class="farm-menu" hidden>
       <div class="panel home-panel welcome-panel farm-menu-panel">
         <button id="menu-close" class="farm-menu-close" type="button" aria-label="Close · סְגִירָה">✕</button>
-        <h1><span class="he" lang="he" dir="rtl">הַקְּרָב עַל הַגּוֹלָן</span><span class="en">⚔️ Battle of the Golan</span></h1>
+        <!-- (site.js writes this game's name here, or "Golan Grammar" on the main page.) -->
+        <h1 id="menu-title"><span class="he" lang="he" dir="rtl">דִּקְדּוּק הַגּוֹלָן</span><span class="en">Golan Grammar</span></h1>
         <!-- Masculine or feminine: which version of "I" and "we" sentences you get (words.js). -->
         <div class="gender-picker">
           <div class="gender-row">
@@ -159,7 +178,9 @@
         <!-- The small square buttons: a picture, the Hebrew, and the English under it. -->
         <div class="home-tiles">
           <!-- A private room for friends or a class, with a room code. -->
-          <button id="private-button" class="tile" type="button"><span class="tile-icon">🔒</span><span class="he" lang="he" dir="rtl">חֶדֶר פְּרָטִי</span><span class="en">Private room</span></button>
+          <button id="private-button" class="tile site-game-only" type="button"><span class="tile-icon">🔒</span><span class="he" lang="he" dir="rtl">חֶדֶר פְּרָטִי</span><span class="en">Private room</span></button>
+          <!-- Back to the main page with all the games (only on a game's own page). -->
+          <a id="all-games-button" class="tile site-game-only" data-site-link=""><span class="tile-icon">🎮</span><span class="he" lang="he" dir="rtl">כָּל הַמִּשְׂחָקִים</span><span class="en">All games</span></a>
           <!-- Which language I learn (course.js). -->
           <button id="course-button" class="tile" type="button" hidden><span class="tile-icon">🌐</span><span class="he" lang="he" dir="rtl">אֵיזוֹ שָׂפָה לִלְמֹד</span><span class="en">Pick language to learn</span></button>
           <!-- Only for logged-in players (account.js shows it): -->
@@ -313,7 +334,7 @@
   <div id="modes" class="screen" hidden>
     <div class="panel home-panel modes-panel">
       <button id="modes-back" class="back-button" type="button"><span class="he" lang="he" dir="rtl">חֲזָרָה</span><span class="en">← Back</span></button>
-      <h2><span class="he" lang="he" dir="rtl">אֵיזֶה מִשְׂחָק?</span><span class="en">Pick a game</span></h2>
+      <h2 id="modes-title"><span class="he" lang="he" dir="rtl">אֵיזֶה מִשְׂחָק?</span><span class="en">Pick a game</span></h2>
       <!-- Masculine or feminine, here too (Daniel 2026-12-10): the same choice as in the farm's menu. -->
       <div class="gender-picker modes-gender">
         <div class="gender-row">
@@ -578,35 +599,36 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="map.js?v=2026-12-13t"></script>
-  <script src="rules.js?v=2026-12-13t"></script>
-  <script src="ui-text.js?v=2026-12-13t"></script>
-  <script src="course.js?v=2026-12-13t"></script>
-  <script src="sound.js?v=2026-12-13t"></script>
-  <script src="speech.js?v=2026-12-13t"></script>
-  <script src="levels-b.js?v=2026-12-13t"></script>
-  <script src="levels-es.js?v=2026-12-13t"></script>
-  <script src="levels-de.js?v=2026-12-13t"></script>
-  <script src="words.js?v=2026-12-13t"></script>
-  <script src="progress.js?v=2026-12-13t"></script>
-  <script src="account.js?v=2026-12-13t"></script>
-  <script src="stats.js?v=2026-12-13t"></script>
-  <script src="decks.js?v=2026-12-13t"></script>
-  <script src="looks.js?v=2026-12-13t"></script>
-  <script src="quiz.js?v=2026-12-13t"></script>
-  <script src="ctf-draw.js?v=2026-12-13t"></script>
-  <script src="race-track.js?v=2026-12-13t"></script>
-  <script src="race-draw.js?v=2026-12-13t"></script>
-  <script src="three.min.js?v=2026-12-13t"></script>
-  <script src="race-3d.js?v=2026-12-13t"></script>
-  <script src="network.js?v=2026-12-13t"></script>
-  <script src="server.js?v=2026-12-13t"></script>
-  <script src="ctf-server.js?v=2026-12-13t"></script>
-  <script src="ctf-bots.js?v=2026-12-13t"></script>
-  <script src="race-server.js?v=2026-12-13t"></script>
-  <script src="game.js?v=2026-12-13t"></script>
-  <script src="ctf-game.js?v=2026-12-13t"></script>
-  <script src="race-game.js?v=2026-12-13t"></script>
-  <script src="farm.js?v=2026-12-13t"></script>
+  <script src="map.js?v=2026-12-13u"></script>
+  <script src="rules.js?v=2026-12-13u"></script>
+  <script src="site.js?v=2026-12-13u"></script>
+  <script src="ui-text.js?v=2026-12-13u"></script>
+  <script src="course.js?v=2026-12-13u"></script>
+  <script src="sound.js?v=2026-12-13u"></script>
+  <script src="speech.js?v=2026-12-13u"></script>
+  <script src="levels-b.js?v=2026-12-13u"></script>
+  <script src="levels-es.js?v=2026-12-13u"></script>
+  <script src="levels-de.js?v=2026-12-13u"></script>
+  <script src="words.js?v=2026-12-13u"></script>
+  <script src="progress.js?v=2026-12-13u"></script>
+  <script src="account.js?v=2026-12-13u"></script>
+  <script src="stats.js?v=2026-12-13u"></script>
+  <script src="decks.js?v=2026-12-13u"></script>
+  <script src="looks.js?v=2026-12-13u"></script>
+  <script src="quiz.js?v=2026-12-13u"></script>
+  <script src="ctf-draw.js?v=2026-12-13u"></script>
+  <script src="race-track.js?v=2026-12-13u"></script>
+  <script src="race-draw.js?v=2026-12-13u"></script>
+  <script src="three.min.js?v=2026-12-13u"></script>
+  <script src="race-3d.js?v=2026-12-13u"></script>
+  <script src="network.js?v=2026-12-13u"></script>
+  <script src="server.js?v=2026-12-13u"></script>
+  <script src="ctf-server.js?v=2026-12-13u"></script>
+  <script src="ctf-bots.js?v=2026-12-13u"></script>
+  <script src="race-server.js?v=2026-12-13u"></script>
+  <script src="game.js?v=2026-12-13u"></script>
+  <script src="ctf-game.js?v=2026-12-13u"></script>
+  <script src="race-game.js?v=2026-12-13u"></script>
+  <script src="farm.js?v=2026-12-13u"></script>
 </body>
 </html>

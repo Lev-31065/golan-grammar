@@ -773,6 +773,7 @@ function farmFrame(now) {
 // The home screen opened (on = true) or closed. game.js: showScreen.
 function farmShow(on) {
   if (!on) { closeFarmMenu(); return; }
+  if (!siteHasFarm()) return; // (site.js: only Mt Hermon Racing's page has the farm; the main page and the other games don't draw it)
   farmTick(Date.now()); // (what happened on the farm while I was away)
   farmShowFood();
   if (!farmInit()) return;

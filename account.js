@@ -267,7 +267,7 @@ accountSubmit.addEventListener("click", async () => {
     password,
     options: {
       data: { age_13_or_older: true },                        // saved with the account
-      emailRedirectTo: location.origin + location.pathname,   // the email link brings you back here
+      emailRedirectTo: siteLink(SITE_GAME),                    // the email link brings you back here (this game's page: site.js)
     },
   });
   setAccountBusy(false);
@@ -292,7 +292,7 @@ linkButton.addEventListener("click", async () => {
     options: {
       shouldCreateUser: signup,   // only make a new account from the sign-up form (where the age box is)
       data: signup ? { age_13_or_older: true } : undefined,
-      emailRedirectTo: location.origin + location.pathname,
+      emailRedirectTo: siteLink(SITE_GAME),
     },
   });
   setAccountBusy(false);

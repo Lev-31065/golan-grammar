@@ -367,11 +367,13 @@ function openPlayScreen(classGame) {
 // "Play Game" = a PUBLIC game: pick which game, and you are dropped into a room with
 // whoever else is playing it right now (playPublic, further down).
 // "Private room" under it = the screen with a nickname, "Create a room" and "Join" with a code.
+// On a game's own page (site.js: SITE_GAME), ▶ goes straight into that game: no "pick a game".
 document.getElementById("play-game-button").addEventListener("click", () => {
   client.pickingPublic = true;
   setModesMessage("");
   setModeButtons(true);
   enterFullscreen();
+  if (SITE_GAME) { pickMode(SITE_GAME); return; }
   showScreen("modes");
 });
 document.getElementById("private-button").addEventListener("click", () => openPlayScreen(false));
@@ -481,6 +483,7 @@ createButton.addEventListener("click", () => {
   setModesMessage("");
   setModeButtons(true);
   enterFullscreen();
+  if (SITE_GAME) { pickMode(SITE_GAME); return; } // (a game's own page: this game)
   showScreen("modes");
 });
 document.getElementById("modes-back").addEventListener("click", () => {
@@ -493,15 +496,17 @@ document.getElementById("modes-private").addEventListener("click", () => {
   client.pickingPublic = false;
   openPlayScreen(false);
 });
+// Picked a game (its button, or ▶ on that game's own page): a public game, or open the room.
+function pickMode(mode) {
+  const go = () => {
+    if (client.pickingPublic) playPublic(mode);
+    else createRoom(mode);
+  };
+  if (mode === "race") askEasyFirst(go);
+  else go();
+}
 for (const button of document.querySelectorAll(".mode-button[data-mode]")) {
-  button.addEventListener("click", () => {
-    const go = () => {
-      if (client.pickingPublic) playPublic(button.dataset.mode);
-      else createRoom(button.dataset.mode);
-    };
-    if (button.dataset.mode === "race") askEasyFirst(go);
-    else go();
-  });
+  button.addEventListener("click", () => pickMode(button.dataset.mode));
 }
 
 // The first time someone picks Mt Hermon Racing (no easy-mode choice saved yet): ask if they want
@@ -769,11 +774,11 @@ document.getElementById("lobby-home").addEventListener("click", () => {
 
 // Share a link that opens the game with the room code already filled in.
 document.getElementById("invite-button").addEventListener("click", async () => {
-  const link = location.origin + location.pathname + "?room=" + client.roomCode;
+  const link = siteLink(client.mode || SITE_GAME, { room: client.roomCode }); // (site.js: opens this game's page)
   try {
     if (navigator.share) {
       await navigator.share({
-        title: "Battle of the Golan · הַקְּרָב עַל הַגּוֹלָן",
+        title: (SITE_GAMES[client.mode] ? SITE_GAMES[client.mode].english + " · " : "") + SITE.english,
         text: `Join my game! Room code: ${client.roomCode}\nבּוֹאוּ לְשַׂחֵק אִתִּי! קוֹד הַחֶדֶר: ${client.roomCode}`,
         url: link,
       });

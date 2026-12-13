@@ -1403,3 +1403,53 @@ body.course-de .gender-picker { display: none !important; }
 .vehicle-stats.big .vehicle-stat { flex-wrap: nowrap; }
 .looks-panel { overflow-x: hidden; }
 .shop-side, .shop-info { min-width: 0; max-width: 100%; }
+
+/* ---------- Golan Grammar: one site, many games (site.js, Daniel 2026-12-13) ----------
+   body[data-site] = "hub" (the main page: a button per game), "race" (Mt Hermon Racing: the farm)
+   or "ctf" (Capture the Flag: its name over ▶). These hide what doesn't belong on each page. */
+body[data-site="hub"] .site-game-only,
+body:not([data-site="hub"]) .site-hub-only,
+body:not([data-site="race"]) .site-farm-only,
+body:not([data-site="race"]) #farm3d,
+body[data-site="hub"] .site-plain-only,
+body[data-site="race"] .site-plain-only { display: none !important; }
+a.farm-chip { display: inline-block; text-align: center; text-decoration: none; }
+a.tile { text-decoration: none; color: inherit; }
+
+/* The main page: the site's name and one big card per game, in the middle of the sky. */
+.hub, .game-card {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 0 14px; pointer-events: none;
+}
+.hub-title {
+  margin: 0; display: flex; flex-direction: column; align-items: center;
+  color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); line-height: 1.15;
+}
+.hub-title .he { font-size: 34px; }
+.hub-title .en { font-size: 22px; }
+.hub-games { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.hub-game {
+  pointer-events: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 150px; min-height: 150px; padding: 12px 8px;
+  border-radius: 22px; background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  color: #1f2937; text-decoration: none; text-align: center; line-height: 1.15;
+}
+.hub-game:active { transform: scale(0.96); }
+.hub-game b { display: flex; flex-direction: column; }
+.hub-game .he { font-size: 18px; }
+.hub-game .en { font-size: 14px; font-weight: 600; color: #4b5563; }
+.hub-icon { font-size: 56px; line-height: 1; }
+/* A game's own page without the farm: its name, big, over ▶. */
+.game-card b { display: flex; flex-direction: column; align-items: center; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); line-height: 1.15; }
+.game-card .he { font-size: 32px; }
+.game-card .en { font-size: 20px; }
+.game-card .hub-icon { font-size: 72px; }
+@media (max-height: 500px) {
+  .hub-game { width: 130px; min-height: 120px; }
+  .hub-icon { font-size: 44px; }
+  .hub-title .he { font-size: 26px; }
+  .game-card .hub-icon { font-size: 52px; }
+}
