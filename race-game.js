@@ -13,6 +13,7 @@ let raceInfo = { startAt: Infinity, finishers: [] }; // from the referee
 let mySpeed = 0;          // how fast my sled is going (track units per second)
 let mySteer = 0;          // which way my sled points: -1 = turned fully left, 0 = straight down the path, 1 = fully right
 let myCarve = 0;          // how hard I am steering right now (-1 … 1): for the snow spray
+let myTwist = 0;          // how hard the player really steers (-1 … 1), not counting the bend: the skis turn and lean by it (race-3d.js poseSled)
 let bumpAt = -Infinity;   // when I last bumped into another sled
 let bumpDir = 1;          // which way that bump pushed me
 let raceTurn = 0;         // goes up and down as the track turns (slides the mountains)
@@ -437,6 +438,7 @@ function easyRideUpdate(me, dt, spinning) {
   mySteer = rel / RACE.maxTurn;
   steerLimit = 1;
   myCarve = Math.max(-1, Math.min(1, rel));
+  myTwist = 0; // (riding along a line by itself: nobody steers)
   checkGates(me);
 }
 
@@ -779,6 +781,7 @@ function raceUpdate(dt) {
     }
     // (For the snow spray: steering, sliding or going round a bend all throw snow out sideways.)
     myCarve = flying ? 0 : skidding ? steer : Math.max(-1, Math.min(1, steer * 0.7 + (wanted - mySlide) * 0.6 + Math.sign(segment.curve) * Math.min(1, Math.abs(segment.curve) / 6) * fraction * 0.6));
+    myTwist = flying ? 0 : easyMode ? mySteer : steer;
 
     // Other sleds. Side by side, sleds pass through each other. Only running into the BACK of
     // one, nearly straight from behind, is a bump: my sled is held to its speed and slides out
@@ -1116,6 +1119,7 @@ function eagleUpdate(me, dt) {
   mySteer = 0;
   mySlide = 0;
   myCarve = 0;
+  myTwist = 0;
   myAir = RACE.eagleHigh * Math.sin(Math.min(1, t) * Math.PI);
   if (gameTime - eagleAt >= RACE.eagleTime) {
     // Down again, on the path, at top speed.
@@ -1251,6 +1255,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
     else mySpeed = Math.min(top, mySpeed + RACE.accel * vehicle.start * (orange ? RACE.orangeKick : 1) * spinAccel(gameTime - spinAt, spinFor) * dt);
   }
   myCarve = inAir ? 0 : steer;
+  myTwist = myCarve;
   if (trail && lastSecret !== trail.trail) {
     // (Found a secret trail? Say so, once for each one.)
     lastSecret = trail.trail;
@@ -1845,7 +1850,7 @@ function raceRender() {
       bounce: myAir > 0 || inWater ? 0 : inDeepSnow ? Math.sin(gameTime * 30) * 0.12 : Math.sin(gameTime * 18) * 0.03 * fraction,
       wobble: (sinceCrash < 0.7 ? Math.exp(-5 * sinceCrash) * Math.sin(sinceCrash * 24) * 0.3 * crashDir : 0) // rocking after a crash…
         + (sinceBump < 0.5 ? Math.exp(-7 * sinceBump) * Math.sin(sinceBump * 26) * 0.14 * bumpDir : 0),      // …and a little after bumping a sled
-      speed: fraction, carve: myCarve, deep: inDeepSnow || mySkid, // (for the snow spray: a skid throws up lots of it)
+      speed: fraction, carve: myCarve, twist: myTwist, deep: inDeepSnow || mySkid, // (for the snow spray: a skid throws up lots of it)
       shake: shake / 8,
     }, w, h);
   }
@@ -2055,6 +2060,7 @@ function raceOnPhase(phase) {
     mySpeed = 0;
     mySteer = 0;
     myCarve = 0;
+    myTwist = 0;
     mySlide = 0;
     myAir = 0;
     myVy = 0;

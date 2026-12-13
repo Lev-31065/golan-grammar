@@ -13,7 +13,7 @@
 // list (type UI_MISSING in the browser console to see it).
 //
 // Until the Spanish and German levels exist, only testers can pick a course: open the game with
-// ?courses at the end of the address (…/battle-of-the-golan/?courses). ?courses=0 turns it off.
+// ?courses at the end of the address (…/golan-grammar/?courses). ?courses=0 turns it off.
 
 const COURSES = {
   he: { id: "he", learn: "he", native: "en", flag: "🇮🇱", learnName: "עִבְרִית", nativeName: "Hebrew" },

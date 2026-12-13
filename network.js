@@ -8,7 +8,7 @@
 //   • Joiners send the host short messages ("I moved here", "I swung my hammer").
 //     The host sends everyone the whole game ~20 times a second.
 
-const ROOM_PREFIX = "battle-of-the-golan-";
+const ROOM_PREFIX = "battle-of-the-golan-"; // (the game's old name: keep it, or phones with an old copy can't join rooms on the new one)
 
 const net = {
   peer: null,       // our PeerJS connection

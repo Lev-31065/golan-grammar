@@ -276,8 +276,11 @@ function recordAnswer(entry, correct) {
   record.dueSession = step.sessions != null ? progress.session + step.sessions : never;
   record.seen = Date.now(); // when you last answered it (used when combining phones)
   record.best = Math.max(bestBefore, record.level); // (the old way of counting points: see withPoints)
-  if (correct) {
-    // A right answer = 1 mastery point.
+  // A right answer = 1 mastery point: the farm's points, for Mt Hermon Racing. Right answers in
+  // Capture the Flag don't count (Daniel 2026-12-13: each game has its own points; CTF already
+  // pays for its shop with right answers in the game itself). The word still counts as learned.
+  const inCtf = typeof client !== "undefined" && client.mode === "ctf";
+  if (correct && !inCtf) {
     const tag = myPointsTag();
     withPoints(progress).pointsBy[tag] = (progress.pointsBy[tag] || 0) + 1;
   }

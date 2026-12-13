@@ -1,0 +1,14 @@
+{
+  "name": "Mt Hermon Racing",
+  "short_name": "Hermon Racing",
+  "description": "A sled race down Mt Hermon: answer language questions by driving through the right gate.",
+  "start_url": "./?game=race",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#bae6fd",
+  "theme_color": "#2d4a22",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

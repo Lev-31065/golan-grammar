@@ -1,9 +1,12 @@
-# Battle of the Golan: project rules
+# Golan Grammar (was: Battle of the Golan): project rules
 
 ## What it is
+- **Golan Grammar** = one site with several language games (Daniel 2026-12-13). Main page = log in, language, decks, ☰ and a big button per game (no private rooms, no points). Each game has its own page: same index.html, picked by ?game= (site.js: `SITE_GAMES`, `SITE_GAME`, `siteLink`; body[data-site] + .site-hub-only / .site-game-only / .site-farm-only / .site-plain-only in style.css). racing/ and ctf/ are tiny pages that forward to ?game=race / ?game=ctf. A new game = an entry in SITE_GAMES + a button on the main page + a forwarding folder + manifest-<id>.json.
+- Mt Hermon Racing's home = the farm (and the ⭐ points). Capture the Flag: its name over ▶; no pets, tractors or horses; its right answers don't add farm points (progress.js recordAnswer).
+- The local folder keeps the old name `battle-of-the-golan` (renaming it would break VS Code and Claude's memory path). network.js `ROOM_PREFIX` keeps the old name on purpose.
 - A 2D top-down capture-the-flag game that runs in a phone browser. Hebrew vocabulary questions guard the key actions: buying weapons, grabbing flags and passing rocks.
 - For teens playing together in the same room, each on their own phone. Built by Daniel, who is a beginner.
-- Live: https://lev-31065.github.io/battle-of-the-golan/
+- Live (since 2026-12-13 the site is called **Golan Grammar**): https://lev-31065.github.io/golan-grammar/ = main page; racing/ = Mt Hermon Racing (the link to send); ctf/ = Capture the Flag. Same page, picked by ?game=race / ?game=ctf (site.js). The old address (repo battle-of-the-golan) only forwards to ?game=race now: never upload the game there.
 
 ## Tech stack
 - Plain HTML, CSS and JavaScript. No build step, no npm, no frameworks.
@@ -18,7 +21,7 @@
   - `requestAnimationFrame` doesn't tick under `--virtual-time-budget`, so test pages have to call `update()` themselves.
   - The headless window can't go narrower than 504px. Narrow screenshots look clipped even when the layout is fine.
   - For a real two-browser PeerJS test, run two headless Edge instances with `--remote-debugging-port` and have them POST results to a PowerShell `HttpListener`.
-- **Deploy:** Git + GitHub CLI (`gh`, logged in as Lev-31065) are installed, so Claude can upload. The project folder itself is NOT a git repo: clone `Lev-31065/battle-of-the-golan` into the scratchpad, copy the changed files in, commit, push. Compare with `diff --strip-trailing-cr` first (line endings make every file look different). Pages serves `main` from the root folder and takes about a minute to update. (Daniel can still upload by hand: Add file → Upload files → Commit.)
+- **Deploy:** Git + GitHub CLI (`gh`, logged in as Lev-31065) are installed, so Claude can upload. The project folder itself is NOT a git repo: clone `Lev-31065/golan-grammar` (NOT battle-of-the-golan: that one only forwards) into the scratchpad, copy the changed files in, commit, push. Compare with `diff --strip-trailing-cr` first (line endings make every file look different). Pages serves `main` from the root folder and takes about a minute to update. (Daniel can still upload by hand: Add file → Upload files → Commit.)
   - **Before every upload, bump the version:** `GAME_VERSION` in `rules.js` AND every `?v=…` in `index.html` (style.css + every script), to the same new value (e.g. 2026-11-10e → 2026-11-10f). Otherwise phones keep running old saved copies (Daniel's phone did). The home screen shows the version under Privacy, so Daniel can check.
 
 ## Folder structure

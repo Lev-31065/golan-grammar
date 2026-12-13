@@ -1,7 +1,7 @@
 {
-  "name": "Battle of the Golan",
-  "short_name": "Golan",
-  "description": "Learn Hebrew while you race down Mt Hermon and play Capture the Flag.",
+  "name": "Golan Grammar",
+  "short_name": "Golan Grammar",
+  "description": "Language games: Mt Hermon Racing, Capture the Flag and more. Learn Hebrew, Spanish or German.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

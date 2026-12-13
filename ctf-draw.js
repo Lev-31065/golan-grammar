@@ -736,10 +736,11 @@ function drawWizardBirds(ctx, x, y, R, time) {
 // a long hood with a chimney and headlights. The archer's little brown HORSE: its head and neck
 // out in front, its tail swishing behind, a saddle blanket in the team color, and its hooves
 // stepping while it walks. (Only a look: it goes exactly as fast as everyone else.)
-function drawRide(ctx, p, y, time) {
+function drawRide(ctx, p, y, time, plain) {
   const look = findLook(p.look);
   const ride = look && look.ride;
   if (!ride || p.inWater || !(findMount(ride) || {}).ctf) return false; // (the tube and the bobsled are race-only: on foot here)
+  if (!plain && client.mode === "ctf") return false; // (Daniel 2026-12-13: no tractors or horses in Capture the Flag: everyone on foot)
   const R = p.radius, line = COLORS.outline, team = COLORS[p.team], teamDark = COLORS[p.team + "Dark"];
   const box = (x, yy, w, h, r, fill) => {
     ctx.beginPath();
@@ -982,6 +983,7 @@ const petSpots = new Map(); // player id → where their pet is now
 function drawPet(ctx, p, time, plain) {
   const look = findLook(p.look), pet = look && look.pet && findPet(look.pet);
   if (!pet) return;
+  if (!plain && client.mode === "ctf") return; // (Daniel 2026-12-13: no pets in Capture the Flag)
   const back = p.radius * 1.9;
   const want = plain ? { x: p.x + p.radius * 1.6, y: p.y + p.radius * 0.4 } // (in the shop: right next to the player)
     : { x: p.x - Math.cos(p.facing) * back + Math.sin(p.facing) * p.radius * 0.6, y: p.y - Math.sin(p.facing) * back - Math.cos(p.facing) * p.radius * 0.6 };
@@ -1047,7 +1049,7 @@ function drawPlayer(ctx, p, time, isMe, plain) {
   const y = p.y - bounce;
 
   // Riding the farmer's tractor or the archer's horse (drawRide)? Then no feet.
-  const riding = drawRide(ctx, p, y, time); // (bots too: some ride a tractor or a horse)
+  const riding = drawRide(ctx, p, y, time, plain); // (in a Capture the Flag game: never, everyone is on foot)
   // Feet: two small dark ovals under the body that take turns stepping forward while walking.
   if (!p.inWater && !riding) {
     const step = p.moving ? Math.sin(time * 12) * 6 : 0;

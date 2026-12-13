@@ -1846,6 +1846,10 @@ function buildOneSki(B, main, boot) {
 // How far the skis turn MORE than the rider at full steer, and how far the rider's body turns
 // back the other way (so the body turns less than the skis). Radians.
 const SKI_TWIST = { feet: 0.45, body: 0.25 };
+// (For poseSled: turning each ski round itself, and how far a ski is from the middle, in the 3D world.)
+const SKI_Q = typeof THREE === "undefined" ? [] : [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
+const SKI_AXIS_Y = typeof THREE === "undefined" ? null : new THREE.Vector3(0, 1, 0), SKI_AXIS_Z = typeof THREE === "undefined" ? null : new THREE.Vector3(0, 0, 1);
+const SKI_HALF_GAP = 11 * 0.06;
 
 // A SNOWBOARD: one wide board in the sled's color, rounded at both ends, with two bindings.
 // (The rider stands on it SIDEWAYS: RIDER_POSE.snowboard. No flag.)
@@ -2296,14 +2300,24 @@ function poseSled(sled, o, time, dt) {
   sled.rotation.y = -(SPOT.heading + o.turn) + wobble - (o.spin || 0);
   sled.rotation.x = u.pitch + Math.abs(wobble) * 0.5; // (kicked up by a crash)
   // (Skis and a snowboard lean over into a turn: RIDE_LEAN. Plus = steering right = the right side dips.)
-  u.leanNow = (u.leanNow || 0) + ((o.air > 30 ? 0 : -(o.carve || 0) * (u.lean || 0)) - (u.leanNow || 0)) * (dt > 0 ? Math.min(1, dt * 8) : 1);
+  // (o.twist = how hard the player really steers. o.carve also counts the path's bend, for the snow
+  // spray: with it, the skis turned and leaned on every bend even when nobody steered. Daniel 2026-12-13.)
+  const steering = o.twist !== undefined ? o.twist : (o.carve || 0);
+  u.leanNow = (u.leanNow || 0) + ((o.air > 30 ? 0 : -steering * (u.lean || 0)) - (u.leanNow || 0)) * (dt > 0 ? Math.min(1, dt * 8) : 1);
   sled.rotation.z = u.roll + wobble * 0.6 + u.leanNow;
   // Skis: the skis (and boots) turn further into the bend than the sled goes, and the rider's body
   // turns back a little, so the body turns less than the feet (Daniel 2026-12-13). Plus = steering right.
   if (u.skis) {
-    u.twistNow = (u.twistNow || 0) + ((o.air > 30 ? 0 : (o.carve || 0)) - (u.twistNow || 0)) * (dt > 0 ? Math.min(1, dt * 8) : 1);
-    for (const ski of u.skis) ski.rotation.y = -u.twistNow * SKI_TWIST.feet;
+    u.twistNow = (u.twistNow || 0) + ((o.air > 30 ? 0 : steering) - (u.twistNow || 0)) * (dt > 0 ? Math.min(1, dt * 8) : 1);
+    // Each ski turns, THEN leans over along its own length (not round the sled's middle line):
+    // leaning round the sled's line pushed the turned-out ski tips down under the snow.
+    SKI_Q[0].setFromAxisAngle(SKI_AXIS_Z, -u.leanNow);
+    SKI_Q[1].setFromAxisAngle(SKI_AXIS_Y, -u.twistNow * SKI_TWIST.feet);
+    SKI_Q[2].setFromAxisAngle(SKI_AXIS_Z, u.leanNow);
+    for (const ski of u.skis) ski.quaternion.copy(SKI_Q[0]).multiply(SKI_Q[1]).multiply(SKI_Q[2]);
     u.bodyPivot.rotation.y = u.twistNow * SKI_TWIST.body;
+    // Leaning tips the whole thing round its middle, so the inside ski would sink: lift it all a bit.
+    sled.position.y += SKI_HALF_GAP * Math.abs(Math.sin(u.leanNow));
   }
   u.flagHolder.rotation.y = 0.7 + Math.sin(time * 9) * 0.25;
   animateSled(sled, time, o.speed || 0, dt, o.air || 0); // (wheels, legs, birds)
@@ -2958,7 +2972,7 @@ function drawRace3d(view, w, h) {
   if (view.racing) {
     place("me", view.color, {
       along: view.along, side: view.side, turn: view.turn, wobble: view.wobble, bounce: view.bounce,
-      air: view.air || 0, spin: view.spin || 0, float: view.float, speed: view.speed || 0, gas: view.gas, look: view.look,
+      air: view.air || 0, spin: view.spin || 0, float: view.float, speed: view.speed || 0, gas: view.gas, look: view.look, twist: view.twist,
     }, null, view.carve || 0, view.deep, 1, view.charge || 0);
     for (const other of view.sleds) {
       // (Nobody tells us how hard another sled is steering, so we work it out from how fast it's turning.)

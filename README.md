@@ -1,8 +1,8 @@
-# Battle of the Golan
+# Golan Grammar
 
-Phone games for learning Hebrew, played together in a browser. Nothing to install: open the link and play.
+Phone games for learning a language (Hebrew, Spanish or German), played together in a browser. Nothing to install: open the link and play. (It used to be called Battle of the Golan.)
 
-**Play it:** https://lev-31065.github.io/battle-of-the-golan/
+**Play it:** https://lev-31065.github.io/golan-grammar/racing/ (Mt Hermon Racing) · https://lev-31065.github.io/golan-grammar/ctf/ (Capture the Flag) · https://lev-31065.github.io/golan-grammar/ (all the games)
 
 There are two games. In both, the Hebrew questions are part of the game, not a quiz between rounds.
 
