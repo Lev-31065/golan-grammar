@@ -1360,7 +1360,6 @@ body.course-de .gender-picker { display: none !important; }
 #join-area:not([hidden]) + #create-button { background: #fff; color: #15803d; border: 2px solid #86efac; box-shadow: none; margin-top: 0; }
 #private-title { margin: 4px 0 6px; text-align: center; }
 .or-line.join-heading { color: #1f2937; font-size: 16px; font-weight: 700; margin-top: 12px; }
-#easy-ask-yes { margin-bottom: 10px; }
 
 /* ---------- A more compact shop (Daniel 2026-12-13) ---------- */
 .looks-panel h2 { font-size: 18px; }
