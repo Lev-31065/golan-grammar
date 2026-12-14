@@ -1,6 +1,7 @@
 # Next session
 
 ## Where we stopped (2026-12-14, latest)
+- **v 2026-12-14i:** logging in keeps the account's Auto level (not the one played as a guest).
 - **v 2026-12-14h:** Auto level no longer "stuck" once found (STATE.md "Latest"): rounds of 7; much worse = jump down 3/5 + search again (any round); much better = jump up 3/5 + search, but only in the first round of each playing session (later rounds: 1 step up). Daniel asked to also clean out unneeded code (next: banana/anona gifts and other dead code), then work on lag/glitches when someone else hosts.
 
 ## Before that (2026-12-14, later)
@@ -9,7 +10,8 @@
 - Daniel: steering arrow position is "perfectly placed". Not yet confirmed on a phone: everything else from 14d–14g, and the older 14c items (5 s countdown + sound, vehicle wheel swipe).
 
 ## Next steps
-0. **Next up (Daniel 2026-12-14):** (a) remove unneeded code (banana/anona gifts are never handed out; look for more); (b) playing when someone ELSE hosts is "usually almost impossible with lags and glitches": work on that.
+0. **NEXT SESSION, the map (Daniel 2026-12-14, "remember for the next session"):** (a) fix the places where the rider looks like he is swimming in the grass/snow (sled sunk into the ground); (b) place big boulders so it is much harder to bypass the loops and switchbacks (cutting across).
+0b. **Also waiting (Daniel 2026-12-14):** (a) remove unneeded code (banana/anona gifts are never handed out; look for more); (b) playing when someone ELSE hosts is "usually almost impossible with lags and glitches": work on that.
 1. **Daniel tests 14g on his phone:** iPhone sideways: does the pick screen fit without scrolling? The public waiting room; the arrow shading (stronger / fainter / taller?); a cluster of rocks (is 1.5 s right?); off-road onto the last jump at the finish.
 2. **Faster placement, next idea (offered, not decided):** one question at the start for new players, "How much Hebrew do you know? Nothing yet / A little / A lot", so the search starts near the right level (guess: saves 3–6 more questions).
 3. If the "sent back to where I left the path" glitch happens anywhere other than the last jump, ask where (couldn't reproduce it at the other 3 ramps).

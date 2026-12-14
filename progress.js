@@ -120,7 +120,11 @@ function switchProgressOwner(userId, accountData) {
   // Words practiced before logging in get added to the account (then the guest slot is emptied).
   const guest = loadProgressFrom(GUEST_PROGRESS_KEY);
   if (Object.keys(guest.words).length > 0) {
+    const mine = merged;
     merged = mergeProgress(merged, guest);
+    // But the account's own Auto level wins over one played as a guest (Daniel 2026-12-14: playing
+    // a low level logged out, then logging in, had replaced his level). A new account takes the guest's.
+    for (const slot of ["auto", "autoEs", "autoDe"]) if (mine[slot]) merged[slot] = mine[slot];
     try { localStorage.removeItem(GUEST_PROGRESS_KEY); } catch {}
   }
   progress = merged;
