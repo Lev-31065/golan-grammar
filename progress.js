@@ -149,6 +149,12 @@ function pickNextWord(avoid) {
   const notLast = WORDS.filter((w) => wordKey(w) !== lastAskedKey && wordKey(w) !== avoidKey);
   const pool = notLast.length > 0 ? notLast : WORDS;
 
+  // 0) Auto is still FINDING your level: no reviews (Daniel 2026-12-14). Every question is a
+  //    word from the level being tried that you haven't been asked yet while trying it, so each
+  //    answer says something new about whether this level fits you.
+  const placing = placementPick(pool);
+  if (placing) { lastAskedKey = wordKey(placing); return placing; }
+
   // 1) Words you've seen that are due again. Weakest ones (lowest level) first.
   const due = pool.filter((w) => progress.words[wordKey(w)] && isDue(progress.words[wordKey(w)]));
   let choice = null;
@@ -171,6 +177,23 @@ function pickNextWord(avoid) {
   }
 
   lastAskedKey = wordKey(choice);
+  return choice;
+}
+
+// While Auto is finding your level: a word from the level being tried that wasn't asked yet while
+// trying it (or null when we aren't finding a level right now, so the normal flashcard order is used).
+// The words you miss still come back later as usual, once your level is found.
+const placementAsked = new Set();
+let placementDeck = null;
+function placementPick(pool) {
+  if (typeof playingAuto !== "function" || !playingAuto()) return null;
+  const auto = autoState();
+  if (!auto.placing || currentDeckId !== auto.deckId) return null;
+  if (placementDeck !== currentDeckId) { placementAsked.clear(); placementDeck = currentDeckId; }
+  let fresh = pool.filter((w) => !placementAsked.has(wordKey(w)));
+  if (fresh.length === 0) { placementAsked.clear(); fresh = pool; } // (asked them all: start again)
+  const choice = randomItem(fresh);
+  placementAsked.add(wordKey(choice));
   return choice;
 }
 
@@ -376,7 +399,7 @@ function noteAutoAnswer(correct, seconds) {
       auto.lo = at;
       if (auto.hi >= main.length) next = Math.min(at + AUTO_LEVEL.bigJump, main.length - 1); // nothing too hard yet: big jump
       else next = Math.ceil((auto.lo + auto.hi) / 2);                                           // halfway up
-      if (next <= at) found = at; // (at the top, or the next level up was already too hard)
+      if (next <= at || next >= auto.hi) found = at; // (at the top, or the next level up was already too hard: don't try it again)
     } else if (wrongs - rights >= AUTO_LEVEL.placeFail) {
       if (auto.lo < 0 && !auto.retried) { auto.retried = true; auto.recent = []; } // (level 1 too hard? One more go first: maybe it was just a slow start)
       else if (auto.lo < 0) found = -1;              // Nouns is too hard: start at the very first basics (the letters)

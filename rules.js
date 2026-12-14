@@ -17,7 +17,7 @@ const CHECKPOINT_QUESTIONS = 30;
 // ---------- Messages at the bottom of the screen ----------
 const MESSAGES = {
   time: 6,           // seconds each message stays (was about 3; Daniel: "make sure they appear for a while")
-  max: 3,            // at most this many at once; a 4th pushes out the oldest
+  max: 2,            // at most this many at once; a 4th pushes out the oldest
   rotateTipTime: 10, // seconds the big "turn your phone sideways" card stays (a tap closes it sooner)
 };
 
@@ -79,7 +79,7 @@ const AUTO_LEVEL = {
   //    one-level-at-a-time climb was far too slow for new players.
   placeWrongCounts: 2,  // each WRONG answer counts as this many (Daniel 2026-12-13: with 3 answers to pick from, guesses are often right; so 1 wrong outweighs 2 right)
   placePass: 3,         // RIGHT answers minus wrong ones (counted as above) reaches this = passed it (so 3 right in a row, or 5 right + 1 wrong…)
-  placeFail: 3,         // WRONG answers (counted as above) minus right ones reaches this = too hard (2 wrong in a row, or 3 wrong + 3 right…). (Counting the difference, not just wrong answers,
+  placeFail: 2,         // WRONG answers (counted as above) minus right ones reaches this = too hard: so a wrong FIRST answer (or 2 wrong after 1 right…) ends that level's try (Daniel 2026-12-14: "much faster" for new players; was 3 = 2 wrong in a row. Tested: about 14 questions instead of 20, and lucky guesses still rarely place too high). (Counting the difference, not just wrong answers,
                         // means one unlucky slip or one lucky guess hardly ever sends a player to the wrong level.)
   bigJump: 10,          // levels to jump up after passing one, until a level is too hard
   // 2) After that: going UP
@@ -175,10 +175,10 @@ const MOUNTS = [
 //   bump  = × how much speed it LOSES hitting a tree, rock or bush (less = better: 0.5 = it loses only half as much)
 //           (from the same snow stat: Daniel 2026-12-10). A strong one also needs to hit harder before it spins out.
 const VEHICLE_EFFECT = {
-  start: [0.7, 0.85, 1, 1.18, 1.35],
-  top:   [0.90, 0.95, 1, 1.05, 1.10],
-  snow:  [1.5, 1.25, 1, 0.45, 0.15],
-  bump:  [1.15, 1.07, 1, 0.75, 0.5],
+  start: [0.5, 0.75, 1, 1.25, 1.5],
+  top:   [0.88, 0.94, 1, 1.06, 1.12],
+  snow:  [1.9, 1.55, 1, 0.45, 0.1],
+  bump:  [1.5, 1.25, 1, 0.75, 0.5],
   fall:  [0.85, 1, 1.08, 1.15, 1.25], // from weight (the sled is 2 = 1, as before): × how fast it falls after a jump (light = floats higher and further; heavy = drops sooner, a short low jump)
 };
 // The effects of what a player rides, from their look (like "wizard+horse"): { start, top, snow, bump, hit, id }.
@@ -298,7 +298,7 @@ const PUBLIC = {
 // Shown small on the home screen, so you can check that a phone has the NEWEST copy of
 // the game (phones keep old copies for a while). Change it with every upload, together
 // with the ?v=… after each script and style.css in index.html.
-const GAME_VERSION = "2026-12-14d";
+const GAME_VERSION = "2026-12-14e";
 
 // ---------- Helpers ----------
 
