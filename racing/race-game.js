@@ -1097,6 +1097,15 @@ function slipstream(me, dt) {
 // An EAGLE picked up my sled (I used an eagle gift: the referee counts it, eagleCount). It carries
 // me straight down the path, high up and fast, back over the middle of the path, and puts me down
 // before the next gate (I still answer every gate). Off the path, it brings me back to it, too.
+// Could I steer to the gate properly? Not if I was hit (spun round, dragged by a penguin, carried
+// by an eagle, crashed) within RACE.unfairGateTime seconds, or a speed boost is on (Daniel 2026-12-14:
+// those mistakes kept his level too easy).
+function gateWasFair() {
+  const lately = (endsAt) => gameTime - endsAt < RACE.unfairGateTime;
+  if (lately(spinAt + spinFor) || lately(dragAt + dragTime) || lately(eagleAt + RACE.eagleTime) || lately(crashAt)) return false;
+  return gameTime >= boostUntil && gameTime >= orangeUntil && gameTime >= anonaUntil;
+}
+
 function eagleStart(me) {
   if (roaming) stopRoaming();
   easyRide = null;
@@ -1694,7 +1703,8 @@ function checkGates(me) {
   const { entry, choices, gate } = gateQuestion;
   const right = lane !== -1 && choices[lane] === entry.hebrew;
   // Only my FIRST try counts for my level and my word list (after that I already know one wrong answer).
-  if (gateQuestion.tries === 0 && lane !== -1) {
+  // (A wrong answer I couldn't really steer to, after being hit or with a speed boost on, doesn't count.)
+  if (gateQuestion.tries === 0 && lane !== -1 && (right || gateWasFair())) {
     autoLevelAnswer(right);
     recordAnswer(entry, right);
   }

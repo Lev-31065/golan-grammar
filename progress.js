@@ -329,8 +329,9 @@ function recordAnswer(entry, correct) {
 //   deckId  = your level right now
 //   placing = true while we're still finding your level
 //   lo, hi  = while finding it: the highest main level passed so far, and the lowest one too hard
-//   recent  = your first-try answers at this level (this try, or this round): true = right
-//   session = the playing session whose first round was the check (checking = true while it runs)
+//   recent  = your first-try answers at this level: true = right
+//   history = (once found) the last 10 answers on any levels; lastMove = "up" / "down" just after a move
+//   asked   = the "How much Hebrew do you know?" question was answered (game.js askLevelFirst)
 
 // Each course keeps its own Auto level: "auto" = the Hebrew course, "autoEs" = Spanish, "autoDe" = German.
 const AUTO_SLOT = SPANISH_LEVELS ? "autoEs" : GERMAN_LEVELS ? "autoDe" : "auto";
@@ -360,6 +361,21 @@ function autoDeckId() {
   return autoState().deckId;
 }
 
+// Someone whose Auto level was never looked for: no answers yet, and not asked
+// "How much Hebrew do you know?" (game.js askLevelFirst).
+function autoIsNew() {
+  const auto = autoState();
+  return auto.placing && !auto.updated && !auto.asked && auto.lo === undefined && auto.recent.length === 0;
+}
+// Their answer: start finding the level at this one (a deck id; the levels below count as
+// passed), or null = the usual start (Nouns).
+function autoStartAt(deckId) {
+  const auto = autoState();
+  auto.asked = true;
+  if (deckId && findDeck(deckId)) auto.deckId = deckId;
+  saveProgress();
+}
+
 // The main "A" levels, the only ones Auto uses above the reading basics.
 function mainLevels() {
   return DECKS.filter((deck) => !deck.review && !deck.checkpoint && !deck.basics);
@@ -378,14 +394,12 @@ function mainSpot(main, deckId) {
 
 // Called after every first-try answer while playing on Auto.
 // Returns "try" while finding your level (now trying another one), "found" when it has just been
-// found, "jumpUp" / "jumpDown" when the check sends you off to find it again, "up" / "down" for one
-// step, otherwise null.
+// found, "jumpUp" / "jumpDown" for a big jump (10 up / 7 down), "up" / "down" for a smaller move,
+// otherwise null.
 function noteAutoAnswer(correct) {
   const auto = autoState();
   // (Saved before v 2026-12-14h, answers were { right, fast }.)
   auto.recent = auto.recent.map((a) => a === true || Boolean(a && a.right));
-  // (A new playing session, see startSessionIfNeeded: its first round is the check.)
-  if (!auto.placing && auto.session !== progress.session) Object.assign(auto, { session: progress.session, checking: true, recent: [] });
   auto.recent.push(correct);
   auto.updated = Date.now();
   const main = mainLevels();
@@ -417,8 +431,8 @@ function noteAutoAnswer(correct) {
     }
     if (found !== null) {
       auto.placing = false;
-      auto.session = progress.session; // (just found: no check needed this session)
-      auto.checking = false;
+      auto.lastMove = null;
+      auto.history = [];
       delete auto.lo;
       delete auto.hi;
       delete auto.retried;
@@ -431,35 +445,38 @@ function noteAutoAnswer(correct) {
       move = "try";
     }
   } else {
-    // 2) Level found: rounds of 7 answers, with a quick look after the first 4 of each.
-    //    Much worse = a big jump down, then find it again (any round). Much better = a big jump up
-    //    only in the FIRST round of a playing session (the check); later rounds just one step up
-    //    (A → B → checkpoint → next A).
-    const n = auto.recent.length;
-    const quickLook = n === AUTO_LEVEL.quick, roundOver = n >= AUTO_LEVEL.round;
-    let jump = 0, step = 0;
-    if (quickLook && rights === 0) jump = -AUTO_LEVEL.quickJump;
-    else if (roundOver && rights <= AUTO_LEVEL.roundDown) jump = -AUTO_LEVEL.roundJump;
-    else if (quickLook && rights === n && auto.checking) jump = AUTO_LEVEL.quickJump;
-    else if (roundOver && rights >= AUTO_LEVEL.roundUp) {
-      if (auto.checking) jump = AUTO_LEVEL.roundJump;
-      else step = 1;
-    }
-    if (roundOver || jump) { auto.recent = []; auto.checking = false; } // (a new round starts)
-    // (In the reading basics, or a jump down from Nouns: just one step.)
-    if (jump && (at === -1 || (jump < 0 && at === 0))) { step = Math.sign(jump); jump = 0; }
-    if (jump > 0 && at < main.length - 1) {
-      // Better than this level: try higher, and find it again from there (this one counts as passed).
-      Object.assign(auto, { placing: true, lo: at, hi: main.length, retried: true, deckId: main[Math.min(at + jump, main.length - 1)].id });
-      move = "jumpUp";
-    } else if (jump < 0) {
-      // Too hard: try lower, and find it again from there (nothing below counts as passed).
-      Object.assign(auto, { placing: true, lo: -1, hi: at, deckId: main[Math.max(0, at + jump)].id });
-      delete auto.retried;
-      move = "jumpDown";
-    } else if (step) {
-      const to = DECKS[DECKS.findIndex((deck) => deck.id === auto.deckId) + step];
-      if (to) { auto.deckId = to.id; move = step > 0 ? "up" : "down"; }
+    // 2) Level found (Daniel 2026-12-14, the rules in words are in rules.js AUTO_LEVEL).
+    //    `recent` = answers at this level; `history` = the last 10 answers on ANY levels (after a big
+    //    jump only the last few are kept); `lastMove` = "up" / "down" right after a move, for the follow-up step.
+    //    Moves count on the ladder: the reading basics, then the main levels (B levels and
+    //    checkpoints are only for playing by hand).
+    auto.history = [...(auto.history || []), correct].slice(-AUTO_LEVEL.bigUpOf);
+    const count = (list, size) => list.slice(-size).filter(Boolean).length;
+    const n = auto.recent.length, hist = auto.history;
+    let steps = 0, big = false;
+    if (hist.length >= AUTO_LEVEL.bigUpOf && count(hist, AUTO_LEVEL.bigUpOf) >= AUTO_LEVEL.bigUpRight) { steps = AUTO_LEVEL.bigUpSteps; big = true; }
+    else if (hist.length >= AUTO_LEVEL.bigDownOf && count(hist, AUTO_LEVEL.bigDownOf) <= AUTO_LEVEL.bigDownRight) { steps = -AUTO_LEVEL.bigDownSteps; big = true; }
+    else if (n === 2 && auto.lastMove === "up" && rights === 2) steps = 1;    // just moved up, first 2 right: one more
+    else if (n === 2 && auto.lastMove === "down" && rights === 0) steps = -1; // just moved down, first 2 wrong: one more
+    else if (n >= AUTO_LEVEL.upOf && count(auto.recent, AUTO_LEVEL.upOf) === AUTO_LEVEL.upOf) steps = AUTO_LEVEL.allRightSteps;
+    else if (n >= AUTO_LEVEL.upOf && count(auto.recent, AUTO_LEVEL.upOf) >= AUTO_LEVEL.upRight) steps = 1;
+    else if (n >= AUTO_LEVEL.downOf && count(auto.recent, AUTO_LEVEL.downOf) <= AUTO_LEVEL.downRight) steps = -AUTO_LEVEL.downSteps;
+    if (n >= 2 && !steps) auto.lastMove = null; // (the follow-up only looks at the first 2 answers)
+    if (steps) {
+      const ladder = DECKS.filter((deck) => deck.basics || main.includes(deck));
+      const basicsCount = ladder.length - main.length;
+      const from = basicsCount + at; // (at = -1 in the basics: then where in them)
+      const here = at === -1 ? ladder.findIndex((deck) => deck.id === auto.deckId) : from;
+      const to = Math.max(0, Math.min(ladder.length - 1, here + steps));
+      // After a big jump the count goes on from the last few answers (up: the last 6, down: the last 3),
+      // so another big jump can come soon (Daniel 2026-12-14).
+      if (big) auto.history = auto.history.slice(steps > 0 ? -AUTO_LEVEL.bigUpKeep : -AUTO_LEVEL.bigDownKeep);
+      if (to !== here) {
+        auto.deckId = ladder[to].id;
+        auto.recent = [];
+        auto.lastMove = steps > 0 ? "up" : "down";
+        move = big ? (steps > 0 ? "jumpUp" : "jumpDown") : (steps > 0 ? "up" : "down");
+      }
     }
   }
 

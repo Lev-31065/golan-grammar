@@ -1,6 +1,7 @@
 # Next session
 
 ## Where we stopped (2026-12-14, latest)
+- **v 2026-12-14j:** Daniel's own Auto rules (STATE.md), "How much Hebrew do you know?" for new players, wrong gate answers after being hit / while boosting don't count. Daniel to try it; if it bounces too much, the calmer numbers are in STATE.md.
 - **v 2026-12-14i:** logging in keeps the account's Auto level (not the one played as a guest).
 - **v 2026-12-14h:** Auto level no longer "stuck" once found (STATE.md "Latest"): rounds of 7; much worse = jump down 3/5 + search again (any round); much better = jump up 3/5 + search, but only in the first round of each playing session (later rounds: 1 step up). Daniel asked to also clean out unneeded code (next: banana/anona gifts and other dead code), then work on lag/glitches when someone else hosts.
 

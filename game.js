@@ -506,9 +506,31 @@ function pickMode(mode) {
     if (client.pickingPublic) playPublic(mode);
     else createRoom(mode);
   };
-  if (mode === "race") askEasyFirst(go);
-  else go();
+  askLevelFirst(() => {
+    if (mode === "race") askEasyFirst(go);
+    else go();
+  });
 }
+
+// "HOW MUCH HEBREW DO YOU KNOW?" (Daniel 2026-12-14): asked once, before the first game of someone
+// whose Auto level was never looked for yet (Hebrew course only). "Sentences" starts the search at
+// the first sentence level, so it takes fewer questions (progress.js `autoStartAt`).
+const levelAskEl = document.getElementById("level-ask");
+let levelAskThen = null;
+function askLevelFirst(then) {
+  if (COURSE.id !== "he" || !autoIsNew()) { then(); return; }
+  levelAskThen = then;
+  levelAskEl.hidden = false;
+}
+function answerLevelAsk(sentences) {
+  autoStartAt(sentences ? AUTO_LEVEL.sentencesStart : null);
+  levelAskEl.hidden = true;
+  const then = levelAskThen;
+  levelAskThen = null;
+  if (then) then();
+}
+document.getElementById("level-ask-words").addEventListener("click", () => answerLevelAsk(false));
+document.getElementById("level-ask-sentences").addEventListener("click", () => answerLevelAsk(true));
 for (const button of document.querySelectorAll(".mode-button[data-mode]")) {
   button.addEventListener("click", () => pickMode(button.dataset.mode));
 }
@@ -664,6 +686,9 @@ joinButton.addEventListener("click", () => {
     codeInput.focus();
     return;
   }
+  askLevelFirst(() => joinWithCode(code, name));
+});
+function joinWithCode(code, name) {
   enterFullscreen();
   setHomeButtons(false);
   setHomeMessage("Joining…", "מִצְטָרְפִים…", true);
@@ -687,7 +712,7 @@ joinButton.addEventListener("click", () => {
       setHomeMessage(english, hebrew);
     },
   });
-});
+}
 
 // Leave the game and go back to the play screen (with a message saying why).
 function backToHome(english, hebrew) {
@@ -966,8 +991,8 @@ function autoLevelAnswer(correct) {
   // Wait a moment, so this doesn't cover up "Correct!" or "You earned the Hammer!".
   setTimeout(() => {
     if (move === "try") showToast(`🔍 Finding your level: now trying level ${number}`, `🔍 מְחַפְּשִׂים רָמָה מַתְאִימָה: מְנַסִּים רָמָה ${numberHe}`);
-    else if (move === "jumpUp") showToast(`🚀 Great answers! Trying level ${number}`, `🚀 תְּשׁוּבוֹת מְצֻיָּנוֹת! מְנַסִּים רָמָה ${numberHe}`);
-    else if (move === "jumpDown") showToast(`🔍 That was hard: trying level ${number}`, `🔍 זֶה הָיָה קָשֶׁה: מְנַסִּים רָמָה ${numberHe}`);
+    else if (move === "jumpUp") showToast(`🚀 Great answers! A big jump to level ${number}`, `🚀 תְּשׁוּבוֹת מְצֻיָּנוֹת! קְפִיצָה גְּדוֹלָה לְרָמָה ${numberHe}`);
+    else if (move === "jumpDown") showToast(`⬇️ That was hard: back to level ${number}`, `⬇️ זֶה הָיָה קָשֶׁה: חוֹזְרִים לְרָמָה ${numberHe}`);
     else if (move === "found") showToast(`✅ Found your level: level ${number}`, `✅ מָצָאנוּ רָמָה מַתְאִימָה: רָמָה ${numberHe}`);
     else if (move === "up") showToast(`⬆️ Level up! Now level ${number}`, `⬆️ עוֹלִים רָמָה! עַכְשָׁו רָמָה ${numberHe}`);
     else showToast(`⬇️ Back to level ${number} for some practice`, `⬇️ חוֹזְרִים לְרָמָה ${numberHe} לְתַרְגּוּל`);

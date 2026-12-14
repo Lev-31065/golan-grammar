@@ -62,32 +62,37 @@ const MASTERY = {
 const SESSION_GAP_HOURS = 1;
 
 // ---------- Auto level (progress.js) ----------
-// When the host picks "Auto", each player gets their own level. Finding it uses only the main
-// "A" levels (B levels, checkpoints and the reading basics are skipped).
+// When the host picks "Auto", each player gets their own level. Levels here = the main "A" levels
+// (and the reading basics below Nouns): B levels and checkpoints are only for picking by hand.
+//   0) A new player (Hebrew course) is asked "How much Hebrew do you know?" first: "Letters and
+//      words" starts the search at Nouns, "Sentences" at sentencesStart (game.js askLevelFirst).
 //   1) FINDING your level, like guessing a number: pass a level → jump up bigJump levels (until
 //      something is too hard); after that, try halfway between the highest level passed and the
 //      lowest one failed, until they're next to each other: the highest one passed is your level.
-//   2) Once it's found, your answers at that level are judged in rounds of 7, with a quick look
-//      after the first 4 of each. Much WORSE than your level (any round) → jump down and FIND your
-//      level again from there. Much BETTER → in the first round of a playing session
-//      (SESSION_GAP_HOURS), the "check", jump up and find it again (Daniel 2026-12-14: someone who
-//      learned a lot in a week shouldn't be stuck); in later rounds, one step up (A → B → checkpoint).
-//      (Not big jumps up every round: at your own level you get about 9 of 10 right, so 6 of 7
-//      happens most rounds, and a test showed half of all answers going to searching again.)
+//   2) Once it's found (Daniel 2026-12-14, first-try answers only):
+//      UP:   5 of your last 6 at this level right → 1 level up; all 6 right → 3 up.
+//            Just moved up, and the first 2 at the new level are right → 1 more.
+//            9 of your last 10 right on ANY levels → a big jump: 5 up (then the count keeps only the last 6,
+//            so 4 more good answers can jump again).
+//      DOWN: 2 or fewer of your last 5 at this level right → 2 levels down.
+//            Just moved down, and the first 2 at the new level are wrong → 1 more.
+//            3 or fewer of your last 7 right on ANY levels → a big jump: 4 down (then the count keeps the last 3).
+//      In the race, a WRONG gate answer right after being hit, or with a speed boost on, doesn't count
+//      (Daniel: those mistakes kept his level too easy). See race-game.js `gateWasFair`.
 // Your level is remembered for next time (on this phone, and with your account).
 const AUTO_LEVEL = {
+  sentencesStart: "level-4", // "Sentences" in the first question: start at Sentences without verbs
   // 1) Finding your level. (Daniel 2026-11-17: the old one-level-at-a-time climb was far too slow.)
   placeWrongCounts: 2,  // each WRONG answer counts as this many (Daniel 2026-12-13: with 3 answers to pick from, guesses are often right; so 1 wrong outweighs 2 right)
   placePass: 3,         // RIGHT answers minus wrong ones (counted as above) reaches this = passed it (so 3 right in a row, or 5 right + 1 wrong…)
   placeFail: 2,         // WRONG answers (counted as above) minus right ones reaches this = too hard: so a wrong FIRST answer (or 2 wrong after 1 right…) ends that level's try (Daniel 2026-12-14: "much faster"; ~14 questions instead of 20)
   bigJump: 10,          // levels to jump up after passing one, until a level is too hard
-  // 2) Once it's found (first try answers only):
-  round: 7,             // a round = 7 answers at your level
-  roundUp: 6,           // 6 or 7 of 7 right → up 5 levels (only in the check; later rounds: 1 step)…
-  roundDown: 3,         // 3 or fewer of 7 right → down 5 levels…
-  roundJump: 5,         // …then find your level again from there
-  quick: 4,             // after the first 4 answers of a round:
-  quickJump: 3,         // all 4 wrong → 3 levels down (all 4 right, in the check → 3 up), then find it again
+  // 2) Once it's found:
+  upOf: 6, upRight: 5,  // 5 of the last 6 at this level right → 1 level up…
+  allRightSteps: 3,     // …all 6 right → 3 up
+  downOf: 5, downRight: 2, downSteps: 2, // 2 or fewer of the last 5 right → 2 down
+  bigUpOf: 10, bigUpRight: 9, bigUpSteps: 5, bigUpKeep: 6,     // 9 of the last 10 on any levels → 5 up; then keep the last 6
+  bigDownOf: 7, bigDownRight: 3, bigDownSteps: 4, bigDownKeep: 3, // 3 or fewer of the last 7 on any levels → 4 down; then keep the last 3
 };
 
 // ---------- Teacher decks ("My decks", decks.js) ----------
@@ -293,7 +298,7 @@ const PUBLIC = {
 // Shown small on the home screen, so you can check that a phone has the NEWEST copy of
 // the game (phones keep old copies for a while). Change it with every upload, together
 // with the ?v=… after each script and style.css in index.html.
-const GAME_VERSION = "2026-12-14i";
+const GAME_VERSION = "2026-12-14j";
 
 // ---------- Helpers ----------
 

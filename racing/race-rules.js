@@ -254,6 +254,7 @@ const RACE = {
   gateBounceTime: 0.9,    // …and the bounce takes this many seconds. (You start again from a standstill, until you get it right.)
   soundReach: 9000,       // you only hear a rimon blow up if it is this close to you (quieter the further away)
   feedbackTime: 2.5,      // seconds "Correct!" or "The answer is…" stays on the screen
+  unfairGateTime: 2,      // a WRONG gate answer within this many seconds after being hit (spun, dragged, carried, crashed), or with a speed boost on, doesn't count for my level (Daniel 2026-12-14; race-game.js gateWasFair)
   // Real 3D (race-3d.js)
   threeD: true,           // draw the race in real 3D (false = the old flat drawing; phones that can't do 3D use that anyway)
   nearView: 300,          // every piece of path this close to you is drawn too, wherever it is along the path (the stretch above or below you on a zigzag, a bridge overhead)
