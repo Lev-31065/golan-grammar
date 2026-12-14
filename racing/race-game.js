@@ -72,7 +72,7 @@ let owedEntry = null; // the word of the owed gate question now up (askOwedGate)
 // Gates I rode through while a splat question was up (no bounce: Daniel 2026-12-10). Their questions
 // come right after the splat one, with the mess still on the screen; a right answer = that gate's boost and gift.
 const owedGates = [];
-const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon"]);
+const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon", "banana"]);
 const bouldersDone = new Set(); // the boulders I already answered (their ids): they can not stop me again this race
 let rockSafeUntil = -Infinity;  // right after I answer a rock's question, NO rock can stop me until this time (RACE.rockSafeTime)
 const hardHits = new Map(); // the trees and rocks I hit lately, and when (for a moment they can not stop me again)
@@ -101,7 +101,7 @@ const itemIcon = document.getElementById("item-icon");
 const itemLabel = document.getElementById("item-label");
 const dropButton = document.getElementById("drop-button"); // (a rimon only: drop it behind me instead of throwing it)
 const ITEM_NAMES = {
-  banana: { icon: "🍌", en: "Banana peel", he: "קְלִפַּת בָּנָנָה", tipEn: "🍌 A banana peel! Tap the button to drop it behind you", tipHe: "🍌 קְלִפַּת בָּנָנָה!" },
+  banana: { icon: "🍌", en: "Banana peel", he: "קְלִפַּת בָּנָנָה", tipEn: "🍌 2 banana peels! Tap the button to drop one behind you", tipHe: "🍌 2 קְלִפּוֹת בָּנָנָה!" },
   mango: { icon: "🥭", en: "Mango", he: "מַנְגּוֹ", tipEn: "🥭 A mango! Tap the button to throw it ahead", tipHe: "🥭 מַנְגּוֹ!" },
   gas: { icon: "☁️", en: "Gas cloud", he: "עֲנַן גַּז", tipEn: "☁️ Gas! Tap the button: the sleds close behind you will hardly see a thing", tipHe: "☁️ עֲנַן גַּז!" },
   anona: { icon: "🍈", en: "Anona: speed boost", he: "אֲנוֹנָה", tipEn: "🍈 An anona! Tap the button for a burst of speed", tipHe: "🍈 אֲנוֹנָה! מְהִירוּת!" },
@@ -1435,6 +1435,7 @@ function startSplat(kind) {
     mango:  ["🥭 Mango juice all over! Answer to wipe it off", "🥭 מִיץ מַנְגּוֹ בְּכָל מָקוֹם! עֲנוּ כְּדֵי לְנַגֵּב"],
     rimon:  ["💥 Rimon seeds everywhere! Answer to wipe them off", "💥 גַּרְעִינֵי רִמּוֹן בְּכָל מָקוֹם! עֲנוּ כְּדֵי לְנַגֵּב"],
     pigeon: ["🕊️ Feathers in your face! Answer to shake them off", "🕊️ נוֹצוֹת בַּפָּנִים! עֲנוּ כְּדֵי לְנַעֵר אוֹתָן"],
+    banana: ["🍌 You slipped on a banana peel! Answer to get going", "🍌 הַחְלַקְתֶּם עַל קְלִפַּת בָּנָנָה! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
   }[kind];
   // (Never the same word as the gate just ahead: that one is asked at the gate.)
   openQuiz({ title: titles[0], titleHe: titles[1], closable: false, avoid: gateQuestion ? gateQuestion.entry : null, onCorrect: () => {} });
@@ -1443,7 +1444,7 @@ function startSplat(kind) {
 // The mess on the screen: big splashes (mango: orange juice; rimon: red juice with seeds;
 // pigeon: grey-white feathers), with drips running down.
 function drawSplat(ctx, w, h) {
-  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"] }[splat.kind];
+  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"], banana: ["#facc15", "#fde68a"] }[splat.kind];
   ctx.save();
   ctx.globalAlpha = 0.88;
   for (const b of splat.blobs) {
@@ -2190,7 +2191,8 @@ function raceUpdateHud(p, playing) {
   if (!playing) showEasyButton(); // (in the lobby: the easy-mode switch says what it is set to)
   if (names) {
     itemIcon.textContent = names.icon;
-    setBilingual(itemLabel, names.en, names.he);
+    const left = (p.itemLeft || 1) > 1 ? " ×" + p.itemLeft : ""; // (banana peels: how many are left)
+    setBilingual(itemLabel, names.en + left, names.he + left);
   }
 }
 

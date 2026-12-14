@@ -208,6 +208,7 @@ function raceGiveGift(p, number) {
   const ahead = racing.filter((other) => other !== p && other.y > p.y).length;
   const behind = racing.length - 1 - ahead; // (how many sleds are behind me: 0 = last place)
   p.item = racePickGift(ahead === 0 ? RACE.giftsInFront : behind < RACE.giftsBackPlaces ? RACE.giftsBack : RACE.giftsMiddle);
+  p.itemLeft = p.item === "banana" ? RACE.bananaCount : 1; // (a banana gift = 2 peels: Daniel 2026-12-14)
   p.useAt = server.time + 1 + Math.random() * 3; // (bots: when to use it)
 }
 
@@ -230,6 +231,8 @@ function raceUseItem(p, how, heading) {
   } else if (kind === "banana") {
     // Behind the sled. (Its owner can't slip on it for the first second.)
     race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y - 350, speed: 0, owner: p.id, ownerSafeUntil: server.time + 1, until: server.time + RACE.bananaLife });
+    // (2 peels: the first one dropped, the second is still in my hands.)
+    if ((p.itemLeft || 1) > 1) { p.itemLeft -= 1; p.item = "banana"; p.useAt = server.time + 1 + Math.random() * 3; }
   } else if (kind === "mango") {
     race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y + RACE.sledLength + 100, speed: Math.max(p.speed, 2500) + RACE.mangoSpeed, owner: p.id, endY: p.y + RACE.mangoRange });
   } else if (kind === "pigeon") {

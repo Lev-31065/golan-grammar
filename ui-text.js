@@ -291,6 +291,7 @@ Gate {} skipped: no gift | Saltaste la puerta {}: sin regalo | Tor {} übersprun
 🐧 A penguin caught you! It's dragging you off the path! Find your own way back! | 🐧 ¡Un pingüino te atrapó! ¡Te arrastra fuera del camino! ¡Encuentra tú solo el regreso! | 🐧 Ein Pinguin hat dich erwischt! Er zieht dich von der Piste! Find selbst zurück!
 🐧 Your penguin caught {}! | 🐧 ¡Tu pingüino atrapó a {}! | 🐧 Dein Pinguin hat {} erwischt!
 🍌 You slipped on a banana peel! | 🍌 ¡Te resbalaste con una cáscara de plátano! | 🍌 Du bist auf einer Bananenschale ausgerutscht!
+🍌 You slipped on a banana peel! Answer to get going | 🍌 ¡Te resbalaste con una cáscara de plátano! Responde para seguir | 🍌 Du bist auf einer Bananenschale ausgerutscht! Antworte, um weiterzufahren
 🕊️ {}'s pigeon dived at you! | 🕊️ ¡La paloma de {} se lanzó contra ti! | 🕊️ Die Taube von {} hat dich angegriffen!
 🕊️ A pigeon dived at you! | 🕊️ ¡Una paloma se lanzó contra ti! | 🕊️ Eine Taube hat dich angegriffen!
 💥 {}'s rimon blew up next to you! | 💥 ¡La granada de {} explotó junto a ti! | 💥 Der Granatapfel von {} ist neben dir explodiert!
@@ -304,6 +305,7 @@ Results | Resultados | Ergebnisse
 didn't finish | no terminó | nicht im Ziel
 # (the gifts)
 Banana peel | Cáscara de plátano | Bananenschale
+Banana peel ×{} | Cáscara de plátano ×{} | Bananenschale ×{}
 Mango | Mango | Mango
 Gas cloud | Nube de gas | Gaswolke
 Anona: speed boost | Anona: turbo | Annone: Turbo
@@ -311,7 +313,7 @@ Orange: super burst | Naranja: súper turbo | Orange: Superschub
 Pigeon | Paloma | Taube
 Eagle: fly! | Águila: ¡a volar! | Adler: flieg!
 Throw rimon | Lanzar granada | Granatapfel werfen
-🍌 A banana peel! Tap the button to drop it behind you | 🍌 ¡Una cáscara de plátano! Toca el botón para soltarla detrás de ti | 🍌 Eine Bananenschale! Tippe auf den Knopf, um sie hinter dir fallen zu lassen
+🍌 2 banana peels! Tap the button to drop one behind you | 🍌 ¡2 cáscaras de plátano! Toca el botón para soltar una detrás de ti | 🍌 2 Bananenschalen! Tippe auf den Knopf, um eine hinter dir fallen zu lassen
 🥭 A mango! Tap the button to throw it ahead | 🥭 ¡Un mango! Toca el botón para lanzarlo hacia adelante | 🥭 Eine Mango! Tippe auf den Knopf, um sie nach vorne zu werfen
 ☁️ Gas! Tap the button: the sleds close behind you will hardly see a thing | ☁️ ¡Gas! Toca el botón: los trineos que vienen detrás casi no verán nada | ☁️ Gas! Tippe auf den Knopf: Die Schlitten direkt hinter dir sehen kaum noch etwas
 🍈 An anona! Tap the button for a burst of speed | 🍈 ¡Una anona! Toca el botón para un impulso de velocidad | 🍈 Eine Annone! Tippe auf den Knopf für einen Geschwindigkeitsschub

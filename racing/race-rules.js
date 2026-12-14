@@ -124,10 +124,11 @@ const RACE = {
   // Which gifts you get depends on your place (Daniel 2026-12-09): first place gets nothing that chases first place;
   // the MIDDLE of the race gets lots of pigeons and penguins (about 35% go after first place); only the LAST TWO
   // places get eagles, and lots of them (Daniel 2026-12-09: 6th and 7th of 7). Everyone gets a bit of everything else.
-  // (No banana peels and no anonas any more: Daniel 2026-12-09.)
-  giftsInFront: { gas: 0.4, rimon: 0.3, mango: 0.1, orange: 0.2 }, // first place (nobody ahead to throw at)
-  giftsMiddle: { pigeon: 0.17, penguin: 0.18, gas: 0.12, rimon: 0.19, mango: 0.17, orange: 0.17 }, // (no eagles)
-  giftsBack: { eagle: 0.4, pigeon: 0.12, penguin: 0.12, gas: 0.05, rimon: 0.12, mango: 0.09, orange: 0.1 },
+  // BANANA PEELS are back (Daniel 2026-12-14): one gift = 2 peels to drop behind you, one tap each; slipping
+  // on one = a spin and a question. (No anonas any more: Daniel 2026-12-09.)
+  giftsInFront: { gas: 0.3, banana: 0.25, rimon: 0.25, mango: 0.05, orange: 0.15 }, // first place (nobody ahead to throw at)
+  giftsMiddle: { pigeon: 0.16, penguin: 0.16, gas: 0.1, banana: 0.12, rimon: 0.16, mango: 0.15, orange: 0.15 }, // (no eagles)
+  giftsBack: { eagle: 0.4, pigeon: 0.12, penguin: 0.12, gas: 0.05, banana: 0.05, rimon: 0.1, mango: 0.07, orange: 0.09 },
   giftsBackPlaces: 2,     // the BACK = the last this many places (2: 6th and 7th of 7). (Never first place: in a race of 2, 2nd place is the back.)
   pigeonSpeed: 9000,      // a PIGEON flies this much faster than the sled it is after (a penguin: 3300)…
   pigeonHome: 6,          // …steers toward it this fast (road widths per second; it flies, so trees don't matter)…
@@ -194,6 +195,7 @@ const RACE = {
   penguinMoreTime: 3,     // …but never for more than this many seconds longer
   // After a penguin drags you off, the ↩ "back to the path" button is gone: you have to ride back yourself.
   bananaLife: 60,         // a banana peel that nobody hits melts away after this many seconds
+  bananaCount: 2,         // a banana gift is this many peels (Daniel 2026-12-14)
   // Running into things. SOFT things (a bush, a snowman): you plough through in a spray of snow, but slower.
   // HARD things (a tree, a rock, a cabin): CLACK! You keep a little of your speed and get knocked round, away from it.
   softHitSpeed: 0.55,     // a bush or a snowman: you keep this much of your speed (0.55 = 55%)
