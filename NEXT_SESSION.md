@@ -1,16 +1,16 @@
 # Next session
 
-## Where we stopped (2026-12-14)
-- Live version: **v 2026-12-14c** at **https://lev-31065.github.io/golan-grammar/** (racing link: `?game=race`). The old battle-of-the-golan address only forwards. Everything from this session is in STATE.md "Latest" (13u → 14c).
-- This session: renamed to **Golan Grammar** (main page + Mt Hermon Racing + Capture the Flag on one site), fixed points after the price rise (one-time reset, prices remembered), Assisted steering (asked once), Public/Private pick screen, and the Spanish tester's list: fewer race pop-ups, slipstream snow colour, 💥 on hits, bowl-shaped arrows, smaller CTF messages, vehicle scroll wheel, shorter waiting room, 5-second countdown with a sound.
-- Daniel: "slipstream and explosion are good". Not yet confirmed: the 14c pick screen, the shorter waiting room, the 5 s countdown + sound, the scroll wheel on a real phone.
+## Where we stopped (2026-12-14, later)
+- Live version: **v 2026-12-14g** at **https://lev-31065.github.io/golan-grammar/** (racing link: `?game=race`). Everything from this session is in STATE.md "Latest" (14d → 14g).
+- This session: each game's code moved into its own folder (`ctf/`, `racing/`; rules.js split into shared + ctf-rules.js + race-rules.js), steering arrow centred on the bowl's top edge, 1.5 s rock immunity after a rock question, faster Auto placement (no review repeats while placing, one wrong answer ends a level's try: ~14 questions instead of ~20), race track (not the CTF map) behind the racing page's pick screen, shorter pick screen, smaller public race waiting room (racers next to Home), shading above the steering arrows, off-road finish-line fix.
+- Daniel: steering arrow position is "perfectly placed". Not yet confirmed on a phone: everything else from 14d–14g, and the older 14c items (5 s countdown + sound, vehicle wheel swipe).
 
 ## Next steps
-1. **Daniel tests 14c on his phone:** the masculine/feminine switch, the waiting room (short enough? next could fold "Your ride" + the stat labels into one line), the vehicle wheel swipe, the get-ready sound and 5 s countdown. The barn should count up from 0 after the reset.
-2. Ask if any removed race pop-up should come back, and if the slipstream colour should be stronger/fainter.
-3. **Testers:** German (13t) and Spanish courses: Auto placement, confusing questions (see the flagged lines in STATE.md 13m/13t).
-4. Older open items: farm step 4 (log-in nudges for guests), daily goals, a Hebrew teacher checks levels 24–30, easy-mode shortcuts for little kids, bots dragged the old way by penguins, the shop held upright is a bit wide in Spanish.
-5. More games for the main page when Daniel has ideas (add to `SITE_GAMES` in site.js + a `.hub-game` link in index.html).
+1. **Daniel tests 14g on his phone:** iPhone sideways: does the pick screen fit without scrolling? The public waiting room; the arrow shading (stronger / fainter / taller?); a cluster of rocks (is 1.5 s right?); off-road onto the last jump at the finish.
+2. **Faster placement, next idea (offered, not decided):** one question at the start for new players, "How much Hebrew do you know? Nothing yet / A little / A lot", so the search starts near the right level (guess: saves 3–6 more questions).
+3. If the "sent back to where I left the path" glitch happens anywhere other than the last jump, ask where (couldn't reproduce it at the other 3 ramps).
+4. Maybe split style.css per game too (it's still one file; its race and CTF parts are mixed, so the order needs care).
+5. Older open items: German and Spanish tester feedback, farm log-in nudges for guests, daily goals, a Hebrew teacher checks levels 24–30, easy-mode shortcuts for little kids.
 
 ## Notes
 - Mount powers are ON HOLD (the vehicle stats replaced that idea).
@@ -28,11 +28,11 @@
 - End every reply with a short "Next steps". Upload every tested change without asking.
 - Never upload the `supabase` folder (Daniel's local `usage.sql` has his email in it). Never write his email into a project file.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
-- Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Before copying, compare the project folder with the clone (`diff -rq --strip-trailing-cr -x .git -x supabase`); check "Only in" for NEW files (copy and `git add` them by name). Then wait until the live rules.js shows the new version.
+- Game files now live in `ctf/` and `racing/` (moved and deleted files need `git rm` / `git add` in the clone). Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Before copying, compare the project folder with the clone (`diff -rq --strip-trailing-cr -x .git -x supabase`); check "Only in" for NEW files (copy and `git add` them by name). Then wait until the live rules.js shows the new version.
 - Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (32 now).
 - New interface text? Add a line for it to `UI_TEXT` in ui-text.js (English | Spanish | German), or it shows only the native line in the other courses. Never declare a global that another file already has (course.js's `HEBREW_LETTERS` once broke all of decks.js: now `UI_HEBREW_LETTERS`).
 - Course tests: `run-c.sh <src> <test.js> <course|none|pick> [png]` sets the course before the page loads (t-course.js, t-course2.js, t-ctf-es.js).
 - No `node` and no `python` on this computer. Scripted edits: perl (use `s{…}{…}`, never `|` as delimiter with `||` in the pattern; braces in a replacement break `s{}{}`). Perl patterns with Hebrew fail silently: use the Edit tool for anything with Hebrew, and for anything with `{` `}` in the replacement. After a big Hebrew edit, grep for the replacement character (U+FFFD).
-- Test rig (rebuild if the scratchpad is gone): `run.sh <src> <test.js>` copies the game, adds the test script, runs headless Edge through `edge.ps1` and prints `<pre id="out">`; `shot.sh <name> [test.js]` takes screenshots (SIZE=W,H, BUDGET ms; `shot.ps1` uses `--enable-unsafe-swiftshader`). Test helpers: `startRace()`, `step(dt)`, `steerInput = () => window.STEER`, `requestAnimationFrame = () => 0`. A race test must call `useDeck(...)` itself to pick the words.
+- Test rig: `run.sh` takes `SRC=<folder>` to test another copy (like the live code from the clone) and `QS="?game=race"` for the racing page. New tests this session: t-split.js (both games + rocks + arrow), t-place.js (placement simulation), t-finishroam.js, t-publobby.js, t-arrowshot.js. Test rig (rebuild if the scratchpad is gone): `run.sh <src> <test.js>` copies the game, adds the test script, runs headless Edge through `edge.ps1` and prints `<pre id="out">`; `shot.sh <name> [test.js]` takes screenshots (SIZE=W,H, BUDGET ms; `shot.ps1` uses `--enable-unsafe-swiftshader`). Test helpers: `startRace()`, `step(dt)`, `steerInput = () => window.STEER`, `requestAnimationFrame = () => 0`. A race test must call `useDeck(...)` itself to pick the words.
 - GitHub sometimes refuses the connection for a few minutes ("SSL/TLS connection failed"). Retry later.
 - In PowerShell, don't name a helper `R` or `rd`. Popups over a screen need z-index 40.
