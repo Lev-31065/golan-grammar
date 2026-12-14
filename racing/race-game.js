@@ -1281,7 +1281,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   // (While a penguin drags me, its pull is all that moves me: I don't slide on down the mountain as well.)
   const step = dragging ? 0 : Math.max(0, mySpeed) * U * dt;
   // (A ROCK WALL in front of me: I don't go into it, I scrape along it. See rockWall.)
-  const wall = step > 0 && race3dAvailable() ? rockWall(me, hint) : null;
+  const wall = step > 0 && race3dAvailable() ? rockWall(me, hint, dt) : null;
   const go = wall === null ? step : step * wall;
   roamX += Math.sin(roamHeading) * go;
   roamZ += -Math.cos(roamHeading) * go;
@@ -1448,7 +1448,7 @@ function wallAhead(heading, hint) {
 }
 // Turns me along the wall in front of me, if there is one, and slows me down. Gives how much of
 // this moment's slide I still make (along the wall), or null if there is no wall.
-function rockWall(me, hint) {
+function rockWall(me, hint, dt) {
   const up = wallAhead(roamHeading, hint);
   if (up === null) return null;
   const fx = Math.sin(roamHeading), fz = -Math.cos(roamHeading);
@@ -1458,17 +1458,21 @@ function rockWall(me, hint) {
   const brush = Math.max(0, tx * fx + tz * fz); // (1 = only brushing along it, 0 = straight into it)
   roamHeading = Math.atan2(tx, -tz);
   // (Scraping along it for a while slows me only once, by how hard I first ran into it.)
-  if (gameTime - wallAt > 0.3) wallSpeed = mySpeed;
+  const fresh = gameTime - wallAt > 0.3;
+  if (fresh) wallSpeed = mySpeed;
   wallAt = gameTime;
   const before = mySpeed;
   mySpeed = Math.min(mySpeed, wallSpeed * (RACE.cragKeep[0] + (RACE.cragKeep[1] - RACE.cragKeep[0]) * brush));
   knockedByRock(me, before, brush);
+  // (Pressed against it for long, or straight into it fast: stuck, with a question. See rockHit.)
+  pressedOnRock(dt, fresh ? (1 - brush) * Math.min(1, before / RACE.maxSpeed) : 0, -Math.sin(up), Math.cos(up));
   return brush;
 }
 
 // SOLID ROCK (Daniel 2026-12-14: "I can just ride over the rock wall… They should act like rock").
-// A rock formation (RACE.rock; race-3d.js rockMassAt says where rock stands) is solid from the
-// ground up: nobody rides onto it, up it or over it, not even flying. Where any part of my sled
+// A rock formation (RACE.rock; race-3d.js rockSolidAt says where rock stands) is solid from the
+// ground up: nobody rides onto it, up it or over it, not even flying. (The rock face of a CLIFF is
+// solid from below only: up on top of the cliff I ride over its edge and fly off it.) Where any part of my sled
 // would be in the rock, I am pushed back out of it, turned to slide along it (whichever way is
 // nearer to where I was going), and slowed: a lot head on, hardly at all just brushing past
 // (RACE.cragKeep, like a crag).
@@ -1485,7 +1489,7 @@ function rockDepth(me, x, z, heading) {
   let worst = 0;
   for (const [along, side] of ROCK_SPOTS) {
     const sx = x + fx * along - fz * side * half, sz = z + fz * along + fx * side * half; // (my right-hand side is (cos, sin) = (-fz, fx))
-    const deep = rockMassAt(sx, sz) - RACE.rock.edge;
+    const deep = rockSolidAt(sx, sz, roamAlt) - RACE.rock.edge;
     if (deep > worst) { worst = deep; ROCK_AT.x = sx; ROCK_AT.z = sz; }
   }
   return worst;
@@ -1503,7 +1507,7 @@ function outOfRock(me) {
     if (deep <= 0) break;
     // Which way is OUT of the rock: down the slope of "how much rock" at the spot that is in deepest.
     const wx = ROCK_AT.x, wz = ROCK_AT.z;
-    let gx = rockMassAt(wx - 1, wz) - rockMassAt(wx + 1, wz), gz = rockMassAt(wx, wz - 1) - rockMassAt(wx, wz + 1), slope = Math.hypot(gx, gz);
+    let gx = rockSolidAt(wx - 1, wz, roamAlt) - rockSolidAt(wx + 1, wz, roamAlt), gz = rockSolidAt(wx, wz - 1, roamAlt) - rockSolidAt(wx, wz + 1, roamAlt), slope = Math.hypot(gx, gz);
     if (slope < 1e-4) { gx = -Math.sin(roamHeading); gz = Math.cos(roamHeading); slope = 2; } // (deep inside, where it is all rock: back the way I came)
     else { gx /= slope; gz /= slope; }
     const push = Math.min(1.5, deep / Math.max(0.03, slope / 2) + 0.06); // (about as far as it takes)

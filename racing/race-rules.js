@@ -214,8 +214,8 @@ const RACE = {
   // CRAGS: huge towers of rock, like little mountains (race-track.js builds them, race-3d.js draws
   // them). Lines of them stand where people could cut across inside the loops, with gaps just wide
   // enough to ride through; some stand all over the mountainside, and in groups among the trees in
-  // the woods. (Round the bridges, between the legs of a zigzag and on the ridges between far-apart stretches
-  // of path stand whole ROCK FORMATIONS: RACE.rock.) A crag is a wall: run into it and you scrape along it (race-game.js).
+  // the woods. (Round the bridges and between the legs of a zigzag stand whole ROCK FORMATIONS, and
+  // here and there a rock MOUNTAIN: RACE.rock.) A crag is a wall: run into it and you scrape along it (race-game.js).
   // (Map units: a sled is about 5.4 wide; one road width is 20.)
   crags: {
     size: [6, 17],        // how wide (the radius at the bottom, map units): the smallest and the biggest
@@ -241,24 +241,39 @@ const RACE = {
   // says where and how tall, buildRock draws them). They are SOLID: nobody rides over them
   // (race-game.js rockHit), and touching one for long stops you with a question.
   //   - between two legs of a zigzag: a rock hill, with a gully through it at the leg's secret gap;
-  //   - round every bridge: a big rock formation filling all 4 corners, with one narrow winding
-  //     canyon through 3 of them (little rocks to dodge inside): the only way to skip the loop.
-  //     (The 4th corner, inside the loop, is solid rock);
-  //   - a rock RIDGE wherever two stretches of path far apart along the race come close to each
-  //     other on the map, so nobody cuts across and skips a big part of the race.
+  //   - round every bridge: a big rock formation filling all 4 corners, with ONE wide winding
+  //     canyon through one of them (little rocks to dodge inside): the only way to skip the loop
+  //     (a different corner at each bridge);
+  //   - a few big ROCK MOUNTAINS, each its own color, standing where two stretches of path far
+  //     apart along the race come close to each other on the map (where people cut across);
+  //   - and between those stretches a ROCK FIELD: lots of small rocks in the way (each one a
+  //     question), so cutting across is possible but slow.
+  // Also CLIFFS (Daniel 2026-12-14: "use this rock material as the side of very tall cliffs… so
+  // that the hillside can be flatter"): the ground is nearly flat, then drops (or rises) in one
+  // tall rock face. One runs along the line half way between every two stretches of path that are
+  // far apart along the race (the rock field lies along its top: ride off it and you fly a long
+  // way), and more run along the mountainside beside the path. From below a cliff is a wall;
+  // from the top you ride off it.
   rock: {
     edge: 0.2,            // (how much "rock" a spot needs before the rock really stands there: 0 … 1. race-3d.js and race-game.js share it)
-    ridgeSkip: 150,       // a RIDGE stands between two stretches of path at least this many segments apart along the race (a shortcut that skips less than this stays open)…
-    ridgeSoft: 30,        // …fading out over this many segments either side of that (so a ridge never ends in a straight cut)
-    ridgeWide: 46,        // …this wide (map units; a sled is 6 wide), or as wide as there is room for between the two strips…
-    ridgeRoom: 9,         // …and the strips beside the two paths are narrowed to leave at least this much rock either side of the line half way between them
-    ridgeHeight: 26,      // …and about this tall above the ground it stands on
+    cutSkip: 150,         // a BIG CUT: riding across between two stretches of path at least this many segments apart along the race (a shortcut that skips less than this is left alone)…
+    cutSoft: 30,          // …fading in over this many segments either side of that
+    cutRoom: 9,           // …and the strips beside those two paths are narrowed to leave at least this much open ground either side of the line half way between them
+    fieldWide: [24, 75],  // a ROCK FIELD lies along that half-way line, about this far to each side of it (map units; a sled is 6 wide): for a cut that only just counts … for one that skips fieldFull segments or more. (Where one side is higher, it is half as wide again up there and half as wide down below: whoever rides off the cliff flies over the rocks at its foot)
+    fieldFull: 900,       // (see fieldWide)
+    fieldEvery: 13,       // …with one small rock about every this far each way (map units)…
+    fieldChance: 0.8,     // …this often (1 = at every one of those spots)
+    fieldSize: [0.8, 1.7], // …this big, compared with a normal rock
+    mounts: 9,            // ROCK MOUNTAINS: how many stand on the whole mountain (the best spots: where the biggest cuts are and there is most room)…
+    mountSize: [36, 78],  // …how wide (the radius at the foot, map units): the smallest room worth filling … the biggest (some are made a good deal smaller than their room, so they are not all alike)
+    mountTall: [1.45, 1.85], // …how tall, compared with that radius
+    mountApart: 300,      // …and at least this far from each other (middle to middle, map units)
     massifReach: 150,     // round a BRIDGE: everything this near the crossing (map units) is rock, but the paths themselves…
     massifHeight: 30,     // …about this tall above the ground
-    passOut: 42,          // the CANYON through each corner starts this many segments along the upper path from the crossing, and ends this many along the lower one
-    passHalf: 9,          // …half its width (map units: a sled is 6 wide)…
+    passOut: 42,          // the CANYON through one corner starts this many segments along the upper path from the crossing, and ends this many along the lower one
+    passHalf: 15,         // …half its width (map units: a sled is 6 wide)…
     passWind: 13,         // …how far it winds to each side of the straight line (map units)…
-    passRocks: 18,        // …and a small rock to dodge about every this far along it (map units), on one side and then the other
+    passRocks: 17,        // …and a small rock to dodge about every this far along it (map units), on one side and then the other
     touchLimit: 0.9,      // TOUCHING rock: pressed against it for this many seconds (running straight into it fast counts for most of that at once) stops you with a question…
     touchHold: 0.3,       // …one touch counts as this many seconds, and bumping into it again and again counts like leaning on it the whole time…
     touchFade: 0.25,      // …the count runs back down this fast while you are not touching (seconds per second)…
@@ -271,8 +286,12 @@ const RACE = {
     gorgeStrip: 0.15,     // under a bridge: the path squeezes through rock, with only this much ground beside it (road widths)…
     gorgeHeight: 22,      // …and the rock beside both ends of the bridge rises this high above it
     gorgeReach: 85,       // …this far round the bridge (map units)
-    cliffShare: 0.5,      // how much of the open mountainside has cliffs: flat ground on top, a rock face below (0 = none, 1 = everywhere)
-    cliffTall: 15,        // how tall each step of those cliffs is (3D units: about 2½ sleds)
+    cliffShare: 0.85,     // CLIFFS: how much of the open mountainside has them (0 = none, 1 = everywhere)
+    cliffAt: [58, 150],   // …two lines of cliff run along each side of the path, about this far past the flat ground beside it (map units; they wander in and out)…
+    cliffPart: [0.45, 0.3], // …and each one takes this much of the whole rise (or fall) of the mountainside there in ONE rock face. The ground between them is nearly flat
+    cliffMost: 160,       // …between two stretches of path far apart along the race there is ONE cliff, on the line half way between them: as tall as they are apart in height, but never taller than this (3D units; a tree is about 30)
+    cliffRim: 9,          // (the band of rock along the top edge of a cliff reaches this far back from the edge, map units)
+    cliffGain: 1.2,       // (with cliffs the mountainside rises and falls this much more in all than without them: taller cliffs)
     wallSlope: 2,         // off the path, ground in front of you steeper than this (2 = it rises 2 for every 1 forward) is a rock wall: you scrape along it (race-game.js rockWall). The rock hills rise about 2 … 3.3, a gorge or a cliff 4 … 8, nearly all the rest of the mountain under 1.5
   },
   // THE CLIFF JUMP (Daniel 2026-12-14): on the side of the mountain, the path rides off the edge of a
