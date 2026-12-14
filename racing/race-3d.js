@@ -1038,7 +1038,7 @@ function buildLandChunk(cx, cz) {
     if (woods) type = pick === 7 ? "rockSnow" : pick === 6 ? "bushSnow" : "giantPine";
     else if (snowy) type = type === "oak" || type === "olive" || type === "almond" ? "oakSnow" : type + "Snow";
     else if (snow[cell] > 0.1 && (type === "olive" || type === "almond")) type = "oak"; // (olives and almonds grow lower down)
-    if (trailAt(x0 + gx * CELL, z0 + gz * CELL, 5)) continue; // (nothing grows on a secret trail)
+    if (trailAt(x0 + gx * CELL, z0 + gz * CELL, 5) || inCrag(x0 + gx * CELL, z0 + gz * CELL, 2)) continue; // (nothing grows on a secret trail, or inside a crag)
     const big = type === "giantPine" ? 0.75 + rand2(cz + k, cx) * 0.4 : 0.8 + rand2(cz + k, cx) * 0.7;
     const size = SPRITE_SIZES[type];
     trees.push({ x: x0 + gx * CELL, z: z0 + gz * CELL, r: size.hit / 2 * U3 * big, tall: size.h * big, soft: Boolean(size.soft), rock: Boolean(size.rock), seg: -1, offset: 0 });
@@ -1054,7 +1054,7 @@ function buildLandChunk(cx, cz) {
     const t = away[cell];
     if (t < 26 || t > 150 || steepness[cell] > 0.7 || sand[cell] > 0.1) continue;
     const bx = x0 + gx * CELL, bz = z0 + gz * CELL;
-    if (trailAt(bx, bz, 16)) continue;
+    if (trailAt(bx, bz, 16) || inCrag(bx, bz, 12)) continue;
     const fx = gx - Math.floor(gx), fz = gz - Math.floor(gz);
     const y = (height[cell] * (1 - fx) + height[cell + 1] * fx) * (1 - fz) + (height[cell + GRID] * (1 - fx) + height[cell + GRID + 1] * fx) * fz;
     const big = RACE.boulderSize[0] + rand2(cz * 3 + k, cx * 7) * (RACE.boulderSize[1] - RACE.boulderSize[0]);
@@ -1063,32 +1063,85 @@ function buildLandChunk(cx, cz) {
     B.place(gx * CELL, y - 0.4, gz * CELL, rand2(k, cx * 5 + cz * 3) * 6.3, big);
     MODELS.boulder(B, k + cx * 11 + cz * 17, snow[cell] * 1.25 + lift[cell] / 300 > 0.5);
   }
-  // The BOULDER FIELDS in this square (inside the loops, down the zigzag banks: race-track.js).
-  // (They are in TRACK.solids already, so they are not added to `trees`.)
-  for (const b of boulderFieldsIn(cx, cz)) {
-    const gx = (b.x - x0) / CELL, gz = (b.z - z0) / CELL, ix = Math.min(GRID - 2, Math.floor(gx)), iz = Math.min(GRID - 2, Math.floor(gz));
-    const cell = iz * GRID + ix, fx = gx - ix, fz = gz - iz;
-    const y = (sunk[cell] * (1 - fx) + sunk[cell + 1] * fx) * (1 - fz) + (sunk[cell + GRID] * (1 - fx) + sunk[cell + GRID + 1] * fx) * fz;
-    B.place(b.x - x0, y - 0.4, b.z - z0, rand2(ix * 3 + 1, iz * 7 + 2) * 6.3, b.big);
-    MODELS.boulder(B, ix * 11 + iz * 17 + cx * 5 + cz * 3, snow[cell] * 1.25 + lift[cell] / 300 > 0.5);
+  // The CRAGS in this square: huge towers of rock (race-track.js; a sled runs into them in race-game.js: cragHit).
+  for (const crag of cragsIn(cx, cz)) {
+    let ground = Infinity;
+    for (let a = 0; a < 8; a++) ground = Math.min(ground, landGround(crag.x + Math.cos(a * 0.785) * crag.r * 0.8, crag.z + Math.sin(a * 0.785) * crag.r * 0.8));
+    ground = Math.min(ground, landGround(crag.x, crag.z)) - 1;
+    let h = crag.h;
+    if (crag.deck >= 0) h = Math.max(h, P3.y[crag.deck] + 8 + crag.r - ground); // (beside a bridge: well above it)
+    const L = landAt(crag.x, crag.z);
+    buildCrag(B, crag, crag.x - x0, ground, crag.z - z0, h, L.snow * 1.25 + (L.h - L.base) / 300 > 0.5 || ground + h > CRAG_SNOW);
   }
   if (B.p.length) group.add(new THREE.Mesh(B.geometry(), world3d.paint));
   group.userData.trees = trees;
   return group;
 }
 
-// The boulders of the boulder fields (TRACK.boulderFields) standing in one square of the mountain.
-let FIELDS_BY_CHUNK = null;
-function boulderFieldsIn(cx, cz) {
-  if (!FIELDS_BY_CHUNK) {
-    FIELDS_BY_CHUNK = new Map();
-    for (const b of TRACK.boulderFields || []) {
-      const key = Math.floor(b.x / CHUNK) + "," + Math.floor(b.z / CHUNK);
-      if (!FIELDS_BY_CHUNK.has(key)) FIELDS_BY_CHUNK.set(key, []);
-      FIELDS_BY_CHUNK.get(key).push(b);
+// The crags (TRACK.crags, race-track.js) whose middle is in one square of the mountain.
+let CRAGS_BY_CHUNK = null;
+function cragsIn(cx, cz) {
+  if (!CRAGS_BY_CHUNK) {
+    CRAGS_BY_CHUNK = new Map();
+    for (const crag of (TRACK.crags && TRACK.crags.list) || []) {
+      const key = Math.floor(crag.x / CHUNK) + "," + Math.floor(crag.z / CHUNK);
+      if (!CRAGS_BY_CHUNK.has(key)) CRAGS_BY_CHUNK.set(key, []);
+      CRAGS_BY_CHUNK.get(key).push(crag);
     }
   }
-  return FIELDS_BY_CHUNK.get(cx + "," + cz) || [];
+  return CRAGS_BY_CHUNK.get(cx + "," + cz) || [];
+}
+// Is (x, z) inside a crag (or within `pad` of it)? (No tree or rock may grow there.)
+function inCrag(x, z, pad) {
+  const grid = TRACK.crags, list = grid && grid.cells.get(Math.floor(x / grid.size) + "," + Math.floor(z / grid.size));
+  return Boolean(list && list.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + pad));
+}
+
+// One CRAG: a tall tower of rock, wide at the bottom and narrowing to a jagged top, with ledges
+// (snow lies on them up high), and often a smaller tower or two leaning on it. It stands at
+// (x, ground, z) in the builder `B` (already placed at the chunk's corner), `h` tall.
+const CRAG_SNOW = 260; // (higher up than this, its ledges are snowy anyway)
+const CRAG_ROCK = [rgb3("#7d756b"), rgb3("#6c655c"), rgb3("#8f877b"), rgb3("#5d574f")];
+function buildCrag(B, crag, x, ground, z, h, snowy) {
+  const towers = [[0, 0, 1, 1]]; // [sideways x, sideways z, how wide, how tall] compared with the crag
+  for (let k = 0; k < 2; k++) {
+    if (rand2(crag.seed, k + 3) < 0.45) continue;
+    const a = rand2(crag.seed + k, 7) * 6.28, w = 0.42 + rand2(k, crag.seed) * 0.15;
+    towers.push([Math.cos(a) * (1 - w) * 0.95, Math.sin(a) * (1 - w) * 0.95, w, 0.45 + rand2(crag.seed, k + 9) * 0.3]);
+  }
+  // (Each ring: how far up, how wide. Two rings at the same height make a ledge.)
+  const RINGS = [[-0.15, 1.02], [0, 1], [0.3, 0.92], [0.32, 0.8], [0.55, 0.72], [0.57, 0.6], [0.78, 0.48], [0.8, 0.36], [0.93, 0.22], [1, 0.05]];
+  const sides = 7;
+  B.place(0, 0, 0, 0, 1);
+  towers.forEach(([ox, oz, w, t], ti) => {
+    const seed = crag.seed * 7 + ti * 31, R = crag.r * w, H = h * t;
+    const leanA = rand2(seed, 1) * 6.28, lean = R * 0.35 * rand2(seed, 2);
+    const turn = rand2(seed, 3) * 6.28;
+    const ring = (k) => {
+      const [f, s] = RINGS[k], y = ground + f * H, out = [];
+      const mx = x + ox * crag.r + Math.cos(leanA) * lean * Math.max(0, f), mz = z + oz * crag.r + Math.sin(leanA) * lean * Math.max(0, f);
+      for (let i = 0; i < sides; i++) {
+        const a = turn + (i + (rand2(seed + k, i) - 0.5) * 0.5) / sides * Math.PI * 2;
+        const rr = R * s * (k === 0 ? 1 : 0.8 + 0.2 * rand2(seed * 3 + k, i * 5)); // (never wider than R: what you see is what is solid, or a bit more)
+        out.push([mx + Math.cos(a) * rr, y + (k > 1 && k < RINGS.length - 1 ? (rand2(i, seed + k) - 0.5) * H * 0.04 : 0), mz - Math.sin(a) * rr]);
+      }
+      return out;
+    };
+    let lower = ring(0);
+    for (let k = 1; k < RINGS.length; k++) {
+      const upper = ring(k);
+      for (let i = 0; i < sides; i++) {
+        const a0 = lower[i], a1 = lower[(i + 1) % sides], b0 = upper[i], b1 = upper[(i + 1) % sides];
+        // (Facing up = a ledge or the top: snow up there, if it is a snowy place.)
+        const ux = a1[0] - a0[0], uy = a1[1] - a0[1], uz = a1[2] - a0[2], vx = b0[0] - a0[0], vy = b0[1] - a0[1], vz = b0[2] - a0[2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const up = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1);
+        const col = snowy && up > 0.55 ? COL.snow : CRAG_ROCK[Math.floor(rand2(seed + i, k * 3) * 4)];
+        B.quad(a0, a1, b1, b0, col);
+      }
+      lower = upper;
+    }
+  });
 }
 
 // The scenery trees and rocks near a spot on the map: calls visit(thing) for each one

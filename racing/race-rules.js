@@ -207,29 +207,34 @@ const RACE = {
   crashShoveTime: 0.45,   // …for this many seconds, so you slide round it
   sledLength: 900,        // how long a sled is (its nose is this far ahead of its back)
   // Boulders: huge pale rocks out on the mountainside, off the path. Run into one and you have to answer a question to get going again (then you hop over it).
-  boulders: 3,            // how many are tried in each big square of mountainside; about 1 in 3 finds a good spot (0 = none)
+  boulders: 2,            // how many are tried in each big square of mountainside; about 1 in 3 finds a good spot (0 = none). (Was 3: Daniel 2026-12-14 "way too many" tan rocks, now there are crags too)
   boulderSize: [2.2, 3.8], // how big they are, compared with a normal rock
-  // Boulder FIELDS where people cut across: inside the loops and on the banks between the legs of
-  // a zigzag (any ground between two stretches of path that are far apart along the race).
-  // Rows of boulders so close a sled can't slip between them: cutting across costs a question
-  // per row. The secret gaps and trails stay clear. (Daniel 2026-12-14: "much harder to bypass the loops and switchbacks")
-  boulderFields: {
-    spacing: 20,          // how far apart (map units; a sled is about 5.4 wide, a boulder of size 2.5 about 15.5)
-    size: [2.3, 2.8],     // how big, compared with a normal rock
-    jitter: 2.5,          // how far each is nudged off its neat row (so it doesn't look like a grid)
+  // CRAGS: huge towers of rock, like little mountains (race-track.js builds them, race-3d.js draws
+  // them). Lines of them stand where people could cut across (inside the loops, between the legs
+  // of a zigzag) with gaps just wide enough to ride through, more beside every bridge, and some all
+  // over the mountainside. A crag is a wall: run into it and you scrape along it (race-game.js).
+  // (Map units: a sled is about 5.4 wide; one road width is 20.)
+  crags: {
+    size: [6, 17],        // how wide (the radius at the bottom, map units): the smallest and the biggest
+    tall: [1.9, 3.1],     // how tall, compared with that radius (plus 6)
+    solid: 0.9,           // the solid part, compared with how wide it looks (a little less: a sled scraping past doesn't stop in mid-air)
+    gap: [6, 9],          // the gap left between two crags in a line (as they look; the real gap is a bit wider): just enough to squeeze through
+    fill: 3,              // …and the smallest crag that fills a hole left between bigger ones
     skip: 50,             // two stretches of path at least this many segments apart along the race…
-    between: 120,         // …both closer than this (map units) = ground someone could cut across (zigzags)
-    loopWall: 420,        // round each LOOP: a wall of boulders runs out this far (map units) from where the path crosses over itself, between each two of its 4 arms (any way across skips the loop)
-    wallRows: 3,          // how many rows thick that wall is (each row asks its own question)
-    armRocks: 70,         // …and right by the crossing, a row of boulders lines both sides of the 4 straights this many segments out from the bridge and the tunnel
-    rowStep: 7,           // boulders in a row along the edge of the strip (zigzag banks, loop straights): one every this many segments
-    rowSize: [1.8, 2.3],  // …and how big they are (smaller where there is not that much room)
-    rowAt: 0.45,          // …and where: this far out across the strip beside the path (0 = the path's edge, 1 = the strip's outer edge). NOT at the outer edge: past it the ground drops away and a sled flies right over them (11 high or more)
-    clear: 4,             // keep this far (map units) from the edge of the path itself (they may stand on the strip beside it, but only where someone could cut across)
-    safe: 0.5,            // after a right answer, the field's boulders leave you alone this long (seconds; just enough to hop one): every row asks again. (Other rocks: rockSafeTime)
+    between: 110,         // …both closer than this (map units): crags stand on the line half way between them
+    step: 5,              // (how finely that line is looked for, map units)
+    clear: 4,             // keep this far (map units) past the strip beside the path…
+    pathGap: 5,           // …but the ones half way between two stretches, and beside a bridge, stand ON the strip (between the legs of a zigzag the strip is all the ground there is): they only keep this far off the path itself…
+    bridgeReach: 15,      // round each bridge: crags beside the path this many segments before and after it (and where the path below goes under it)
+    skidRoom: 0.65,       // …and off this much of the strip on the OUTSIDE of a bend (where a skid swings wide)
+    pathEvery: 45,        // along the path: every this many segments…
+    pathChance: 0.35,     // …this often there is a crag just past the strip
+    landEvery: 140,       // further out: one square of the mountainside this big (map units)…
+    landChance: 0.3,      // …this often has a crag (and often one or two smaller ones beside it)
   },
   boulderHop: 19,         // how hard a right answer throws you up and over it
   rockHopPath: 800,       // a right answer at a small rock ON the path: this little hop carries you over it (Daniel 2026-12-13)
+  cragKeep: [0.2, 0.85],  // run into a CRAG (a huge tower of rock): you keep this much of your speed going straight into it … just brushing past it
   rockSafeTime: 1.5,      // after a right answer at a rock or boulder, NO rock can stop you for this many seconds (rocks packed close together asked question after question; Daniel 2026-12-14)
   // Mountain goats wander about on the path. Bump one and it is knocked flying (it comes back later), and you are slowed down.
   goatWide: 560,          // how big a goat is to bump into (a sled is 600 wide)

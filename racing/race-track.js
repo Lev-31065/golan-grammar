@@ -799,55 +799,19 @@ function trackProgress(z) {
   const finish = segments[finishIndex];
   finish.sprites = finish.sprites.filter((s) => Math.abs(s.offset) > RACE.startWidth + 0.6);
 
-  // ----- The zigzags: rocks along the bank between two legs, with a secret gap -----
-  // A row of rocks stands on the bank between each leg and the next one below it, like a wall:
-  // you can not just slide straight down. But somewhere in every row there is a GAP: drop
-  // through it and you land on the next leg, skipping the hairpin.
-  // (Since 2026-12-14 the row is BIG boulders (edgeRows → TRACK.boulderFields, placed further down),
-  // standing on the strip beside the upper leg (RACE.boulderFields.rowAt): past the strip the bank
-  // drops away so fast that a sled flies 11 high or more, right over anything standing there.)
-  const edgeRows = []; // [segment, sideways (road widths), row name]: boulders along the edge of the strip beside the path
+  // ----- The zigzags: a secret gap between each leg and the next one below it -----
+  // Somewhere along every leg the rock towers between it and the next leg (the crags, further
+  // down) leave a wider GAP: drop through it and you land on the next leg, skipping the hairpin.
+  // (Nothing else stands in the gap either, all the way down the bank to the next leg.)
   for (const zig of TRACK.zigzags) {
     zig.legs.forEach((leg, k) => {
       if (k === zig.legs.length - 1) return;
       leg.gap = leg.from + Math.round((leg.to - leg.from) * (0.45 + random() * 0.35)); // (in the half of the leg nearer the hairpin, so it saves a few seconds, not the whole zigzag)
-      // (Nothing else stands in the gap either, all the way down the bank to the next leg.)
       for (let n = leg.gap - Math.floor(RACE.zigGap / 2); n <= leg.gap + Math.floor(RACE.zigGap / 2); n += 3) {
         for (let out = 0; out <= 70; out += 7) clearings.push(spotOnMap(n, leg.side * (segments[n].width * RW + out)));
       }
-      // (The row stops a little before the gap and starts again a little after it, with a boulder right
-      // at each end, so the way through is about as wide as the gap: RACE.zigGap.)
-      const half = RACE.zigGap / 2 + 3, ns = [Math.round(leg.gap - half), Math.round(leg.gap + half)];
-      for (let n = leg.from + 1; n < leg.to + 4; n += RACE.boulderFields.rowStep) if (Math.abs(n - leg.gap) > half + 3) ns.push(n);
-      for (const n of ns) {
-        const seg = segments[n], room = leg.side > 0 ? seg.roomR : seg.roomL;
-        edgeRows.push([n, leg.side * (seg.width + room * RACE.boulderFields.rowAt), "bank" + leg.from]);
-      }
     });
   }
-
-  // ----- The loops: rows of boulders along the straights into and out of each crossing -----
-  // Right by the crossing the straights are so close that the boulder walls (further down) can't
-  // stand between them, so a sled could hop off just before the bridge and drop onto the path
-  // after the tunnel, skipping the whole loop. So a row of boulders lines both sides of each of
-  // the 4 straights there (on the outer edge of the strip beside it, like a zigzag's bank):
-  // getting off costs a question, and getting back on another. (Not on the bridge: it has walls.
-  // A loop's bend is wide, not a hairpin you skid round, so the rows follow it too.) Daniel 2026-12-14.
-  TRACK.crossings.forEach((c, ci) => {
-    const out = RACE.boulderFields.armRocks;
-    const arms = [[c.bridge[0] - out, c.bridge[0] - 1], [c.bridge[1] + 1, c.bridge[1] + out], [c.tunnel[0] - out, c.tunnel[1] + out]];
-    arms.forEach(([from, to], ai) => {
-      for (let n = Math.max(1, from); n <= Math.min(N - 2, to); n += RACE.boulderFields.rowStep) {
-        const seg = segments[n];
-        if (seg.bridge) continue;
-        for (const side of [-1, 1]) {
-          const room = side > 0 ? seg.roomR : seg.roomL;
-          if (room < 0.4) continue; // (another stretch shares this ground)
-          edgeRows.push([n, side * (seg.width + room * RACE.boulderFields.rowAt), "arm" + ci + ai + side]);
-        }
-      }
-    });
-  });
 
   // ----- Mountain goats -----
   // Every so often a goat lives on the path, wandering from side to side (see goatSpot below).
@@ -944,128 +908,196 @@ function trackProgress(z) {
     }
   });
 
-  // ----- Boulder fields where people cut across (RACE.boulderFields) -----
-  // Inside each loop and down the banks of each zigzag: any spot of open ground that has two
-  // stretches of path near it which are far apart along the race (so riding across it skips a
-  // piece of the race) gets a boulder, on neat rows a little nudged about. Never on the path or
-  // the strip beside it, under a bridge, in a zigzag's secret gap or on a secret trail.
-  // TRACK.boulderFields = [{ x, z, r, tall, big, id, … }] (race-3d.js draws them; they are in TRACK.solids too).
-  const BF = RACE.boulderFields;
-  TRACK.boulderFields = [];
-  if (BF && BF.spacing > 0) {
-    // (A zigzag: the ground near its legs that has two of them close by. A loop: see the walls below.)
-    const sections = [];
-    for (const zig of TRACK.zigzags) {
-      const from = zig.legs[0].from - 20, to = zig.legs[zig.legs.length - 1].to + 20;
-      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-      for (let n = Math.max(0, from); n <= Math.min(N, to); n++) {
-        x0 = Math.min(x0, map.x[n]); x1 = Math.max(x1, map.x[n]); z0 = Math.min(z0, map.z[n]); z1 = Math.max(z1, map.z[n]);
-      }
-      sections.push({ from, to, box: [x0 - BF.between, x1 + BF.between, z0 - BF.between, z1 + BF.between] });
-    }
-    const bridgePoints = [];
-    for (const c of TRACK.crossings) for (let n = c.bridge[0]; n <= c.bridge[1]; n += 2) bridgePoints.push([map.x[n], map.z[n]]);
+  // ----- CRAGS: huge towers of rock, like little mountains (RACE.crags) -----
+  // Daniel 2026-12-14: instead of lots of boulders, a few much bigger, taller rocks, with gaps
+  // between them just wide enough to ride through ("shortcuts if they dare"). Three kinds:
+  //   - between two stretches of path that are far apart along the race (inside a loop, between
+  //     the legs of a zigzag): a line of crags half way between them, so cutting across means
+  //     threading a gap (or crashing into rock);
+  //   - beside every bridge, so it looks built into the mountain;
+  //   - here and there all over the mountainside and along the path, for something to look at.
+  // A crag is a wall: you can't hop it or fly over it (race-game.js: cragHit). Never on the path or
+  // the strip beside it, on a secret trail or in a zigzag's secret gap.
+  // TRACK.crags = { list: [{ x, z, r (how wide it looks at the bottom), hit (how wide it is solid),
+  // h (how tall), seed, deck (a bridge crag: the bridge segment beside it) }], size, cells }.
+  const CR = RACE.crags;
+  TRACK.crags = { list: [], size: 50, cells: new Map() };
+  if (CR && CR.size[1] > 0) {
     const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-    const reach = Math.ceil(BF.between / GRID);
-    const rock = SPRITE_SIZES.rock;
-    // Is (x, z) a good spot for a boulder of radius r? `section` = a zigzag's (then the spot must
-    // have two of its legs close by, far apart along the race), or null (a loop's wall: any open spot).
-    // `row` = one of the rows along the strip (they may stand nearer a hairpin's outside: they keep only
-    // 65% of that strip clear, else the bank just after every hairpin would be wide open; and
-    // right beside a zigzag's secret gap: they are what makes the gap).
-    const goodSpot = (x, z, r, section, clear = BF.clear, row = false) => {
+    const reach = Math.ceil((CR.between + 15) / GRID), reachFar = Math.ceil(330 / GRID), LIM = (CR.between + 15) ** 2;
+    const bridgeDeck = [];
+    for (const c of TRACK.crossings) for (let n = c.bridge[0]; n <= c.bridge[1]; n += 2) bridgeDeck.push(n);
+    const finishN = Math.floor(TRACK.finishZ / L);
+    // How wide may a crag at (x, z) be, so it stays off every path and the strip beside it?
+    // `onStrip`: it may stand on the strip (the line half way between two stretches, and beside a
+    // bridge: there the strip is all the ground there is), but still keeps `pad` off the path itself,
+    // and off most of the strip on the OUTSIDE of a bend (where a skid swings wide round a hairpin).
+    // (Also: d1 / j1 = the closest path point, d2 = the closest one far along the race from it.)
+    const room = { r: 0, d1: 0, j1: -1, d2: 0 };
+    // (The path points in the squares round square (cx, cz), R squares each way: worked out once for each square.)
+    const NEAR_J = new Int32Array(8192), NEAR_D = new Float64Array(8192); // (the path points looked at by roomAt, and how far)
+    const nearCache = new Map(), cosH = map.heading.map(Math.cos), sinH = map.heading.map(Math.sin);
+    const pointsNear = (cx, cz, R) => {
+      const key = cx + "," + cz + "," + R;
+      let list = nearCache.get(key);
+      if (!list) {
+        list = [];
+        for (let ax = cx - R; ax <= cx + R; ax++) for (let az = cz - R; az <= cz + R; az++) for (const j of cells.get(ax + "," + az) || []) list.push(j);
+        nearCache.set(key, list);
+      }
+      return list;
+    };
+    const roomAt = (x, z, pad = CR.clear, onStrip = false, far = false) => {
       const cx = Math.floor(x / GRID), cz = Math.floor(z / GRID);
-      let n1 = -1, d1 = Infinity;
-      const near = [];
-      for (let ax = cx - reach; ax <= cx + reach; ax++) for (let az = cz - reach; az <= cz + reach; az++) {
-        for (const j of cells.get(ax + "," + az) || []) {
-          const d = Math.hypot(map.x[j] - x, map.z[j] - z);
-          if (d > BF.between) continue;
-          near.push(j, d);
-          if (d < d1) { d1 = d; n1 = j; }
-        }
+      let r = Infinity, d1 = Infinity, j1 = -1;
+      let count = 0;
+      const R = far ? reachFar : reach;
+      for (const j of pointsNear(cx, cz, R)) {
+        const dx = map.x[j] - x, dz = map.z[j] - z;
+        if (!far && dx * dx + dz * dz > LIM) continue; // (too far to matter: only `far` looks further, for the mountainside)
+        const d = Math.hypot(dx, dz), seg = segments[Math.min(N - 1, j)];
+        const right = -dx * cosH[j] - dz * sinH[j] > 0;
+        const outside = Math.abs(seg.curve) > 3 && (seg.curve > 0) !== right; // (plus curve = bending right)
+        const strip = (right ? seg.roomR : seg.roomL) * (!onStrip ? 1 : outside ? CR.skidRoom : 0);
+        r = Math.min(r, d - (seg.width + strip) * RW - pad);
+        if (seg.sand > 0.2 || j < 30 || j > finishN - 20) r = Math.min(r, d - 200); // (not by the start, the finish or the beach)
+        if (count < NEAR_J.length) { NEAR_J[count] = j; NEAR_D[count++] = d; }
+        if (d < d1) { d1 = d; j1 = j; }
       }
-      if (section && (n1 < section.from || n1 > section.to)) return false;
-      let far = !section;
-      for (let k = 0; k < near.length; k += 2) {
-        const j = near[k], d = near[k + 1], seg = segments[Math.min(N - 1, j)];
-        // (Never on the path itself. On the OUTSIDE of a bend not on the strip beside it either: that is
-        // where a skid swings wide round a hairpin. Elsewhere they may stand on the strip.)
-        const right = (x - map.x[j]) * Math.cos(map.heading[j]) + (z - map.z[j]) * Math.sin(map.heading[j]) > 0;
-        const outside = Math.abs(seg.curve) > 3 && (seg.curve > 0) !== right; // (the OUTSIDE of a bend: plus = bending right)
-        const room = outside ? (right ? seg.roomR : seg.roomL) * (row ? 0.65 : 1) : 0;
-        if (d < (seg.width + room) * RW + clear + r) return false;
-        if (section && Math.abs(j - n1) >= BF.skip && j >= section.from && j <= section.to) far = true;
-      }
-      if (!far) return false;
-      if (bridgePoints.some((b) => Math.hypot(b[0] - x, b[1] - z) < 22 + r)) return false; // (not up against the bridge)
-      if (onATrail(x, z, 6 + r) || clearings.some((c) => Math.hypot(c[0] - x, c[1] - z) < (row ? 1 : 8) + r)) return false;
-      return true;
+      for (const n of bridgeDeck) r = Math.min(r, Math.hypot(map.x[n] - x, map.z[n] - z) - segments[n].width * RW - 4); // (off the bridge, outside its walls)
+      let d2 = Infinity;
+      for (let k = 0; k < count; k++) if (Math.abs(NEAR_J[k] - j1) >= CR.skip && NEAR_D[k] < d2) d2 = NEAR_D[k];
+      room.r = r; room.d1 = d1; room.j1 = j1; room.d2 = d2;
+      return room;
     };
-    const place = (x, z, big, id, row) => {
-      // (Not on top of another one.)
-      const r0 = rock.hit / 2 * U * big;
-      for (const b of TRACK.boulderFields) if (Math.abs(b.x - x) < 30 && Math.abs(b.z - z) < 30 && Math.hypot(b.x - x, b.z - z) < (b.r + r0) * 0.75) return;
-      const thing = { x, z, r: rock.hit / 2 * U * big, tall: rock.h * big * 1.3, soft: false, rock: true, boulder: true, field: true, row, big, id, seg: -1, offset: 0 };
-      TRACK.boulderFields.push(thing);
-      const cell = Math.floor(x / SOLID_GRID) + "," + Math.floor(z / SOLID_GRID);
-      if (!TRACK.solids.cells.has(cell)) TRACK.solids.cells.set(cell, []);
-      TRACK.solids.cells.get(cell).push(thing);
+    const blocked = (x, z, r) => onATrail(x, z, r + 6) || clearings.some((c) => Math.abs(c[0] - x) < r + 4 && Math.hypot(c[0] - x, c[1] - z) < r + 3);
+    // Is there already a crag too close? (`gap` = how much room to leave between them.)
+    const crowded = (x, z, r, gap) => {
+      const G = TRACK.crags.size, cx = Math.floor(x / G), cz = Math.floor(z / G);
+      for (let ax = cx - 1; ax <= cx + 1; ax++) for (let az = cz - 1; az <= cz + 1; az++) {
+        for (const o of TRACK.crags.cells.get(ax + "," + az) || []) if (o.home && Math.hypot(o.x - x, o.z - z) < o.r + r + gap) return true;
+      }
+      return false;
     };
-    // The rows along the edge of the strip (zigzag banks, loop straights). Where the strip is narrow the
-    // boulders are smaller, so they never stick out onto the path. (One row = one name: see RACE.boulderFields.safe.)
-    for (const [n, lat, row] of edgeRows) {
-      const [x, z] = spotOnMap(n, lat * RW), seg = segments[n];
-      const edge = (Math.abs(lat) - seg.width) * RW - 1.5; // (how far it is from the path)
-      const big = Math.min(BF.rowSize[0] + hash(n, lat * 7) * (BF.rowSize[1] - BF.rowSize[0]), edge / (rock.hit / 2 * U));
-      if (big < 1) continue;
-      // (Too near the outside of a hairpin for a big one? Then a smaller one, if that fits.)
-      for (const shrink of [1, 0.75, 0.55]) {
-        if (big * shrink < 1) break;
-        if (goodSpot(x, z, rock.hit / 2 * U * big * shrink, null, 1, true)) { place(x, z, big * shrink, "row" + n + "," + Math.sign(lat), row); break; }
+    const add = (x, z, r, h, seed, deck = -1) => {
+      const crag = { x, z, r, hit: r * CR.solid, h, seed, deck, home: true };
+      TRACK.crags.list.push(crag);
+      // (In every square it reaches into, so a sled only has to look in its own square.)
+      const G = TRACK.crags.size, pad = r + 12;
+      for (let ax = Math.floor((x - pad) / G); ax <= Math.floor((x + pad) / G); ax++) for (let az = Math.floor((z - pad) / G); az <= Math.floor((z + pad) / G); az++) {
+        const key = ax + "," + az;
+        if (!TRACK.crags.cells.has(key)) TRACK.crags.cells.set(key, []);
+        TRACK.crags.cells.get(key).push(crag);
       }
-    }
-    // The zigzags: neat rows (a honeycomb) over the ground round each one, a little nudged about.
-    const rowGap = BF.spacing * 0.866, seen = new Set();
-    for (const section of sections) {
-      const [x0, x1, z0, z1] = section.box;
-      for (let row = Math.floor(z0 / rowGap); row <= Math.ceil(z1 / rowGap); row++) {
-        for (let col = Math.floor(x0 / BF.spacing); col <= Math.ceil(x1 / BF.spacing); col++) {
-          const key = col + "," + row;
-          if (seen.has(key)) continue;
-          const x = (col + (row & 1 ? 0.5 : 0)) * BF.spacing + (hash(col, row) - 0.5) * 2 * BF.jitter;
-          const z = row * rowGap + (hash(row, col + 7) - 0.5) * 2 * BF.jitter;
-          const big = BF.size[0] + hash(col + 3, row - 5) * (BF.size[1] - BF.size[0]);
-          if (!goodSpot(x, z, rock.hit / 2 * U * big, section)) continue;
-          seen.add(key);
-          place(x, z, big, "field" + key);
-        }
-      }
-    }
-    // The loops: where the path crosses over itself it has 4 arms (into the bridge, out of it, into
-    // the tunnel, out of it). Between each two arms side by side a thick wall of boulders runs
-    // straight out from the crossing (half way between the two arms), so riding across from one
-    // arm to the other means climbing over every row of it (or a long way round its end).
+    };
+    const tall = (r, k) => r * (CR.tall[0] + hash(k, r) * (CR.tall[1] - CR.tall[0])) + 6;
+
+    // 1. Round the bridges: crags close beside the path where it runs onto and off the bridge, and
+    // where the path below dives under it, all rising above the bridge, so it looks like the bridge
+    // is built through the rock. (Not under the bridge itself: roomAt keeps them off it.)
+    // (`deck` = the path segment a crag must rise well above: race-3d.js.)
     TRACK.crossings.forEach((c, ci) => {
-      const X = map.x[c.upper], Z = map.z[c.upper];
-      const arm = (n, sign) => [Math.sin(map.heading[n]) * sign, -Math.cos(map.heading[n]) * sign];
-      const arms = [arm(c.upper, -1), arm(c.lower, -1), arm(c.upper, 1), arm(c.lower, 1)]; // (round the crossing: each arm's neighbors are the arms of the other stretch)
-      for (let a = 0; a < 4; a++) {
-        const u = arms[a], v = arms[(a + 1) % 4];
-        let wx = u[0] + v[0], wz = u[1] + v[1];
-        const len = Math.hypot(wx, wz) || 1;
-        wx /= len; wz /= len;
-        const px = -wz, pz = wx; // (across the wall)
-        for (let s = BF.spacing; s <= BF.loopWall; s += BF.spacing) {
-          for (let k = 0; k < BF.wallRows; k++) {
-            const across = (k - (BF.wallRows - 1) / 2) * rowGap, shift = k & 1 ? BF.spacing / 2 : 0; // (rows offset, so there is no straight way through)
-            const x = X + wx * (s + shift) + px * across + (hash(ci * 7 + a, s + k) - 0.5) * 2 * BF.jitter;
-            const z = Z + wz * (s + shift) + pz * across + (hash(s - k, ci * 5 + a) - 0.5) * 2 * BF.jitter;
-            const big = BF.size[0] + hash(s * 3 + k, ci + a * 9) * (BF.size[1] - BF.size[0]);
-            if (goodSpot(x, z, rock.hit / 2 * U * big, null)) place(x, z, big, "wall" + ci + "," + a + "," + s + "," + k, "wall" + ci + "," + a + "," + k);
-          }
+      const along = [];
+      for (let n = c.bridge[0] - CR.bridgeReach; n <= c.bridge[1] + CR.bridgeReach; n += 3) along.push([n, Math.max(c.bridge[0], Math.min(c.bridge[1], n))]);
+      for (let n = c.lower - CR.bridgeReach - 18; n <= c.lower + CR.bridgeReach + 18; n += 3) along.push([n, c.upper]);
+      for (const [n, deck] of along) {
+        for (const side of [-1, 1]) {
+          const r = 5 + hash(n, side + ci) * 5, at = segments[n].width * RW + CR.pathGap + 0.5 + r;
+          const [x, z] = spotOnMap(n, side * at);
+          if (roomAt(x, z, CR.pathGap, true).r < r || blocked(x, z, r) || crowded(x, z, r, CR.gap[0])) continue;
+          add(x, z, r, tall(r, n), n * 7 + side, deck);
         }
       }
+    });
+
+    // 2. Between stretches of path far apart along the race (loops, zigzags): the line half way between them.
+    const boxes = [];
+    const boxOf = (from, to, grow) => {
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (let n = Math.max(0, from); n <= Math.min(N, to); n++) { x0 = Math.min(x0, map.x[n]); x1 = Math.max(x1, map.x[n]); z0 = Math.min(z0, map.z[n]); z1 = Math.max(z1, map.z[n]); }
+      boxes.push([x0 - grow, x1 + grow, z0 - grow, z1 + grow]);
+    };
+    for (const zig of TRACK.zigzags) boxOf(zig.legs[0].from - 20, zig.legs[zig.legs.length - 1].to + 20, 60);
+    for (const c of TRACK.crossings) boxOf(c.bridge[0] - 20, c.tunnel[1] + 20, 40);
+    const spots = [], seen = new Set(), S = CR.step;
+    for (const [x0, x1, z0, z1] of boxes) {
+      // (Looked at in squares of 2 × 2 spots: the middle of the square first. Only if that is near
+      // enough to the line are its 4 spots looked at. Moving one step can change d2 − d1 by at most
+      // twice the step, so this finds every spot the slow way would.)
+      for (let cx = Math.floor(x0 / S / 2); cx <= Math.ceil(x1 / S / 2); cx++) for (let cz = Math.floor(z0 / S / 2); cz <= Math.ceil(z1 / S / 2); cz++) {
+        const key = cx + "," + cz;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const c = roomAt((cx * 2 + 0.5) * S, (cz * 2 + 0.5) * S, CR.pathGap, true), slack = S * 1.42;
+        if (c.d2 - c.d1 > S * 1.2 + slack || c.d1 > CR.between + slack || c.r < CR.fill - slack) continue;
+        for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+          const gx = cx * 2 + a, gz = cz * 2 + b, x = gx * S, z = gz * S, q = roomAt(x, z, CR.pathGap, true);
+          // (Half way between: about as far from the far-along stretch as from the closest one.)
+          if (q.d2 - q.d1 > S * 1.2 || q.d1 > CR.between || q.r < CR.fill) continue;
+          spots.push([x, z, Math.min(CR.size[1], q.r), hash(gx, gz)]);
+        }
+      }
+    }
+    spots.sort((a, b) => b[2] - a[2] || a[3] - b[3]); // (the biggest first, where there is most room)
+    for (const [x, z, rMax, k] of spots) {
+      if (rMax < CR.size[0]) continue;
+      const r = Math.max(CR.size[0], rMax * (0.75 + 0.25 * k));
+      if (blocked(x, z, r) || crowded(x, z, r, CR.gap[0] + k * (CR.gap[1] - CR.gap[0]))) continue;
+      add(x, z, r, tall(r, x + z), Math.floor(x * 3 + z * 7));
+    }
+    // (Then smaller ones in the holes left between them, so no gap is much wider than RACE.crags.gap.)
+    const fit = (x, z, gap) => {
+      const G = TRACK.crags.size, cx = Math.floor(x / G), cz = Math.floor(z / G);
+      let r = Infinity;
+      for (let ax = cx - 1; ax <= cx + 1; ax++) for (let az = cz - 1; az <= cz + 1; az++) {
+        for (const o of TRACK.crags.cells.get(ax + "," + az) || []) if (o.home) r = Math.min(r, Math.hypot(o.x - x, o.z - z) - o.r - gap);
+      }
+      return r;
+    };
+    for (const [x, z, rMax] of spots) {
+      const r = Math.min(rMax, fit(x, z, CR.gap[0]));
+      if (r < CR.fill || blocked(x, z, r)) continue;
+      add(x, z, r, tall(r, x - z), Math.floor(x * 5 + z * 3));
+    }
+
+    // 3. Here and there: beside the path (just past the strip), and further out on the mountainside.
+    for (let n = 40; n < finishN - 40; n += CR.pathEvery) {
+      if (hash(n, 3) > CR.pathChance) continue;
+      const side = hash(n, 5) < 0.5 ? -1 : 1, seg = segments[n];
+      const r = CR.size[0] + hash(n, 7) * (CR.size[1] - CR.size[0]);
+      const [x, z] = spotOnMap(n, side * ((seg.width + (side > 0 ? seg.roomR : seg.roomL)) * RW + CR.clear + r + hash(n, 9) * 12));
+      if (roomAt(x, z).r < r || blocked(x, z, r) || crowded(x, z, r, CR.gap[1])) continue;
+      add(x, z, r, tall(r, n), n);
+      // (Often a smaller one leaning against it.)
+      if (hash(n, 11) < 0.6) {
+        const a = hash(n, 13) * 6.28, r2 = r * (0.45 + hash(n, 15) * 0.3), x2 = x + Math.cos(a) * (r + r2) * 0.8, z2 = z + Math.sin(a) * (r + r2) * 0.8;
+        if (roomAt(x2, z2).r >= r2 && !blocked(x2, z2, r2) && !crowded(x2, z2, r2, -r2)) add(x2, z2, r2, tall(r2, n + 1), n + 1);
+      }
+    }
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let n = 0; n <= N; n++) { x0 = Math.min(x0, map.x[n]); x1 = Math.max(x1, map.x[n]); z0 = Math.min(z0, map.z[n]); z1 = Math.max(z1, map.z[n]); }
+    const A = CR.landEvery;
+    for (let gx = Math.floor((x0 - 300) / A); gx <= Math.ceil((x1 + 300) / A); gx++) for (let gz = Math.floor((z0 - 300) / A); gz <= Math.ceil((z1 + 300) / A); gz++) {
+      if (hash(gx + 0.5, gz) > CR.landChance) continue;
+      const x = (gx + hash(gx, gz + 1)) * A, z = (gz + hash(gx + 2, gz)) * A, q = roomAt(x, z, CR.clear, false, true);
+      if (q.d1 > 320 || q.r < CR.size[0] * 1.3) continue; // (not past the edge of the mountain)
+      const r = Math.min(q.r, CR.size[1] * (0.8 + hash(gx, gz + 3) * 0.5));
+      if (blocked(x, z, r) || crowded(x, z, r, CR.gap[1])) continue;
+      add(x, z, r, tall(r, gx * 31 + gz), gx * 31 + gz);
+      // (A little range: one or two more beside it.)
+      for (let m = 0; m < 2; m++) {
+        if (hash(gx + m, gz + 5) < 0.4) continue;
+        const a = hash(gx * 3 + m, gz) * 6.28, r2 = r * (0.5 + hash(gx, gz * 3 + m) * 0.4), x2 = x + Math.cos(a) * (r + r2) * 0.85, z2 = z + Math.sin(a) * (r + r2) * 0.85;
+        if (roomAt(x2, z2).r >= r2 && !blocked(x2, z2, r2) && !crowded(x2, z2, r2, -r2 * 0.5)) add(x2, z2, r2, tall(r2, gx + gz * 7 + m), gx * 13 + gz * 5 + m);
+      }
+    }
+    for (const crag of TRACK.crags.list) delete crag.home;
+
+    // Nothing else stands inside a crag (the trees and rocks along the path).
+    const inCrag = (x, z) => TRACK.crags.list.some((c) => Math.abs(c.x - x) < c.r + 3 && Math.hypot(c.x - x, c.z - z) < c.r + 3);
+    for (const [key, list] of TRACK.solids.cells) TRACK.solids.cells.set(key, list.filter((t) => !inCrag(t.x, t.z)));
+    segments.forEach((seg, n) => {
+      seg.sprites = seg.sprites.filter((s) => { if (Math.abs(s.offset) < seg.width + 0.3) return true; const p = spotOnMap(n, s.offset * RW); return !inCrag(p[0], p[1]); });
     });
   }
 })();

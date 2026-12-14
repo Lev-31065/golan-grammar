@@ -75,13 +75,6 @@ const owedGates = [];
 const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon", "banana"]);
 const bouldersDone = new Set(); // the boulders I already answered (their ids): they can not stop me again this race
 let rockSafeUntil = -Infinity;  // right after I answer a rock's question, NO rock can stop me until this time (RACE.rockSafeTime)
-let fieldSafeUntil = -Infinity; // …and no rock of a boulder FIELD (race-track.js) until this time (RACE.boulderFields.safe: much shorter)…
-let safeRow = null;              // …except the rest of the row I just answered (it waits for rockSafeUntil, like other rocks)
-// Can a rock not stop me right now (I answered one a moment ago)?
-function rockSafeNow(thing) {
-  if (!thing.field) return gameTime < rockSafeUntil;
-  return gameTime < fieldSafeUntil || (thing.row !== undefined && thing.row === safeRow && gameTime < rockSafeUntil);
-}
 const hardHits = new Map(); // the trees and rocks I hit lately, and when (for a moment they can not stop me again)
 let mySkid = false;       // am I skidding right now? (holding a skid button)
 let steerLimit = 1;       // how far my sled may swing round right now (1 normally, more in a skid)
@@ -1039,7 +1032,7 @@ function sledHits(wx, wz, heading) {
   let found = null;
   const me = myPlayer(), half = 2.7 * (me ? rideEffects(me.look).hit : 1); // (half my width: skis and a snowboard are slimmer than a sled, rules.js MOUNTS hit)
   const look = (thing) => {
-    if (found || myAir > thing.tall * (thing.field ? 1 : 0.5) || (thing.rock && (bouldersDone.has(thing.id ?? thing) || rockSafeNow(thing)))) return;
+    if (found || myAir > thing.tall * 0.5 || (thing.rock && (bouldersDone.has(thing.id ?? thing) || gameTime < rockSafeUntil))) return;
     for (const along of [1.5, 5, 8.5]) {
       const dx = thing.x - wx - fx * along, dz = thing.z - wz - fz * along, reach = thing.r + half;
       if (dx * dx + dz * dz > reach * reach) continue;
@@ -1327,6 +1320,9 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   steerLimit = 1;
   if (landed) { playSound("land"); if (race3dAvailable()) race3dSplash(me.y, me.x, false); }
 
+  // A CRAG (a huge tower of rock: race-track.js) is a wall: see cragHit.
+  if (mySpeed > 0 && race3dAvailable() && gameTime - dragAt >= dragTime + RACE.penguinGhost) cragHit(me);
+
   // Running into things: the rocks along a zigzag, trees, bushes…
   const hit = mySpeed > 0 ? sledHits(roamX, roamZ, roamHeading) : null;
   if (hit && hit.soft) softBump(hit, me);
@@ -1366,6 +1362,53 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   checkGates(me);
 }
 
+// A CRAG: one of the huge towers of rock (TRACK.crags, race-track.js). You can't hop it or fly
+// over it: my nose stops right at it, I am turned to scrape along its side, and I keep some of my
+// speed: nearly all of it just brushing past, very little going straight into it (RACE.cragKeep).
+// Head on and fast, I spin out too. (Only with the 3D picture: without it you can't see them.)
+// Daniel 2026-12-14: big rocks with gaps "just enough to go through", for shortcuts "if they dare".
+function cragHit(me) {
+  const grid = TRACK.crags;
+  const list = grid && grid.cells.get(Math.floor(roamX / grid.size) + "," + Math.floor(roamZ / grid.size));
+  if (!list) return false;
+  const fx = Math.sin(roamHeading), fz = -Math.cos(roamHeading);
+  const half = 2.7 * rideEffects(me.look).hit;
+  for (const crag of list) {
+    for (const along of [8.5, 5, 1.5]) { // (from my nose back)
+      const dx = roamX + fx * along - crag.x, dz = roamZ + fz * along - crag.z;
+      const d = Math.hypot(dx, dz), reach = crag.hit + half;
+      if (d >= reach) continue;
+      // Pushed back out (straight away from its middle)…
+      const nx = d > 0.01 ? dx / d : -fx, nz = d > 0.01 ? dz / d : -fz;
+      roamX += nx * (reach - d + 0.15);
+      roamZ += nz * (reach - d + 0.15);
+      // …and turned along its side, whichever way is nearer to where I was going.
+      let tx = -nz, tz = nx;
+      if (tx * fx + tz * fz < 0) { tx = -tx; tz = -tz; }
+      const brush = tx * fx + tz * fz; // (1 = only brushing past it, 0 = straight into it)
+      roamHeading = Math.atan2(tx, -tz);
+      const before = mySpeed;
+      mySpeed *= RACE.cragKeep[0] + (RACE.cragKeep[1] - RACE.cragKeep[0]) * brush;
+      if (gameTime - crashAt > 0.4) {
+        // (A clack, but not every moment while I scrape along it.)
+        crashAt = gameTime;
+        crashPower = Math.min(1, before / RACE.maxSpeed) * (1 - brush);
+        playSound("clack", 0.35 + 0.65 * crashPower);
+        const bump = rideEffects(me.look).bump;
+        if (crashPower >= spinHitFor(bump) && gameTime - spinAt > spinFor + 1) {
+          spinAt = gameTime;
+          spinFor = RACE.spinTime;
+          mySpins += 1;
+          playSound("spin");
+          sendToServer({ type: "spun" });
+        }
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
 // A BOULDER: one of the huge pale rocks out on the mountainside. It stops me dead, and a
 // question pops up (like the rocks in Capture the Flag). A right answer and my sled hops
 // right over it; after that it can not stop me again this race.
@@ -1389,8 +1432,6 @@ function hitBoulder(boulder, small) {
       boulderStop = null;
       bouldersDone.add(boulder.id ?? boulder);
       rockSafeUntil = gameTime + RACE.rockSafeTime; // (the rocks packed round it can't stop me straight away)
-      fieldSafeUntil = gameTime + RACE.boulderFields.safe; // (a boulder FIELD: only long enough to hop this one: every OTHER row of the field asks again…
-      safeRow = boulder.row; //  …but the rest of its own row leaves me alone like other rocks do, so sliding along a row is not question after question)
       if (!roaming) {
         // On the path: a little hop, and on over it.
         myAir = 1;
@@ -2127,8 +2168,6 @@ function raceOnPhase(phase) {
     crashPower = 1;
     boulderStop = null;
     bouldersDone.clear();
-    fieldSafeUntil = -Infinity;
-    safeRow = null;
     rockSafeUntil = -Infinity;
     lastSecret = null;
     hardHits.clear();
