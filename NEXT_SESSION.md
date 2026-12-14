@@ -1,11 +1,15 @@
 # Next session
 
-## Where we stopped (2026-12-14, later)
-- Live version: **v 2026-12-14g** at **https://lev-31065.github.io/golan-grammar/** (racing link: `?game=race`). Everything from this session is in STATE.md "Latest" (14d → 14g).
+## Where we stopped (2026-12-14, latest)
+- **v 2026-12-14h:** Auto level no longer "stuck" once found (STATE.md "Latest"): rounds of 7; much worse = jump down 3/5 + search again (any round); much better = jump up 3/5 + search, but only in the first round of each playing session (later rounds: 1 step up). Daniel asked to also clean out unneeded code (next: banana/anona gifts and other dead code), then work on lag/glitches when someone else hosts.
+
+## Before that (2026-12-14, later)
+- Live version then: **v 2026-12-14g** at **https://lev-31065.github.io/golan-grammar/** (racing link: `?game=race`). Everything from this session is in STATE.md "Latest" (14d → 14g).
 - This session: each game's code moved into its own folder (`ctf/`, `racing/`; rules.js split into shared + ctf-rules.js + race-rules.js), steering arrow centred on the bowl's top edge, 1.5 s rock immunity after a rock question, faster Auto placement (no review repeats while placing, one wrong answer ends a level's try: ~14 questions instead of ~20), race track (not the CTF map) behind the racing page's pick screen, shorter pick screen, smaller public race waiting room (racers next to Home), shading above the steering arrows, off-road finish-line fix.
 - Daniel: steering arrow position is "perfectly placed". Not yet confirmed on a phone: everything else from 14d–14g, and the older 14c items (5 s countdown + sound, vehicle wheel swipe).
 
 ## Next steps
+0. **Next up (Daniel 2026-12-14):** (a) remove unneeded code (banana/anona gifts are never handed out; look for more); (b) playing when someone ELSE hosts is "usually almost impossible with lags and glitches": work on that.
 1. **Daniel tests 14g on his phone:** iPhone sideways: does the pick screen fit without scrolling? The public waiting room; the arrow shading (stronger / fainter / taller?); a cluster of rocks (is 1.5 s right?); off-road onto the last jump at the finish.
 2. **Faster placement, next idea (offered, not decided):** one question at the start for new players, "How much Hebrew do you know? Nothing yet / A little / A lot", so the search starts near the right level (guess: saves 3–6 more questions).
 3. If the "sent back to where I left the path" glitch happens anywhere other than the last jump, ask where (couldn't reproduce it at the other 3 ramps).

@@ -957,15 +957,17 @@ function useRoomDeck(deckId) {
 }
 
 // quiz.js calls this after every answer. Only does something on Auto.
-function autoLevelAnswer(correct, seconds) {
+function autoLevelAnswer(correct) {
   if (!playingAuto()) return;
-  const move = noteAutoAnswer(correct, seconds);
+  const move = noteAutoAnswer(correct);
   if (!move) return;
   useDeck(autoDeckId());
   const { number, numberHe } = findDeck(currentDeckId);
   // Wait a moment, so this doesn't cover up "Correct!" or "You earned the Hammer!".
   setTimeout(() => {
     if (move === "try") showToast(`🔍 Finding your level: now trying level ${number}`, `🔍 מְחַפְּשִׂים רָמָה מַתְאִימָה: מְנַסִּים רָמָה ${numberHe}`);
+    else if (move === "jumpUp") showToast(`🚀 Great answers! Trying level ${number}`, `🚀 תְּשׁוּבוֹת מְצֻיָּנוֹת! מְנַסִּים רָמָה ${numberHe}`);
+    else if (move === "jumpDown") showToast(`🔍 That was hard: trying level ${number}`, `🔍 זֶה הָיָה קָשֶׁה: מְנַסִּים רָמָה ${numberHe}`);
     else if (move === "found") showToast(`✅ Found your level: level ${number}`, `✅ מָצָאנוּ רָמָה מַתְאִימָה: רָמָה ${numberHe}`);
     else if (move === "up") showToast(`⬆️ Level up! Now level ${number}`, `⬆️ עוֹלִים רָמָה! עַכְשָׁו רָמָה ${numberHe}`);
     else showToast(`⬇️ Back to level ${number} for some practice`, `⬇️ חוֹזְרִים לְרָמָה ${numberHe} לְתַרְגּוּל`);

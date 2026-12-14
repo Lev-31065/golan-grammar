@@ -62,37 +62,32 @@ const MASTERY = {
 const SESSION_GAP_HOURS = 1;
 
 // ---------- Auto level (progress.js) ----------
-// When the host picks "Auto", each player gets their own level.
-//   1) Finding your level: start at level 1 and jump up a level after every few
-//      fast right answers. Stop climbing once you slow down or miss a few.
-//   2) After that: moving UP is judged by your last few answers (quick to climb).
-//      Moving DOWN is judged by more answers, and only after you've had time at
-//      the level, so a missed word can come back and you can get it right.
-// Your level is remembered for next time.
+// When the host picks "Auto", each player gets their own level. Finding it uses only the main
+// "A" levels (B levels, checkpoints and the reading basics are skipped).
+//   1) FINDING your level, like guessing a number: pass a level → jump up bigJump levels (until
+//      something is too hard); after that, try halfway between the highest level passed and the
+//      lowest one failed, until they're next to each other: the highest one passed is your level.
+//   2) Once it's found, your answers at that level are judged in rounds of 7, with a quick look
+//      after the first 4 of each. Much WORSE than your level (any round) → jump down and FIND your
+//      level again from there. Much BETTER → in the first round of a playing session
+//      (SESSION_GAP_HOURS), the "check", jump up and find it again (Daniel 2026-12-14: someone who
+//      learned a lot in a week shouldn't be stuck); in later rounds, one step up (A → B → checkpoint).
+//      (Not big jumps up every round: at your own level you get about 9 of 10 right, so 6 of 7
+//      happens most rounds, and a test showed half of all answers going to searching again.)
+// Your level is remembered for next time (on this phone, and with your account).
 const AUTO_LEVEL = {
-  fastSeconds: 4,       // answering right within this many seconds counts as "fast"
-  // 1) Finding your level (new players). Big jumps, then halfway steps, like guessing a number:
-  //    pass a level → jump up bigJump levels (until something is too hard);
-  //    after that, try halfway between the highest level passed and the lowest one failed,
-  //    until they're next to each other: the highest one passed is your level.
-  //    (Only the main "A" levels; B levels and checkpoints are skipped.) Daniel 2026-11-17: the old
-  //    one-level-at-a-time climb was far too slow for new players.
+  // 1) Finding your level. (Daniel 2026-11-17: the old one-level-at-a-time climb was far too slow.)
   placeWrongCounts: 2,  // each WRONG answer counts as this many (Daniel 2026-12-13: with 3 answers to pick from, guesses are often right; so 1 wrong outweighs 2 right)
   placePass: 3,         // RIGHT answers minus wrong ones (counted as above) reaches this = passed it (so 3 right in a row, or 5 right + 1 wrong…)
-  placeFail: 2,         // WRONG answers (counted as above) minus right ones reaches this = too hard: so a wrong FIRST answer (or 2 wrong after 1 right…) ends that level's try (Daniel 2026-12-14: "much faster" for new players; was 3 = 2 wrong in a row. Tested: about 14 questions instead of 20, and lucky guesses still rarely place too high). (Counting the difference, not just wrong answers,
-                        // means one unlucky slip or one lucky guess hardly ever sends a player to the wrong level.)
+  placeFail: 2,         // WRONG answers (counted as above) minus right ones reaches this = too hard: so a wrong FIRST answer (or 2 wrong after 1 right…) ends that level's try (Daniel 2026-12-14: "much faster"; ~14 questions instead of 20)
   bigJump: 10,          // levels to jump up after passing one, until a level is too hard
-  // 2) After that: going UP
-  // (Daniel 2026-12-13: in the race there are only 3 answers, and players often guess while they steer,
-  //  so a lucky streak or an unlucky one says little. Once your level is found it moves more slowly.)
-  upLookBack: 10,       // judge by your last 10 answers at this level
-  upIfRight: 0.9,       // move up if at least 90% were right (9 of 10)...
-  upIfFast: 0.4,        // ...and at least 40% were fast (4 of 10)
-  // 2) After that: going DOWN
-  downLookBack: 10,     // never move down before 10 answers at this level; then judge the last 10
-  downIfRight: 0.6,     // move down if less than 60% were right (5 or fewer of 10: guessing alone gets about 3 of 10)
-  farDownIfRight: 0.4,  // less than 40% right (about what guessing gets)? Then not 1 step down but…
-  farDownSteps: 4,      // …this many (A and B parts count as one each, so about 2 levels)
+  // 2) Once it's found (first try answers only):
+  round: 7,             // a round = 7 answers at your level
+  roundUp: 6,           // 6 or 7 of 7 right → up 5 levels (only in the check; later rounds: 1 step)…
+  roundDown: 3,         // 3 or fewer of 7 right → down 5 levels…
+  roundJump: 5,         // …then find your level again from there
+  quick: 4,             // after the first 4 answers of a round:
+  quickJump: 3,         // all 4 wrong → 3 levels down (all 4 right, in the check → 3 up), then find it again
 };
 
 // ---------- Teacher decks ("My decks", decks.js) ----------
@@ -298,7 +293,7 @@ const PUBLIC = {
 // Shown small on the home screen, so you can check that a phone has the NEWEST copy of
 // the game (phones keep old copies for a while). Change it with every upload, together
 // with the ?v=… after each script and style.css in index.html.
-const GAME_VERSION = "2026-12-14g";
+const GAME_VERSION = "2026-12-14h";
 
 // ---------- Helpers ----------
 

@@ -163,6 +163,8 @@ Level {} | Nivel {} | Level {}
 ✅ Found your level: level {} | ✅ Encontramos tu nivel: nivel {} | ✅ Dein Level ist gefunden: Level {}
 ⬆️ Level up! Now level {} | ⬆️ ¡Subiste de nivel! Ahora nivel {} | ⬆️ Level aufgestiegen! Jetzt Level {}
 ⬇️ Back to level {} for some practice | ⬇️ De vuelta al nivel {} para practicar | ⬇️ Zurück zu Level {} zum Üben
+🚀 Great answers! Trying level {} | 🚀 ¡Muy bien! Probando el nivel {} | 🚀 Super Antworten! Jetzt Level {}
+🔍 That was hard: trying level {} | 🔍 Eso fue difícil: probando el nivel {} | 🔍 Das war schwer: jetzt Level {}
 👋 {} joined the game | 👋 {} entró al juego | 👋 {} ist dabei
 👋 {} joined the Blue team | 👋 {} entró al equipo azul | 👋 {} ist im blauen Team
 👋 {} joined the Red team | 👋 {} entró al equipo rojo | 👋 {} ist im roten Team

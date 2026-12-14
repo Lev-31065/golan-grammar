@@ -1,5 +1,13 @@
 # State
 
+## Latest (2026-12-14h, live v 2026-12-14h), headless-tested, not yet tried by Daniel on a phone
+- **Auto level once found (Daniel: "it is really sort of stuck"):** the old settled rules (last 10 answers, 90% right + 40% fast → 1 step up; under 60% → 1 down, under 40% → 4 down) are gone, and so is all answer timing (`fastSeconds`, quiz `shownAt`, race gate `shownAt`/`settledAt`/`lane`). Now (progress.js `noteAutoAnswer`, `AUTO_LEVEL` in rules.js): rounds of 7 first-try answers at your level, a quick look after 4. Down (any round): 0 of 4 → 3 main levels down, 3 or fewer of 7 → 5 down, then the normal search finds your level again (`lo` -1, `hi` = where you were). Up: only in the first round of each playing session (`progress.session`; `auto.session` / `auto.checking`): 4 of 4 → 3 up, 6+ of 7 → 5 up, then search (`lo` = where you were, `hi` none, so a pass there jumps `bigJump` again). Later rounds: 6+ of 7 → one step up in DECKS (A → B → checkpoint). In the reading basics (and a jump down from Nouns): one step. New toasts `jumpUp` / `jumpDown` (game.js, ui-text.js).
+  - Why up only in the session check: simulated, a player at their own level (~90% right) hit 6/7 or 4/4 most rounds, and half of all answers went to searching. Now: about 2 searches per 70 answers, mostly at session starts.
+  - Simulation (90% right at or below the real level, 45% above, a session every 25 answers): settled at 5 but knows 15 → ~31 answers to get there; settled at 20 but knows 10 → ~36. Placement unchanged (~14 questions).
+  - Bug fixed on the way: the search's "Nouns too hard: one more go, then the letters" now checks `at === 0`, not `lo < 0` (a jump down sets `lo` -1 and would have dropped a level-10 player to the letters).
+  - Removed: the one-time 2026-11-17 `fast` re-search migration. Kept: the Spanish `v: 2` reset. Old saved answers `{ right, fast }` are read as true/false.
+
+
 ## Latest (2026-12-14d → 2026-12-14g, live v 2026-12-14g), all headless-tested, not yet tried by Daniel on a phone
 - **14d: folders per game** (Daniel's request). `ctf/` = ctf-map.js (was map.js), ctf-rules.js (CTF settings split out of rules.js), ctf-draw/server/bots/game.js. `racing/` = race-rules.js (`RACE`, `spinAccel`, `spinLength`), race-track/draw/3d/server/game.js. Shared stays in the main folder; rules.js keeps only shared settings. Still ONE index.html loading everything (order matters, globals shared). race-3d.js is in racing/ but the farm and the shop use it too. style.css is still one file. See AGENTS.md "Folder structure".
 - **14d: steering arrow** sits on the bowl's open top edge (the middle of the full circle; `margin-top: -12px`). Daniel: "perfectly placed".

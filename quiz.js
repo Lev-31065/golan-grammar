@@ -128,7 +128,6 @@ function askOrWait() {
 function showNewQuestion() {
   quiz.entry = quiz.fixedEntry || pickNextWord(quiz.avoid);
   quiz.locked = false;
-  quiz.shownAt = performance.now(); // to time how long you take (Auto level uses it)
   quizPrompt.textContent = quiz.entry.english;
   quizPrompt.lang = PROMPT_LANG; // (the German course asks in Hebrew: right-to-left)
   quizPrompt.dir = PROMPT_RTL ? "rtl" : "ltr";
@@ -189,8 +188,8 @@ function choose(button) {
   // Only a FIRST try counts (Daniel 2026-12-13). Missed this word already in this popup (it was just
   // shown in green)? Then a right answer now does not count for my level, my word list or points.
   const retry = quiz.missed.includes(quiz.entry);
-  // Playing on Auto? Your answer (and how fast it was) may move your level (game.js).
-  if (!retry) quizSafely("auto level", () => autoLevelAnswer(isRight, (performance.now() - quiz.shownAt) / 1000));
+  // Playing on Auto? Your answer may move your level (game.js).
+  if (!retry) quizSafely("auto level", () => autoLevelAnswer(isRight));
 
   if (isRight) {
     const onCorrect = quiz.onCorrect; // (the reward: kept safe here before anything else runs)

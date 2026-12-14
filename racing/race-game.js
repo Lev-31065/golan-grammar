@@ -25,7 +25,7 @@ let myFinishedPlace = 0;  // my place once I've crossed the finish line (0 = sti
 let inDeepSnow = false;
 const snowPuffs = [];     // snow spraying up behind my sled (on the screen only)
 let mySledSize = 100;     // how wide my sled is on the screen, in pixels (set while drawing)
-let gateQuestion = null;  // the question on the next gate: { z, gate, entry, choices, shownAt, lane, settledAt, tries (how many times I got it wrong), wrong (the lanes I already tried: [true, false, false]) }
+let gateQuestion = null;  // the question on the next gate: { z, gate, entry, choices, tries (how many times I got it wrong), wrong (the lanes I already tried: [true, false, false]) }
 let gateFeedback = null;  // after a gate: { kind: "right" / "wrong" / "missed", entry, until }
 let lastGateZ = -Infinity; // the last gate I went through (its distance along the race)
 let boostUntil = -Infinity; // right answer: faster until this time
@@ -1662,19 +1662,14 @@ function checkGates(me) {
     while (next && me.y >= next.z && farFromGate(me, next.gate)) { bypassGate(next.gate); next = nextGate(); }
     if (next && next.z - me.y <= RACE.gateShowAt * RACE.segmentLength) {
       const entry = pickNextWord();
-      gateQuestion = { z: next.z, gate: next.gate, entry, choices: gateChoices(entry), shownAt: gameTime, lane: laneAt(me.x, next.gate), settledAt: gameTime, tries: 0, wrong: [false, false, false] };
+      gateQuestion = { z: next.z, gate: next.gate, entry, choices: gateChoices(entry), tries: 0, wrong: [false, false, false] };
       gateFeedback = null; // (the new question replaces the last "Correct!")
       try { speakSteps([{ card: null, lines: [englishLine(entry)] }]); } catch (error) { reportProblem(error); }
     }
     return;
   }
-  // Remember when I last changed lanes: that's how long I took to "answer" (for Auto levels).
-  // (Only a sled that is really AT the gate is in one of its lanes: one that got past it some other way is not.)
+  // The lane I'm in. (Only a sled that is really AT the gate is in one of its lanes: one that got past it some other way is not.)
   const lane = me.y < gateQuestion.z + 1500 ? laneAt(me.x, gateQuestion.gate) : -1;
-  if (lane !== gateQuestion.lane) {
-    gateQuestion.lane = lane;
-    gateQuestion.settledAt = gameTime;
-  }
   if (me.y < gateQuestion.z || gameTime - bounceAt < RACE.gateBounceTime) return;
 
   // A splat question is up (a mango, rimon or pigeon hit me): no bounce. I ride on through the
@@ -1696,11 +1691,11 @@ function checkGates(me) {
   }
 
   // Passing under the gate: the lane I'm in is my answer.
-  const { entry, choices, shownAt, settledAt, gate } = gateQuestion;
+  const { entry, choices, gate } = gateQuestion;
   const right = lane !== -1 && choices[lane] === entry.hebrew;
   // Only my FIRST try counts for my level and my word list (after that I already know one wrong answer).
   if (gateQuestion.tries === 0 && lane !== -1) {
-    autoLevelAnswer(right, Math.max(0, settledAt - shownAt));
+    autoLevelAnswer(right);
     recordAnswer(entry, right);
   }
   if (right) {
@@ -1725,7 +1720,6 @@ function checkGates(me) {
   // (The answer I tried gets a ✗, so I don't pick it again.)
   gateQuestion.tries += 1;
   if (lane !== -1) gateQuestion.wrong[lane] = true;
-  gateQuestion.settledAt = gameTime;
   gateFeedback = { kind: lane === -1 ? "missed" : "wrong", entry, until: gameTime + 1.6 };
   if (roaming) { stopRoaming(); mySteer = Math.max(-1, Math.min(1, mySteer)); } // (wherever I was: back onto the path, in front of the gate)
   bounceAt = gameTime;
