@@ -52,6 +52,7 @@ let roamHeading = 0;      // which way my sled points on the map (radians)
 let roamAlt = 0;          // how high my sled is (map units)…
 let roamVy = 0;           // …and how fast it is going up (minus = down)
 let wallAt = -Infinity, wallSpeed = 0; // scraping along a ROCK WALL: when I last touched it, and how fast I was going when I ran into it (see rockWall)
+let rockTouch = 0, rockFree = -Infinity, rockPressAt = -Infinity; // pressed against a ROCK FORMATION: for how long now (seconds; see rockHit), nothing counts until this time (just after its question), and when I last touched it
 let camExtra = 0, camLast = null, lastRenderAt = 0; // (these keep the camera from jumping when I leave the path or come back to it)
 const ROAM = {}, HERE = {}; // (spare spots for trackToWorld and worldToTrack to fill in)
 const returnButton = document.getElementById("return-button"); // "back to the path" (only while I am off it)
@@ -1291,10 +1292,12 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
     const pull = dragPull * RACE.roadWidth * U * dt, h = dragHeading;
     const px = (Math.sin(h) * Math.cos(dragTurn) + Math.cos(h) * dragDir * Math.sin(dragTurn)) * pull;
     const pz = (-Math.cos(h) * Math.cos(dragTurn) + Math.sin(h) * dragDir * Math.sin(dragTurn)) * pull;
-    // (Never up a rock wall: there the penguin can't drag me any further.)
-    if (!race3dAvailable() || !wallAhead(Math.atan2(px, -pz), hint)) { roamX += px; roamZ += pz; }
+    // (Never up a rock wall or into a rock formation: there the penguin can't drag me any further.)
+    if (!race3dAvailable() || (!wallAhead(Math.atan2(px, -pz), hint) && !sledInRock(me, roamX + px, roamZ + pz))) { roamX += px; roamZ += pz; }
     mySpeed = Math.min(mySpeed, RACE.maxSpeed * dragKeep);
   }
+  // SOLID ROCK: no part of my sled may be inside a rock formation (see rockHit).
+  if (race3dAvailable()) rockHit(me, dt, gameTime - dragAt < dragTime + RACE.penguinGhost);
   const under = worldHeight(roamX, roamZ, hint), gravity = RACE.gravity * U * vehicle.fall; // (light vehicles fall slower: rules.js VEHICLE_EFFECT.fall)
   let landed = false;
   if (gameTime - dragAt < dragTime + RACE.penguinGhost) {
@@ -1327,7 +1330,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   if (landed) { playSound("land"); if (race3dAvailable()) race3dSplash(me.y, me.x, false); }
 
   // A CRAG (a huge tower of rock: race-track.js) is a wall: see cragHit.
-  if (mySpeed > 0 && race3dAvailable() && gameTime - dragAt >= dragTime + RACE.penguinGhost) cragHit(me);
+  if (mySpeed > 0 && race3dAvailable() && gameTime - dragAt >= dragTime + RACE.penguinGhost) cragHit(me, dt);
 
   // Running into things: the rocks along a zigzag, trees, bushes…
   const hit = mySpeed > 0 ? sledHits(roamX, roamZ, roamHeading) : null;
@@ -1357,7 +1360,11 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   // down it at an angle. So the sled never snaps back to a smaller turn.)
   // (Coming up to a snow ramp on the path, I ride the path again anyway, so I go up the ramp.)
   const onRamp = rampHeightAt(me.y, me.x) > 0 || rampHeightAt(me.y + RACE.sledLength * 2, me.x) > 0;
-  if (myAir === 0 && !now.bridge && Math.abs(me.x) < now.width - 0.08 && !offThePath(now, me.x) && (Math.abs(rel) < RACE.turnJoin * RACE.maxTurn || (onRamp && Math.abs(rel) < 1.3))) {
+  // On a bridge, and on the stretch just before and after it where rock stands right against the
+  // path like walls (race-track.js: walled), nobody roams: on that path, or on the thin strip beside
+  // it, I am riding the path again. (Or I could ride off beside the bridge, down onto the path below.)
+  const held = now.walled && myAir < 300 && Math.abs(me.x) < now.width + (me.x > 0 ? now.roomR : now.roomL) + 0.05;
+  if (held || (myAir === 0 && !now.bridge && Math.abs(me.x) < now.width - 0.08 && !offThePath(now, me.x) && (Math.abs(rel) < RACE.turnJoin * RACE.maxTurn || (onRamp && Math.abs(rel) < 1.3)))) {
     stopRoaming();
     mySteer = Math.max(-RACE.skidTurn, Math.min(RACE.skidTurn, rel / RACE.maxTurn));
     steerLimit = Math.max(1, Math.abs(mySteer));
@@ -1373,7 +1380,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
 // speed: nearly all of it just brushing past, very little going straight into it (RACE.cragKeep).
 // Head on and fast, I spin out too. (Only with the 3D picture: without it you can't see them.)
 // Daniel 2026-12-14: big rocks with gaps "just enough to go through", for shortcuts "if they dare".
-function cragHit(me) {
+function cragHit(me, dt) {
   const grid = TRACK.crags;
   const list = grid && grid.cells.get(Math.floor(roamX / grid.size) + "," + Math.floor(roamZ / grid.size));
   if (!list) return false;
@@ -1396,6 +1403,10 @@ function cragHit(me) {
       const before = mySpeed;
       mySpeed *= RACE.cragKeep[0] + (RACE.cragKeep[1] - RACE.cragKeep[0]) * brush;
       knockedByRock(me, before, brush);
+      // (Pressed against it for long, or straight into it fast: stuck, with a question. See rockHit.)
+      const fresh = gameTime - wallAt > 0.3;
+      wallAt = gameTime;
+      pressedOnRock(dt, fresh ? (1 - brush) * Math.min(1, before / RACE.maxSpeed) : 0, nx, nz);
       return true;
     }
   }
@@ -1453,6 +1464,123 @@ function rockWall(me, hint) {
   mySpeed = Math.min(mySpeed, wallSpeed * (RACE.cragKeep[0] + (RACE.cragKeep[1] - RACE.cragKeep[0]) * brush));
   knockedByRock(me, before, brush);
   return brush;
+}
+
+// SOLID ROCK (Daniel 2026-12-14: "I can just ride over the rock wall… They should act like rock").
+// A rock formation (RACE.rock; race-3d.js rockMassAt says where rock stands) is solid from the
+// ground up: nobody rides onto it, up it or over it, not even flying. Where any part of my sled
+// would be in the rock, I am pushed back out of it, turned to slide along it (whichever way is
+// nearer to where I was going), and slowed: a lot head on, hardly at all just brushing past
+// (RACE.cragKeep, like a crag).
+// TOUCHING it a lot stops me with a question ("if you touch the rock formation very much you
+// should be stopped to answer a question"): rockTouch counts the seconds I am pressed against it
+// (running into it head on and fast counts for most of the limit at once; one light touch counts
+// as RACE.rock.touchHold), and runs back down while I am clear of it. Over RACE.rock.touchLimit I am stuck there until I answer: hitRockWall.
+// (ghost = a penguin is dragging me: it only keeps me out of the rock.)
+const ROCK_SPOTS = [[8.5, 0], [8.5, 1], [8.5, -1], [5, 1], [5, -1], [1.5, 1], [1.5, -1]]; // (spots on my sled: how far along it from its tail, and to which side)
+const ROCK_AT = { x: 0, z: 0 };
+// How deep in the rock the deepest of those spots is, with my tail at (x, z): 0 = none of them is in it. (ROCK_AT = that spot.)
+function rockDepth(me, x, z, heading) {
+  const fx = Math.sin(heading), fz = -Math.cos(heading), half = 2.2 * rideEffects(me.look).hit;
+  let worst = 0;
+  for (const [along, side] of ROCK_SPOTS) {
+    const sx = x + fx * along - fz * side * half, sz = z + fz * along + fx * side * half; // (my right-hand side is (cos, sin) = (-fz, fx))
+    const deep = rockMassAt(sx, sz) - RACE.rock.edge;
+    if (deep > worst) { worst = deep; ROCK_AT.x = sx; ROCK_AT.z = sz; }
+  }
+  return worst;
+}
+function sledInRock(me, x, z) {
+  return rockDepth(me, x, z, roamHeading) > 0;
+}
+// Pushes me back out of the rock, if any part of my sled is in it. Gives whether it had to
+// (ROCK_OUT = the way out of the rock then).
+const ROCK_OUT = { x: 0, z: 0 };
+function outOfRock(me) {
+  let touched = false;
+  for (let tries = 0; tries < 8; tries++) {
+    const deep = rockDepth(me, roamX, roamZ, roamHeading);
+    if (deep <= 0) break;
+    // Which way is OUT of the rock: down the slope of "how much rock" at the spot that is in deepest.
+    const wx = ROCK_AT.x, wz = ROCK_AT.z;
+    let gx = rockMassAt(wx - 1, wz) - rockMassAt(wx + 1, wz), gz = rockMassAt(wx, wz - 1) - rockMassAt(wx, wz + 1), slope = Math.hypot(gx, gz);
+    if (slope < 1e-4) { gx = -Math.sin(roamHeading); gz = Math.cos(roamHeading); slope = 2; } // (deep inside, where it is all rock: back the way I came)
+    else { gx /= slope; gz /= slope; }
+    const push = Math.min(1.5, deep / Math.max(0.03, slope / 2) + 0.06); // (about as far as it takes)
+    roamX += gx * push;
+    roamZ += gz * push;
+    if (!touched) { ROCK_OUT.x = gx; ROCK_OUT.z = gz; }
+    touched = true;
+  }
+  return touched;
+}
+function rockHit(me, dt, ghost) {
+  if (!outOfRock(me)) {
+    rockTouch = Math.max(0, rockTouch - RACE.rock.touchFade * dt);
+    return false;
+  }
+  if (ghost) return true;
+  const nx = ROCK_OUT.x, nz = ROCK_OUT.z;
+  const fx = Math.sin(roamHeading), fz = -Math.cos(roamHeading);
+  const fresh = gameTime - wallAt > 0.3; // (a new touch, not still scraping along the same rock)
+  let hard = 0;
+  if (-(fx * nx + fz * nz) > 0.02) {
+    // Heading into it: turned along it, whichever way is nearer to where I was going.
+    let tx = -nz, tz = nx;
+    if (tx * fx + tz * fz < 0) { tx = -tx; tz = -tz; }
+    const brush = Math.max(0, tx * fx + tz * fz); // (1 = only brushing along it, 0 = straight into it)
+    roamHeading = Math.atan2(tx, -tz);
+    // (Scraping along it for a while slows me only once, by how hard I first ran into it.)
+    if (fresh) wallSpeed = mySpeed;
+    const before = mySpeed;
+    mySpeed = Math.min(mySpeed, wallSpeed * (RACE.cragKeep[0] + (RACE.cragKeep[1] - RACE.cragKeep[0]) * brush));
+    knockedByRock(me, before, brush);
+    if (fresh) hard = (1 - brush) * Math.min(1, before / RACE.maxSpeed);
+    outOfRock(me); // (turning swings my nose round: not into the rock)
+  }
+  wallAt = gameTime;
+  pressedOnRock(dt, hard, nx, nz);
+  return true;
+}
+// I am pressed against rock this moment (a rock formation, or a crag): it counts toward the
+// question. hard = how hard I just ran into it (0 = only touching … 1 = head on at top speed: that
+// alone is over the limit). (nx, nz) = the way out of the rock.
+function pressedOnRock(dt, hard, nx, nz) {
+  if (gameTime < rockFree) return;
+  const R = RACE.rock;
+  // (Bumping into it again and again counts like leaning on it all that time: each touch counts
+  // for the time since the last one, up to R.touchHold. One touch on its own counts as R.touchHold.)
+  rockTouch += Math.max(dt, Math.min(R.touchHold, gameTime - rockPressAt)) + hard * R.touchLimit * 1.3;
+  rockPressAt = gameTime;
+  if (rockTouch >= R.touchLimit && !boulderStop) hitRockWall(nx, nz);
+}
+// Pressed against the rock for too long (see rockHit): I am stuck there until I answer a question.
+// A right answer turns me away from the rock (nx, nz = the way out of it) and pushes me off, and
+// for RACE.rock.touchSafe seconds nothing counts, so I can get clear of it.
+function hitRockWall(nx, nz) {
+  const stop = { wall: true };
+  crashAt = gameTime;
+  crashPower = 0.4;
+  mySpeed = 0;
+  boulderStop = stop;
+  steerFingers.clear();
+  skidFingers.clear();
+  playSound("clack");
+  openQuiz({
+    title: "🪨 Stuck on the rock! Answer to get going again",
+    titleHe: "🪨 נִתְקַעְתֶּם בַּסֶּלַע! עֲנוּ כְּדֵי לְהַמְשִׁיךְ",
+    closable: false,
+    onCorrect: () => {
+      if (boulderStop !== stop) return;
+      boulderStop = null;
+      rockTouch = 0;
+      rockFree = gameTime + RACE.rock.touchSafe;
+      rockSafeUntil = gameTime + RACE.rockSafeTime;
+      if (roaming) roamHeading = Math.atan2(Math.sin(roamHeading) + nx * 1.2, Math.cos(roamHeading) - nz * 1.2); // (forward is (sin, -cos))
+      mySpeed = Math.max(mySpeed, 1500);
+      playSound("boing");
+    },
+  });
 }
 
 // A BOULDER: one of the huge pale rocks out on the mountainside. It stops me dead, and a
@@ -2215,6 +2343,9 @@ function raceOnPhase(phase) {
     boulderStop = null;
     bouldersDone.clear();
     rockSafeUntil = -Infinity;
+    rockTouch = 0;
+    rockFree = -Infinity;
+    rockPressAt = -Infinity;
     lastSecret = null;
     hardHits.clear();
     steerLimit = 1;

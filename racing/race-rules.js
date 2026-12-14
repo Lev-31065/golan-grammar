@@ -26,6 +26,8 @@ const RACE = {
   shoulderWide: 1.3,      // how wide the strip of ground beside the path is (road widths). Where another stretch of path is close, the two share the ground between them
   zigWidth: 0.95,         // half the width of the path on a zigzag
   zigGap: 17,             // how long the gap in the rocks along each leg of a zigzag is, in segments (the secret way down to the next leg)
+  zigGapAt: [0.7, 0.8],   // where along its leg each gap is (0 = where the leg starts, 1 = at the hairpin). About 3/4 = each gap is half a leg to the side of the one above it, never in a straight line down (Daniel 2026-12-14). Was 0.45 … 0.8
+  zigGapSkip: 3,          // every 3rd leg of a zigzag has NO gap, so nobody drops through a whole long zigzag at once (0 = every leg has one)
   lanes: 3,               // lanes at the gates (one answer over each lane)
   maxSpeed: 3700,         // top speed on a normal slope (track units per second). Was 10000, then 6000, 5500, 4200
   accel: 1400,            // how fast you speed up on the path
@@ -212,8 +214,8 @@ const RACE = {
   // CRAGS: huge towers of rock, like little mountains (race-track.js builds them, race-3d.js draws
   // them). Lines of them stand where people could cut across inside the loops, with gaps just wide
   // enough to ride through; some stand all over the mountainside, and in groups among the trees in
-  // the woods. (Round the bridges and between the legs of a zigzag the ground itself is rock:
-  // RACE.rock.) A crag is a wall: run into it and you scrape along it (race-game.js).
+  // the woods. (Round the bridges, between the legs of a zigzag and on the ridges between far-apart stretches
+  // of path stand whole ROCK FORMATIONS: RACE.rock.) A crag is a wall: run into it and you scrape along it (race-game.js).
   // (Map units: a sled is about 5.4 wide; one road width is 20.)
   crags: {
     size: [6, 17],        // how wide (the radius at the bottom, map units): the smallest and the biggest
@@ -235,9 +237,32 @@ const RACE = {
     woodsChance: 0.55,    // …this often has a rock formation among the trees (smaller crags, often in a little group)
     woodsSize: [4, 10],   // …this wide
   },
-  // ROCK (Daniel 2026-12-14): the steep parts of the mountain are rock (race-3d.js shapes the
-  // ground; race-game.js: a steep rock face is a wall when you ride into it from below).
+  // ROCK (Daniel 2026-12-14): rock formations stand on the mountain (race-3d.js: rockAndCliffs
+  // says where and how tall, buildRock draws them). They are SOLID: nobody rides over them
+  // (race-game.js rockHit), and touching one for long stops you with a question.
+  //   - between two legs of a zigzag: a rock hill, with a gully through it at the leg's secret gap;
+  //   - round every bridge: a big rock formation filling all 4 corners, with one narrow winding
+  //     canyon through 3 of them (little rocks to dodge inside): the only way to skip the loop.
+  //     (The 4th corner, inside the loop, is solid rock);
+  //   - a rock RIDGE wherever two stretches of path far apart along the race come close to each
+  //     other on the map, so nobody cuts across and skips a big part of the race.
   rock: {
+    edge: 0.2,            // (how much "rock" a spot needs before the rock really stands there: 0 … 1. race-3d.js and race-game.js share it)
+    ridgeSkip: 150,       // a RIDGE stands between two stretches of path at least this many segments apart along the race (a shortcut that skips less than this stays open)…
+    ridgeSoft: 30,        // …fading out over this many segments either side of that (so a ridge never ends in a straight cut)
+    ridgeWide: 46,        // …this wide (map units; a sled is 6 wide), or as wide as there is room for between the two strips…
+    ridgeRoom: 9,         // …and the strips beside the two paths are narrowed to leave at least this much rock either side of the line half way between them
+    ridgeHeight: 26,      // …and about this tall above the ground it stands on
+    massifReach: 150,     // round a BRIDGE: everything this near the crossing (map units) is rock, but the paths themselves…
+    massifHeight: 30,     // …about this tall above the ground
+    passOut: 42,          // the CANYON through each corner starts this many segments along the upper path from the crossing, and ends this many along the lower one
+    passHalf: 9,          // …half its width (map units: a sled is 6 wide)…
+    passWind: 13,         // …how far it winds to each side of the straight line (map units)…
+    passRocks: 18,        // …and a small rock to dodge about every this far along it (map units), on one side and then the other
+    touchLimit: 0.9,      // TOUCHING rock: pressed against it for this many seconds (running straight into it fast counts for most of that at once) stops you with a question…
+    touchHold: 0.3,       // …one touch counts as this many seconds, and bumping into it again and again counts like leaning on it the whole time…
+    touchFade: 0.25,      // …the count runs back down this fast while you are not touching (seconds per second)…
+    touchSafe: 2.5,       // …and after a right answer nothing counts for this many seconds, so you can get away from it
     zigStrip: 0.3,        // between two legs of a zigzag: the strip of ground beside the path is only this wide (road widths) before the rock hill rises
     zigHeight: 18,        // …and the rock hill rises this high above the higher of the two legs (3D units; a sled is 6 wide)
     zigTaper: 20,         // …lower near the hairpins (it reaches full height this many segments into the legs), so you can see round the bend

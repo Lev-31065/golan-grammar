@@ -504,6 +504,9 @@ function trackProgress(z) {
     TRACK.crossings.push(crossing);
     for (let n = bridge[0]; n <= bridge[1]; n++) { segments[n].bridge = true; segments[n].walled = true; segments[n].crossing = crossing; }
     for (let n = tunnel[0]; n <= tunnel[1]; n++) segments[n].under = true; // (this piece runs UNDER the bridge, out in the open)
+    // (Just before and after the bridge, rock stands right against the path like walls (RACE.rock):
+    // nobody leaves the path there, or they would drop off beside the bridge onto the path below.)
+    for (let n = Math.max(0, bridge[0] - 10); n <= Math.min(N - 1, bridge[1] + 10); n++) segments[n].walled = true;
   }
 
   // ----- How much room there is beside the path -----
@@ -527,8 +530,10 @@ function trackProgress(z) {
   const zigOf = new Int16Array(N).fill(-1), gorge = new Uint8Array(N);
   TRACK.zigzags.forEach((zig, z) => { for (const leg of zig.legs) for (let n = leg.from; n < leg.to; n++) zigOf[n] = z; });
   for (const c of TRACK.crossings) {
-    for (let n = c.tunnel[0] - 15; n <= c.tunnel[1] + 25; n++) gorge[n] = 1;
-    for (let n = c.bridge[0] - 25; n <= c.bridge[1] + 12; n++) if (!segments[n].bridge) gorge[n] = 1;
+    // (All 4 arms of the crossing, to a good way past the mouths of the canyons: RACE.rock.passOut.)
+    const out = RACE.rock.passOut + 14;
+    for (let n = Math.max(0, c.lower - out); n <= Math.min(N - 1, c.lower + out); n++) gorge[n] = 1;
+    for (let n = Math.max(0, c.upper - out); n <= Math.min(N - 1, c.upper + out); n++) if (!segments[n].bridge) gorge[n] = 1;
   }
   for (let n = 0; n < N; n++) {
     const h = map.heading[n], half = segments[n].width * RW;
@@ -542,6 +547,9 @@ function trackProgress(z) {
           if (Math.abs(j - n) <= 45 || sameCrossing(n, j) || sameCrossing(j, n)) continue;
           const dx = map.x[j] - map.x[n], dz = map.z[j] - map.z[n], out = dx * nx + dz * nz;
           if (out > 1) reach = Math.min(reach, (dx * dx + dz * dz) / (2 * out));
+          // (A stretch FAR along the race: a rock ridge stands on the line half way to it, so nobody
+          // cuts across there (RACE.rock, race-3d.js). The strip leaves the ridge some room.)
+          if (out > 1 && Math.abs(j - n) >= RACE.rock.ridgeSkip) reach = Math.min(reach, (dx * dx + dz * dz) / (2 * out) - RACE.rock.ridgeRoom);
           if (zigOf[n] >= 0 && zigOf[j] === zigOf[n] && out > 0.5 * Math.hypot(dx, dz) && dx * dx + dz * dz < 140 * 140) legBeside = true;
         }
       }
@@ -549,6 +557,7 @@ function trackProgress(z) {
       // bridge (the path below squeezes through a gorge). There the strip is only a narrow ledge.
       if (legBeside) reach = Math.min(reach, RACE.rock.zigStrip * RW + half + 1);
       if (gorge[n]) reach = Math.min(reach, RACE.rock.gorgeStrip * RW + half + 1);
+      if (segments[n].walled) reach = Math.min(reach, half + 2.5); // (rock right against the path: see the bridges above)
       // On the INSIDE of a tight bend the strip may not reach past the middle of the bend: there
       // it would fold over itself, and a sled cutting the corner looked sunk under the snow
       // (Daniel 2026-12-14). (Plus = the path bends right, so the inside is on the right.)
@@ -577,6 +586,65 @@ function trackProgress(z) {
   const clearings = []; // spots on the map where nothing solid may stand (the secret gaps in the zigzags): [x, z]
   // Where a spot beside point n of the path is on the map (lat = how far to the right, in map units).
   const spotOnMap = (n, lat) => [map.x[n] + Math.cos(map.heading[n]) * lat, map.z[n] + Math.sin(map.heading[n]) * lat];
+
+  // ----- The canyons round every bridge (Daniel 2026-12-14) -----
+  // Round every bridge the mountain is one big rock formation (RACE.rock; race-3d.js draws it),
+  // filling all 4 corners between the path over the bridge and the path under it. Through each
+  // corner runs one narrow, winding CANYON from the upper path down to the lower one, with little
+  // rocks to dodge inside it: the only way to skip the loop. Here: where each canyon runs on the
+  // map, and where its rocks are.
+  // TRACK.canyons = [{ x, z (its middle line: a point every 2.5 map units or so), half (half its
+  // width), length, rocks: [{ x, z, r }], from, to (the path points at its two ends), box: [x0, x1, z0, z1] }].
+  TRACK.canyons = [];
+  for (const c of TRACK.crossings) {
+    const R = RACE.rock, X = map.x[c.upper], Z = map.z[c.upper];
+    for (const sU of [-1, 1]) for (const sL of [-1, 1]) {
+      // (Not inside the loop itself, between the path just after the bridge and the path just before
+      // the tunnel: that little space is solid rock.)
+      if (sU > 0 && sL < 0) continue;
+      const a = Math.max(2, Math.min(N - 2, c.upper + sU * R.passOut)), b = Math.max(2, Math.min(N - 2, c.lower + sL * R.passOut));
+      // (Each end is at the edge of the strip beside its path, on the side that faces the other end.)
+      const sideA = (map.x[b] - map.x[a]) * Math.cos(map.heading[a]) + (map.z[b] - map.z[a]) * Math.sin(map.heading[a]) > 0 ? 1 : -1;
+      const sideB = (map.x[a] - map.x[b]) * Math.cos(map.heading[b]) + (map.z[a] - map.z[b]) * Math.sin(map.heading[b]) > 0 ? 1 : -1;
+      const roomA = sideA > 0 ? segments[a].roomR : segments[a].roomL, roomB = sideB > 0 ? segments[b].roomR : segments[b].roomL;
+      const A = spotOnMap(a, sideA * (segments[a].width + roomA) * RW), B = spotOnMap(b, sideB * (segments[b].width + roomB) * RW);
+      const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      if (len < 50) continue;
+      // (It winds to both sides of a line that bows AWAY from the crossing, so it never comes near the bridge.)
+      let nx = -(B[1] - A[1]) / len, nz = (B[0] - A[0]) / len;
+      if (((A[0] + B[0]) / 2 - X) * nx + ((A[1] + B[1]) / 2 - Z) * nz < 0) { nx = -nx; nz = -nz; }
+      const canyon = { x: [], z: [], half: R.passHalf, length: 0, rocks: [], id: TRACK.canyons.length, from: a, to: b };
+      const steps = Math.ceil(len / 2.5);
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, out = (R.passWind + 8) * Math.sin(Math.PI * t) + R.passWind * Math.sin(3 * Math.PI * t);
+        canyon.x.push(A[0] + (B[0] - A[0]) * t + nx * out);
+        canyon.z.push(A[1] + (B[1] - A[1]) * t + nz * out);
+      }
+      // The rocks: one every R.passRocks along it, on one side and then the other.
+      let next = 16, side = (c.upper + (sU > 0 ? 1 : 0) + (sL > 0 ? 2 : 0)) % 2 ? 1 : -1;
+      for (let k = 1; k <= steps; k++) {
+        const dx = canyon.x[k] - canyon.x[k - 1], dz = canyon.z[k] - canyon.z[k - 1], d = Math.hypot(dx, dz) || 1;
+        canyon.length += d;
+        if (canyon.length < next || k > steps - 6) continue;
+        canyon.rocks.push({ x: canyon.x[k] - dz / d * side * 4.2, z: canyon.z[k] + dx / d * side * 4.2, r: 2.2 });
+        side = -side;
+        next += R.passRocks;
+      }
+      canyon.box = [Math.min(...canyon.x) - 46, Math.max(...canyon.x) + 46, Math.min(...canyon.z) - 46, Math.max(...canyon.z) + 46];
+      TRACK.canyons.push(canyon);
+      // (Nothing solid stands in it, or on the strip in front of its two mouths.)
+      for (let k = 0; k <= steps; k += 2) clearings.push([canyon.x[k], canyon.z[k]]);
+      for (const [n, side2, room] of [[a, sideA, roomA], [b, sideB, roomB]]) {
+        for (let m = n - 4; m <= n + 4; m += 2) for (let out = 0; out <= room * RW; out += 6) clearings.push(spotOnMap(m, side2 * (segments[m].width * RW + out)));
+      }
+    }
+  }
+  // Is (x, z) in a canyon, or within `pad` of its middle line?
+  const inCanyon = (x, z, pad) => TRACK.canyons.some((cn) => {
+    if (x < cn.box[0] || x > cn.box[1] || z < cn.box[2] || z > cn.box[3]) return false;
+    for (let k = 0; k < cn.x.length; k++) if (Math.abs(cn.x[k] - x) < pad && Math.hypot(cn.x[k] - x, cn.z[k] - z) < pad) return true;
+    return false;
+  });
 
   // ----- Things beside the path -----
   const add = (n, type, offset) => { if (segments[n]) segments[n].sprites.push({ type, offset }); };
@@ -833,10 +901,17 @@ function trackProgress(z) {
   // Somewhere along every leg the rock towers between it and the next leg (the crags, further
   // down) leave a wider GAP: drop through it and you land on the next leg, skipping the hairpin.
   // (Nothing else stands in the gap either, all the way down the bank to the next leg.)
+  // STAGGERED (Daniel 2026-12-14: the gaps were nearly in a straight line down the mountain, so
+  // one could drop through all of them at once). Every gap is now about 3/4 of the way along its
+  // leg. The legs run back and forth, so each gap is half a leg to the side of the one above it:
+  // drop through one and you land on the first quarter of the next leg, and its gap is half a leg
+  // further on, with a sharp turn into it. And every third leg has NO gap at all (RACE.zigGapSkip).
   for (const zig of TRACK.zigzags) {
     zig.legs.forEach((leg, k) => {
       if (k === zig.legs.length - 1) return;
-      leg.gap = leg.from + Math.round((leg.to - leg.from) * (0.45 + random() * 0.35)); // (in the half of the leg nearer the hairpin, so it saves a few seconds, not the whole zigzag)
+      const pick = random(); // (always drawn, so everything laid out after this stays where it was)
+      if (RACE.zigGapSkip && k % RACE.zigGapSkip === RACE.zigGapSkip - 1) return;
+      leg.gap = leg.from + Math.round((leg.to - leg.from) * (RACE.zigGapAt[0] + pick * (RACE.zigGapAt[1] - RACE.zigGapAt[0])));
       for (let n = leg.gap - Math.floor(RACE.zigGap / 2); n <= leg.gap + Math.floor(RACE.zigGap / 2); n += 3) {
         for (let out = 0; out <= 70; out += 7) clearings.push(spotOnMap(n, leg.side * (segments[n].width * RW + out)));
       }
@@ -945,8 +1020,8 @@ function trackProgress(z) {
   //     line of crags half way between them, so cutting across means threading a gap (or crashing);
   //   - here and there all over the mountainside and along the path, for something to look at;
   //   - in the woods: rock formations among the trees (smaller crags, often in a little group).
-  // (Round the bridges and between the legs of the zigzags the ground itself is rock since
-  // 2026-12-14 (race-3d.js: rockAndCliffs), so no crags stand there.)
+  // (Round the bridges and between the legs of the zigzags stand whole rock formations since
+  // 2026-12-14 (race-3d.js: rockAndCliffs + buildRock), so no crags stand there.)
   // A crag is a wall: you can't hop it or fly over it (race-game.js: cragHit). Never on the path or
   // the strip beside it, on a secret trail or in a zigzag's secret gap.
   // TRACK.crags = { list: [{ x, z, r (how wide it looks at the bottom), hit (how wide it is solid),
@@ -1001,7 +1076,7 @@ function trackProgress(z) {
       room.r = r; room.d1 = d1; room.j1 = j1; room.d2 = d2;
       return room;
     };
-    const blocked = (x, z, r) => onATrail(x, z, r + 6) || clearings.some((c) => Math.abs(c[0] - x) < r + 4 && Math.hypot(c[0] - x, c[1] - z) < r + 3);
+    const blocked = (x, z, r) => onATrail(x, z, r + 6) || inCanyon(x, z, r + RACE.rock.passHalf + 3) || clearings.some((c) => Math.abs(c[0] - x) < r + 4 && Math.hypot(c[0] - x, c[1] - z) < r + 3);
     // Is there already a crag too close? (`gap` = how much room to leave between them.)
     const crowded = (x, z, r, gap) => {
       const G = TRACK.crags.size, cx = Math.floor(x / G), cz = Math.floor(z / G);
@@ -1022,7 +1097,7 @@ function trackProgress(z) {
       }
     };
     const tall = (r, k) => r * (CR.tall[0] + hash(k, r) * (CR.tall[1] - CR.tall[0])) + 6;
-    // (Since 2026-12-14 the ground itself is rock round every bridge and between the legs of every
+    // (Since 2026-12-14 a rock formation stands round every bridge and between the legs of every
     // zigzag (race-3d.js: rockAndCliffs). No crags there: they would stand half buried in it.)
     const legPoints = TRACK.zigzags.map((zig) => zig.legs.map((leg) => { const p = []; for (let n = leg.from; n < leg.to; n += 3) p.push(n); return p; }));
     const inRock = (x, z, pad) => {

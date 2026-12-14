@@ -282,6 +282,7 @@ Gate {} skipped: no gift | Saltaste la puerta {}: sin regalo | Tor {} übersprun
 🚩 Gate {}: you rode through it. Now its question! | 🚩 Puerta {}: la pasaste. ¡Ahora su pregunta! | 🚩 Tor {}: Du bist durchgefahren. Jetzt kommt die Frage!
 🪨 A rock! Answer to hop over it | 🪨 ¡Una roca! Responde para saltarla | 🪨 Ein Felsen! Antworte, um drüberzuspringen
 🪨 A boulder! Answer to hop over it | 🪨 ¡Una roca gigante! Responde para saltarla | 🪨 Ein riesiger Felsen! Antworte, um drüberzuspringen
+🪨 Stuck on the rock! Answer to get going again | 🪨 ¡Atascado en la roca! Responde para seguir | 🪨 Am Felsen hängen geblieben! Antworte, um weiterzufahren
 🥭 Mango juice all over! Answer to wipe it off | 🥭 ¡Jugo de mango por todos lados! Responde para limpiarlo | 🥭 Überall Mangosaft! Antworte, um ihn wegzuwischen
 💥 Rimon seeds everywhere! Answer to wipe them off | 💥 ¡Semillas de granada por todos lados! Responde para limpiarlas | 💥 Überall Granatapfelkerne! Antworte, um sie wegzuwischen
 🕊️ Feathers in your face! Answer to shake them off | 🕊️ ¡Plumas en tu cara! Responde para sacudirlas | 🕊️ Federn im Gesicht! Antworte, um sie abzuschütteln
