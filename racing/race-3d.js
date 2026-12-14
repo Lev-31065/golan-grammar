@@ -171,7 +171,27 @@ function pathPointsNear(px, pz) {
 // The ground at a spot (px, pz): its height, how far it is from the path, how snowy…
 // It looks at the path points nearby (`list`, or the ones near this spot) and blends them,
 // the closest counting most, so the ground is smooth everywhere, even inside a bend.
-const LAND = { h: 0, base: 0, d: 0, t: 0, half: 0, snow: 0, sand: 0, wall: 0, n: 0 };
+const LAND = { h: 0, base: 0, d: 0, t: 0, half: 0, snow: 0, sand: 0, wall: 0, n: 0, j: -1, f: 0, lat: 0, other: { j: -1, f: 0, lat: 0 } };
+// The little piece of path (j → j + 1, near point bi) closest to a spot: fills in rec.j, rec.f
+// (how far along that piece) and rec.lat (how far to the side; minus = left). Gives the distance².
+function closestPiece(px, pz, bi, rec) {
+  let d2min = Infinity;
+  rec.j = -1;
+  for (let j = Math.max(0, bi - 4); j < Math.min(P3.N, bi + 4); j++) {
+    if (P3.bridge[j] && P3.bridge[j + 1]) continue;
+    const ax = P3.x[j], az = P3.z[j], bx = P3.x[j + 1] - ax, bz = P3.z[j + 1] - az;
+    const t = Math.max(0, Math.min(1, ((px - ax) * bx + (pz - az) * bz) / (bx * bx + bz * bz)));
+    const dx = px - ax - bx * t, dz = pz - az - bz * t;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < d2min) {
+      d2min = d2;
+      rec.j = j; rec.f = t;
+      const c = P3.cos[j] + (P3.cos[j + 1] - P3.cos[j]) * t, s = P3.sin[j] + (P3.sin[j + 1] - P3.sin[j]) * t;
+      rec.lat = (dx * c + dz * s >= 0 ? 1 : -1) * Math.sqrt(d2);
+    }
+  }
+  return d2min;
+}
 function landAt(px, pz, list) {
   if (!list) list = pathPointsNear(px, pz);
   const L = LAND;
@@ -196,17 +216,26 @@ function landAt(px, pz, list) {
     sw = 1; sy = P3.yLand[bi]; sh = P3.half[bi]; ss = P3.snow[bi]; sa = P3.sand[bi]; sv = 0;
   }
   if (bi < 0) { // (nowhere near the path at all)
-    L.n = 0; L.base = L.h = P3.lakeY; L.half = 20; L.snow = 0; L.sand = 0; L.wall = 0; L.d = L.t = 1e6;
+    L.n = 0; L.base = L.h = P3.lakeY; L.half = 20; L.snow = 0; L.sand = 0; L.wall = 0; L.d = L.t = 1e6; L.j = -1; L.other.j = -1;
     return L;
   }
   // The exact distance to the path (checking the little pieces around the closest point).
-  let d2min = best;
-  for (let j = Math.max(0, bi - 4); j < Math.min(P3.N, bi + 4); j++) {
-    if (P3.bridge[j] && P3.bridge[j + 1]) continue;
-    const ax = P3.x[j], az = P3.z[j], bx = P3.x[j + 1] - ax, bz = P3.z[j + 1] - az;
-    const t = Math.max(0, Math.min(1, ((px - ax) * bx + (pz - az) * bz) / (bx * bx + bz * bz)));
-    const dx = px - ax - bx * t, dz = pz - az - bz * t;
-    d2min = Math.min(d2min, dx * dx + dz * dz);
+  // (Also remembered: which little piece that is (L.j, L.f) and which side of it the spot is on
+  // (L.lat), so groundUnderStrip can tell how high the path's own strip is right here. And the
+  // same for the closest OTHER stretch of path, if one is close too (L.other): where the path dives
+  // under the bridge, the stretch climbing up to it runs right beside it.)
+  const d2min = Math.min(best, closestPiece(px, pz, bi, L));
+  L.other.j = -1;
+  const strip = P3.half[bi] + SHOULDER3 + 8; // (only right under a strip: nothing to check further out)
+  if (best < strip * strip) {
+    let best2 = 90 * 90, bi2 = -1;
+    for (let k = 0; k < list.length; k++) {
+      const i = list[k];
+      if (Math.abs(i - bi) < 30) continue;
+      const d2 = (px - P3.x[i]) * (px - P3.x[i]) + (pz - P3.z[i]) * (pz - P3.z[i]);
+      if (d2 < best2) { best2 = d2; bi2 = i; }
+    }
+    if (bi2 >= 0) closestPiece(px, pz, bi2, L.other);
   }
   L.n = bi;
   L.base = sy / sw; L.half = sh / sw; L.snow = ss / sw; L.sand = sa / sw; L.wall = sv / sw;
@@ -278,6 +307,10 @@ function pathSpot(along, side, out, plain) {
   // Far off the path (past the strip of ground that belongs to it): the mountain itself.
   const past = Math.abs(lat) - P3.half[i] - (lat > 0 ? P3.shR[i] : P3.shL[i]);
   if (past > 2.5) { const t = smooth3(2.5, 7, past); out.y = out.y * (1 - t) + landGround(out.x, out.z) * t; }
+  // The mountain can still rise a little above the strip (just past the narrow strip on the inside
+  // of a tight bend, where the ground climbs steeply): a sled rides on top of it there, never
+  // inside it. (Daniel 2026-12-14: "swimming in the grass/snow".)
+  if (!P3.bridge[i]) out.y = Math.max(out.y, landGround(out.x, out.z));
   out.heading = heading;
   const a = Math.max(0, i - 1), b = Math.min(P3.N, i + 3);
   out.slope = (P3.y[b] - P3.y[a]) / ((b - a) * SEG3); // minus = downhill
@@ -294,6 +327,31 @@ function pathSpot(along, side, out, plain) {
 function sinkUnderPath(L) {
   return 2.5 * (1 - smooth3(L.half + SHOULDER3 + 9, L.half + SHOULDER3 + 24, L.d));
 }
+// The height of the path's own strip (the path + the ground beside it that belongs to it)
+// right over this spot, or Infinity if the spot isn't under the strip.
+// (Careful: stripHeight can call landAt, which reuses the LAND object, so L is read first.)
+// (Two stretches of path close together: the lower of their two strips.)
+function groundUnderStrip(L) {
+  const j2 = L.other.j, f2 = L.other.f, lat2 = L.other.lat;
+  return Math.min(stripOver(L.j, L.f, L.lat), stripOver(j2, f2, lat2));
+}
+// (Where the strip climbs very steeply to the mountain, on the inside of the tightest hairpins,
+// the net's triangles are too big to follow it, and a little of the mountain still shows over the
+// strip in teeth. poseSled's pathSpot rides on whichever is higher, so a sled never sinks there.)
+function stripOver(j, f, lat) {
+  if (j < 0 || j >= P3.N || P3.bridge[j]) return Infinity;
+  const room = P3.half[j] + (lat > 0 ? P3.shR[j] : P3.shL[j]);
+  if (Math.abs(lat) > room) return Infinity;
+  return stripHeight(j, lat) * (1 - f) + stripHeight(j + 1, lat) * f;
+}
+// The height of the mountain's net at a spot: pushed down a little under the path, and NEVER
+// above the path's strip. (Inside a tight bend the mountain is a blend of both sides of the
+// bend, and on a tilted bend the inside edge is lower than the middle: the grass or snow used to
+// poke up through the strip there, so a sled on it looked like it was swimming. Daniel 2026-12-14.)
+function landNetHeight(L) {
+  const sunk = L.h - sinkUnderPath(L);
+  return Math.min(sunk, groundUnderStrip(L) - 0.6);
+}
 // The height of the net at one of its corners (worked out once, then remembered).
 const NET = new Map();
 function netHeight(ix, iz) {
@@ -301,8 +359,7 @@ function netHeight(ix, iz) {
   let h = NET.get(key);
   if (h === undefined) {
     if (NET.size > 60000) NET.clear();
-    const L = landAt(ix * 5, iz * 5);
-    h = L.h - sinkUnderPath(L);
+    h = landNetHeight(landAt(ix * 5, iz * 5));
     NET.set(key, h);
   }
   return h;
@@ -914,7 +971,7 @@ function buildLandChunk(cx, cz) {
     nearest[k] = L.n;
     height[k] = L.h; away[k] = L.t; snow[k] = L.snow; sand[k] = L.sand; lift[k] = L.h - L.base;
     // Right under the path the ground is pushed down a little, so the path strip sits on top of it.
-    sunk[k] = L.h - sinkUnderPath(L);
+    sunk[k] = landNetHeight(L);
   }
   const positions = new Float32Array(count * 3), colors = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3), uvs = new Float32Array(count * 2); // (soft light + the snow picture)

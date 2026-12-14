@@ -526,6 +526,11 @@ function trackProgress(z) {
           if (out > 1) reach = Math.min(reach, (dx * dx + dz * dz) / (2 * out));
         }
       }
+      // On the INSIDE of a tight bend the strip may not reach past the middle of the bend: there
+      // it would fold over itself, and a sled cutting the corner looked sunk under the snow
+      // (Daniel 2026-12-14). (Plus = the path bends right, so the inside is on the right.)
+      const bend = (map.heading[Math.min(N, n + 3)] - map.heading[Math.max(0, n - 3)]) / (Math.min(N, n + 3) - Math.max(0, n - 3));
+      if (Math.abs(bend) > 1e-4 && (bend > 0) === (s === 1)) reach = Math.min(reach, 0.85 * L * U / Math.abs(bend));
       rawRoom[s][n] = Math.max(1.5, Math.min(RACE.shoulderWide * RW, reach - half - 1)) / RW;
     }
   }
