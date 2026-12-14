@@ -1336,8 +1336,13 @@ function updateHud(p) {
 // About 60 times a second: (host only) run the referee, then move, then draw.
 
 // Draw the screen: the game draws its own picture, then the buttons and labels on top.
+// (Not in a room yet, like on the Public / Private screen: a game's own page shows ITS picture behind
+// the box: on Mt Hermon Racing's page the track gliding by, not the Capture the Flag map. Daniel 2026-12-14)
 function render() {
-  phoneGame().render();
+  const farmShowing = typeof farm !== "undefined" && farm.running && !homeEl.hidden;
+  if (farmShowing) { updateHud(myPlayer()); return; } // (the farm covers the whole home screen: drawing the track under it too would only slow phones down)
+  const backdrop = client.phase === "home" && typeof SITE_GAME !== "undefined" && PHONE_GAMES[SITE_GAME];
+  (backdrop || phoneGame()).render();
   updateHud(myPlayer());
 }
 
