@@ -1,6 +1,8 @@
 # Next session
 
 ## Where we stopped (2026-12-14, latest)
+- **v 2026-12-14m:** big boulders so the loops and zigzags can't be cut across for free (walls inside the loops, rows along the zigzag banks; the secret gaps still work). Daniel to try it on his phone.
+- **v 2026-12-14l:** sleds no longer sink into the grass/snow on bends (tilted bends, hairpins, underpasses; details in STATE.md). Daniel to check on his phone.
 - **v 2026-12-14k:** banana peels back: 2 per gift, slipping = spin + question.
 - **v 2026-12-14j:** Daniel's own Auto rules (STATE.md), "How much Hebrew do you know?" for new players, wrong gate answers after being hit / while boosting don't count. Daniel to try it; if it bounces too much, the calmer numbers are in STATE.md.
 - **v 2026-12-14i:** logging in keeps the account's Auto level (not the one played as a guest).
@@ -12,7 +14,7 @@
 - Daniel: steering arrow position is "perfectly placed". Not yet confirmed on a phone: everything else from 14d–14g, and the older 14c items (5 s countdown + sound, vehicle wheel swipe).
 
 ## Next steps
-0. **NEXT SESSION, the map (Daniel 2026-12-14, "remember for the next session"):** (a) fix the places where the rider looks like he is swimming in the grass/snow (sled sunk into the ground); (b) place big boulders so it is much harder to bypass the loops and switchbacks (cutting across).
+0. **The map (Daniel 2026-12-14):** (a) swimming in the grass/snow: DONE in 14l; (b) big boulders against cutting across: DONE in 14m (tune with RACE.boulderFields if too many/few).
 0b. **Also waiting (Daniel 2026-12-14):** (a) remove unneeded code (the anona gift is never handed out; bananas are back since 14k; look for more); (b) playing when someone ELSE hosts is "usually almost impossible with lags and glitches": work on that.
 1. **Daniel tests 14g on his phone:** iPhone sideways: does the pick screen fit without scrolling? The public waiting room; the arrow shading (stronger / fainter / taller?); a cluster of rocks (is 1.5 s right?); off-road onto the last jump at the finish.
 2. **Faster placement, next idea (offered, not decided):** one question at the start for new players, "How much Hebrew do you know? Nothing yet / A little / A lot", so the search starts near the right level (guess: saves 3–6 more questions).

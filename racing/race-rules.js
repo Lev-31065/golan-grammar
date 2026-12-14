@@ -209,6 +209,25 @@ const RACE = {
   // Boulders: huge pale rocks out on the mountainside, off the path. Run into one and you have to answer a question to get going again (then you hop over it).
   boulders: 3,            // how many are tried in each big square of mountainside; about 1 in 3 finds a good spot (0 = none)
   boulderSize: [2.2, 3.8], // how big they are, compared with a normal rock
+  // Boulder FIELDS where people cut across: inside the loops and on the banks between the legs of
+  // a zigzag (any ground between two stretches of path that are far apart along the race).
+  // Rows of boulders so close a sled can't slip between them: cutting across costs a question
+  // per row. The secret gaps and trails stay clear. (Daniel 2026-12-14: "much harder to bypass the loops and switchbacks")
+  boulderFields: {
+    spacing: 20,          // how far apart (map units; a sled is about 5.4 wide, a boulder of size 2.5 about 15.5)
+    size: [2.3, 2.8],     // how big, compared with a normal rock
+    jitter: 2.5,          // how far each is nudged off its neat row (so it doesn't look like a grid)
+    skip: 50,             // two stretches of path at least this many segments apart along the race…
+    between: 120,         // …both closer than this (map units) = ground someone could cut across (zigzags)
+    loopWall: 420,        // round each LOOP: a wall of boulders runs out this far (map units) from where the path crosses over itself, between each two of its 4 arms (any way across skips the loop)
+    wallRows: 3,          // how many rows thick that wall is (each row asks its own question)
+    armRocks: 70,         // …and right by the crossing, a row of boulders lines both sides of the 4 straights this many segments out from the bridge and the tunnel
+    rowStep: 7,           // boulders in a row along the edge of the strip (zigzag banks, loop straights): one every this many segments
+    rowSize: [1.8, 2.3],  // …and how big they are (smaller where there is not that much room)
+    rowAt: 0.45,          // …and where: this far out across the strip beside the path (0 = the path's edge, 1 = the strip's outer edge). NOT at the outer edge: past it the ground drops away and a sled flies right over them (11 high or more)
+    clear: 4,             // keep this far (map units) from the edge of the path itself (they may stand on the strip beside it, but only where someone could cut across)
+    safe: 0.5,            // after a right answer, the field's boulders leave you alone this long (seconds; just enough to hop one): every row asks again. (Other rocks: rockSafeTime)
+  },
   boulderHop: 19,         // how hard a right answer throws you up and over it
   rockHopPath: 800,       // a right answer at a small rock ON the path: this little hop carries you over it (Daniel 2026-12-13)
   rockSafeTime: 1.5,      // after a right answer at a rock or boulder, NO rock can stop you for this many seconds (rocks packed close together asked question after question; Daniel 2026-12-14)

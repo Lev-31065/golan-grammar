@@ -803,6 +803,10 @@ function trackProgress(z) {
   // A row of rocks stands on the bank between each leg and the next one below it, like a wall:
   // you can not just slide straight down. But somewhere in every row there is a GAP: drop
   // through it and you land on the next leg, skipping the hairpin.
+  // (Since 2026-12-14 the row is BIG boulders (edgeRows → TRACK.boulderFields, placed further down),
+  // standing on the strip beside the upper leg (RACE.boulderFields.rowAt): past the strip the bank
+  // drops away so fast that a sled flies 11 high or more, right over anything standing there.)
+  const edgeRows = []; // [segment, sideways (road widths), row name]: boulders along the edge of the strip beside the path
   for (const zig of TRACK.zigzags) {
     zig.legs.forEach((leg, k) => {
       if (k === zig.legs.length - 1) return;
@@ -811,13 +815,39 @@ function trackProgress(z) {
       for (let n = leg.gap - Math.floor(RACE.zigGap / 2); n <= leg.gap + Math.floor(RACE.zigGap / 2); n += 3) {
         for (let out = 0; out <= 70; out += 7) clearings.push(spotOnMap(n, leg.side * (segments[n].width * RW + out)));
       }
-      for (let n = leg.from + 1; n < leg.to + 4; n += 3) {
-        if (Math.abs(n - leg.gap) <= RACE.zigGap / 2) continue;
+      // (The row stops a little before the gap and starts again a little after it, with a boulder right
+      // at each end, so the way through is about as wide as the gap: RACE.zigGap.)
+      const half = RACE.zigGap / 2 + 3, ns = [Math.round(leg.gap - half), Math.round(leg.gap + half)];
+      for (let n = leg.from + 1; n < leg.to + 4; n += RACE.boulderFields.rowStep) if (Math.abs(n - leg.gap) > half + 3) ns.push(n);
+      for (const n of ns) {
         const seg = segments[n], room = leg.side > 0 ? seg.roomR : seg.roomL;
-        add(n, seg.snow > 0.3 ? "rockSnow" : "rock", leg.side * (seg.width + room - 0.02));
+        edgeRows.push([n, leg.side * (seg.width + room * RACE.boulderFields.rowAt), "bank" + leg.from]);
       }
     });
   }
+
+  // ----- The loops: rows of boulders along the straights into and out of each crossing -----
+  // Right by the crossing the straights are so close that the boulder walls (further down) can't
+  // stand between them, so a sled could hop off just before the bridge and drop onto the path
+  // after the tunnel, skipping the whole loop. So a row of boulders lines both sides of each of
+  // the 4 straights there (on the outer edge of the strip beside it, like a zigzag's bank):
+  // getting off costs a question, and getting back on another. (Not on the bridge: it has walls.
+  // A loop's bend is wide, not a hairpin you skid round, so the rows follow it too.) Daniel 2026-12-14.
+  TRACK.crossings.forEach((c, ci) => {
+    const out = RACE.boulderFields.armRocks;
+    const arms = [[c.bridge[0] - out, c.bridge[0] - 1], [c.bridge[1] + 1, c.bridge[1] + out], [c.tunnel[0] - out, c.tunnel[1] + out]];
+    arms.forEach(([from, to], ai) => {
+      for (let n = Math.max(1, from); n <= Math.min(N - 2, to); n += RACE.boulderFields.rowStep) {
+        const seg = segments[n];
+        if (seg.bridge) continue;
+        for (const side of [-1, 1]) {
+          const room = side > 0 ? seg.roomR : seg.roomL;
+          if (room < 0.4) continue; // (another stretch shares this ground)
+          edgeRows.push([n, side * (seg.width + room * RACE.boulderFields.rowAt), "arm" + ci + ai + side]);
+        }
+      }
+    });
+  });
 
   // ----- Mountain goats -----
   // Every so often a goat lives on the path, wandering from side to side (see goatSpot below).
@@ -913,6 +943,131 @@ function trackProgress(z) {
       TRACK.solids.cells.get(key).push({ x: p[0], z: p[1], r: size.hit / 2 * U, tall: size.h, soft: Boolean(size.soft), rock: Boolean(size.rock), seg: n, offset: s.offset });
     }
   });
+
+  // ----- Boulder fields where people cut across (RACE.boulderFields) -----
+  // Inside each loop and down the banks of each zigzag: any spot of open ground that has two
+  // stretches of path near it which are far apart along the race (so riding across it skips a
+  // piece of the race) gets a boulder, on neat rows a little nudged about. Never on the path or
+  // the strip beside it, under a bridge, in a zigzag's secret gap or on a secret trail.
+  // TRACK.boulderFields = [{ x, z, r, tall, big, id, … }] (race-3d.js draws them; they are in TRACK.solids too).
+  const BF = RACE.boulderFields;
+  TRACK.boulderFields = [];
+  if (BF && BF.spacing > 0) {
+    // (A zigzag: the ground near its legs that has two of them close by. A loop: see the walls below.)
+    const sections = [];
+    for (const zig of TRACK.zigzags) {
+      const from = zig.legs[0].from - 20, to = zig.legs[zig.legs.length - 1].to + 20;
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (let n = Math.max(0, from); n <= Math.min(N, to); n++) {
+        x0 = Math.min(x0, map.x[n]); x1 = Math.max(x1, map.x[n]); z0 = Math.min(z0, map.z[n]); z1 = Math.max(z1, map.z[n]);
+      }
+      sections.push({ from, to, box: [x0 - BF.between, x1 + BF.between, z0 - BF.between, z1 + BF.between] });
+    }
+    const bridgePoints = [];
+    for (const c of TRACK.crossings) for (let n = c.bridge[0]; n <= c.bridge[1]; n += 2) bridgePoints.push([map.x[n], map.z[n]]);
+    const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const reach = Math.ceil(BF.between / GRID);
+    const rock = SPRITE_SIZES.rock;
+    // Is (x, z) a good spot for a boulder of radius r? `section` = a zigzag's (then the spot must
+    // have two of its legs close by, far apart along the race), or null (a loop's wall: any open spot).
+    // `row` = one of the rows along the strip (they may stand nearer a hairpin's outside: they keep only
+    // 65% of that strip clear, else the bank just after every hairpin would be wide open; and
+    // right beside a zigzag's secret gap: they are what makes the gap).
+    const goodSpot = (x, z, r, section, clear = BF.clear, row = false) => {
+      const cx = Math.floor(x / GRID), cz = Math.floor(z / GRID);
+      let n1 = -1, d1 = Infinity;
+      const near = [];
+      for (let ax = cx - reach; ax <= cx + reach; ax++) for (let az = cz - reach; az <= cz + reach; az++) {
+        for (const j of cells.get(ax + "," + az) || []) {
+          const d = Math.hypot(map.x[j] - x, map.z[j] - z);
+          if (d > BF.between) continue;
+          near.push(j, d);
+          if (d < d1) { d1 = d; n1 = j; }
+        }
+      }
+      if (section && (n1 < section.from || n1 > section.to)) return false;
+      let far = !section;
+      for (let k = 0; k < near.length; k += 2) {
+        const j = near[k], d = near[k + 1], seg = segments[Math.min(N - 1, j)];
+        // (Never on the path itself. On the OUTSIDE of a bend not on the strip beside it either: that is
+        // where a skid swings wide round a hairpin. Elsewhere they may stand on the strip.)
+        const right = (x - map.x[j]) * Math.cos(map.heading[j]) + (z - map.z[j]) * Math.sin(map.heading[j]) > 0;
+        const outside = Math.abs(seg.curve) > 3 && (seg.curve > 0) !== right; // (the OUTSIDE of a bend: plus = bending right)
+        const room = outside ? (right ? seg.roomR : seg.roomL) * (row ? 0.65 : 1) : 0;
+        if (d < (seg.width + room) * RW + clear + r) return false;
+        if (section && Math.abs(j - n1) >= BF.skip && j >= section.from && j <= section.to) far = true;
+      }
+      if (!far) return false;
+      if (bridgePoints.some((b) => Math.hypot(b[0] - x, b[1] - z) < 22 + r)) return false; // (not up against the bridge)
+      if (onATrail(x, z, 6 + r) || clearings.some((c) => Math.hypot(c[0] - x, c[1] - z) < (row ? 1 : 8) + r)) return false;
+      return true;
+    };
+    const place = (x, z, big, id, row) => {
+      // (Not on top of another one.)
+      const r0 = rock.hit / 2 * U * big;
+      for (const b of TRACK.boulderFields) if (Math.abs(b.x - x) < 30 && Math.abs(b.z - z) < 30 && Math.hypot(b.x - x, b.z - z) < (b.r + r0) * 0.75) return;
+      const thing = { x, z, r: rock.hit / 2 * U * big, tall: rock.h * big * 1.3, soft: false, rock: true, boulder: true, field: true, row, big, id, seg: -1, offset: 0 };
+      TRACK.boulderFields.push(thing);
+      const cell = Math.floor(x / SOLID_GRID) + "," + Math.floor(z / SOLID_GRID);
+      if (!TRACK.solids.cells.has(cell)) TRACK.solids.cells.set(cell, []);
+      TRACK.solids.cells.get(cell).push(thing);
+    };
+    // The rows along the edge of the strip (zigzag banks, loop straights). Where the strip is narrow the
+    // boulders are smaller, so they never stick out onto the path. (One row = one name: see RACE.boulderFields.safe.)
+    for (const [n, lat, row] of edgeRows) {
+      const [x, z] = spotOnMap(n, lat * RW), seg = segments[n];
+      const edge = (Math.abs(lat) - seg.width) * RW - 1.5; // (how far it is from the path)
+      const big = Math.min(BF.rowSize[0] + hash(n, lat * 7) * (BF.rowSize[1] - BF.rowSize[0]), edge / (rock.hit / 2 * U));
+      if (big < 1) continue;
+      // (Too near the outside of a hairpin for a big one? Then a smaller one, if that fits.)
+      for (const shrink of [1, 0.75, 0.55]) {
+        if (big * shrink < 1) break;
+        if (goodSpot(x, z, rock.hit / 2 * U * big * shrink, null, 1, true)) { place(x, z, big * shrink, "row" + n + "," + Math.sign(lat), row); break; }
+      }
+    }
+    // The zigzags: neat rows (a honeycomb) over the ground round each one, a little nudged about.
+    const rowGap = BF.spacing * 0.866, seen = new Set();
+    for (const section of sections) {
+      const [x0, x1, z0, z1] = section.box;
+      for (let row = Math.floor(z0 / rowGap); row <= Math.ceil(z1 / rowGap); row++) {
+        for (let col = Math.floor(x0 / BF.spacing); col <= Math.ceil(x1 / BF.spacing); col++) {
+          const key = col + "," + row;
+          if (seen.has(key)) continue;
+          const x = (col + (row & 1 ? 0.5 : 0)) * BF.spacing + (hash(col, row) - 0.5) * 2 * BF.jitter;
+          const z = row * rowGap + (hash(row, col + 7) - 0.5) * 2 * BF.jitter;
+          const big = BF.size[0] + hash(col + 3, row - 5) * (BF.size[1] - BF.size[0]);
+          if (!goodSpot(x, z, rock.hit / 2 * U * big, section)) continue;
+          seen.add(key);
+          place(x, z, big, "field" + key);
+        }
+      }
+    }
+    // The loops: where the path crosses over itself it has 4 arms (into the bridge, out of it, into
+    // the tunnel, out of it). Between each two arms side by side a thick wall of boulders runs
+    // straight out from the crossing (half way between the two arms), so riding across from one
+    // arm to the other means climbing over every row of it (or a long way round its end).
+    TRACK.crossings.forEach((c, ci) => {
+      const X = map.x[c.upper], Z = map.z[c.upper];
+      const arm = (n, sign) => [Math.sin(map.heading[n]) * sign, -Math.cos(map.heading[n]) * sign];
+      const arms = [arm(c.upper, -1), arm(c.lower, -1), arm(c.upper, 1), arm(c.lower, 1)]; // (round the crossing: each arm's neighbors are the arms of the other stretch)
+      for (let a = 0; a < 4; a++) {
+        const u = arms[a], v = arms[(a + 1) % 4];
+        let wx = u[0] + v[0], wz = u[1] + v[1];
+        const len = Math.hypot(wx, wz) || 1;
+        wx /= len; wz /= len;
+        const px = -wz, pz = wx; // (across the wall)
+        for (let s = BF.spacing; s <= BF.loopWall; s += BF.spacing) {
+          for (let k = 0; k < BF.wallRows; k++) {
+            const across = (k - (BF.wallRows - 1) / 2) * rowGap, shift = k & 1 ? BF.spacing / 2 : 0; // (rows offset, so there is no straight way through)
+            const x = X + wx * (s + shift) + px * across + (hash(ci * 7 + a, s + k) - 0.5) * 2 * BF.jitter;
+            const z = Z + wz * (s + shift) + pz * across + (hash(s - k, ci * 5 + a) - 0.5) * 2 * BF.jitter;
+            const big = BF.size[0] + hash(s * 3 + k, ci + a * 9) * (BF.size[1] - BF.size[0]);
+            if (goodSpot(x, z, rock.hit / 2 * U * big, null)) place(x, z, big, "wall" + ci + "," + a + "," + s + "," + k, "wall" + ci + "," + a + "," + k);
+          }
+        }
+      }
+    });
+  }
 })();
 
 // ---------- Where things are on the map ----------

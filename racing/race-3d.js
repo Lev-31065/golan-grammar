@@ -1063,9 +1063,32 @@ function buildLandChunk(cx, cz) {
     B.place(gx * CELL, y - 0.4, gz * CELL, rand2(k, cx * 5 + cz * 3) * 6.3, big);
     MODELS.boulder(B, k + cx * 11 + cz * 17, snow[cell] * 1.25 + lift[cell] / 300 > 0.5);
   }
+  // The BOULDER FIELDS in this square (inside the loops, down the zigzag banks: race-track.js).
+  // (They are in TRACK.solids already, so they are not added to `trees`.)
+  for (const b of boulderFieldsIn(cx, cz)) {
+    const gx = (b.x - x0) / CELL, gz = (b.z - z0) / CELL, ix = Math.min(GRID - 2, Math.floor(gx)), iz = Math.min(GRID - 2, Math.floor(gz));
+    const cell = iz * GRID + ix, fx = gx - ix, fz = gz - iz;
+    const y = (sunk[cell] * (1 - fx) + sunk[cell + 1] * fx) * (1 - fz) + (sunk[cell + GRID] * (1 - fx) + sunk[cell + GRID + 1] * fx) * fz;
+    B.place(b.x - x0, y - 0.4, b.z - z0, rand2(ix * 3 + 1, iz * 7 + 2) * 6.3, b.big);
+    MODELS.boulder(B, ix * 11 + iz * 17 + cx * 5 + cz * 3, snow[cell] * 1.25 + lift[cell] / 300 > 0.5);
+  }
   if (B.p.length) group.add(new THREE.Mesh(B.geometry(), world3d.paint));
   group.userData.trees = trees;
   return group;
+}
+
+// The boulders of the boulder fields (TRACK.boulderFields) standing in one square of the mountain.
+let FIELDS_BY_CHUNK = null;
+function boulderFieldsIn(cx, cz) {
+  if (!FIELDS_BY_CHUNK) {
+    FIELDS_BY_CHUNK = new Map();
+    for (const b of TRACK.boulderFields || []) {
+      const key = Math.floor(b.x / CHUNK) + "," + Math.floor(b.z / CHUNK);
+      if (!FIELDS_BY_CHUNK.has(key)) FIELDS_BY_CHUNK.set(key, []);
+      FIELDS_BY_CHUNK.get(key).push(b);
+    }
+  }
+  return FIELDS_BY_CHUNK.get(cx + "," + cz) || [];
 }
 
 // The scenery trees and rocks near a spot on the map: calls visit(thing) for each one

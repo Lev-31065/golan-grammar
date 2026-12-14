@@ -75,6 +75,13 @@ const owedGates = [];
 const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon", "banana"]);
 const bouldersDone = new Set(); // the boulders I already answered (their ids): they can not stop me again this race
 let rockSafeUntil = -Infinity;  // right after I answer a rock's question, NO rock can stop me until this time (RACE.rockSafeTime)
+let fieldSafeUntil = -Infinity; // …and no rock of a boulder FIELD (race-track.js) until this time (RACE.boulderFields.safe: much shorter)…
+let safeRow = null;              // …except the rest of the row I just answered (it waits for rockSafeUntil, like other rocks)
+// Can a rock not stop me right now (I answered one a moment ago)?
+function rockSafeNow(thing) {
+  if (!thing.field) return gameTime < rockSafeUntil;
+  return gameTime < fieldSafeUntil || (thing.row !== undefined && thing.row === safeRow && gameTime < rockSafeUntil);
+}
 const hardHits = new Map(); // the trees and rocks I hit lately, and when (for a moment they can not stop me again)
 let mySkid = false;       // am I skidding right now? (holding a skid button)
 let steerLimit = 1;       // how far my sled may swing round right now (1 normally, more in a skid)
@@ -1032,7 +1039,7 @@ function sledHits(wx, wz, heading) {
   let found = null;
   const me = myPlayer(), half = 2.7 * (me ? rideEffects(me.look).hit : 1); // (half my width: skis and a snowboard are slimmer than a sled, rules.js MOUNTS hit)
   const look = (thing) => {
-    if (found || myAir > thing.tall * 0.5 || (thing.rock && (bouldersDone.has(thing.id ?? thing) || gameTime < rockSafeUntil))) return;
+    if (found || myAir > thing.tall * (thing.field ? 1 : 0.5) || (thing.rock && (bouldersDone.has(thing.id ?? thing) || rockSafeNow(thing)))) return;
     for (const along of [1.5, 5, 8.5]) {
       const dx = thing.x - wx - fx * along, dz = thing.z - wz - fz * along, reach = thing.r + half;
       if (dx * dx + dz * dz > reach * reach) continue;
@@ -1382,6 +1389,8 @@ function hitBoulder(boulder, small) {
       boulderStop = null;
       bouldersDone.add(boulder.id ?? boulder);
       rockSafeUntil = gameTime + RACE.rockSafeTime; // (the rocks packed round it can't stop me straight away)
+      fieldSafeUntil = gameTime + RACE.boulderFields.safe; // (a boulder FIELD: only long enough to hop this one: every OTHER row of the field asks again…
+      safeRow = boulder.row; //  …but the rest of its own row leaves me alone like other rocks do, so sliding along a row is not question after question)
       if (!roaming) {
         // On the path: a little hop, and on over it.
         myAir = 1;
@@ -2118,6 +2127,8 @@ function raceOnPhase(phase) {
     crashPower = 1;
     boulderStop = null;
     bouldersDone.clear();
+    fieldSafeUntil = -Infinity;
+    safeRow = null;
     rockSafeUntil = -Infinity;
     lastSecret = null;
     hardHits.clear();
