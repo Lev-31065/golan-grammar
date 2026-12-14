@@ -271,7 +271,7 @@ function serverMoveShots(dt) {
   server.shots = server.shots.filter((shot) => !shot.done);
 }
 
-// ---------- Pomegranates (settings in POMEGRANATE in rules.js) ----------
+// ---------- Pomegranates (settings in POMEGRANATE in ctf-rules.js) ----------
 
 // A pomegranate grenade lands on the ground. Enemies can't see it (their phones don't draw it).
 function addMine(x, y, team, owner) {
@@ -523,7 +523,7 @@ function ctfNewPlayer(p) {
     hp: MAX_HP,
     maxHp: MAX_HP,
     respawnAt: 0,
-    items: [],          // what I've bought (ids from ITEMS in rules.js), lost when knocked out
+    items: [],          // what I've bought (ids from ITEMS in ctf-rules.js), lost when knocked out
     ammo: {},           // how many of each THROWN item I have left, like { rock: 2, stars: 4 }
     held: null,         // which of my items I'm holding right now (null = empty hands)
     frozen: false,      // hit by a rock: can't move until I answer a question right

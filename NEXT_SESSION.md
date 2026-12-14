@@ -1,30 +1,16 @@
 # Next session
 
-## Where we stopped (2026-12-13)
-- Live version: **v 2026-12-13t** (https://lev-31065.github.io/battle-of-the-golan/). Everything since 2026-12-10h is in STATE.md "Latest" (13c → 13t).
-- Latest session (13t): ALL German levels (levels-de.js: 47 levels, 2,366 A + 415 B, Hebrew questions, German answers, own Auto). Daniel is sending it to his German tester. He decided (2026-12-13) to KEEP der/die/das wrong answers in the first word levels (they are harder than Spanish's: a beginner guesses the article).
-- Session before (13m → 13s): the Spanish course (47 levels: 2 number levels, 15 word-only levels, then 30 grammar levels; 2,523 A + 410 B), Hebrew numbers level, skis that turn more than the rider, course flags on sleds, straight-flying rimon with a 1 s fuse, corner buttons during questions, 20% speed while hit, hit question no longer carried into the next race, "known well" = score of 4, only a first try counts, stricter Auto (placement + settled), Spanish Auto restarted once, first-race self-steering question, Easy mode switch, penguin drags you clear of every path, compact shop (two columns sideways), Start → Acceleration.
-- Daniel: "looks good" (13r), "good" (13s). Spanish felt too hard; 13q/13r should fix the placement. Not yet confirmed by him.
-- The game will mostly be Mt Hermon Racing. CTF just has to keep working.
+## Where we stopped (2026-12-14)
+- Live version: **v 2026-12-14c** at **https://lev-31065.github.io/golan-grammar/** (racing link: `?game=race`). The old battle-of-the-golan address only forwards. Everything from this session is in STATE.md "Latest" (13u → 14c).
+- This session: renamed to **Golan Grammar** (main page + Mt Hermon Racing + Capture the Flag on one site), fixed points after the price rise (one-time reset, prices remembered), Assisted steering (asked once), Public/Private pick screen, and the Spanish tester's list: fewer race pop-ups, slipstream snow colour, 💥 on hits, bowl-shaped arrows, smaller CTF messages, vehicle scroll wheel, shorter waiting room, 5-second countdown with a sound.
+- Daniel: "slipstream and explosion are good". Not yet confirmed: the 14c pick screen, the shorter waiting room, the 5 s countdown + sound, the scroll wheel on a real phone.
 
 ## Next steps
-0. **German testers try 13t** (☰ → 🌐 → Deutsch): does Auto start easy, are any questions confusing or have two right answers? A German teacher (who reads Hebrew) should skim the lines the writers flagged: "größer wie" used as a wrong answer (colloquial), "Ich möchte ein Kaffee" as wrong, "als" with Perfekt in the subordinate level, "Er hat das Auto gefahren", the same Hebrew asked in Perfekt / Präteritum / Konjunktiv (told apart by hints, shown on race signs too), women's job words (Ich bin Lehrer as wrong for a girl).
-1. **Daniel tests 13q–13s:** Spanish on Auto (starts easy? moves back down?), the self-steering question (new guest or cleared site data), the Easy mode switch, penguin catches near zigzags, the compact shop sideways. If Spanish is still hard: ask WHICH level / kind of question (long sentences? tricky wrong answers?) and fix the content.
-2. Open small items: the shop held upright is a bit wider than the screen in Spanish (left alone: the game is played sideways). Bots are still dragged the old way by penguins.
-3. **NEW BIG PROJECT: two more courses** (Daniel 2026-12-13; he has testers for both; "we have time"):
-   - **Spanish, learned from English** and **German, learned from Hebrew**. Claude writes ALL the levels (Daniel knows neither language).
-   - Each needs the full range before testers see it: very easy → advanced, about like the Hebrew course (30 levels: ~2,100 A entries + ~330 hand-written B lines, B reviews, checkpoints, Auto).
-   - Own curriculum per language (not a copy of the Hebrew order). Spanish: articles + gender, ser/estar, present, gustar, preterite vs imperfect, future, reflexives, commands, subjunctive… German: articles + cases, word order (verb second, verb at the end), separable verbs, Perfekt, modal verbs, dative/accusative prepositions, adjective endings, Präteritum, Konjunktiv II…
-   - Daniel's answers (2026-12-13): **Latin American** Spanish. Guests and new log-ins pick the language on the farm; later the ☰ menu changes it. German course = German + Hebrew only (no English): Hebrew replaces the English line, German replaces the Hebrew line. Spanish course: Spanish replaces the Hebrew line. Not word-for-word translations.
-   - ✅ **Step 1 done (13g):** course setting, picker, the whole interface in Spanish and German (course.js, ui-text.js; see STATE.md). Test link: https://lev-31065.github.io/battle-of-the-golan/?courses
-   - ✅ **Step 2 + Spanish content done (13m):** levels-es.js (5 writers, then checked: 0 format problems, repeats removed). See STATE.md "Latest".
-   - ✅ 13n–13r: number + word-only levels first, 8 more word levels, stricter Auto.
-   - **Next:** Daniel + Spanish testers try it (☰ → 🌐 → Español). A Spanish teacher should skim it, especially the lines the writers flagged: level 7 ser/estar edge cases (está aburrida, ¿Dónde es el baño?), "Estamos esperando por el autobús" as wrong, le/la as wrong objects (accepted in Spain), level 26 "I had to study (and I did)", made-up wrong forms (hacido, venirán), accent-only pairs (tú/tu, sé/se, hable/hablé, llegue/llegué); word levels: regional words (cobija, ducha, clóset, elevador, pasto, llanta, camión = truck).
-   - ✅ **German done (13t):** levels-de.js, 47 levels (2 numbers, 15 word levels, 30 grammar levels Hallo! → passive), 2,366 A + 415 B, own Auto (autoDe). See STATE.md "Latest".
-4. **Farm step 4:** log-in nudges for guests on the farm.
-5. **Daily goals** (e.g. "learn 10 words today" for bonus points or food).
-6. A Hebrew teacher should check levels 24–30 (end of words.js and levels-b.js): nikud and the tricky wrong answers.
-7. Older open items: easy-mode shortcuts for little kids. Maybe more Auto content later.
+1. **Daniel tests 14c on his phone:** the masculine/feminine switch, the waiting room (short enough? next could fold "Your ride" + the stat labels into one line), the vehicle wheel swipe, the get-ready sound and 5 s countdown. The barn should count up from 0 after the reset.
+2. Ask if any removed race pop-up should come back, and if the slipstream colour should be stronger/fainter.
+3. **Testers:** German (13t) and Spanish courses: Auto placement, confusing questions (see the flagged lines in STATE.md 13m/13t).
+4. Older open items: farm step 4 (log-in nudges for guests), daily goals, a Hebrew teacher checks levels 24–30, easy-mode shortcuts for little kids, bots dragged the old way by penguins, the shop held upright is a bit wide in Spanish.
+5. More games for the main page when Daniel has ideas (add to `SITE_GAMES` in site.js + a `.hub-game` link in index.html).
 
 ## Notes
 - Mount powers are ON HOLD (the vehicle stats replaced that idea).
@@ -42,8 +28,8 @@
 - End every reply with a short "Next steps". Upload every tested change without asking.
 - Never upload the `supabase` folder (Daniel's local `usage.sql` has his email in it). Never write his email into a project file.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
-- Before copying, compare the project folder with the repo clone (`diff -rq --strip-trailing-cr -x .git -x supabase`); also check "Only in ." for NEW files (copy and `git add` them by name). The folder isn't a git repo: clone Lev-31065/battle-of-the-golan into the scratchpad, copy files in by name, commit, push.
-- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (30 since 13m).
+- Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Before copying, compare the project folder with the clone (`diff -rq --strip-trailing-cr -x .git -x supabase`); check "Only in" for NEW files (copy and `git add` them by name). Then wait until the live rules.js shows the new version.
+- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (32 now).
 - New interface text? Add a line for it to `UI_TEXT` in ui-text.js (English | Spanish | German), or it shows only the native line in the other courses. Never declare a global that another file already has (course.js's `HEBREW_LETTERS` once broke all of decks.js: now `UI_HEBREW_LETTERS`).
 - Course tests: `run-c.sh <src> <test.js> <course|none|pick> [png]` sets the course before the page loads (t-course.js, t-course2.js, t-ctf-es.js).
 - No `node` and no `python` on this computer. Scripted edits: perl (use `s{…}{…}`, never `|` as delimiter with `||` in the pattern; braces in a replacement break `s{}{}`). Perl patterns with Hebrew fail silently: use the Edit tool for anything with Hebrew, and for anything with `{` `}` in the replacement. After a big Hebrew edit, grep for the replacement character (U+FFFD).

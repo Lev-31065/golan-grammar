@@ -19,7 +19,7 @@
 // you, so the phone never holds the whole mountain at once.
 //
 // If a phone can't do 3D (very old, or 3D switched off), race-game.js uses race-draw.js instead.
-// Settings: RACE.threeD, RACE.viewDistance, RACE.sharpness, RACE.bend3d (rules.js).
+// Settings: RACE.threeD, RACE.viewDistance, RACE.sharpness, RACE.bend3d (race-rules.js).
 
 const U3 = 0.01;                                  // one track unit = 0.01 units in the 3D world
 const SEG3 = RACE.segmentLength * U3;             // how long one piece of path is, in 3D units
@@ -1360,7 +1360,7 @@ function standAcross(group, n) {
 }
 
 // How tall a gate is: the Hebrew answers hang RACE.gateClear above the snow, the beam runs along
-// their top edge, and the English sign stands on the beam. (Settings in rules.js.)
+// their top edge, and the English sign stands on the beam. (Settings in race-rules.js.)
 const GATE_TALL = RACE.gateClear + RACE.gateAnswerTall + 1.6; // the top of the beam
 
 // The picture on a gate: the English word on a white sign on top, a Hebrew answer over each lane.

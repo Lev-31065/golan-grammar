@@ -1055,7 +1055,7 @@ const PANEL_COLORS = { right: "rgba(22, 163, 74, 0.8)", wrong: "rgba(220, 38, 38
 // The question panel at the top: ONE thin row. The English word on the left, then the 3 Hebrew
 // answers, in the same order as the lanes (left, middle, right). The lane I'm in has a yellow frame.
 // (It used to be two rows and twice as tall: on a phone it covered the path ahead. RACE.panelSee
-// and RACE.panelWide in rules.js.)
+// and RACE.panelWide in race-rules.js.)
 // Returns where the panel ends (so other things can go under it).
 function drawGatePanel(ctx, w, size, gate) {
   const panelW = Math.min(w * RACE.panelWide, 620);

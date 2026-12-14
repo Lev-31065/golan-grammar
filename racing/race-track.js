@@ -2,7 +2,7 @@
 // Mt Hermon all the way down to the Kinneret (no laps).
 //
 // The path is a long row of short, straight pieces called "segments" (RACE.segmentLength
-// long each, settings in rules.js). Each segment can bend left or right a little ("curve")
+// long each, settings in race-rules.js). Each segment can bend left or right a little ("curve")
 // and go down or up ("y" = height). Put thousands of them in a row and you get a curvy
 // mountain path. Each segment also knows:
 //   width  how wide the path is there (narrow, but much wider at the answer gates)

@@ -1483,14 +1483,16 @@ body[data-site="ctf"] .toast { padding: 5px 11px; font-size: 13px; border-radius
 .steer-pad {
   width: 112px;
   height: 60px;
-  justify-content: flex-end;
-  padding-bottom: 2px;
+  justify-content: flex-start;
+  padding: 0;
   border-top: 0;
   border-radius: 0 0 56px 56px;
   background: linear-gradient(to top, rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0));
   box-shadow: none;
 }
-.steer-pad .steer-arrow { font-size: 24px; line-height: 24px; }
+/* The arrow sits where the MIDDLE of the full circle would be: right on the bowl's open top edge
+   (half above it, half inside). The words sit under it, inside the bowl (Daniel 2026-12-14). */
+.steer-pad .steer-arrow { font-size: 24px; line-height: 24px; margin-top: -12px; }
 .steer-pad.easy { width: 136px; height: 70px; border-radius: 0 0 68px 68px; }
 .steer-pad.secret { box-shadow: 0 6px 18px 4px rgba(250, 204, 21, 0.75); }
 @media (min-width: 640px) {

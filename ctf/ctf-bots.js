@@ -14,7 +14,7 @@
 //     the shop, boots, or (guards) a pomegranate tree. They hold whatever suits the moment.
 // A bot can't answer questions. Wherever a player would answer one (buying, grabbing a flag,
 // thawing out after a rock) the bot waits about as long as answering takes (CTF_BOTS.answerTime).
-// Settings: CTF_BOTS in rules.js.
+// Settings: CTF_BOTS in ctf-rules.js.
 
 // A random number between the two numbers of a pair like [2, 4].
 function botBetween(pair) {

@@ -192,7 +192,7 @@ const VOICE_CODES = {
   de: { lang: "de-DE", prefer: ["de-de", "de"] },
 };
 
-// Bots get names that fit the course (rules.js has the Hebrew ones).
+// Bots get names that fit the course (ctf/ctf-rules.js and racing/race-rules.js have the Hebrew ones).
 if (COURSE.id === "es") {
   RACE.botNames = ["🤖 Sofía", "🤖 Mateo", "🤖 Valentina", "🤖 Diego", "🤖 Camila", "🤖 Lucas", "🤖 Isabela", "🤖 Tomás", "🤖 Lupita"];
   CTF_BOTS.names = ["🤖 Pablo", "🤖 Lucía", "🤖 Santiago", "🤖 Ximena", "🤖 Emilio", "🤖 Renata", "🤖 Joaquín", "🤖 Paula"];

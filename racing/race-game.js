@@ -39,7 +39,7 @@ let myAir = 0;            // how high my sled is above the ground (0 = on the gr
 let myVy = 0;             // how fast it is going up (minus = coming down)
 let carveTime = 0;        // how long I have been carving round this bend (for the carve boost)
 let spinAt = -Infinity;   // when a banana peel or a mango last hit me
-let spinFor = RACE.spinTime; // …and how long that spin lasts (a mango: longer. spinLength in rules.js)
+let spinFor = RACE.spinTime; // …and how long that spin lasts (a mango: longer. spinLength in race-rules.js)
 let mySpinCount = 0;      // how many hits the referee has counted for me (when it goes up, I spin)
 let inWater = false;      // my sled has landed in the Kinneret
 let itemUsedAt = -Infinity; // when I last used a gift (so the button hides straight away)
@@ -74,6 +74,7 @@ let owedEntry = null; // the word of the owed gate question now up (askOwedGate)
 const owedGates = [];
 const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon"]);
 const bouldersDone = new Set(); // the boulders I already answered (their ids): they can not stop me again this race
+let rockSafeUntil = -Infinity;  // right after I answer a rock's question, NO rock can stop me until this time (RACE.rockSafeTime)
 const hardHits = new Map(); // the trees and rocks I hit lately, and when (for a moment they can not stop me again)
 let mySkid = false;       // am I skidding right now? (holding a skid button)
 let steerLimit = 1;       // how far my sled may swing round right now (1 normally, more in a skid)
@@ -1031,7 +1032,7 @@ function sledHits(wx, wz, heading) {
   let found = null;
   const me = myPlayer(), half = 2.7 * (me ? rideEffects(me.look).hit : 1); // (half my width: skis and a snowboard are slimmer than a sled, rules.js MOUNTS hit)
   const look = (thing) => {
-    if (found || myAir > thing.tall * 0.5 || (thing.rock && bouldersDone.has(thing.id ?? thing))) return;
+    if (found || myAir > thing.tall * 0.5 || (thing.rock && (bouldersDone.has(thing.id ?? thing) || gameTime < rockSafeUntil))) return;
     for (const along of [1.5, 5, 8.5]) {
       const dx = thing.x - wx - fx * along, dz = thing.z - wz - fz * along, reach = thing.r + half;
       if (dx * dx + dz * dz > reach * reach) continue;
@@ -1367,6 +1368,7 @@ function hitBoulder(boulder, small) {
       if (boulderStop !== boulder) return;
       boulderStop = null;
       bouldersDone.add(boulder.id ?? boulder);
+      rockSafeUntil = gameTime + RACE.rockSafeTime; // (the rocks packed round it can't stop me straight away)
       if (!roaming) {
         // On the path: a little hop, and on over it.
         myAir = 1;
@@ -2093,6 +2095,7 @@ function raceOnPhase(phase) {
     crashPower = 1;
     boulderStop = null;
     bouldersDone.clear();
+    rockSafeUntil = -Infinity;
     lastSecret = null;
     hardHits.clear();
     steerLimit = 1;

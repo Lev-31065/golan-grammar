@@ -1,4 +1,4 @@
-// map.js — describes the battlefield: how big it is, where the rivers,
+// ctf/ctf-map.js — describes the battlefield: how big it is, where the rivers,
 // bridges, paths, bushes, bases, rocks and logs are, and what kind of ground a spot is.
 //
 // The map uses its own "world units" (not screen pixels).

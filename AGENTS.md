@@ -25,9 +25,14 @@
   - **Before every upload, bump the version:** `GAME_VERSION` in `rules.js` AND every `?v=…` in `index.html` (style.css + every script), to the same new value (e.g. 2026-11-10e → 2026-11-10f). Otherwise phones keep running old saved copies (Daniel's phone did). The home screen shows the version under Privacy, so Daniel can check.
 
 ## Folder structure
+- **Since v 2026-12-14d each game's own files live in its folder** (Daniel's request); everything shared stays in the main folder. All files are still plain scripts loaded by the ONE `index.html` (order matters; globals are shared), so a moved file only needs its `<script src>` path changed.
+  - `ctf/`: `ctf-map.js` (was `map.js`), `ctf-rules.js` (CTF settings split out of rules.js: players, BUMP, ITEMS, POMEGRANATE, ITEM_PICS, TOUCH, SPEED_BOOST, BERRY, LOG, flags, TEAM_HE, rocks, CTF_BOTS, `otherTeam`/`spawnPoint`/`nearShop`/`clampToMap`), `ctf-draw.js`, `ctf-server.js`, `ctf-bots.js`, `ctf-game.js`, plus `index.html` (the share link that forwards to `../?game=ctf`).
+  - `racing/`: `race-rules.js` (`RACE`, `spinAccel`, `spinLength`), `race-track.js`, `race-draw.js`, `race-3d.js` (also used by the farm and the shop's 3D pictures), `race-server.js`, `race-game.js`, plus `index.html` (forwards to `../?game=race`).
+  - Main folder (shared): rules.js (shared settings: words, voice, review, Auto level, decks, LOOKS/MOUNTS/PETS, PUBLIC, GAME_VERSION, helpers), server.js, game.js, quiz.js, words/levels, progress, account, looks, farm, sound, speech, site, ui-text, course, stats, network, three.min.js, style.css (still one file for both games).
+  - New game = a new folder with `<id>-rules.js`, `<id>-server.js`, `<id>-game.js`… and their `<script>` lines in index.html.
 - `index.html`: all screens (home, play, lobby, HUD, shop, quiz, winner)
 - `style.css`: looks
-- `map.js`: map layout (rivers, bridges, dirt paths, bushes "berry"/"leafy", rocks, hollow logs, bases). Only the LEFT half is listed; `mirrorLeftHalf()` makes the right half, so the map is fair. Plus `isInWater`, `riverFlowAt`, `isInBush`, `logLocal`
+- `ctf/ctf-map.js`: map layout (rivers, bridges, dirt paths, bushes "berry"/"leafy", rocks, hollow logs, bases). Only the LEFT half is listed; `mirrorLeftHalf()` makes the right half, so the map is fair. Plus `isInWater`, `riverFlowAt`, `isInBush`, `logLocal`
 - `rules.js`: every tweakable setting, plus shared helpers. `ITEMS` = the shop (cost in right answers, damage, range, cooldown, icon, Hebrew names; `kind` "melee" = Hit button, "throw" = Throw button with `perBuy`, `speed`, `freezes`, `goesThrough`, `lands` (grenade), "spear" = no button (tip touch), "plant" = Hit button becomes Plant (tree), "wear" = worn, not held, no toolbar button (boots; `isHoldable()`)); the shop and the toolbar list items in that order. `POMEGRANATE` = grenade + tree settings. `LOG` + `throwFitsLog()` = log rules. `GAME_VERSION` + `reportProblem()` live here too
 - `sound.js`: sound effects and mute
 - `speech.js`: reads words out loud with the phone's built-in voice (or a recording, if a word has `audio`), plus the word card at the top
@@ -133,7 +138,7 @@
 
 ## Conventions
 - Write beginner-friendly comments, and explain every change in plain English.
-- Settings belong in `rules.js`, not scattered through the code.
+- Settings belong in `rules.js` (shared) or the game's own `ctf/ctf-rules.js` / `racing/race-rules.js`, not scattered through the code.
 - Gameplay decisions go in the referee (`ctf-server.js` for Capture the Flag). Each phone moves only its own player and asks the referee for everything else.
 - Shared code (`server.js`, `game.js`) never calls a game's functions directly; it asks `serverGame()` / `phoneGame()`. A game's files may use the shared functions.
 - `index.html` loads the scripts in order (map → rules → sound → speech → levels-b → words → progress → account → decks → looks → quiz → ctf-draw → race-track → race-draw → three.min → race-3d → network → server → ctf-server → ctf-bots → race-server → game → ctf-game → race-game). Each game's files go right after the shared file they plug into. Keep it that way.

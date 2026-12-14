@@ -54,7 +54,7 @@ function isBusy() {
 
 // ---------- The shop ----------
 
-// Every item costs some questions (ITEMS in rules.js). Only RIGHT answers count.
+// Every item costs some questions (ITEMS in ctf-rules.js). Only RIGHT answers count.
 // shopPaid remembers how many you've answered right so far for each item, so if you
 // close the question halfway you don't lose your progress. It's cleared when a new
 // game starts and when you're knocked out.
@@ -354,7 +354,7 @@ function throwNow(angle) {
 }
 
 // ---------- Tapping the map ----------
-// Besides the buttons, you can tap the map itself (settings: TOUCH in rules.js):
+// Besides the buttons, you can tap the map itself (settings: TOUCH in ctf-rules.js):
 //   - Holding a hand weapon (stick, hammer): tap an ENEMY (or the speed box) to swing at them.
 //   - Holding something to throw: tap ANYWHERE and it is thrown that way. Tap an enemy and it
 //     is thrown straight at them.
@@ -577,7 +577,7 @@ function bumpRock() {
 // bounce away from them. Both phones do this, so the two players bounce apart.
 // While you're answering a question or shopping, your phone skips this, so the
 // other player's phone does all the pushing: nobody can shove you while you answer.
-// Settings are in BUMP (rules.js).
+// Settings are in BUMP (ctf-rules.js).
 
 const bump = {
   vx: 0, vy: 0,          // my bounce speed right now (fades to 0)

@@ -580,7 +580,7 @@ function raceGoatHit(id, dir) {
   server.race.goats[id] = { at: server.time, dir };
 }
 
-// How long ago a bot started spinning out (hit by something, or a crash). For spinAccel (rules.js).
+// How long ago a bot started spinning out (hit by something, or a crash). For spinAccel (race-rules.js).
 function raceBotSinceSpin(p) {
   return server.time - Math.max(p.spinFrom || LONG_AGO, p.selfSpinAt || LONG_AGO);
 }
@@ -610,7 +610,7 @@ function raceSledDown(q) {
 // everyone goes back to the lobby. Phones draw them like any other sled.
 // Each bot: glides down a lane, wanders to a new lane now and then, steers around trees
 // and rocks it sees ahead, and at each gate gets it right (boost + gift) or wrong (bounced back to try again).
-// Settings: RACE.bots, botNames, botSkill, botRight, botCatchUp, botEase, botPush, botShortcut (rules.js).
+// Settings: RACE.bots, botNames, botSkill, botRight, botCatchUp, botEase, botPush, botShortcut (race-rules.js).
 
 const LONG_AGO = -1e9; // "never happened" (a plain number, so it travels safely to the phones)
 
