@@ -1329,7 +1329,11 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
 
   const now = findSegment(me.y);
   // Much too far from any path, or down on the beach: straight back to the path.
-  if (ROAM.far > RACE.roamFar || now.sand > 0.3 || me.y >= TRACK.finishZ || me.y < TRACK.startZ) { returnToPath(me, true); return; }
+  // Reached the finish line or the beach off the path: onto the path RIGHT HERE (the big jump into the
+  // Kinneret starts just past the finish line). It used to send me all the way back to where I left
+  // the path (Daniel 2026-12-14: "it set me back far").
+  if (now.sand > 0.3 || me.y >= TRACK.finishZ) { rejoinPathHere(me); return; }
+  if (ROAM.far > RACE.roamFar || me.y < TRACK.startZ) { returnToPath(me, true); return; }
   // Back on the path and pointing nearly along it (within RACE.turnJoin of a normal full turn):
   // I am riding the path again. (Pointing more across it, I just carry on: across the path, or
   // down it at an angle. So the sled never snaps back to a smaller turn.)
@@ -1483,6 +1487,20 @@ function drawSplat(ctx, w, h) {
 
 // The "back to the path" button (or the R key): a hop back to the spot where I left the path.
 // It costs a moment: you start again from a standstill. (auto = the game did it, not me.)
+// Off the path at the finish line or on the beach: onto the nearest spot of the path, right where I
+// am (me.y is already the nearest stretch: roamUpdate), keeping my speed, and my jump if I'm flying.
+function rejoinPathHere(me) {
+  const air = myAir, vy = roamVy / 0.01; // (off the path the climb speed is in map units; on it, in track units)
+  const seg = findSegment(me.y), room = Math.max(0.1, seg.width - 0.3);
+  stopRoaming();
+  me.x = Math.max(-room, Math.min(room, me.x));
+  if (offThePath(seg, me.x)) me.x = seg.islandAt + (me.x >= seg.islandAt ? 1 : -1) * (seg.island + 0.35); // (not onto the island where the path splits)
+  mySteer = Math.max(-1, Math.min(1, mySteer));
+  mySlide = 0;
+  myAir = air;
+  myVy = air > 0 ? vy : 0;
+}
+
 function returnToPath(me, auto) {
   if (!roaming) return;
   // A penguin dragged me off: no button, I have to find my own way back. (Lost far away, the game

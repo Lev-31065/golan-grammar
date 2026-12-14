@@ -1089,6 +1089,9 @@ document.addEventListener("pointerdown", (event) => {
   }
 });
 
+// (Where the racers' list normally lives, so it can go back there after a public race.)
+const racersHome = (() => { const box = lobbyEl.querySelector(".teams.racers"); return { parent: box.parentNode, next: box.nextSibling }; })();
+
 function renderLobby(hostId) {
   // A public room has no code to share and no Start button: it says when the game will start.
   const pub = client.roomIsPublic;
@@ -1096,6 +1099,15 @@ function renderLobby(hostId) {
   document.getElementById("lobby-code-label").hidden = pub;
   document.getElementById("public-label").hidden = !pub;
   document.getElementById("invite-button").hidden = pub;
+  // A public race (Daniel 2026-12-14): "Public game" is just a small line, and the racers' name tags
+  // sit up in the top row, next to Home (the room has no code to show there).
+  lobbyEl.classList.toggle("public-room", pub);
+  const racersBox = lobbyEl.querySelector(".teams.racers");
+  const racersPlace = pub ? lobbyEl.querySelector(".lobby-room") : racersHome.parent;
+  if (racersBox.parentNode !== racersPlace) {
+    if (pub) racersPlace.appendChild(racersBox);
+    else racersPlace.insertBefore(racersBox, racersHome.next);
+  }
   const publicWait = document.getElementById("public-wait");
   publicWait.hidden = !pub;
   if (pub && client.startIn === null) setBilingual(publicWait, "Waiting for one more player…", "מְחַכִּים לְעוֹד שַׂחְקָן…");
