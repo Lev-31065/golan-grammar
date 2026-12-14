@@ -15,7 +15,7 @@
 - Daniel: steering arrow position is "perfectly placed". Not yet confirmed on a phone: everything else from 14d–14g, and the older 14c items (5 s countdown + sound, vehicle wheel swipe).
 
 ## Next steps
-0. **The map (Daniel 2026-12-14):** (a) swimming in the grass/snow: DONE in 14l; (b) against cutting across: crags (huge rock towers) in 14n (tune with RACE.crags: size, gap, how many).
+0. **Daniel tries 14l–14n on his phone:** no more sinking into the ground on bends (14l); the crags (14n): ride a loop, a zigzag and under a bridge. Gaps too tight/wide? Too many/few towers? Does any tower block the view round a bend? (Tune with RACE.crags in race-rules.js: size, gap, pathChance, landChance.)
 0b. **Also waiting (Daniel 2026-12-14):** (a) remove unneeded code (the anona gift is never handed out; bananas are back since 14k; look for more); (b) playing when someone ELSE hosts is "usually almost impossible with lags and glitches": work on that.
 1. **Daniel tests 14g on his phone:** iPhone sideways: does the pick screen fit without scrolling? The public waiting room; the arrow shading (stronger / fainter / taller?); a cluster of rocks (is 1.5 s right?); off-road onto the last jump at the finish.
 2. **Faster placement, next idea (offered, not decided):** one question at the start for new players, "How much Hebrew do you know? Nothing yet / A little / A lot", so the search starts near the right level (guess: saves 3–6 more questions).
