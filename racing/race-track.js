@@ -48,6 +48,7 @@ const TRACK = {
   crossings: [],  // the places where the path crosses over itself (one for each loop): { upper, lower (the two segments, one above the other), bridge: [from, to], tunnel: [from, to] (the pieces that run under the bridge), drop (how far below the bridge the path under it is) }. A segment on a bridge has `crossing` = its one
   waterZ: 0,  // where the Kinneret starts
   zigzags: [], // the zigzags down the mountainside: { legs: [{ from, to (segments), side (which side the next leg is on: -1 / 1), gap (the segment where there is a gap in the rocks along its bank) }] }
+  cliffs: [],  // the cliff jumps: { index (the piece of path that drops straight down: its near end is the edge), z (where the edge is), drop (how far down, track units) }
   trails: [],  // the secret trails: narrow ways off the path, across the mountainside: { kind, half (half its width), x + z (its points on the map, one every `step`), count, length, hills, … }
   grid: null,  // the map cut into squares, each with the path points in it (to find the path near a spot quickly)
   solids: null, // the same, with every solid thing (tree, rock, bush…) in each square: { x, z, r (how wide), tall, soft, rock, seg, offset }
@@ -297,7 +298,12 @@ function trackProgress(z) {
   // The big curve (wide and easy), or the shortcut down the face on its inside (narrow, full
   // of rocks and trees, but faster).
   fork("face", -1, () => { straight(15, 0.16, cliff); turn(-70, 3.2, 0.18, cliff); straight(15, 0.16, cliff); });
-  straight(25, 0.15, cliff);
+  // THE CLIFF JUMP (Daniel 2026-12-14): a straight to the edge of a cliff, everyone flies off it, and
+  // lands on the straight below. (Calm: no bumps, jumps, goats or trees on the path, so every
+  // flight is clean. The drop itself is made under "Heights" below.)
+  straight(RACE.cliffApproach, 0.15, { ...cliff, calm: true });
+  TRACK.cliffs.push({ index: segments.length, z: segments.length * L, drop: RACE.cliffDrop }); // (the first piece below it is the one that drops)
+  straight(RACE.cliffLanding, 0.15, { ...cliff, calm: true });
   zigzag(5, -1, 55, 24, 0.13);
   straight(15, 0.12);
   gate();                                   // gate 5
@@ -395,7 +401,11 @@ function trackProgress(z) {
       at += 10;
     }
   }
-  segments.forEach((seg, n) => { seg.p1.world.y = height[n] + bump[n]; seg.p2.world.y = height[n + 1] + bump[n + 1]; });
+  // The cliff jumps: from the edge on, the whole path is `drop` lower. The piece at the edge drops
+  // all the way in one go (a sled flies off it: sledFlight, at the bottom of this file).
+  const cliffDrop = new Float64Array(N + 1);
+  for (const c of TRACK.cliffs) { for (let n = c.index + 1; n <= N; n++) cliffDrop[n] -= c.drop; segments[c.index].cliff = c; }
+  segments.forEach((seg, n) => { seg.p1.world.y = height[n] + bump[n] + cliffDrop[n]; seg.p2.world.y = height[n + 1] + bump[n + 1] + cliffDrop[n + 1]; });
 
   // ----- Path width, snow and sand -----
   // Smooth the widths, so the path gets wider and narrower gently instead of in sudden steps.
@@ -513,19 +523,32 @@ function trackProgress(z) {
   const RW = RACE.roadWidth * U; // one road width, in map units
   const sameCrossing = (a, b) => TRACK.crossings.some((c) => a >= c.tunnel[0] - 10 && a <= c.tunnel[1] + 10 && b >= c.bridge[0] - 45 && b <= c.bridge[1] + 45);
   const rawRoom = [new Float32Array(N), new Float32Array(N)]; // (left, right)
+  // (Which zigzag each straight leg belongs to, and which pieces squeeze through rock round a bridge: see below.)
+  const zigOf = new Int16Array(N).fill(-1), gorge = new Uint8Array(N);
+  TRACK.zigzags.forEach((zig, z) => { for (const leg of zig.legs) for (let n = leg.from; n < leg.to; n++) zigOf[n] = z; });
+  for (const c of TRACK.crossings) {
+    for (let n = c.tunnel[0] - 15; n <= c.tunnel[1] + 25; n++) gorge[n] = 1;
+    for (let n = c.bridge[0] - 25; n <= c.bridge[1] + 12; n++) if (!segments[n].bridge) gorge[n] = 1;
+  }
   for (let n = 0; n < N; n++) {
     const h = map.heading[n], half = segments[n].width * RW;
     const cx = Math.floor(map.x[n] / GRID), cz = Math.floor(map.z[n] / GRID);
     for (let s = 0; s < 2; s++) {
       const nx = Math.cos(h) * (s ? 1 : -1), nz = Math.sin(h) * (s ? 1 : -1); // straight out from the path on this side
       let reach = Infinity; // how far out the spot is that is just as close to another stretch of path as to this one
+      let legBeside = false; // (another leg of the same zigzag on this side: the rock hill between them)
       if (!segments[n].bridge) for (let ax = cx - 3; ax <= cx + 3; ax++) for (let az = cz - 3; az <= cz + 3; az++) {
         for (const j of cells.get(ax + "," + az) || []) {
           if (Math.abs(j - n) <= 45 || sameCrossing(n, j) || sameCrossing(j, n)) continue;
           const dx = map.x[j] - map.x[n], dz = map.z[j] - map.z[n], out = dx * nx + dz * nz;
           if (out > 1) reach = Math.min(reach, (dx * dx + dz * dz) / (2 * out));
+          if (zigOf[n] >= 0 && zigOf[j] === zigOf[n] && out > 0.5 * Math.hypot(dx, dz) && dx * dx + dz * dz < 140 * 140) legBeside = true;
         }
       }
+      // Rock rises close beside the path: between two legs of a zigzag (the rock hill), and round a
+      // bridge (the path below squeezes through a gorge). There the strip is only a narrow ledge.
+      if (legBeside) reach = Math.min(reach, RACE.rock.zigStrip * RW + half + 1);
+      if (gorge[n]) reach = Math.min(reach, RACE.rock.gorgeStrip * RW + half + 1);
       // On the INSIDE of a tight bend the strip may not reach past the middle of the bend: there
       // it would fold over itself, and a sled cutting the corner looked sunk under the snow
       // (Daniel 2026-12-14). (Plus = the path bends right, so the inside is on the right.)
@@ -798,6 +821,13 @@ function trackProgress(z) {
   }
   const finish = segments[finishIndex];
   finish.sprites = finish.sprites.filter((s) => Math.abs(s.offset) > RACE.startWidth + 0.6);
+  // Nothing solid just before a cliff's edge or where everyone lands below it (and nothing at all
+  // right at the edge: a pole would hang over the drop).
+  for (const c of TRACK.cliffs) {
+    for (let k = c.index - 10; k <= c.index + 45; k++) {
+      segments[k].sprites = segments[k].sprites.filter((s) => Math.abs(k - c.index) > 3 && (!SPRITE_SIZES[s.type].solid || Math.abs(s.offset) > segments[k].width + 0.9));
+    }
+  }
 
   // ----- The zigzags: a secret gap between each leg and the next one below it -----
   // Somewhere along every leg the rock towers between it and the next leg (the crags, further
@@ -911,15 +941,16 @@ function trackProgress(z) {
   // ----- CRAGS: huge towers of rock, like little mountains (RACE.crags) -----
   // Daniel 2026-12-14: instead of lots of boulders, a few much bigger, taller rocks, with gaps
   // between them just wide enough to ride through ("shortcuts if they dare"). Three kinds:
-  //   - between two stretches of path that are far apart along the race (inside a loop, between
-  //     the legs of a zigzag): a line of crags half way between them, so cutting across means
-  //     threading a gap (or crashing into rock);
-  //   - beside every bridge, so it looks built into the mountain;
-  //   - here and there all over the mountainside and along the path, for something to look at.
+  //   - inside a loop (round a bridge), between two stretches of path far apart along the race: a
+  //     line of crags half way between them, so cutting across means threading a gap (or crashing);
+  //   - here and there all over the mountainside and along the path, for something to look at;
+  //   - in the woods: rock formations among the trees (smaller crags, often in a little group).
+  // (Round the bridges and between the legs of the zigzags the ground itself is rock since
+  // 2026-12-14 (race-3d.js: rockAndCliffs), so no crags stand there.)
   // A crag is a wall: you can't hop it or fly over it (race-game.js: cragHit). Never on the path or
   // the strip beside it, on a secret trail or in a zigzag's secret gap.
   // TRACK.crags = { list: [{ x, z, r (how wide it looks at the bottom), hit (how wide it is solid),
-  // h (how tall), seed, deck (a bridge crag: the bridge segment beside it) }], size, cells }.
+  // h (how tall), seed, deck (-1: once the bridge segment beside a bridge crag) }], size, cells }.
   const CR = RACE.crags;
   TRACK.crags = { list: [], size: 50, cells: new Map() };
   if (CR && CR.size[1] > 0) {
@@ -991,33 +1022,30 @@ function trackProgress(z) {
       }
     };
     const tall = (r, k) => r * (CR.tall[0] + hash(k, r) * (CR.tall[1] - CR.tall[0])) + 6;
-
-    // 1. Round the bridges: crags close beside the path where it runs onto and off the bridge, and
-    // where the path below dives under it, all rising above the bridge, so it looks like the bridge
-    // is built through the rock. (Not under the bridge itself: roomAt keeps them off it.)
-    // (`deck` = the path segment a crag must rise well above: race-3d.js.)
-    TRACK.crossings.forEach((c, ci) => {
-      const along = [];
-      for (let n = c.bridge[0] - CR.bridgeReach; n <= c.bridge[1] + CR.bridgeReach; n += 3) along.push([n, Math.max(c.bridge[0], Math.min(c.bridge[1], n))]);
-      for (let n = c.lower - CR.bridgeReach - 18; n <= c.lower + CR.bridgeReach + 18; n += 3) along.push([n, c.upper]);
-      for (const [n, deck] of along) {
-        for (const side of [-1, 1]) {
-          const r = 5 + hash(n, side + ci) * 5, at = segments[n].width * RW + CR.pathGap + 0.5 + r;
-          const [x, z] = spotOnMap(n, side * at);
-          if (roomAt(x, z, CR.pathGap, true).r < r || blocked(x, z, r) || crowded(x, z, r, CR.gap[0])) continue;
-          add(x, z, r, tall(r, n), n * 7 + side, deck);
-        }
+    // (Since 2026-12-14 the ground itself is rock round every bridge and between the legs of every
+    // zigzag (race-3d.js: rockAndCliffs). No crags there: they would stand half buried in it.)
+    const legPoints = TRACK.zigzags.map((zig) => zig.legs.map((leg) => { const p = []; for (let n = leg.from; n < leg.to; n += 3) p.push(n); return p; }));
+    const inRock = (x, z, pad) => {
+      for (const c of TRACK.crossings) if (Math.hypot(map.x[c.upper] - x, map.z[c.upper] - z) < RACE.rock.gorgeReach + pad) return true;
+      for (const legs of legPoints) {
+        let near = 0;
+        for (const leg of legs) if (leg.some((n) => Math.abs(map.x[n] - x) < 75 + pad && Math.hypot(map.x[n] - x, map.z[n] - z) < 75 + pad)) near++;
+        if (near >= 2) return true; // (between two legs: the rock hill)
       }
-    });
+      return false;
+    };
+    const addFree = (x, z, r, h, seed) => { if (!inRock(x, z, r)) add(x, z, r, h, seed); };
 
-    // 2. Between stretches of path far apart along the race (loops, zigzags): the line half way between them.
+    // (1. There used to be crags round every bridge here: the rock gorge replaces them.)
+
+    // 2. Inside the loops: the line half way between the stretches of path far apart along the race,
+    // so cutting across a loop means threading a gap. (The zigzags have their rock hills instead.)
     const boxes = [];
     const boxOf = (from, to, grow) => {
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (let n = Math.max(0, from); n <= Math.min(N, to); n++) { x0 = Math.min(x0, map.x[n]); x1 = Math.max(x1, map.x[n]); z0 = Math.min(z0, map.z[n]); z1 = Math.max(z1, map.z[n]); }
       boxes.push([x0 - grow, x1 + grow, z0 - grow, z1 + grow]);
     };
-    for (const zig of TRACK.zigzags) boxOf(zig.legs[0].from - 20, zig.legs[zig.legs.length - 1].to + 20, 60);
     for (const c of TRACK.crossings) boxOf(c.bridge[0] - 20, c.tunnel[1] + 20, 40);
     const spots = [], seen = new Set(), S = CR.step;
     for (const [x0, x1, z0, z1] of boxes) {
@@ -1043,7 +1071,7 @@ function trackProgress(z) {
       if (rMax < CR.size[0]) continue;
       const r = Math.max(CR.size[0], rMax * (0.75 + 0.25 * k));
       if (blocked(x, z, r) || crowded(x, z, r, CR.gap[0] + k * (CR.gap[1] - CR.gap[0]))) continue;
-      add(x, z, r, tall(r, x + z), Math.floor(x * 3 + z * 7));
+      addFree(x, z, r, tall(r, x + z), Math.floor(x * 3 + z * 7));
     }
     // (Then smaller ones in the holes left between them, so no gap is much wider than RACE.crags.gap.)
     const fit = (x, z, gap) => {
@@ -1057,7 +1085,7 @@ function trackProgress(z) {
     for (const [x, z, rMax] of spots) {
       const r = Math.min(rMax, fit(x, z, CR.gap[0]));
       if (r < CR.fill || blocked(x, z, r)) continue;
-      add(x, z, r, tall(r, x - z), Math.floor(x * 5 + z * 3));
+      addFree(x, z, r, tall(r, x - z), Math.floor(x * 5 + z * 3));
     }
 
     // 3. Here and there: beside the path (just past the strip), and further out on the mountainside.
@@ -1066,12 +1094,12 @@ function trackProgress(z) {
       const side = hash(n, 5) < 0.5 ? -1 : 1, seg = segments[n];
       const r = CR.size[0] + hash(n, 7) * (CR.size[1] - CR.size[0]);
       const [x, z] = spotOnMap(n, side * ((seg.width + (side > 0 ? seg.roomR : seg.roomL)) * RW + CR.clear + r + hash(n, 9) * 12));
-      if (roomAt(x, z).r < r || blocked(x, z, r) || crowded(x, z, r, CR.gap[1])) continue;
+      if (roomAt(x, z).r < r || blocked(x, z, r) || crowded(x, z, r, CR.gap[1]) || inRock(x, z, r)) continue;
       add(x, z, r, tall(r, n), n);
       // (Often a smaller one leaning against it.)
       if (hash(n, 11) < 0.6) {
         const a = hash(n, 13) * 6.28, r2 = r * (0.45 + hash(n, 15) * 0.3), x2 = x + Math.cos(a) * (r + r2) * 0.8, z2 = z + Math.sin(a) * (r + r2) * 0.8;
-        if (roomAt(x2, z2).r >= r2 && !blocked(x2, z2, r2) && !crowded(x2, z2, r2, -r2)) add(x2, z2, r2, tall(r2, n + 1), n + 1);
+        if (roomAt(x2, z2).r >= r2 && !blocked(x2, z2, r2) && !crowded(x2, z2, r2, -r2)) addFree(x2, z2, r2, tall(r2, n + 1), n + 1);
       }
     }
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -1082,13 +1110,29 @@ function trackProgress(z) {
       const x = (gx + hash(gx, gz + 1)) * A, z = (gz + hash(gx + 2, gz)) * A, q = roomAt(x, z, CR.clear, false, true);
       if (q.d1 > 320 || q.r < CR.size[0] * 1.3) continue; // (not past the edge of the mountain)
       const r = Math.min(q.r, CR.size[1] * (0.8 + hash(gx, gz + 3) * 0.5));
-      if (blocked(x, z, r) || crowded(x, z, r, CR.gap[1])) continue;
+      if (blocked(x, z, r) || crowded(x, z, r, CR.gap[1]) || inRock(x, z, r)) continue;
       add(x, z, r, tall(r, gx * 31 + gz), gx * 31 + gz);
       // (A little range: one or two more beside it.)
       for (let m = 0; m < 2; m++) {
         if (hash(gx + m, gz + 5) < 0.4) continue;
         const a = hash(gx * 3 + m, gz) * 6.28, r2 = r * (0.5 + hash(gx, gz * 3 + m) * 0.4), x2 = x + Math.cos(a) * (r + r2) * 0.85, z2 = z + Math.sin(a) * (r + r2) * 0.85;
-        if (roomAt(x2, z2).r >= r2 && !blocked(x2, z2, r2) && !crowded(x2, z2, r2, -r2 * 0.5)) add(x2, z2, r2, tall(r2, gx + gz * 7 + m), gx * 13 + gz * 5 + m);
+        if (roomAt(x2, z2).r >= r2 && !blocked(x2, z2, r2) && !crowded(x2, z2, r2, -r2 * 0.5)) addFree(x2, z2, r2, tall(r2, gx + gz * 7 + m), gx * 13 + gz * 5 + m);
+      }
+    }
+    // 4. In the WOODS: rock formations among the giant trees (Daniel 2026-12-14: "more rock
+    // formations / large rocks in the forest"). Smaller crags, often two or three together.
+    const B = CR.woodsEvery;
+    for (let gx = Math.floor((x0 - 300) / B); gx <= Math.ceil((x1 + 300) / B); gx++) for (let gz = Math.floor((z0 - 300) / B); gz <= Math.ceil((z1 + 300) / B); gz++) {
+      if (hash(gx + 0.25, gz + 0.75) > CR.woodsChance) continue;
+      const x = (gx + hash(gx + 4, gz)) * B, z = (gz + hash(gx, gz + 4)) * B, q = roomAt(x, z, CR.clear, false, true);
+      if (q.j1 < 0 || segments[Math.min(N - 1, q.j1)].zone !== "woods" || q.d1 > 300) continue;
+      const r = Math.min(q.r, CR.woodsSize[0] + hash(gx + 7, gz) * (CR.woodsSize[1] - CR.woodsSize[0]));
+      if (r < CR.woodsSize[0] || blocked(x, z, r) || crowded(x, z, r, CR.gap[1]) || inRock(x, z, r)) continue;
+      add(x, z, r, tall(r, gx * 17 + gz), gx * 17 + gz * 3);
+      for (let m = 0; m < 2; m++) {
+        if (hash(gx + m, gz + 9) < 0.35) continue;
+        const a = hash(gx * 5 + m, gz) * 6.28, r2 = r * (0.45 + hash(gx, gz * 5 + m) * 0.35), x2 = x + Math.cos(a) * (r + r2) * 0.9, z2 = z + Math.sin(a) * (r + r2) * 0.9;
+        if (roomAt(x2, z2).r >= r2 && !blocked(x2, z2, r2) && !crowded(x2, z2, r2, -r2 * 0.5)) addFree(x2, z2, r2, tall(r2, gx + gz * 11 + m), gx * 19 + gz * 7 + m);
       }
     }
     for (const crag of TRACK.crags.list) delete crag.home;
@@ -1280,6 +1324,19 @@ function sledFlight(s, oldY, oldX, dt) {
     s.air = 0;
     s.vy = 0;
     return "landed";
+  }
+  // On the ground: did it just ride over the edge of a CLIFF? Then it flies off, carrying on the way
+  // the path ran just before the edge (no kick upward), and falls to the snow far below.
+  // (Anywhere on the face itself counts too: a sled that stopped exactly on the edge, or was put
+  // down on the face, still flies off it instead of riding down a wall.)
+  for (const c of TRACK.cliffs) {
+    if (s.speed <= 0 || s.y <= oldY || oldY >= c.z + RACE.segmentLength || s.y <= c.z) continue;
+    const before = trackHeight(oldY, oldX);
+    s.vy = (trackHeight(c.z - 1, oldX) - trackHeight(c.z - 151, oldX)) / 150 * s.speed;
+    s.air = before + s.vy * dt - trackHeight(s.y, s.x);
+    if (s.air > 0) return "launched";
+    s.air = 0;
+    s.vy = 0;
   }
   // On the ground: did the ramp just end under the sled?
   if (s.speed <= 0 || rampHeightAt(oldY, oldX) - rampHeightAt(s.y, s.x) < 60) return "";

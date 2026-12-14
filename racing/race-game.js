@@ -51,6 +51,7 @@ let roamX = 0, roamZ = 0; // my spot on the map (map units: a sled is 6 wide)
 let roamHeading = 0;      // which way my sled points on the map (radians)
 let roamAlt = 0;          // how high my sled is (map units)…
 let roamVy = 0;           // …and how fast it is going up (minus = down)
+let wallAt = -Infinity, wallSpeed = 0; // scraping along a ROCK WALL: when I last touched it, and how fast I was going when I ran into it (see rockWall)
 let camExtra = 0, camLast = null, lastRenderAt = 0; // (these keep the camera from jumping when I leave the path or come back to it)
 const ROAM = {}, HERE = {}; // (spare spots for trackToWorld and worldToTrack to fill in)
 const returnButton = document.getElementById("return-button"); // "back to the path" (only while I am off it)
@@ -1278,15 +1279,20 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   const dragging = gameTime - dragAt < dragTime;
   // (While a penguin drags me, its pull is all that moves me: I don't slide on down the mountain as well.)
   const step = dragging ? 0 : Math.max(0, mySpeed) * U * dt;
-  roamX += fx * step;
-  roamZ += fz * step;
+  // (A ROCK WALL in front of me: I don't go into it, I scrape along it. See rockWall.)
+  const wall = step > 0 && race3dAvailable() ? rockWall(me, hint) : null;
+  const go = wall === null ? step : step * wall;
+  roamX += Math.sin(roamHeading) * go;
+  roamZ += -Math.cos(roamHeading) * go;
   if (dragging) {
     // A penguin has me (see raceUpdate): it drags me away from the path, and slows me down.
     // Which way: dragTurn round from the way the path ran where it caught me (dragHeading) toward
     // side dragDir. (Forward is (sin, -cos) of the heading on the map; its right-hand side is (cos, sin).)
     const pull = dragPull * RACE.roadWidth * U * dt, h = dragHeading;
-    roamX += (Math.sin(h) * Math.cos(dragTurn) + Math.cos(h) * dragDir * Math.sin(dragTurn)) * pull;
-    roamZ += (-Math.cos(h) * Math.cos(dragTurn) + Math.sin(h) * dragDir * Math.sin(dragTurn)) * pull;
+    const px = (Math.sin(h) * Math.cos(dragTurn) + Math.cos(h) * dragDir * Math.sin(dragTurn)) * pull;
+    const pz = (-Math.cos(h) * Math.cos(dragTurn) + Math.sin(h) * dragDir * Math.sin(dragTurn)) * pull;
+    // (Never up a rock wall: there the penguin can't drag me any further.)
+    if (!race3dAvailable() || !wallAhead(Math.atan2(px, -pz), hint)) { roamX += px; roamZ += pz; }
     mySpeed = Math.min(mySpeed, RACE.maxSpeed * dragKeep);
   }
   const under = worldHeight(roamX, roamZ, hint), gravity = RACE.gravity * U * vehicle.fall; // (light vehicles fall slower: rules.js VEHICLE_EFFECT.fall)
@@ -1389,24 +1395,64 @@ function cragHit(me) {
       roamHeading = Math.atan2(tx, -tz);
       const before = mySpeed;
       mySpeed *= RACE.cragKeep[0] + (RACE.cragKeep[1] - RACE.cragKeep[0]) * brush;
-      if (gameTime - crashAt > 0.4) {
-        // (A clack, but not every moment while I scrape along it.)
-        crashAt = gameTime;
-        crashPower = Math.min(1, before / RACE.maxSpeed) * (1 - brush);
-        playSound("clack", 0.35 + 0.65 * crashPower);
-        const bump = rideEffects(me.look).bump;
-        if (crashPower >= spinHitFor(bump) && gameTime - spinAt > spinFor + 1) {
-          spinAt = gameTime;
-          spinFor = RACE.spinTime;
-          mySpins += 1;
-          playSound("spin");
-          sendToServer({ type: "spun" });
-        }
-      }
+      knockedByRock(me, before, brush);
       return true;
     }
   }
   return false;
+}
+// Ran into a crag or a rock wall (going `before` fast; brush 1 = only brushing past it, 0 = straight
+// into it): a clack, but not every moment while I scrape along it. Head on and fast, I spin out too.
+function knockedByRock(me, before, brush) {
+  if (gameTime - crashAt <= 0.4) return;
+  crashAt = gameTime;
+  crashPower = Math.min(1, before / RACE.maxSpeed) * (1 - brush);
+  playSound("clack", 0.35 + 0.65 * crashPower);
+  const bump = rideEffects(me.look).bump;
+  if (crashPower >= spinHitFor(bump) && gameTime - spinAt > spinFor + 1) {
+    spinAt = gameTime;
+    spinFor = RACE.spinTime;
+    mySpins += 1;
+    playSound("spin");
+    sendToServer({ type: "spun" });
+  }
+}
+
+// A ROCK WALL (Daniel 2026-12-14): the rock hills between the legs of a zigzag, the gorge round a
+// bridge, a cliff seen from below (race-3d.js shapes them). Ground in front of my nose that rises
+// steeper than RACE.rock.wallSlope, and higher than I am, is a wall: a sled can't climb it. Like a
+// crag, my nose stops at it, I am turned to scrape along it, and I keep some of my speed (RACE.cragKeep).
+// (Coming the other way, down off the top of the rock, I just fly off the edge: see roamUpdate.)
+// wallAhead: is there a wall in front of my nose going this way? Gives the way straight up it
+// (a heading), or null.
+function wallAhead(heading, hint) {
+  const fx = Math.sin(heading), fz = -Math.cos(heading);
+  const nose = worldHeight(roamX + fx * 9, roamZ + fz * 9, hint);
+  if (nose < roamAlt + 1) return null;
+  if (nose - worldHeight(roamX + fx * 5, roamZ + fz * 5, hint) < RACE.rock.wallSlope * 4) return null;
+  // (Which way the wall faces: from the slope round my nose.)
+  const x = roamX + fx * 7, z = roamZ + fz * 7;
+  const gx = worldHeight(x + 1.5, z, hint) - worldHeight(x - 1.5, z, hint), gz = worldHeight(x, z + 1.5, hint) - worldHeight(x, z - 1.5, hint);
+  return Math.hypot(gx, gz) > 1e-6 ? Math.atan2(gx, -gz) : heading;
+}
+// Turns me along the wall in front of me, if there is one, and slows me down. Gives how much of
+// this moment's slide I still make (along the wall), or null if there is no wall.
+function rockWall(me, hint) {
+  const up = wallAhead(roamHeading, hint);
+  if (up === null) return null;
+  const fx = Math.sin(roamHeading), fz = -Math.cos(roamHeading);
+  // Along the wall, whichever way is nearer to where I was going.
+  let tx = Math.cos(up), tz = Math.sin(up); // (the right-hand side of "straight up it")
+  if (tx * fx + tz * fz < 0) { tx = -tx; tz = -tz; }
+  const brush = Math.max(0, tx * fx + tz * fz); // (1 = only brushing along it, 0 = straight into it)
+  roamHeading = Math.atan2(tx, -tz);
+  // (Scraping along it for a while slows me only once, by how hard I first ran into it.)
+  if (gameTime - wallAt > 0.3) wallSpeed = mySpeed;
+  wallAt = gameTime;
+  const before = mySpeed;
+  mySpeed = Math.min(mySpeed, wallSpeed * (RACE.cragKeep[0] + (RACE.cragKeep[1] - RACE.cragKeep[0]) * brush));
+  knockedByRock(me, before, brush);
+  return brush;
 }
 
 // A BOULDER: one of the huge pale rocks out on the mountainside. It stops me dead, and a

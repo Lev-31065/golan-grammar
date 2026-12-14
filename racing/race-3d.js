@@ -75,6 +75,7 @@ const P3 = (function buildPath3d() {
   const p = {
     N, x: make(), y: make(), z: make(), heading: make(), cos: make(), sin: make(),
     half: make(), island: make(), islandAt: make(), tilt: make(), snow: make(), sand: make(), yLand: make(), wallL: make(), wallR: make(),
+    drop: make(), // how much lower the path is here because of the cliff jumps before it (minus; see landAt)
     bridge: new Uint8Array(N + 1), tunnel: new Uint8Array(N + 1), woods: new Uint8Array(N + 1),
     edgeL: make().fill(NaN), edgeR: make().fill(NaN),
     shL: make(), shR: make(), // how wide the strip of ground beside the path is, on the left and on the right (narrower where another stretch of path is close)
@@ -99,6 +100,7 @@ const P3 = (function buildPath3d() {
     p.woods[n] = seg.zone === "woods" ? 1 : 0;
     p.shL[n] = seg.roomL * RW3;
     p.shR[n] = seg.roomR * RW3;
+    for (const c of TRACK.cliffs) if (n > c.index) p.drop[n] -= c.drop * U3;
     if (seg.water && n < p.waterIndex) p.waterIndex = n;
   }
   // Valleys and ridges. In a dip of the path the sides rise up (you're in a valley); on a
@@ -107,13 +109,13 @@ const P3 = (function buildPath3d() {
   // (Some parts of the ride say what they want: the mountain face has a wall on one side and
   // a long drop on the other, and in the hills a hill stands inside every bend. See race-track.js.)
   const sum = new Float64Array(N + 2);
-  for (let n = 0; n <= N; n++) sum[n + 1] = sum[n] + p.y[n];
+  for (let n = 0; n <= N; n++) sum[n + 1] = sum[n] + p.y[n] - p.drop[n]; // (as if there were no cliff jumps)
   const wave = (t) => noise2(t, 3.3) * 0.7 + noise2(t * 2.7 + 9, 8.1) * 0.3;
   const rawL = make(), rawR = make();
   for (let n = 0; n <= N; n++) {
     const seg = segs[Math.min(n, N - 1)];
     const a = Math.max(0, n - 110), b = Math.min(N, n + 110);
-    const relief = p.y[n] - (sum[b + 1] - sum[a]) / (b - a + 1); // above (+) or below (-) the ground around it
+    const relief = p.y[n] - p.drop[n] - (sum[b + 1] - sum[a]) / (b - a + 1); // above (+) or below (-) the ground around it
     const dip = Math.max(-1, Math.min(1, -relief / 9));
     let left = Math.max(-1, Math.min(1, dip * 0.8 + wave(n / 150) * 0.95 + 0.05));
     let right = Math.max(-1, Math.min(1, dip * 0.8 + wave(n / 150 + 400) * 0.95 + 0.05));
@@ -151,6 +153,72 @@ const NEAR = { cells: new Map(), lists: new Map() };
     NEAR.cells.get(key).push(i);
   }
 })();
+// ---------- ROCK: the steep parts of the mountain (Daniel 2026-12-14) ----------
+// Three kinds (shaped in rockAndCliffs, below landAt):
+//   - between two legs of every zigzag, a tall ROCK HILL fills nearly all the space (lower near the
+//     hairpin, so you can see round it), with a gully down through it at the leg's secret gap;
+//   - round every bridge, a GORGE: the path below squeezes through rock, and the bridge spans from
+//     one big rock formation to the other, with tall rock beside both its ends;
+//   - all over the open mountainside, CLIFFS: flat ground on top (grass or snow), a rock face below.
+// Plus the cliff JUMP on the path (race-track.js TRACK.cliffs): a sharp cliff right across the land.
+const ROCK = (function findRock() {
+  const box = (from, to, grow) => {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let n = Math.max(0, from); n <= Math.min(P3.N, to); n++) { x0 = Math.min(x0, P3.x[n]); x1 = Math.max(x1, P3.x[n]); z0 = Math.min(z0, P3.z[n]); z1 = Math.max(z1, P3.z[n]); }
+    return [x0 - grow, x1 + grow, z0 - grow, z1 + grow];
+  };
+  const wedges = [], zigs = [], gorges = [];
+  for (const zig of TRACK.zigzags) {
+    const legs = zig.legs, from = legs[0].from, to = legs[legs.length - 1].to;
+    zigs.push({ from, to, box: box(from, to, 90) });
+    for (let k = 0; k < legs.length - 1; k++) {
+      // Leg a, the hairpin, leg b: a's half of the hairpin counts with a, the rest with b.
+      const a = legs[k], b = legs[k + 1], mid = Math.round((a.to + b.from) / 2);
+      wedges.push({ a, b, aRange: [a.from, mid], bRange: [mid, b.to], side: a.side, gap: a.gap, box: box(a.from, b.to, 30), aSin: Math.sin(P3.heading[a.from]), aCos: Math.cos(P3.heading[a.from]), bSin: Math.sin(P3.heading[b.to]), bCos: Math.cos(P3.heading[b.to]) });
+    }
+  }
+  for (const c of TRACK.crossings) {
+    // U = the stretch over the bridge, L = the one under it, arc = the loop between them.
+    const U = [c.bridge[0] - 40, c.bridge[1] + 14], L = [c.tunnel[0] - 14, c.tunnel[1] + 40];
+    gorges.push({ c, U, L, arc: [U[1] + 1, L[0] - 1], x: P3.x[c.upper], z: P3.z[c.upper], deck: P3.y[c.upper] });
+  }
+  const cliffs = TRACK.cliffs.map((c) => {
+    const n = c.index;
+    return { n, x: (P3.x[n] + P3.x[n + 1]) / 2, z: (P3.z[n] + P3.z[n + 1]) / 2, cos: P3.cos[n], sin: P3.sin[n], top: P3.drop[n], drop: c.drop * U3 };
+  });
+  return { wedges, zigs, gorges, cliffs };
+})();
+// The point of the path between points `from` and `to` that is closest to (px, pz). Fills in
+// rec.j + rec.f (which little piece, and how far along it), rec.lat (how far to the side: minus =
+// left) and rec.y (the path's height there). Gives the distance. (step = how finely it looks first.)
+const NEAR_A = {}, NEAR_B = {}, NEAR_C = {};
+function nearestOn(px, pz, from, to, rec, step) {
+  from = Math.max(0, from); to = Math.min(P3.N - 1, to);
+  let best = Infinity, bi = from;
+  for (let i = from; i <= to; i += step || 2) {
+    const d2 = (px - P3.x[i]) * (px - P3.x[i]) + (pz - P3.z[i]) * (pz - P3.z[i]);
+    if (d2 < best) { best = d2; bi = i; }
+  }
+  let d2min = Infinity;
+  for (let j = Math.max(from, bi - 3); j < Math.min(to, bi + 3); j++) {
+    const ax = P3.x[j], az = P3.z[j], bx = P3.x[j + 1] - ax, bz = P3.z[j + 1] - az;
+    const t = Math.max(0, Math.min(1, ((px - ax) * bx + (pz - az) * bz) / (bx * bx + bz * bz)));
+    const dx = px - ax - bx * t, dz = pz - az - bz * t, d2 = dx * dx + dz * dz;
+    if (d2 < d2min) {
+      d2min = d2; rec.j = j; rec.f = t;
+      rec.lat = (dx * (P3.cos[j] + (P3.cos[j + 1] - P3.cos[j]) * t) + dz * (P3.sin[j] + (P3.sin[j + 1] - P3.sin[j]) * t) >= 0 ? 1 : -1) * Math.sqrt(d2);
+      rec.y = P3.y[j] + (P3.y[j + 1] - P3.y[j]) * t;
+    }
+  }
+  if (d2min === Infinity) { rec.j = bi; rec.f = 0; rec.lat = Math.sqrt(best); rec.y = P3.y[bi]; return rec.lat; }
+  return Math.sqrt(d2min);
+}
+// How far past the edge of the path's strip (the path + the ground beside it) a spot `rec` is.
+function pastStrip(rec) {
+  const j = rec.j;
+  return Math.abs(rec.lat) - P3.half[j] - (rec.lat > 0 ? P3.shR[j] : P3.shL[j]);
+}
+
 // Every path point in the squares from (cx0, cz0) to (cx1, cz1), and in the 2 squares beyond them all round.
 function pathPointsIn(cx0, cz0, cx1, cz1) {
   const list = [];
@@ -171,7 +239,7 @@ function pathPointsNear(px, pz) {
 // The ground at a spot (px, pz): its height, how far it is from the path, how snowy…
 // It looks at the path points nearby (`list`, or the ones near this spot) and blends them,
 // the closest counting most, so the ground is smooth everywhere, even inside a bend.
-const LAND = { h: 0, base: 0, d: 0, t: 0, half: 0, snow: 0, sand: 0, wall: 0, n: 0, j: -1, f: 0, lat: 0, other: { j: -1, f: 0, lat: 0 } };
+const LAND = { h: 0, base: 0, d: 0, t: 0, half: 0, snow: 0, sand: 0, wall: 0, rock: 0, mass: 0, n: 0, j: -1, f: 0, lat: 0, other: { j: -1, f: 0, lat: 0 } };
 // The little piece of path (j → j + 1, near point bi) closest to a spot: fills in rec.j, rec.f
 // (how far along that piece) and rec.lat (how far to the side; minus = left). Gives the distance².
 function closestPiece(px, pz, bi, rec) {
@@ -195,7 +263,7 @@ function closestPiece(px, pz, bi, rec) {
 function landAt(px, pz, list) {
   if (!list) list = pathPointsNear(px, pz);
   const L = LAND;
-  let sw = 0, sy = 0, sh = 0, ss = 0, sa = 0, sv = 0, best = Infinity, bi = -1;
+  let sw = 0, sy = 0, sh = 0, ss = 0, sa = 0, sv = 0, sd = 0, best = Infinity, bi = -1;
   for (let k = 0; k < list.length; k++) {
     const i = list[k];
     const dx = px - P3.x[i], dz = pz - P3.z[i];
@@ -209,14 +277,15 @@ function landAt(px, pz, list) {
     let w = 1 / ((d2 + 30) * (d2 + 30));
     if (d2 > LAND_FADE[0] * LAND_FADE[0]) w *= 1 - smooth3(LAND_FADE[0], LAND_FADE[1], Math.sqrt(d2));
     const side = dx * P3.cos[i] + dz * P3.sin[i];
-    sw += w; sy += w * P3.yLand[i]; sh += w * P3.half[i]; ss += w * P3.snow[i]; sa += w * P3.sand[i];
+    // (The heights are blended as if there were no cliff jumps, and the cliffs added after: see cliffStep.)
+    sw += w; sy += w * (P3.yLand[i] - P3.drop[i]); sd += w * P3.drop[i]; sh += w * P3.half[i]; ss += w * P3.snow[i]; sa += w * P3.sand[i];
     sv += w * (side >= 0 ? P3.wallR[i] : P3.wallL[i]);
   }
   if (bi >= 0 && sw === 0) { // (every point is too far to count: just use the nearest one)
-    sw = 1; sy = P3.yLand[bi]; sh = P3.half[bi]; ss = P3.snow[bi]; sa = P3.sand[bi]; sv = 0;
+    sw = 1; sy = P3.yLand[bi] - P3.drop[bi]; sd = P3.drop[bi]; sh = P3.half[bi]; ss = P3.snow[bi]; sa = P3.sand[bi]; sv = 0;
   }
   if (bi < 0) { // (nowhere near the path at all)
-    L.n = 0; L.base = L.h = P3.lakeY; L.half = 20; L.snow = 0; L.sand = 0; L.wall = 0; L.d = L.t = 1e6; L.j = -1; L.other.j = -1;
+    L.n = 0; L.base = L.h = P3.lakeY; L.half = 20; L.snow = 0; L.sand = 0; L.wall = 0; L.d = L.t = 1e6; L.j = -1; L.other.j = -1; L.rock = L.mass = 0;
     return L;
   }
   // The exact distance to the path (checking the little pieces around the closest point).
@@ -238,7 +307,7 @@ function landAt(px, pz, list) {
     if (bi2 >= 0) closestPiece(px, pz, bi2, L.other);
   }
   L.n = bi;
-  L.base = sy / sw; L.half = sh / sw; L.snow = ss / sw; L.sand = sa / sw; L.wall = sv / sw;
+  L.base = sy / sw + cliffStep(px, pz, bi, sd / sw); L.half = sh / sw; L.snow = ss / sw; L.sand = sa / sw; L.wall = sv / sw;
   L.d = Math.sqrt(d2min);
   L.t = Math.max(0, L.d - (L.half + 16)); // how far past the flat ground beside the path
   const lift = L.wall > 0
@@ -247,8 +316,107 @@ function landAt(px, pz, list) {
   const bumpy = rough2(px * 0.011, pz * 0.011) * (0.3 + Math.min(L.t, 220) * 0.14)
     + noise2(px * 0.09, pz * 0.09) * Math.min(1.2, L.t * 0.05);
   L.h = L.base + (lift + bumpy) * (1 - L.sand * 0.92);
+  TRAIL_NEAR.d = Infinity;
   if (TRACK.trails.length) L.h += trailHills(px, pz) * smooth3(0, 30, L.t); // (not on the path itself)
+  rockAndCliffs(px, pz, L);
   return L;
+}
+
+// The cliff jumps, as the land sees them. `blended` = how much lower the land is here because of
+// them, blended from the path points nearby (a smooth slope across each cliff). Close to a cliff
+// that becomes a sharp step instead, along a line straight across the path at its edge (wiggling a
+// little out on the mountainside), so a real cliff runs right across the mountain there.
+function cliffStep(px, pz, bi, blended) {
+  for (const c of ROCK.cliffs) {
+    if (bi < c.n - 70 || bi > c.n + 80) continue; // (only the land that belongs to the path round this cliff)
+    const dx = px - c.x, dz = pz - c.z;
+    const along = dx * c.sin - dz * c.cos, lat = dx * c.cos + dz * c.sin; // (forward on the map is (sin, -cos))
+    const near = (1 - smooth3(70, 115, Math.abs(lat))) * (1 - smooth3(55, 85, Math.abs(along)));
+    if (near <= 0) continue;
+    const wiggle = noise2(lat * 0.06, 3.7) * 3.5 * smooth3(P3.half[c.n] + 6, P3.half[c.n] + 26, Math.abs(lat));
+    const sharp = c.top - c.drop * smooth3(-0.9, 0.9, along - wiggle);
+    return blended + (sharp - blended) * near;
+  }
+  return blended;
+}
+
+// ROCK and CLIFFS (see ROCK above): reshapes the natural ground L.h at (px, pz), and sets L.rock
+// (0 … 1: how much of it is bare rock, for its color).
+function rockAndCliffs(px, pz, L) {
+  const R = RACE.rock;
+  let h = L.h, mass = 0, region = 0, inner = 0;
+  // Between the legs of a zigzag: the rock hill.
+  for (const w of ROCK.wedges) {
+    if (px < w.box[0] || px > w.box[1] || pz < w.box[2] || pz > w.box[3]) continue;
+    nearestOn(px, pz, w.aRange[0], w.aRange[1], NEAR_A);
+    nearestOn(px, pz, w.bRange[0], w.bRange[1], NEAR_B);
+    // (Only on the side of each leg that faces the other one: in between them.)
+    if (Math.sign(NEAR_A.lat) !== w.side || Math.sign(NEAR_B.lat) !== w.side) continue;
+    const eA = pastStrip(NEAR_A), eB = pastStrip(NEAR_B), e = Math.min(eA, eB);
+    const ja = NEAR_A.j + NEAR_A.f, jb = NEAR_B.j + NEAR_B.f;
+    const into = Math.min(w.a.to - ja, jb - w.b.from);                    // (how far into the legs from the hairpin: minus = in the hairpin)
+    const round = smooth3(-8, 0, into);                                    // the rock comes right round to the hairpin…
+    const low = 0.35 + 0.65 * smooth3(0, R.zigTaper, into);                // …but lower there, so you can see round the bend
+    // …and right out to the open end (fading out just past the start of leg a and the end of leg b: forward on the map is (sin, -cos)).
+    const pastA = -((px - P3.x[w.a.from]) * w.aSin - (pz - P3.z[w.a.from]) * w.aCos), pastB = (px - P3.x[w.b.to]) * w.bSin - (pz - P3.z[w.b.to]) * w.bCos;
+    const ends = 1 - smooth3(-2, 12, Math.max(pastA, pastB));
+    // The gully at the secret gap: a narrow slot through the rock (wider where it leaves the upper
+    // leg, like a funnel), with a clean slope of snow down from one leg to the next.
+    const half = R.gullyHalf + R.gullyFunnel * (1 - smooth3(0, 14, eA));
+    const gully = w.gap ? 1 - smooth3(half - 1, half + 1.5, Math.abs(ja - w.gap)) : 0;
+    if (gully > 0 && e > -1) {
+      const floor = NEAR_A.y + (NEAR_B.y - NEAR_A.y) * Math.max(0, Math.min(1, eA / Math.max(0.1, eA + eB))) - 0.4;
+      h += (floor - h) * gully * smooth3(-1, 2, e) * ends;
+    }
+    const inside = smooth3(0.8, 7, e) * round * ends; // (between the legs: the rock, or the gully)
+    inner = Math.max(inner, inside);
+    const amount = inside * (1 - gully);
+    if (amount <= 0) continue;
+    const top = Math.max(NEAR_A.y, NEAR_B.y) + low * R.zigHeight * (0.85 + 0.3 * noise2(px * 0.03, pz * 0.03)) + 2.5 * rough2(px * 0.05, pz * 0.05) + Math.min(e, 25) * 0.12;
+    h += Math.max(0, top - h) * amount;
+    mass = Math.max(mass, amount);
+  }
+  // The rest of the mountain round a zigzag is rocky too (a rock mountain with some snow on it).
+  for (const z of ROCK.zigs) {
+    if (px < z.box[0] || px > z.box[1] || pz < z.box[2] || pz > z.box[3]) continue;
+    let d2 = Infinity;
+    for (let i = z.from; i <= z.to; i += 3) d2 = Math.min(d2, (px - P3.x[i]) * (px - P3.x[i]) + (pz - P3.z[i]) * (pz - P3.z[i]));
+    region = Math.max(region, 1 - smooth3(40, 90, Math.sqrt(d2)));
+  }
+  // Round a bridge: the gorge.
+  for (const g of ROCK.gorges) {
+    const far = Math.hypot(px - g.x, pz - g.z);
+    if (far > R.gorgeReach) continue;
+    const dL = nearestOn(px, pz, g.L[0], g.L[1], NEAR_A), dU = nearestOn(px, pz, g.U[0], g.U[1], NEAR_B);
+    const dArc = nearestOn(px, pz, g.arc[0], g.arc[1], NEAR_C, 3);
+    // (Rock rises from the edge of the lower path's narrow ledge…)
+    const rise = smooth3(0.8, 6, pastStrip(NEAR_A));
+    // (…up to just under the bridge where the bridge passes over it, and well above the bridge beside it.)
+    const ju = NEAR_B.j, onBridge = P3.bridge[ju] ? smooth3(-1, 3, Math.min(ju - g.c.bridge[0], g.c.bridge[1] - ju)) : 0;
+    const beside = smooth3(0.5, 8, onBridge > 0 ? Math.abs(NEAR_B.lat) - P3.half[ju] - 1.6 : pastStrip(NEAR_B));
+    const under = h + (NEAR_B.y - 3.6 - h) * onBridge; // (NEAR_B.y: the deck right over this spot)
+    const top = under + (g.deck + R.gorgeHeight * (0.8 + 0.4 * noise2(px * 0.04, pz * 0.04)) + 3 * rough2(px * 0.05, pz * 0.05) - under) * beside;
+    // (Fading out at the edge of the gorge, and where the loop round is closer than either stretch.)
+    const amount = rise * (1 - smooth3(R.gorgeReach - 30, R.gorgeReach, far)) * smooth3(-4, 14, dArc - Math.min(dL, dU));
+    if (amount <= 0) continue;
+    h += Math.max(0, top - h) * amount;
+    mass = Math.max(mass, amount);
+  }
+  // CLIFFS on the open mountainside: the ground goes up (or down) in steps: a flat top, then a rock
+  // face. In patches (about R.cliffShare of the land), everywhere round a zigzag, never close to the
+  // path, on a secret trail or on the beach, and not on the rock hills and gorges (nor in a gully:
+  // its clean slope of snow from one leg down to the next stays smooth).
+  const patch = smooth3(-0.15, 0.15, noise2(px * 0.0045 + 13, pz * 0.0045 + 71) + (R.cliffShare - 0.5) * 1.4);
+  const strength = Math.max(patch, region) * smooth3(22, 48, L.t) * (1 - L.sand) * (1 - Math.max(mass, inner)) * smooth3(14, 32, TRAIL_NEAR.d);
+  if (strength > 0) {
+    const S = R.cliffTall, q = (h + 5 * noise2(px * 0.02, pz * 0.02)) / S, level = Math.floor(q);
+    const face = 0.18 + 0.14 * (noise2(px * 0.01 + 5, pz * 0.01) * 0.5 + 0.5); // (how much of each step is the rock face)
+    const stepped = (level + smooth3(1 - face, 1, q - level)) * S - 5 * noise2(px * 0.02, pz * 0.02);
+    h += (stepped - h) * strength;
+  }
+  L.h = h;
+  L.mass = mass;                          // (the rock hills and gorges themselves: nothing grows on them)
+  L.rock = Math.max(mass, region * 0.8);
 }
 
 // The height of the ground at the outer edge of the flat strip beside the path (worked out once, then remembered).
@@ -379,15 +547,19 @@ function worldHeight(x, z, hint) {
 
 // Little hills along a secret trail (the trail over the hills near the start): the ground
 // rises and falls along it, and fades back to normal a little way to each side.
+// (Also remembers how far the nearest trail is, in TRAIL_NEAR.d: no cliffs on a trail.)
+const TRAIL_NEAR = { d: Infinity };
 function trailHills(px, pz) {
   let rise = 0;
   for (const t of TRACK.trails) {
-    if (!t.hills || px < t.minX - 90 || px > t.maxX + 90 || pz < t.minZ - 90 || pz > t.maxZ + 90) continue;
+    if (px < t.minX - 90 || px > t.maxX + 90 || pz < t.minZ - 90 || pz > t.maxZ + 90) continue;
     let best = Infinity, at = 0;
     for (let i = 0; i < t.count; i += 3) {
       const d = (t.x[i] - px) * (t.x[i] - px) + (t.z[i] - pz) * (t.z[i] - pz);
       if (d < best) { best = d; at = i; }
     }
+    TRAIL_NEAR.d = Math.min(TRAIL_NEAR.d, Math.sqrt(best));
+    if (!t.hills) continue;
     const s = at * t.step, ends = smooth3(0, 45, Math.min(s, t.length - s));
     rise += t.hills * (0.5 - 0.5 * Math.cos(s / t.hillEvery * Math.PI * 2)) * ends * Math.exp(-best / (38 * 38));
   }
@@ -937,17 +1109,24 @@ function makeBackdrop() {
 const CHUNK = 200, CELL = 5, GRID = CHUNK / CELL + 1;
 const LANDC = {
   grass: rgb3("#93a85c"), grass2: rgb3("#7f9a4c"), dry: rgb3("#a9a765"),
-  rock: rgb3("#857a68"), rock2: rgb3("#5a554f"), snow: rgb3("#fbfcfe"), snow2: rgb3("#dbe6f3"), sand: rgb3("#eadaa8"),
+  rock: rgb3("#857a68"), rock2: rgb3("#5a554f"), stone: rgb3("#8a857c"), snow: rgb3("#fbfcfe"), snow2: rgb3("#dbe6f3"), sand: rgb3("#eadaa8"),
 };
 // The color of the ground: snow up high, grass lower down, bare rock where it's steep, sand at the beach.
-function landColor(px, pz, snow, sand, steep, lift) {
+// `rock` (0 … 1) = the rock hills, gorges and the rocky mountain round a zigzag (rockAndCliffs):
+// grey stone, with snow lying in patches on its flatter parts where it is snowy.
+function landColor(px, pz, snow, sand, steep, lift, rock = 0) {
   const n = noise2(px * 0.03, pz * 0.03);
   let c = mix3(LANDC.grass, n > 0 ? LANDC.grass2 : LANDC.dry, Math.abs(n) * 0.9);
-  const rocky = smooth3(0.55, 1.05, steep);
-  c = mix3(c, mix3(LANDC.rock, LANDC.rock2, (n + 1) / 2), rocky);
+  const rocky = Math.max(smooth3(0.55, 1.05, steep), rock);
+  const stone = mix3(mix3(LANDC.rock, LANDC.rock2, (n + 1) / 2), LANDC.stone, rock * (0.5 + 0.5 * noise2(px * 0.11 + 7, pz * 0.11)));
+  c = mix3(c, stone, rocky);
   // Snow: all over at the top of the mountain, and lower down it hangs on up on the walls.
-  const snowy = smooth3(0.35, 0.65, snow * 1.25 + lift / 300 + n * 0.12 - rocky * 0.45);
-  c = mix3(c, mix3(LANDC.snow, LANDC.snow2, (n + 1) / 2), snowy);
+  // (But snow can't hold on a cliff: the steepest faces are always bare rock, even at the top.
+  // And on the rock hills and gorges it only lies on the flatter parts, in patches.)
+  const flat = 1 - smooth3(0.3, 0.9, steep), patches = noise2(px * 0.07 + 3, pz * 0.07 + 11);
+  let s = snow * 1.25 + lift / 300 + n * 0.12 - rocky * 0.45 - smooth3(1, 1.7, steep) * 0.9;
+  s += (Math.min(s, flat * 0.8 + patches * 0.35 - 0.1) - s) * rock;
+  c = mix3(c, mix3(LANDC.snow, LANDC.snow2, (n + 1) / 2), smooth3(0.35, 0.65, s));
   return mix3(c, LANDC.sand, sand);
 }
 
@@ -963,13 +1142,13 @@ function buildLandChunk(cx, cz) {
 
   const count = GRID * GRID;
   const height = new Float32Array(count), sunk = new Float32Array(count), away = new Float32Array(count);
-  const snow = new Float32Array(count), sand = new Float32Array(count), lift = new Float32Array(count);
+  const snow = new Float32Array(count), sand = new Float32Array(count), lift = new Float32Array(count), rock = new Float32Array(count), mass = new Float32Array(count);
   const nearest = new Int32Array(count); // (the path point closest to each spot: that tells us if it is in the woods)
   for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) {
     const k = gz * GRID + gx;
     const L = landAt(x0 + gx * CELL, z0 + gz * CELL, list);
     nearest[k] = L.n;
-    height[k] = L.h; away[k] = L.t; snow[k] = L.snow; sand[k] = L.sand; lift[k] = L.h - L.base;
+    height[k] = L.h; away[k] = L.t; snow[k] = L.snow; sand[k] = L.sand; lift[k] = L.h - L.base; rock[k] = L.rock; mass[k] = L.mass;
     // Right under the path the ground is pushed down a little, so the path strip sits on top of it.
     sunk[k] = landNetHeight(L);
   }
@@ -997,7 +1176,7 @@ function buildLandChunk(cx, cz) {
     const nl = Math.hypot(sx, 1, sz);
     normals[k * 3] = -sx / nl; normals[k * 3 + 1] = 1 / nl; normals[k * 3 + 2] = -sz / nl;
     uvs[k * 2] = gx * CELL / SNOW_TILE; uvs[k * 2 + 1] = gz * CELL / SNOW_TILE;
-    const c = landColor(x0 + gx * CELL, z0 + gz * CELL, snow[k], sand[k], steep, lift[k]);
+    const c = landColor(x0 + gx * CELL, z0 + gz * CELL, snow[k], sand[k], steep, lift[k], rock[k]);
     positions[k * 3] = gx * CELL; positions[k * 3 + 1] = sunk[k]; positions[k * 3 + 2] = gz * CELL;
     colors[k * 3] = c[0]; colors[k * 3 + 1] = c[1]; colors[k * 3 + 2] = c[2];
   }
@@ -1018,18 +1197,21 @@ function buildLandChunk(cx, cz) {
   group.position.set(x0, 0, z0);
   group.add(new THREE.Mesh(geo, world3d.groundPaint));
 
-  // Trees, bushes and rocks scattered over the mountainside (just to look at: you can't reach them).
-  // (In the deep woods: many more of them, nearly all GIANT trees.)
+  // Trees, bushes and rocks scattered over the mountainside (a sled that is off the path can run into them).
+  // (In the deep woods: many more of them, nearly all GIANT trees. Elsewhere they grow in patches
+  // of forest, thick in some places and thin in others: Daniel 2026-12-14 "denser trees".)
   const B = new MeshBuilder();
   const deepWoods = P3.woods[nearest[Math.floor(GRID / 2) * GRID + Math.floor(GRID / 2)]] === 1;
   const trees = []; // where each one stands on the map (a sled that is off the path can run into them)
-  for (let k = 0; k < (deepWoods ? 70 : 44); k++) {
+  for (let k = 0; k < (deepWoods ? 120 : 90); k++) {
     const gx = 1 + rand2(cx * 131 + k, cz * 71) * (GRID - 3), gz = 1 + rand2(cx * 17, cz * 191 + k) * (GRID - 3);
     const cell = Math.floor(gz) * GRID + Math.floor(gx);
     const t = away[cell];
-    if (t < 16 || t > LAND_REACH - 15 || steepness[cell] > 0.8 || sand[cell] > 0.3) continue;
+    if (t < 16 || t > LAND_REACH - 15 || steepness[cell] > 0.8 || sand[cell] > 0.3 || mass[cell] > 0.3) continue;
     const woods = P3.woods[nearest[cell]] === 1;
-    if (t > 110 && !woods && rand2(k, cx + cz * 7) < 0.45) continue; // thinner far from the path
+    const forest = smooth3(-0.25, 0.3, noise2((x0 + gx * CELL) * 0.007 + 31, (z0 + gz * CELL) * 0.007 + 5)); // (1 = a thick patch of forest)
+    if (!woods && rand2(k * 7, cx * 3 + cz) > 0.2 + 0.8 * forest) continue;
+    if (t > 110 && !woods && forest < 0.5 && rand2(k, cx + cz * 7) < 0.45) continue; // thinner far from the path
     const fx = gx - Math.floor(gx), fz = gz - Math.floor(gz);
     const y = (height[cell] * (1 - fx) + height[cell + 1] * fx) * (1 - fz) + (height[cell + GRID] * (1 - fx) + height[cell + GRID + 1] * fx) * fz;
     const pick = Math.floor(rand2(k * 3, cx * 5 + cz) * LAND_TREES.length);
@@ -1052,7 +1234,7 @@ function buildLandChunk(cx, cz) {
     const gx = 2 + rand2(cx * 97 + k, cz * 37) * (GRID - 5), gz = 2 + rand2(cx * 23, cz * 151 + k) * (GRID - 5);
     const cell = Math.floor(gz) * GRID + Math.floor(gx);
     const t = away[cell];
-    if (t < 26 || t > 150 || steepness[cell] > 0.7 || sand[cell] > 0.1) continue;
+    if (t < 26 || t > 150 || steepness[cell] > 0.7 || sand[cell] > 0.1 || mass[cell] > 0.3) continue;
     const bx = x0 + gx * CELL, bz = z0 + gz * CELL;
     if (trailAt(bx, bz, 16) || inCrag(bx, bz, 12)) continue;
     const fx = gx - Math.floor(gx), fz = gz - Math.floor(gz);
@@ -1252,6 +1434,17 @@ function buildPathPiece(piece) {
     const seg = TRACK.segments[n];
     const ha = P3.half[n], hb = P3.half[n + 1];
     const mid = P3.x[n], midZ = P3.z[n];
+    if (seg.cliff) {
+      // The edge of a CLIFF JUMP: this piece drops straight down. Its face is bare rock, right
+      // across the path and the ground beside it.
+      const la = ha + P3.shL[n], ra = ha + P3.shR[n], lb = hb + P3.shL[n + 1], rb = hb + P3.shR[n + 1];
+      const cols = Math.max(4, Math.ceil((la + ra) / 4));
+      for (let k = 0; k < cols; k++) {
+        const t0 = k / cols, t1 = (k + 1) / cols, A = -la + (la + ra) * t0, A2 = -la + (la + ra) * t1, Bq = -lb + (lb + rb) * t0, B2 = -lb + (lb + rb) * t1;
+        B.quad(at(n, A), at(n, A2), at(n + 1, B2), at(n + 1, Bq), CRAG_ROCK[Math.floor(rand2(n, k) * 4)]);
+      }
+      continue;
+    }
     // The ground beside the path, and a skirt going down into the mountain so there's never a gap.
     // (Not on the bridge: there is only air beside it.)
     for (const s of seg.bridge ? [] : [-1, 1]) {

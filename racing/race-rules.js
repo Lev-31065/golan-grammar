@@ -210,9 +210,10 @@ const RACE = {
   boulders: 2,            // how many are tried in each big square of mountainside; about 1 in 3 finds a good spot (0 = none). (Was 3: Daniel 2026-12-14 "way too many" tan rocks, now there are crags too)
   boulderSize: [2.2, 3.8], // how big they are, compared with a normal rock
   // CRAGS: huge towers of rock, like little mountains (race-track.js builds them, race-3d.js draws
-  // them). Lines of them stand where people could cut across (inside the loops, between the legs
-  // of a zigzag) with gaps just wide enough to ride through, more beside every bridge, and some all
-  // over the mountainside. A crag is a wall: run into it and you scrape along it (race-game.js).
+  // them). Lines of them stand where people could cut across inside the loops, with gaps just wide
+  // enough to ride through; some stand all over the mountainside, and in groups among the trees in
+  // the woods. (Round the bridges and between the legs of a zigzag the ground itself is rock:
+  // RACE.rock.) A crag is a wall: run into it and you scrape along it (race-game.js).
   // (Map units: a sled is about 5.4 wide; one road width is 20.)
   crags: {
     size: [6, 17],        // how wide (the radius at the bottom, map units): the smallest and the biggest
@@ -224,14 +225,36 @@ const RACE = {
     between: 110,         // …both closer than this (map units): crags stand on the line half way between them
     step: 5,              // (how finely that line is looked for, map units)
     clear: 4,             // keep this far (map units) past the strip beside the path…
-    pathGap: 5,           // …but the ones half way between two stretches, and beside a bridge, stand ON the strip (between the legs of a zigzag the strip is all the ground there is): they only keep this far off the path itself…
-    bridgeReach: 15,      // round each bridge: crags beside the path this many segments before and after it (and where the path below goes under it)
+    pathGap: 5,           // …but the ones half way between two stretches stand ON the strip: they only keep this far off the path itself…
     skidRoom: 0.65,       // …and off this much of the strip on the OUTSIDE of a bend (where a skid swings wide)
     pathEvery: 45,        // along the path: every this many segments…
     pathChance: 0.35,     // …this often there is a crag just past the strip
     landEvery: 140,       // further out: one square of the mountainside this big (map units)…
     landChance: 0.3,      // …this often has a crag (and often one or two smaller ones beside it)
+    woodsEvery: 70,       // IN THE WOODS: one square this big (map units)…
+    woodsChance: 0.55,    // …this often has a rock formation among the trees (smaller crags, often in a little group)
+    woodsSize: [4, 10],   // …this wide
   },
+  // ROCK (Daniel 2026-12-14): the steep parts of the mountain are rock (race-3d.js shapes the
+  // ground; race-game.js: a steep rock face is a wall when you ride into it from below).
+  rock: {
+    zigStrip: 0.3,        // between two legs of a zigzag: the strip of ground beside the path is only this wide (road widths) before the rock hill rises
+    zigHeight: 18,        // …and the rock hill rises this high above the higher of the two legs (3D units; a sled is 6 wide)
+    zigTaper: 20,         // …lower near the hairpins (it reaches full height this many segments into the legs), so you can see round the bend
+    gullyHalf: 4,         // the gully down through the rock hill at each leg's secret gap: half its width (segments; a sled is 0.3 of one)…
+    gullyFunnel: 3,       // …and this much wider where it leaves the upper leg, so it is easy to drop into
+    gorgeStrip: 0.15,     // under a bridge: the path squeezes through rock, with only this much ground beside it (road widths)…
+    gorgeHeight: 22,      // …and the rock beside both ends of the bridge rises this high above it
+    gorgeReach: 85,       // …this far round the bridge (map units)
+    cliffShare: 0.5,      // how much of the open mountainside has cliffs: flat ground on top, a rock face below (0 = none, 1 = everywhere)
+    cliffTall: 15,        // how tall each step of those cliffs is (3D units: about 2½ sleds)
+    wallSlope: 2,         // off the path, ground in front of you steeper than this (2 = it rises 2 for every 1 forward) is a rock wall: you scrape along it (race-game.js rockWall). The rock hills rise about 2 … 3.3, a gorge or a cliff 4 … 8, nearly all the rest of the mountain under 1.5
+  },
+  // THE CLIFF JUMP (Daniel 2026-12-14): on the side of the mountain, the path rides off the edge of a
+  // cliff and everyone flies down to the snow below (race-track.js; the jump itself: sledFlight).
+  cliffDrop: 2200,        // how far down it is (track units; a sled is 600 wide)
+  cliffApproach: 40,      // the straight before the edge (segments)…
+  cliffLanding: 60,       // …and the straight below it, where everyone lands (a boosted sled flies about 36 segments)
   boulderHop: 19,         // how hard a right answer throws you up and over it
   rockHopPath: 800,       // a right answer at a small rock ON the path: this little hop carries you over it (Daniel 2026-12-13)
   cragKeep: [0.2, 0.85],  // run into a CRAG (a huge tower of rock): you keep this much of your speed going straight into it … just brushing past it
