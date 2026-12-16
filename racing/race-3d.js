@@ -1581,8 +1581,11 @@ function buildLandChunk(cx, cz) {
     MODELS.rock(B, gi * 31 + gj * 17, snow[cell] * 1.25 + lift[cell] / 300 > 0.5);
   }
   // The ROCK standing in this square (see ROCK): formations, mountains, and the faces of the cliffs.
+  // (S: the tops of the cliffs. They are ordinary ground, so they are painted like the ground.)
   B.place(0, 0, 0, 0, 1);
-  buildRock(B, x0, z0, height, mass, rim, rockTop, ledge, snow, lift);
+  const S = new MeshBuilder();
+  buildRock(B, S, x0, z0, height, mass, rim, rockTop, snow, lift, sand, rock);
+  if (S.p.length) group.add(new THREE.Mesh(S.groundGeometry(0, 0), world3d.groundPaint));
   if (B.p.length) group.add(new THREE.Mesh(B.geometry(), world3d.paint));
   group.userData.trees = trees;
   return group;
@@ -1590,18 +1593,23 @@ function buildLandChunk(cx, cz) {
 
 // ---------- The rock formations, drawn ----------
 // The rock standing in one square of the mountain (see ROCK), built into `B` (placed at the
-// square's corner). ground / mass / rim / top / ledge / snow / lift = what landAt said at every
-// corner of the net. The net is cut twice as fine here. Where there is rock (mass or rim from
-// RACE.rock.edge up) its TOP is drawn, and all along its edge a sheer WALL goes down into the ground.
-//   - a formation round a bridge or between zigzag legs (ledge = 1) rises in ledges from its edge;
-//   - a rock mountain, and the band of rock along the top of a cliff, go straight to their full height.
-// The rock is drawn PLAIN (Daniel 2026-12-14: "very flat faces like the other rocks using only a
-// few colors"): every rock has just 3 shades of its one color, each rock mountain a color of its
-// own. A mountain's top is made of big flat faces (ROCK_FACE units wide), and a wall of a few tall
-// layers of flat faces (`column`), each standing a little further out or back than the one above.
-// Where it is snowy, the faces that look up are white; the top of a cliff has the color of the
-// ground behind it.
-const ROCK_FINE = 2, ROCK_LAYER = 30, ROCK_FACE = 20;
+// square's corner). ground / mass / rim / top / snow / lift / sand / stony = what landAt said at
+// every corner of the net. Where there is rock (mass or rim from RACE.rock.edge up) its TOP is
+// drawn, and all along its edge a sheer WALL goes down into the ground.
+// The rock is drawn SIMPLE (Daniel 2026-12-16: "everything made of rocks should be made of
+// triangles, and to use much less triangles… 5 triangles to represent 1 side of the rock"):
+//   - the TOP of a formation or a rock mountain is a few big flat triangles, ROCK_FACE units wide
+//     (its real height is taken only at their corners);
+//   - the WALL along each ROCK_FACE units of its edge is 5 big triangles that meet at one point
+//     in the middle of the wall (`wall`), pushed a little out of the rock or back into it;
+//   - every rock has just 3 shades of its one color, each rock mountain a color of its own.
+// The top of a CLIFF is not rock at all: it is ordinary ground (the same snow or grass as the
+// ground behind it, built into `S` and painted like the ground), right out to the cliff's edge.
+// Only its face is rock. (Daniel 2026-12-16: "make the regular snow extend on top of the cliff
+// areas and then rock could just be on the side".)
+// Close to a bridge the top keeps its real height at every corner of the net (ROCK_BRIDGE): it
+// must stay clear of the deck.
+const ROCK_FACE = 40, ROCK_BRIDGE = 70;
 const rockShades = (dark, light) => [rgb3(dark), mix3(rgb3(dark), rgb3(light), 0.5), rgb3(light)];
 const ROCK_PLAIN = rockShades("#655e56", "#948b7e"), ROCK_CLIFF = rockShades("#6d6459", "#a59a8b");
 const ROCK_MOUNTS = [
@@ -1612,57 +1620,70 @@ const ROCK_MOUNTS = [
   rockShades("#4c4744", "#76706a"), // dark basalt
   rockShades("#7f7445", "#b3a466"), // ochre
 ];
-function rockRise(s, wx, wz) {
-  // (How much of its full height the rock has, `s` of the way in from its edge: 3 ledges, wandering in and out.)
-  const q = Math.max(0, s * 3 + 0.55 * noise2(wx * 0.06 + 2, wz * 0.06 + 8)), level = Math.floor(q);
-  return Math.min(1, 0.5 + (level + smooth3(0.5, 1, q - level)) / 6);
-}
-function buildRock(B, x0, z0, ground, mass, rim, top, ledge, snow, lift) {
-  const E = RACE.rock.edge, both = new Float32Array(mass.length);
+function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony) {
+  const E = RACE.rock.edge, n = GRID, count = n * n, G = ground, T = top;
+  const M = new Float32Array(count); // (how much rock at each corner: a formation's, or a cliff's)
   let any = false;
-  for (let k = 0; k < mass.length; k++) { both[k] = mass[k] > 0 ? Math.max(mass[k], rim[k]) : rim[k]; if (both[k] >= E) any = true; } // (rim goes below 0 beside a cliff: see rockAndCliffs)
+  for (let k = 0; k < count; k++) { M[k] = mass[k] > 0 ? Math.max(mass[k], rim[k]) : rim[k]; if (M[k] >= E) any = true; } // (rim goes below 0 beside a cliff: see rockAndCliffs)
   if (!any) return;
-  const mounts = ROCK.mounts.filter((m) => m.x + m.r + 10 > x0 && m.x - m.r - 10 < x0 + CHUNK && m.z + m.r + 10 > z0 && m.z - m.r - 10 < z0 + CHUNK);
-  const F = ROCK_FINE, n = (GRID - 1) * F + 1, step = CELL / F, count = n * n;
-  const M = new Float32Array(count), G = new Float32Array(count), T = new Float32Array(count), Q = new Float32Array(count), K = new Float32Array(count);
-  const SN = new Float32Array(count), LF = new Float32Array(count);
-  const X = new Float32Array(count), Y = new Float32Array(count), Z = new Float32Array(count);
-  const I0 = Math.round(x0 / step), J0 = Math.round(z0 / step); // (which corner of the whole mountain's fine net this square starts at)
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const gx = Math.min(GRID - 2, Math.floor(i / F)), gz = Math.min(GRID - 2, Math.floor(j / F)), fx = i / F - gx, fz = j / F - gz;
-    const a = gz * GRID + gx, b = a + 1, c = a + GRID, d = c + 1, k = j * n + i;
-    const blend = (v) => (v[a] + (v[b] - v[a]) * fx) * (1 - fz) + (v[c] + (v[d] - v[c]) * fx) * fz;
-    M[k] = blend(both); G[k] = blend(ground); T[k] = blend(top); Q[k] = blend(rim); K[k] = blend(ledge); SN[k] = blend(snow); LF[k] = blend(lift);
-  }
-  // A rock MOUNTAIN's top in big flat faces: its real height is taken only every ROCK_FACE units,
-  // and flat triangles span between those spots. (flatTop: local x, z → the height there.)
+  const mounts = ROCK.mounts.filter((m) => m.x + m.r + 50 > x0 && m.x - m.r - 50 < x0 + CHUNK && m.z + m.r + 50 > z0 && m.z - m.r - 50 < z0 + CHUNK);
   const mountAt = (wx, wz, pad) => { for (const m of mounts) if ((wx - m.x) * (wx - m.x) + (wz - m.z) * (wz - m.z) < (m.r + pad) * (m.r + pad)) return m; return null; };
-  const CF = Math.round(ROCK_FACE / step), CS = CF * step, cn = Math.round((n - 1) / CF), CI0 = Math.round(x0 / CS), CJ0 = Math.round(z0 / CS);
+  const bridges = ROCK.gorges.filter((g) => g.x > x0 - ROCK_BRIDGE && g.x < x0 + CHUNK + ROCK_BRIDGE && g.z > z0 - ROCK_BRIDGE && g.z < z0 + CHUNK + ROCK_BRIDGE);
+  const byBridge = (wx, wz) => { for (const g of bridges) if ((wx - g.x) * (wx - g.x) + (wz - g.z) * (wz - g.z) < ROCK_BRIDGE * ROCK_BRIDGE) return true; return false; };
+  const isCliff = (k) => rim[k] > mass[k]; // (this corner's rock is the edge of a cliff, not a formation)
+
+  // The big flat faces of the TOP: the rock's height is taken only every ROCK_FACE units (the
+  // corners of the big faces), and flat triangles span between those spots.
+  // (A big corner's height must come out the same whichever square of the mountain asks, or a
+  // crack shows between two squares: so it only depends on where the corner is on the map.)
+  const CS = ROCK_FACE, CF = Math.round(CS / CELL), cn = Math.round((n - 1) / CF), CI0 = Math.round(x0 / CS), CJ0 = Math.round(z0 / CS);
+  const SAMPLE = { m: 0, t: 0 };
+  const sample = (wx, wz) => {
+    // (How much rock, and how high its top, at a corner of the net anywhere on the map.)
+    const i = Math.round((wx - x0) / CELL), j = Math.round((wz - z0) / CELL);
+    if (i >= 0 && i < n && j >= 0 && j < n) { SAMPLE.m = M[j * n + i]; SAMPLE.t = T[j * n + i]; return SAMPLE; }
+    const L = landAt(wx, wz);
+    SAMPLE.m = L.mass > 0 ? Math.max(L.mass, L.rim) : L.rim; SAMPLE.t = L.top;
+    return SAMPLE;
+  };
   const coarseT = new Float32Array((cn + 1) * (cn + 1)).fill(NaN);
   const coarse = (ci, cj) => {
     const q = cj * (cn + 1) + ci;
     if (coarseT[q] === coarseT[q]) return coarseT[q];
-    const k = cj * CF * n + ci * CF;
-    let t = T[k];
-    if (M[k] < E) { const m = mountAt(x0 + ci * CS, z0 + cj * CS, 45); if (m && m.base !== undefined) t = Math.max(t, m.base + 0.16 * m.h); } // (just outside the mountain: as high as its foot)
+    const k = cj * CF * n + ci * CF, wx = x0 + ci * CS, wz = z0 + cj * CS, inside = M[k] >= E;
+    let t = inside ? T[k] : -Infinity;
+    const m = inside ? null : mountAt(wx, wz, 45);
+    if (m && m.base !== undefined) t = Math.max(T[k], m.base + 0.16 * m.h); // (just outside a rock mountain: as high as its foot)
+    else {
+      // (The highest rock close by: so a peak between two big corners is not lost, and a big
+      // corner just OUTSIDE the rock is as high as the rock beside it, so its edge stands tall.)
+      for (let r = 10; r <= (inside ? 10 : 30); r += 10) for (let a = 0; a < 8; a++) {
+        const s = sample(wx + [1, 1, 0, -1, -1, -1, 0, 1][a] * r, wz + [0, 1, 1, 1, 0, -1, -1, -1][a] * r);
+        if (s.m >= E && s.t > t) t = s.t;
+      }
+      if (t === -Infinity) t = T[k];
+    }
     return coarseT[q] = t;
   };
-  const flatTop = (lx, lz) => {
+  const flat = (lx, lz) => {
     const ci = Math.max(0, Math.min(cn - 1, Math.floor(lx / CS))), cj = Math.max(0, Math.min(cn - 1, Math.floor(lz / CS))), u = lx / CS - ci, v = lz / CS - cj;
     const a = coarse(ci, cj), b = coarse(ci + 1, cj), c = coarse(ci, cj + 1), d = coarse(ci + 1, cj + 1);
     return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
   };
+  // Every corner of the net inside the rock: how high the rock's top is there.
+  const Y = new Float32Array(count), onFace = new Uint8Array(count); // (onFace: it lies on a big flat face)
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i;
     if (M[k] < E) continue;
-    // A corner inside the rock: as high as the rock is here.
-    const s = (M[k] - E) / (1 - E), wx = x0 + i * step, wz = z0 + j * step;
-    X[k] = i * step; Z[k] = j * step;
-    Y[k] = mountAt(wx, wz, 8) ? Math.max(G[k] + 0.3, flatTop(X[k], Z[k])) : G[k] + Math.max(0, T[k] - G[k]) * (1 + (rockRise(s, wx, wz) - 1) * K[k]);
+    if (isCliff(k) || byBridge(x0 + i * CELL, z0 + j * CELL)) { Y[k] = T[k]; continue; }
+    const f = flat(i * CELL, j * CELL);
+    if (f >= G[k] + 0.3) { Y[k] = f; onFace[k] = 1; } else Y[k] = G[k] + 0.3;
   }
-  // A point on the EDGE of the rock, between corner `ka` (inside) and corner `kb` (outside): the
-  // top of the wall there. (Worked out once for each pair of corners, so the triangles that share
-  // it meet exactly.)
+  const node = (k) => [(k % n) * CELL, Y[k], Math.floor(k / n) * CELL];
+
+  // A point on the EDGE of the rock, between two corners of the net (one inside the rock, one
+  // outside): the top of the wall there. (Worked out once for each pair of corners, so the
+  // triangles that share it meet exactly.)
   const cuts = new Map();
   const slopeX = (k) => { const i = k % n; return (M[i < n - 1 ? k + 1 : k] - M[i > 0 ? k - 1 : k]); };
   const slopeZ = (k) => { const j = Math.floor(k / n); return (M[j < n - 1 ? k + n : k] - M[j > 0 ? k - n : k]); };
@@ -1671,105 +1692,151 @@ function buildRock(B, x0, z0, ground, mass, rim, top, ledge, snow, lift) {
     let c = cuts.get(key);
     if (c) return c;
     const t = Math.max(0, Math.min(1, (E - M[lo]) / (M[hi] - M[lo]))), mixed = (v) => v[lo] + (v[hi] - v[lo]) * t;
-    const x = (lo % n + (hi % n - lo % n) * t) * step, z = (Math.floor(lo / n) + (Math.floor(hi / n) - Math.floor(lo / n)) * t) * step;
-    const g = mixed(G), full = mixed(T);
-    const y = mountAt(x0 + x, z0 + z, 8) ? Math.max(g + 0.3, flatTop(x, z)) : g + Math.max(0, full - g) * (1 + (rockRise(0, x0 + x, z0 + z) - 1) * mixed(K));
-    // (Which way is OUT of the rock here: down the slope of "how much rock". Less and less toward
-    // the rim of the square, and not at all on it: the next square works that out a little
-    // differently, and a crack would show.)
+    const x = (lo % n + (hi % n - lo % n) * t) * CELL, z = (Math.floor(lo / n) + (Math.floor(hi / n) - Math.floor(lo / n)) * t) * CELL;
+    const g = mixed(G), cliff = isCliff(M[lo] >= E ? lo : hi);
+    let y;
+    if (cliff) { y = mixed(T); if (y - g < 2.5) y = g; } // (the back of a cliff's top: it just meets the ground there)
+    else if (byBridge(x0 + x, z0 + z)) y = Math.max(g + 0.3, mixed(T));
+    else y = Math.max(g + 0.3, flat(x, z));
+    // (Which way is OUT of the rock here: down the slope of "how much rock".)
     let ox = -(slopeX(lo) + (slopeX(hi) - slopeX(lo)) * t), oz = -(slopeZ(lo) + (slopeZ(hi) - slopeZ(lo)) * t);
-    const len = Math.hypot(ox, oz), firm = smooth3(0, 12, Math.min(x, z, CHUNK - x, CHUNK - z)) / (len || 1);
-    c = { p: [x, y, z], x, y, z, g, ox: ox * firm, oz: oz * firm, cliff: mixed(Q) > E * 0.8, s1: lo % 9973, s2: hi % 9949, col: null };
+    const len = Math.hypot(ox, oz) || 1;
+    c = { p: [x, y, z], x, y, z, g, ox: ox / len, oz: oz / len, cliff, lo, hi, t, col: null, from: null, to: null };
     cuts.set(key, c);
     return c;
   };
-  // The WALL under an edge point, from its top down into the ground: a few tall LAYERS of rock
-  // (every ROCK_LAYER units of height, the same heights everywhere), each standing a little
-  // further out of the rock or further back than the one above, and bulging in and out along the
-  // wall in wide flat faces (`facets`). Never far out near the ground: the sled is stopped at the
-  // rock's edge as its top shows it. Each point: m = its layer's number (the same for the wall
-  // next to it), o = how far out it stands.
-  const facets = (x, z) => {
-    // (A blocky pattern from 0 to 1: straight slopes between the corners of a net of squares.)
-    const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
-    const a = rand2(ix * 3 + 11, iz * 5 + 7), b = rand2(ix * 3 + 14, iz * 5 + 7), c = rand2(ix * 3 + 11, iz * 5 + 12), d = rand2(ix * 3 + 14, iz * 5 + 12);
-    return (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
-  };
-  const column = (c) => {
-    if (c.col) return c.col;
-    const foot = c.g - 4, wx = x0 + c.x, wz = z0 + c.z, col = [{ m: Infinity, p: c.p, o: 0 }];
-    const add = (m, y, id) => {
-      const o = 0.3 + (0.5 + 0.5 * smooth3(4, 22, y - c.g)) * (1.2 * rand2(id * 5 + 3, 17) + 3.6 * facets(wx / 22 + id * 0.31, wz / 22 - id * 0.19));
-      col.push({ m, p: [c.x + c.ox * o, y, c.z + c.oz * o], o });
-    };
-    let m = Math.ceil((c.y - 6) / ROCK_LAYER) - 1;
-    for (; m * ROCK_LAYER > foot + 6; m--) add(m, m * ROCK_LAYER, m);
-    add(-Infinity, foot, m);
-    return c.col = col;
-  };
-  // The color of the rock at a spot: one of its kind's 3 shades, the same over a whole block of it.
+
+  // The color of the rock at a spot: one of its kind's 3 shades.
   const SNOW = COL.snow;
   const kindAt = (lx, lz, cliff) => {
     const m = mountAt(x0 + lx, z0 + lz, 8);
     return m ? ROCK_MOUNTS[m.tint % ROCK_MOUNTS.length] : cliff ? ROCK_CLIFF : ROCK_PLAIN;
   };
   const pick = (kind, a, b, c) => kind[Math.min(kind.length - 1, Math.floor(rand2(a * 3 + c * 11 + 1, b * 5 + c * 7 + 2) * kind.length))];
-  // One flat piece of the TOP.
-  const topTri = (a, b, c, snowy, cliff, sn, lf) => {
+  // One flat piece of a rock's TOP (one color for each big flat face).
+  const topTri = (a, b, c, snowy) => {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, up = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1);
-    const mx = (a[0] + b[0] + c[0]) / 3, my = (a[1] + b[1] + c[1]) / 3, mz = (a[2] + b[2] + c[2]) / 3;
-    let col;
-    if (snowy > 0.5 && up > 0.78) col = SNOW;
-    else if (cliff && up > 0.8) col = landColor(x0 + mx, z0 + mz, sn, 0, 0.2, lf, 0.25); // (the top of a cliff: grass, like the ground behind it)
-    else if (mountAt(x0 + mx, z0 + mz, 8)) {
-      // (One color for each big flat face of a mountain.)
+    const mx = (a[0] + b[0] + c[0]) / 3, mz = (a[2] + b[2] + c[2]) / 3;
+    let col = SNOW;
+    if (snowy <= 0.5 || up <= 0.78) {
       const ci = Math.floor(mx / CS), cj = Math.floor(mz / CS), half = mx / CS - ci + mz / CS - cj > 1 ? 1 : 0;
-      col = pick(kindAt(mx, mz, cliff), CI0 + ci, CJ0 + cj, half);
-    } else col = pick(kindAt(mx, mz, cliff), Math.floor((x0 + mx) / 15), Math.floor((z0 + mz) / 15), 0);
+      col = pick(kindAt(mx, mz, false), CI0 + ci, CJ0 + cj, half);
+    }
     B.tri(a, b, c, col);
   };
-  const P = [null, null, null, null], isCut = [false, false, false, false];
-  const piece = (k0, k1, k2) => {
+  // One piece of the top of a CLIFF: ordinary ground (its color at each corner, like the ground's own net).
+  const groundCol = (x, z, sn, sd, lf, st) => landColor(x0 + x, z0 + z, sn, sd, 0.1, lf, st);
+  const nodeCol = (k) => groundCol((k % n) * CELL, Math.floor(k / n) * CELL, snow[k], sand[k], lift[k] + Y[k] - G[k], stony[k]);
+  const cutCol = (c) => {
+    if (!c.col) { const mixed = (v) => v[c.lo] + (v[c.hi] - v[c.lo]) * c.t; c.col = groundCol(c.x, c.z, mixed(snow), mixed(sand), mixed(lift) + c.y - c.g, mixed(stony)); }
+    return c.col;
+  };
+  const steepTri = (a, b, c) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    return Math.abs(ny) < 0.75 * Math.hypot(nx, ny, nz);
+  };
+  const groundTri = (a, ca, b, cb, c, cc) => { S.vert(a[0], a[1], a[2], ca); S.vert(b[0], b[1], b[2], cb); S.vert(c[0], c[1], c[2], cc); };
+
+  // The triangles of the net, one by one: the part of each that is inside the rock is a piece
+  // of its top. Where the edge of the rock runs through one, that stretch of edge is remembered
+  // (`edges`): the walls are built from them afterwards.
+  const edges = [];
+  const P = [null, null, null, null], isCut = [false, false, false, false], PK = [0, 0, 0, 0];
+  const piece = (k0, k1, k2, where) => {
     const ks = [k0, k1, k2], inside = [M[k0] >= E, M[k1] >= E, M[k2] >= E];
     if (!inside[0] && !inside[1] && !inside[2]) return;
-    const snowy = (SN[k0] + SN[k1] + SN[k2]) / 3 * 1.25 + (LF[k0] + LF[k1] + LF[k2]) / 900;
-    const cliff = Q[k0] + Q[k1] + Q[k2] > 0.9 * (M[k0] + M[k1] + M[k2]), sn = (SN[k0] + SN[k1] + SN[k2]) / 3, lf = (LF[k0] + LF[k1] + LF[k2]) / 3;
-    if (inside[0] && inside[1] && inside[2]) {
-      topTri([X[k0], Y[k0], Z[k0]], [X[k1], Y[k1], Z[k1]], [X[k2], Y[k2], Z[k2]], snowy, cliff, sn, lf);
-      return;
-    }
-    // The edge of the rock runs through this triangle: the part of it inside the rock…
+    const snowy = (snow[k0] + snow[k1] + snow[k2]) / 3 * 1.25 + (lift[k0] + lift[k1] + lift[k2]) / 900;
+    let cliff = true; // (a piece of a cliff's top: every corner of it inside the rock is a cliff's)
+    for (let e = 0; e < 3; e++) if (inside[e] && !isCliff(ks[e])) cliff = false;
     let m = 0, leave = -1;
     for (let e = 0; e < 3; e++) {
       const ka = ks[e], kb = ks[(e + 1) % 3];
-      if (inside[e]) { P[m] = [X[ka], Y[ka], Z[ka]]; isCut[m++] = false; }
+      if (inside[e]) { P[m] = node(ka); PK[m] = ka; isCut[m++] = false; }
       if (inside[e] !== inside[(e + 1) % 3]) {
         if (inside[e]) leave = m; // (here the edge of the rock leaves the triangle…)
         P[m] = cut(ka, kb); isCut[m++] = true;
       }
     }
-    const at = (q) => isCut[q] ? P[q].p : P[q];
-    for (let q = 1; q < m - 1; q++) topTri(at(0), at(q), at(q + 1), snowy, cliff, sn, lf);
-    // …and the WALL along the edge, from its top down into the ground, layer by layer.
-    const a = P[leave], b = P[(leave + 1) % m]; // (…and here it comes back in)
-    const ca = column(a), cb = column(b), mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, kind = kindAt(mx, mz, a.cliff || b.cliff);
-    const run = x0 + mx + (z0 + mz) * 0.6; // (how far along: a layer keeps one shade for a long stretch, and the stretches of two layers do not line up)
-    let i = 0, j = 0;
-    while (i < ca.length - 1 && j < cb.length - 1) {
-      const ua = ca[i], ub = cb[j], na = ca[i + 1], nb = cb[j + 1], low = Math.max(na.m, nb.m);
-      const layer = low === -Infinity ? -40 : low, col = pick(kind, Math.floor((run + layer * 23) / 60), 0, layer + 3);
-      if (na.m === nb.m) { B.quad(ua.p, na.p, nb.p, ub.p, col); i++; j++; }
-      else if (na.m > nb.m) { B.tri(ua.p, na.p, ub.p, col); i++; }   // (one side's wall has a layer more here)
-      else { B.tri(ua.p, nb.p, ub.p, col); j++; }
+    const at = (q) => isCut[q] ? P[q].p : P[q], colAt = (q) => isCut[q] ? cutCol(P[q]) : nodeCol(PK[q]);
+    for (let q = 1; q < m - 1; q++) {
+      const a = at(0), b = at(q), c = at(q + 1);
+      if (cliff && !steepTri(a, b, c)) groundTri(a, colAt(0), b, colAt(q), c, colAt(q + 1));
+      else if (cliff) B.tri(a, b, c, pick(kindAt(a[0], a[2], true), CI0 + Math.floor(a[0] / CS), CJ0 + Math.floor(a[2] / CS), 0)); // (a steep piece, where a cliff's top meets other rock: rock too)
+      else topTri(a, b, c, snowy);
     }
+    if (leave < 0) return;
+    const a = P[leave], b = P[(leave + 1) % m], edge = { a, b, where, done: false }; // (…and here it comes back in)
+    a.to = edge; b.from = edge;
+    edges.push(edge);
   };
-  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
-    const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
-    if (M[a] < E && M[b] < E && M[c] < E && M[d] < E) continue;
-    piece(a, c, b);
-    piece(b, c, d);
+  for (let cj = 0; cj < cn; cj++) for (let ci = 0; ci < cn; ci++) {
+    // A big square that is rock all over, on big flat faces: just its two big triangles.
+    let whole = true;
+    for (let j = cj * CF; j <= (cj + 1) * CF && whole; j++) for (let i = ci * CF; i <= (ci + 1) * CF; i++) if (!onFace[j * n + i]) { whole = false; break; }
+    if (whole) {
+      const a = cj * CF * n + ci * CF, b = a + CF, c = a + CF * n, d = c + CF;
+      const snowy = (snow[a] + snow[b] + snow[c] + snow[d]) / 4 * 1.25 + (lift[a] + lift[b] + lift[c] + lift[d]) / 1200;
+      topTri(node(a), node(c), node(b), snowy);
+      topTri(node(b), node(c), node(d), snowy);
+      continue;
+    }
+    for (let j = cj * CF; j < (cj + 1) * CF; j++) for (let i = ci * CF; i < (ci + 1) * CF; i++) {
+      const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+      if (M[a] < E && M[b] < E && M[c] < E && M[d] < E) continue;
+      piece(a, c, b, cj * cn + ci);
+      piece(b, c, d, cj * cn + ci);
+    }
   }
+
+  // The WALLS. The stretches of edge inside one big square join up into a line (`line`: the
+  // points along the top of the wall, in order). The wall under it is 5 big triangles that all
+  // meet at one point in the middle of the wall: one hanging from the top edge, one down each
+  // end, and two along the foot. That middle point stands a little out of the rock, or back in
+  // it, so the faces catch the light differently. (Never far out: the sled is stopped at the
+  // rock's edge as its top shows it.)
+  const foot = (c) => [c.x, c.g - 6, c.z];
+  const wall = (line, where) => {
+    const last = line.length - 1, first = line[0], end = line[last];
+    let tall = 0, cliff = false;
+    for (const c of line) { tall = Math.max(tall, c.y - c.g); if (c.cliff) cliff = true; }
+    if (tall < 1.5) return; // (no wall to speak of: the back of a cliff's top)
+    const mid = line[Math.floor(last / 2)], two = last === 1;
+    const mx = two ? (first.x + end.x) / 2 : mid.x, mz = two ? (first.z + end.z) / 2 : mid.z;
+    const my = two ? (first.y + end.y) / 2 : mid.y, mg = two ? (first.g + end.g) / 2 : mid.g;
+    const kind = kindAt(mx, mz, cliff), id = Math.round(x0 + mx) * 7 + Math.round(z0 + mz) * 13;
+    const shade = (part) => pick(kind, id, where, part);
+    if (tall < 7 || first === end) {
+      // (A low wall, or a little ring of rock: one flat face under each stretch of edge.)
+      for (let i = 0; i < last; i++) B.quad(line[i].p, line[i + 1].p, foot(line[i + 1]), foot(line[i]), shade(0));
+      return;
+    }
+    let ox = two ? first.ox + end.ox : mid.ox, oz = two ? first.oz + end.oz : mid.oz;
+    const len = Math.hypot(ox, oz) || 1, high = my - mg;
+    const push = Math.min(5, high * 0.14) * (rand2(id, 3) * 1.5 - 0.5);
+    const V = [mx + ox / len * push, mg + high * (0.3 + 0.35 * rand2(id, 5)), mz + oz / len * push];
+    const F = [mx, mg - 6, mz];
+    // (The top edge of the wall follows the rock's edge exactly, in many short steps. A thin lip
+    // just under it takes those up, so the big triangle below has one straight top edge.)
+    const lip = Math.min(2, high * 0.15), A = [first.x, first.y - lip, first.z], Z = [end.x, end.y - lip, end.z];
+    for (let i = 0; i < last; i++) B.tri(A, line[i].p, line[i + 1].p, shade(0));
+    B.tri(A, end.p, Z, shade(0));
+    B.tri(V, A, Z, shade(0));
+    B.tri(V, Z, foot(end), shade(1));
+    B.tri(V, foot(end), F, shade(2));
+    B.tri(V, F, foot(first), shade(3));
+    B.tri(V, foot(first), A, shade(4));
+  };
+  const follow = (edge) => {
+    const line = [edge.a, edge.b];
+    edge.done = true;
+    for (let next = edge.b.to; next && !next.done && next.where === edge.where; next = next.b.to) { next.done = true; line.push(next.b); }
+    wall(line, edge.where);
+  };
+  // (Start each line where the edge comes into the big square; what is left over afterwards are rings.)
+  for (const edge of edges) if (!edge.done && !(edge.a.from && edge.a.from.where === edge.where)) follow(edge);
+  for (const edge of edges) if (!edge.done) follow(edge);
 }
 
 // The crags (TRACK.crags, race-track.js) whose middle is in one square of the mountain.

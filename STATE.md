@@ -1,6 +1,18 @@
 # State
 
-## Latest (2026-12-14r, live): rock drawn PLAIN
+## Latest (2026-12-16a, live): rock made of a few big triangles; snow on top of the cliffs
+
+Daniel 2026-12-16 on 14r: the landscape (cliffs, amount of rocks, loop bypasses) is "exactly what I wanted", maybe a few strange rock placements. Asked for: (1) rock made of far fewer, bigger triangles ("5 triangles to represent 1 side of the rock"), so placement is easier to tune afterwards; (2) the regular snow on top of the cliffs, rock only on the side; (3) NOT DONE YET: riding along the side of a small cliff should become a much larger part of the race (risk of falling off = pay attention).
+- Done in `buildRock` (race-3d.js), drawing only (what is solid is unchanged):
+  - Works on the land net itself (5 units; `ROCK_FINE` is gone). Tops of formations / mountains: heights taken only every `ROCK_FACE` (40) units (`coarse`: a big corner takes the highest rock within 10, or within 30 if it is just outside the rock, so edges stand tall; it depends only on the map spot, so squares match), flat triangles between; a big square that is rock all over = 2 triangles.
+  - Walls: the stretches of rock edge inside one big square are joined into a line (`edges` → `follow`), and the wall under it is a thin lip + 5 triangles meeting at a middle point pushed a little in or out (`wall`). Low walls (< 7) and little rings: plain quads.
+  - Cliff tops go into a second builder `S` and are painted with `groundPaint` (snow picture, soft light, `landColor` per corner). Steep pieces where a cliff top meets other rock stay rock (`steepTri`). At the back of the band the top snaps to the ground (no 1-unit step).
+  - No ledges on bridge / zigzag formations any more (`rockRise` gone; `L.ledge` is still worked out but unused).
+- Measured: build time per square unchanged; all triangles other than the ground, per square: 5451 → 4035; most on screen 240k → 218k. Pictures before/after checked (mountain, cliffs, bridge, zigzag hill, racer's view). Not yet tried by Daniel.
+- Not re-run (rig was rebuilt from nothing this session, the old t-*.js tests are gone): t-safe / t-cliff / t-cut ride tests. Nothing they test was changed.
+- Test rig now (scratchpad `rig/`, rebuild if gone): `run.sh <test.js> [budget ms] [query]` (`SRC=` other copy) copies the project, strips the internet scripts, adds the test, runs headless Edge, prints `<pre id="out">` and saves every `<img data-name=… src=data:image/jpeg…>` as a .jpg. `t-view.js` (`?want=mount0far,cliff,clifftop,bridge0,zig0,seg2400,abs:…`), `t-ride.js` (every square built + timing + 13 real frames).
+
+## Before that (2026-12-14r): rock drawn PLAIN
 
 Daniel 2026-12-14 on 14q: "the rocks don't need to have so much detail. Make them into very flat faces like the other rocks using only a few colors." So in `buildRock` (race-3d.js): every rock has 3 shades of one color (`rockShades`); a mountain's top is big flat faces (`flatTop`, `ROCK_FACE` 20 units); a wall is a few tall layers (`ROCK_LAYER` 30) with no ledges, bevels, snow or baked shading, each layer one shade for a long stretch. Only the drawing changed (what is solid is as in 14q). Tested: load, both pages' checks, bot race, cliff rides, screenshots; about 9.4k triangles per square (14q: 11.6k). Not yet tried by Daniel.
 
