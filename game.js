@@ -1272,6 +1272,7 @@ function changePhase(phase) {
   } else if (phase === "playing") {
     showScreen(null);
     pointsAtStart = masteryPoints();
+    soundBackOn(); // (sound and voice are on again at the start of every game)
     countGame("game_start"); // usage counting (stats.js): no names, just "a game started"
     document.getElementById("login-nudge").hidden = true;
     lockSideways(); // Android in full screen: the game turns sideways by itself
@@ -1340,6 +1341,15 @@ voiceButton.addEventListener("click", () => {
   if (voiceOn) showToast("🗣️ Voice on", "הַקּוֹל פּוֹעֵל");
   else showToast("🤐 Voice off", "הַקּוֹל כָּבוּי");
 });
+
+// Every game starts with the sound AND the voice on, even if they were switched off in the
+// game before (Daniel 2026-12-16). Switching one off still works, for that game.
+function soundBackOn() {
+  if (muted) toggleMute();
+  if (!voiceOn) toggleVoice();
+  muteButton.textContent = "🔊";
+  updateVoiceButton();
+}
 
 const sideTags = document.getElementById("side-tags");
 const levelTag = document.getElementById("level-tag");
