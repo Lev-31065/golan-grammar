@@ -1,6 +1,16 @@
 # State
 
-## Latest (2026-12-16a, live): rock made of a few big triangles; snow on top of the cliffs
+## Latest (2026-12-16b, live): varied walls, bare rock, "natural" clean-up
+
+Daniel 2026-12-16 on 16a: "Good job… add more triangles as you need them, not all of the cliffs should have the same exact triangle pattern… only put snow on top of rock if the top of the rock is at the level of the snow at some point, like for a cliff… Clean up the landscape and make it look natural, resembling the laws of nature roughly." Done in race-3d.js (drawing only):
+- `wall`: 1 meeting point (5 triangles) or 2 (7 triangles: tall > 34, long > 44, or 30% of the others); where the points are along / up / out of the wall is random per wall (`spot(f, up, out)`).
+- `topTri`: no snow on formations or mountains. `buildCrag`: 4 bands, 6 sides, no ledges, no snow. (Small rocks and boulders in the snow keep their caps: Claude's choice, not asked.)
+- `SHEER_DROP` (9): a little square of the ground net that drops more than this (and is not under rock) is drawn as a flat rock face in `ROCK_CLIFF` shades instead of stretched snow (`sheer` in `buildLandChunk`). This was the striped patch at cliffs with no rock on them (e.g. near 880,−2320).
+- Cliff JUMP face (`buildPathPiece`, `seg.cliff`): big triangles in `ROCK_CLIFF` shades in its own builder `face`, painted as rock (was thin striped columns painted as ground).
+- Big-face heights (`coarse`): highest rock within 40 round a bridge (so no ground or real top pokes through the faces: clean plateaus), 20 elsewhere (30 for a corner just outside the rock), 10 inside a rock mountain. `byBridge` = only right under / beside the deck (exact height there).
+- Checked: pictures (bridges, zigzag, cliffs, towers, cliff jump, mountains), every square built, 13 frames, no errors; build time not worse than 14r; other-than-ground triangles per square 5451 (14r) → 3862.
+
+## Before that (2026-12-16a): rock made of a few big triangles; snow on top of the cliffs
 
 Daniel 2026-12-16 on 14r: the landscape (cliffs, amount of rocks, loop bypasses) is "exactly what I wanted", maybe a few strange rock placements. Asked for: (1) rock made of far fewer, bigger triangles ("5 triangles to represent 1 side of the rock"), so placement is easier to tune afterwards; (2) the regular snow on top of the cliffs, rock only on the side; (3) NOT DONE YET: riding along the side of a small cliff should become a much larger part of the race (risk of falling off = pay attention).
 - Done in `buildRock` (race-3d.js), drawing only (what is solid is unchanged):

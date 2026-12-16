@@ -1,11 +1,12 @@
 # Next session
 
 ## Where we stopped (2026-12-16)
-- **v 2026-12-16a (live):** rock is made of a few big triangles (tops = big flat triangles 40 wide, each wall = about 5 triangles), and the tops of the cliffs are ordinary snow / grass like the ground behind them (rock only on the face). Only the drawing changed. Daniel has not tried it yet.
+- **v 2026-12-16b (live):** wall triangle patterns vary from wall to wall (1 or 2 meeting points, 5 or 7 triangles); no snow on rock that stands above the ground (formations, mountains, towers: only cliff tops are snowy); sheer drops in the ground with no rock on them are drawn as plain rock faces; the old rock towers (crags) and the cliff jump's face are simple too; rock tops round the bridges are clean plateaus. Daniel has not tried it yet.
+- **v 2026-12-16a:** rock is made of a few big triangles (tops = big flat triangles 40 wide, each wall = about 5 triangles), and the tops of the cliffs are ordinary snow / grass like the ground behind them (rock only on the face). Only the drawing changed. Daniel has not tried it yet.
 - Daniel on 14r (2026-12-16): the landscape is "exactly what I wanted" (cliffs, amount of rocks, loop bypasses); maybe a few strange rock placements, to tune after the rock is simple.
 
 ## Next steps
-1. **Daniel tries 16a:** are the rocks simple enough? Bigger / smaller triangles = `ROCK_FACE` in race-3d.js (40 now; must divide 200: 20, 25, 40, 50). Does the snow on top of the cliffs look right?
+1. **Daniel tries 16b:** are the rocks simple enough? Bigger / smaller triangles = `ROCK_FACE` in race-3d.js (40 now; must divide 200: 20, 25, 40, 50). Does the snow on top of the cliffs look right?
 2. **Cliff-side riding (Daniel 2026-12-16, not started):** "cruising along on the side of a small cliff is very cool… it should become a much larger part of the race. Having the risk of falling off the cliff will incentivize people more to pay attention and stay on the track." Idea to propose first: stretches of path with a small cliff drop right at one edge (little or no side strip there), what happens when you fall (fly down, lose time riding back / rejoin lower), where on the track, how many. Ask Daniel before building.
 3. **Tune rock placement** ("a few strange rock placements"): ask Daniel where.
 4. Also waiting: remove unneeded code (anona gift never handed out; `L.ledge` now unused); lag and glitches when someone ELSE hosts.
