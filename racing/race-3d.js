@@ -76,7 +76,8 @@ const P3 = (function buildPath3d() {
     N, x: make(), y: make(), z: make(), heading: make(), cos: make(), sin: make(),
     half: make(), island: make(), islandAt: make(), tilt: make(), snow: make(), sand: make(), yLand: make(), wallL: make(), wallR: make(),
     drop: make(), // how much lower the path is here because of the cliff jumps before it (minus; see landAt)
-    bridge: new Uint8Array(N + 1), tunnel: new Uint8Array(N + 1), woods: new Uint8Array(N + 1),
+    bridge: new Uint8Array(N + 1), tunnel: new Uint8Array(N + 1), woods: new Uint8Array(N + 1), cave: new Uint8Array(N + 1),
+    shelfL: make(), shelfR: make(), // a SHELF (race-track.js): what stands close beside the path on the left and on the right. Minus = the ground ends in a cliff there, plus = a rock wall; 0 … 1 = how much (it grows and fades at the two ends of a shelf)
     edgeL: make().fill(NaN), edgeR: make().fill(NaN),
     shL: make(), shR: make(), // how wide the strip of ground beside the path is, on the left and on the right (narrower where another stretch of path is close)
     waterIndex: N, finishIndex: Math.floor(TRACK.finishZ / RACE.segmentLength),
@@ -98,6 +99,8 @@ const P3 = (function buildPath3d() {
     p.bridge[n] = seg.bridge ? 1 : 0;
     p.tunnel[n] = seg.tunnel ? 1 : 0;
     p.woods[n] = seg.zone === "woods" ? 1 : 0;
+    p.cave[n] = seg.cave ? 1 : 0;
+    if (seg.shelfAmt > 0) { p.shelfL[n] = seg.shelfAmt * (seg.shelfSide < 0 ? -1 : 1); p.shelfR[n] = seg.shelfAmt * (seg.shelfSide > 0 ? -1 : 1); }
     p.shL[n] = seg.roomL * RW3;
     p.shR[n] = seg.roomR * RW3;
     for (const c of TRACK.cliffs) if (n > c.index) p.drop[n] -= c.drop * U3;
@@ -201,7 +204,12 @@ const ROCK = (function findRock() {
     return { n, x: (P3.x[n] + P3.x[n + 1]) / 2, z: (P3.z[n] + P3.z[n + 1]) / 2, cos: P3.cos[n], sin: P3.sin[n], top: P3.drop[n], drop: c.drop * U3 };
   });
   const mounts = (TRACK.mounts || []).map((m) => ({ x: m.x, z: m.z, r: m.r, h: m.h, seed: m.seed, tint: m.tint, box: [m.x - m.r - 18, m.x + m.r + 18, m.z - m.r - 18, m.z + m.r + 18] }));
-  return { wedges, zigs, gorges, cliffs, canyons: TRACK.canyons || [], mounts };
+  // The CAVES: a rock mountain stands over each one (rockAndCliffs), cut off flat at its two mouths.
+  const caves = (TRACK.caves || []).map((c) => ({
+    from: c.from, to: c.to, box: box(c.from, c.to, RACE.cave.reach * 1.2 + 10),
+    sinF: P3.sin[c.from], cosF: P3.cos[c.from], sinT: P3.sin[c.to], cosT: P3.cos[c.to],
+  }));
+  return { wedges, zigs, gorges, cliffs, canyons: TRACK.canyons || [], mounts, caves };
 })();
 // The point of the path between points `from` and `to` that is closest to (px, pz). Fills in
 // rec.j + rec.f (which little piece, and how far along it), rec.lat (how far to the side: minus =
@@ -259,7 +267,7 @@ const LAND = { h: 0, base: 0, d: 0, t: 0, half: 0, snow: 0, sand: 0, wall: 0, ro
 // (And how much each run counts toward the ground's height: FAR_W, with its heights FAR_Y and its cliff-jump drops FAR_S.)
 const FAR_D = new Float64Array(4096), FAR_I = new Int32Array(4096), FAR_W = new Float64Array(4096), FAR_Y = new Float64Array(4096), FAR_S = new Float64Array(4096);
 // (For rockAndCliffs: the cliffs at one spot. How far in from each one's edge the spot is, on its high side, and how tall it is.)
-const CLIFF_U = new Float64Array(4), CLIFF_D = new Float64Array(4);
+const CLIFF_U = new Float64Array(6), CLIFF_D = new Float64Array(6);
 // The little piece of path (j → j + 1, near point bi) closest to a spot: fills in rec.j, rec.f
 // (how far along that piece) and rec.lat (how far to the side; minus = left). Gives the distance².
 function closestPiece(px, pz, bi, rec) {
@@ -540,6 +548,24 @@ function rockAndCliffs(px, pz, L) {
     topSum += (amount + 0.001) * top; weight += amount + 0.001; ledgeSum += amount + 0.001;
     mass = Math.max(mass, amount * clear);
   }
+  // Over a CAVE: a rock mountain all along it, reaching about RACE.cave.reach to each side (its
+  // edge wanders in and out), highest over the cave itself. At the cave's two mouths it is cut off
+  // flat, straight across the path, so the path rides in through a rock face. (The slot it leaves
+  // open over the path is roofed in by the cave itself: buildCavePiece.)
+  for (const cv of ROCK.caves) {
+    if (px < cv.box[0] || px > cv.box[1] || pz < cv.box[2] || pz > cv.box[3]) continue;
+    const C = RACE.cave, d = nearestOn(px, pz, cv.from, cv.to, NEAR_A, 6);
+    const reach = C.reach * (0.85 + 0.3 * noise2(px * 0.009 + 3, pz * 0.009 + 8));
+    if (d > reach + 4) continue;
+    // (How far inside the two mouths: forward on the map is (sin, -cos).)
+    const inside = Math.min((px - P3.x[cv.from]) * cv.sinF - (pz - P3.z[cv.from]) * cv.cosF, -((px - P3.x[cv.to]) * cv.sinT - (pz - P3.z[cv.to]) * cv.cosT));
+    const amount = (1 - smooth3(reach - 24, reach, d)) * smooth3(-5, 3, inside);
+    if (amount <= 0) continue;
+    const top = NEAR_A.y + C.rock * (1 + 0.2 * noise2(px * 0.013, pz * 0.013)) + 45 * Math.max(0, 1 - d / reach) + 6 * Math.round(1.5 * noise2(px * 0.017 + 40, pz * 0.017)) + 2.5 * rough2(px * 0.05, pz * 0.05);
+    topSum += (amount + 0.001) * top; weight += amount + 0.001; ledgeSum += amount + 0.001;
+    mass = Math.max(mass, amount * clear);
+    inner = Math.max(inner, Math.min(1, amount * 2));
+  }
   // A ROCK MOUNTAIN (TRACK.mounts, race-track.js): one big peak standing on its own. A sheer foot
   // all round, then steep slopes up to one rounded top, with ribs running down it. It stands on
   // LEVEL ground of its own (m.base: as high as the ground on the higher side of it), so where a
@@ -593,21 +619,40 @@ function rockAndCliffs(px, pz, L) {
   if (L.j >= 0) calm *= smooth3(3, 16, pastStrip(L));
   if (L.other.j >= 0) calm *= smooth3(3, 16, pastStrip(L.other));
   let rim = -1, rimAny = false, rimUp = 0, down = 0;
-  if (calm > 0) {
+  // A SHELF (race-track.js "THE SHELF"): close beside the path the ground ends in a cliff on one
+  // side (shelf < 0), and a rock wall rises on the other (shelf > 0). Both are cliffs like the
+  // others, only right next to the path's strip instead of far out on the mountainside.
+  let shelf = 0, shelfPast = 0, shelfAt = -1;
+  if (L.j >= 0 && (P3.shelfL[L.j] !== 0 || P3.shelfL[L.j + 1] !== 0)) {
+    const v = L.lat < 0 ? P3.shelfL : P3.shelfR;
+    shelfPast = pastStrip(L);
+    shelf = (v[L.j] + (v[L.j + 1] - v[L.j]) * L.f) * (1 - smooth3(130, 210, shelfPast)) * (1 - L.sand) * (1 - Math.max(Math.min(1, mass * 2), inner, nearBridge));
+    if (L.other.j >= 0 && pastStrip(L.other) < 4) shelf = 0;
+  }
+  if (calm > 0 || shelf !== 0) {
     const before = h;
     let cliffs = 0;
+    if (shelf < 0) {
+      const drop = R.shelfDrop * -shelf;
+      if (shelfPast > R.shelfEdge) h -= drop;
+      shelfAt = cliffs; CLIFF_U[cliffs] = R.shelfEdge - shelfPast; CLIFF_D[cliffs++] = drop;
+    } else if (shelf > 0) {
+      const rise = R.shelfWall * shelf;
+      if (shelfPast > R.shelfFoot) h += rise;
+      shelfAt = cliffs; CLIFF_U[cliffs] = shelfPast - R.shelfFoot; CLIFF_D[cliffs++] = rise;
+    }
     // (Which side of the half-way line this spot is on: by the exact distances to the two
     // stretches. The ground and the rock must agree about that, or a spike of rock stands on the line.)
     const across = farExact < Infinity ? Math.sqrt(farExact) - L.d : 1, mine = across >= 0 ? L.baseN : L.baseF, theirs = across >= 0 ? L.baseF : L.baseN;
     h += (mine - L.base) * calm;
-    if (farExact < Infinity) {
+    if (farExact < Infinity && calm > 0) {
       CLIFF_U[cliffs] = (mine > theirs ? 0.5 : -0.5) * Math.abs(across);
       CLIFF_D[cliffs++] = Math.abs(mine - theirs) * calm;
     }
 
     // (The second kind keeps well clear of the first: two cliffs close together would share the
     // corners of the net between them, and the top of the lower one would be pulled up to the other's.)
-    const alone = cliffs && CLIFF_D[0] >= 5 ? smooth3(26, 46, Math.abs(across) / 2) : 1;
+    const alone = farExact < Infinity && calm > 0 && CLIFF_D[cliffs - 1] >= 5 ? smooth3(26, 46, Math.abs(across) / 2) : 1;
     const strength = Math.max(smooth3(-0.15, 0.15, noise2(px * 0.0045 + 13, pz * 0.0045 + 71) + (R.cliffShare - 0.5) * 1.4), region) * calm * alone;
     if (strength > 0) {
       const sign = L.wall > 0 ? 1 : -1, whole = Math.abs(L.wall) * (L.wall > 0 ? 115 : 175) * R.cliffGain * (1 - L.sand * 0.92);
@@ -623,11 +668,13 @@ function rockAndCliffs(px, pz, L) {
     // (h is now the ground with sharp steps. The band of rock along the top of each one, and the slope hidden under it:)
     for (let k = 0; k < cliffs; k++) {
       const u = CLIFF_U[k], drop = CLIFF_D[k]; // (u: how far in from the cliff's edge, on its HIGH side)
-      if (u < -13 || u > R.cliffRim + 3 || drop < 5) continue;
+      // (A shelf's own cliff and wall: a narrower band of rock, and it may stand right at the edge of the path's strip.)
+      const own = k === shelfAt, band = own ? 4.5 : R.cliffRim;
+      if (u < -13 || u > band + 3 || drop < 5) continue;
       rimAny = true;
-      const tall = smooth3(10, 16, drop) * clear; // (a step lower than about 12 has no rock: just a steep bank. Rock is always too tall to ride up onto)
+      const tall = smooth3(10, 16, drop) * (own ? 1 : clear); // (a step lower than about 12 has no rock: just a steep bank. Rock is always too tall to ride up onto)
       if (u >= 0) {
-        const under = drop * (1 - smooth3(4, R.cliffRim, u));
+        const under = drop * (1 - smooth3(own ? 1.5 : 4, band, u));
         rim = Math.max(rim, tall * smooth3(0.3, 2.5, under));
         down += under;
       } else {
@@ -730,7 +777,11 @@ function pathSpot(along, side, out, plain) {
 // Right under the path (and the strip of ground that belongs to it) the mountain is pushed
 // down a little, so it never pokes up through the path.
 function sinkUnderPath(L) {
-  return 2.5 * (1 - smooth3(L.half + SHOULDER3 + 9, L.half + SHOULDER3 + 24, L.d));
+  let sink = 2.5 * (1 - smooth3(L.half + SHOULDER3 + 9, L.half + SHOULDER3 + 24, L.d));
+  // (Not beside a shelf: there the top of the cliff, or the foot of the rock wall, is right at the
+  // edge of the path's strip and has to stay level with it.)
+  if (L.j >= 0 && P3.shelfL[L.j] !== 0 && pastStrip(L) > -0.5) sink *= 1 - Math.abs((L.lat < 0 ? P3.shelfL : P3.shelfR)[L.j]);
+  return sink;
 }
 // The height of the path's own strip (the path + the ground beside it that belongs to it)
 // right over this spot, or Infinity if the spot isn't under the strip.
@@ -766,7 +817,9 @@ function netHeight(ix, iz) {
   let h = NET.get(key);
   if (h === undefined) {
     if (NET.size > 60000) { NET.clear(); NET_MASS.clear(); NET_RIM.clear(); NET_TOP.clear(); }
-    const L = landAt(ix * 5, iz * 5), mass = L.mass, rim = L.rim, top = L.top, raw = L.h; // (read now: landNetHeight can call landAt again, and that reuses L)
+    const L = landAt(ix * 5, iz * 5), mass = L.mass, rim = L.rim, raw = L.h; // (read now: landNetHeight can call landAt again, and that reuses L)
+    // (The top of a cliff right beside the path (a shelf) is pushed down with the ground there, so it stays level with it.)
+    const top = rim > 0 && mass === 0 ? L.top - sinkUnderPath(L) : L.top;
     h = landNetHeight(L);
     NET.set(key, h);
     if (mass > 0) NET_MASS.set(key, mass);
@@ -1235,8 +1288,9 @@ function initRace3d() {
   w3.camera = new THREE.PerspectiveCamera(58, 2, 1, 60000);
 
   // Light: a soft glow from the whole sky (so shadows are blue, not black), plus the sun.
-  w3.scene.add(new THREE.HemisphereLight(0xe9f2ff, 0xa9b4cc, 0.74));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 0.5);
+  w3.skyLight = new THREE.HemisphereLight(0xe9f2ff, 0xa9b4cc, 0.74);
+  w3.scene.add(w3.skyLight);
+  const sun = w3.sun = new THREE.DirectionalLight(0xfff1d6, 0.5);
   sun.position.set(0.75, 0.7, 0.35);
   w3.scene.add(sun);
 
@@ -1249,6 +1303,10 @@ function initRace3d() {
   // The ground's paint: soft (not carved), with a fine snow picture over it (grain, soft hollows, sparkles).
   w3.groundPaint = new THREE.MeshLambertMaterial({ vertexColors: true, map: makeSnowPicture(), side: THREE.DoubleSide });
   // Runner tracks in the snow behind each sled (see-through blue-gray, fading out).
+  // Inside the cave: its rock is painted in its own dark colors (the daylight doesn't reach it), and
+  // the crystals and little lights glow (the mist doesn't dim them).
+  w3.cavePaint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  w3.glowPaint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false });
   w3.trailPaint = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   w3.shadowPaint = new THREE.MeshBasicMaterial({ color: 0x20324f, transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 
@@ -1590,13 +1648,25 @@ function buildLandChunk(cx, cz) {
   // (S: the tops of the cliffs. They are ordinary ground, so they are painted like the ground.)
   B.place(0, 0, 0, 0, 1);
   // The sheer drops in the ground (see `sheer` above): plain rock faces, one shade for a long stretch.
+  const S = new MeshBuilder();
   for (const a of sheer) {
     const gx = a % GRID, gz = Math.floor(a / GRID), corner = (k) => [(k % GRID) * CELL, sunk[k], Math.floor(k / GRID) * CELL];
+    // (Along the BACK of a cliff's top, the ground dives away under the cliff's rock inside one
+    // little square, and the part of that square the rock doesn't cover showed as a brown sliver
+    // lying on the snow. There it is drawn as level ground instead, as high as the cliff's top.)
+    const ks = [a, a + 1, a + GRID, a + GRID + 1], E = RACE.rock.edge;
+    if (ks.some((k) => rim[k] >= E && rim[k] > mass[k])) {
+      const ys = ks.map((k) => rim[k] >= E && rim[k] > mass[k] ? Math.max(sunk[k], rockTop[k]) : sunk[k]);
+      if (Math.max(...ys) - Math.min(...ys) < SHEER_DROP) {
+        const P = ks.map((k, q) => [(k % GRID) * CELL, ys[q], Math.floor(k / GRID) * CELL]), C = ks.map((k) => [colors[k * 3], colors[k * 3 + 1], colors[k * 3 + 2]]);
+        for (const q of [0, 2, 1, 1, 2, 3]) S.vert(P[q][0], P[q][1], P[q][2], C[q]);
+        continue;
+      }
+    }
     const col = ROCK_CLIFF[Math.floor(rand2(Math.floor((x0 + gx * CELL) / 40) * 3 + 1, Math.floor((z0 + gz * CELL) / 40) * 5 + 2) * 3) % 3];
     B.tri(corner(a), corner(a + GRID), corner(a + 1), col);
     B.tri(corner(a + 1), corner(a + GRID), corner(a + GRID + 1), col);
   }
-  const S = new MeshBuilder();
   buildRock(B, S, x0, z0, height, mass, rim, rockTop, snow, lift, sand, rock);
   if (S.p.length) group.add(new THREE.Mesh(S.groundGeometry(0, 0), world3d.groundPaint));
   if (B.p.length) group.add(new THREE.Mesh(B.geometry(), world3d.paint));
@@ -1727,9 +1797,17 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
     if (c) return c;
     const t = Math.max(0, Math.min(1, (E - M[lo]) / (M[hi] - M[lo]))), mixed = (v) => v[lo] + (v[hi] - v[lo]) * t;
     const x = (lo % n + (hi % n - lo % n) * t) * CELL, z = (Math.floor(lo / n) + (Math.floor(hi / n) - Math.floor(lo / n)) * t) * CELL;
-    const g = mixed(G), cliff = isCliff(M[lo] >= E ? lo : hi);
-    let y;
-    if (cliff) { y = mixed(T); if (y - g < 2.5) y = g; } // (the back of a cliff's top: it just meets the ground there)
+    let g = mixed(G), y;
+    const cliff = isCliff(M[lo] >= E ? lo : hi);
+    if (cliff) {
+      const inK = M[lo] >= E ? lo : hi, outK = inK === lo ? hi : lo;
+      y = mixed(T);
+      // (The back of a cliff's top: the ground outside the rock is about level with the top. The
+      // top's edge stays level there, even where the ground dives away under the rock within this
+      // one little square, or dips under the path's strip (a shelf): no wall, and no tilted sliver of rock.)
+      if (T[inK] - G[outK] < 4) { y = T[inK]; g = y; }
+      else if (y - g < 2.5) y = g;
+    }
     else if (byBridge(x0 + x, z0 + z)) y = Math.max(g + 0.3, mixed(T));
     else y = Math.max(g + 0.3, flat(x, z));
     // (Which way is OUT of the rock here: down the slope of "how much rock".)
@@ -2079,6 +2157,7 @@ function buildPathPiece(piece) {
     const seg = TRACK.segments[n];
     const ha = P3.half[n], hb = P3.half[n + 1];
     const mid = P3.x[n], midZ = P3.z[n];
+    const inCave = seg.cave ? smooth3(0, 14, Math.min(n - caveAt(n).from, caveAt(n).to - n)) : 0;
     if (seg.cliff) {
       // The edge of a CLIFF JUMP: this piece drops straight down. Its face is bare rock, right
       // across the path and the ground beside it.
@@ -2097,7 +2176,8 @@ function buildPathPiece(piece) {
     // The ground beside the path, and a skirt going down into the mountain so there's never a gap.
     // (Not on the bridge: there is only air beside it.)
     for (const s of seg.bridge ? [] : [-1, 1]) {
-      const ground = landColor(mid + P3.cos[n] * s * (ha + 14), midZ + P3.sin[n] * s * (ha + 14), P3.snow[n], P3.sand[n], 0, 0);
+      let ground = landColor(mid + P3.cos[n] * s * (ha + 14), midZ + P3.sin[n] * s * (ha + 14), P3.snow[n], P3.sand[n], 0, 0);
+      if (inCave > 0) ground = mix3(ground, CAVE_FLOOR.ground, inCave); // (bare rock on the cave's floor)
       // (How wide the strip is here, and the little bank along the edge: less where another stretch of path is close.)
       const sa = s > 0 ? P3.shR[n] : P3.shL[n], sb = s > 0 ? P3.shR[n + 1] : P3.shL[n + 1];
       const ba = Math.min(3, sa * 0.5), bb = Math.min(3, sb * 0.5);
@@ -2110,11 +2190,12 @@ function buildPathPiece(piece) {
         B.quad(a, a2, b2, b, ground);
       }
       // The little bank along the path's edge.
-      const bank = mix3(mix3(shade3(ground, 0.9), PATHC.bank, P3.snow[n] * 0.9 + 0.1), LANDC.sand, P3.sand[n]);
+      const bank = inCave > 0 ? mix3(ground, CAVE_FLOOR.bank, inCave) : mix3(mix3(shade3(ground, 0.9), PATHC.bank, P3.snow[n] * 0.9 + 0.1), LANDC.sand, P3.sand[n]);
       strip(n, s * ha, s * (ha + ba), s * hb, s * (hb + bb), bank);
     }
     // The path: light and dark stripes (so you feel the speed), with thin lines on it.
-    const base = mix3(seg.dark ? PATHC.pathDark : PATHC.path, seg.dark ? PATHC.sandPathDark : PATHC.sandPath, P3.sand[n]);
+    let base = mix3(seg.dark ? PATHC.pathDark : PATHC.path, seg.dark ? PATHC.sandPathDark : PATHC.sandPath, P3.sand[n]);
+    if (inCave > 0) base = mix3(base, seg.dark ? CAVE_FLOOR.pathDark : CAVE_FLOOR.path, inCave); // (in the cave the path is blue ice)
     const lines = []; // [where at the near end, where at the far end, half its width, color], in road widths
     if (seg.line) {
       // The start and finish lines: black and white squares.
@@ -2168,6 +2249,16 @@ function buildPathPiece(piece) {
     if (TRACK.segments[n].bridge) buildBridgePiece(W, n, ox, oz);
   }
   if (W.p.length) group.add(new THREE.Mesh(W.geometry(), world3d.paint));
+
+  // The cave (its rock, the things that glow in it, and the rock faces round its mouths).
+  for (const cv of ROCK.caves) {
+    if (cv.to < first || cv.from >= last) continue;
+    const CW = new MeshBuilder(), CG = new MeshBuilder(), CF = new MeshBuilder();
+    buildCavePiece(cv, first, last, ox, oz, CW, CG, CF);
+    if (CW.p.length) group.add(new THREE.Mesh(CW.geometry(), world3d.cavePaint));
+    if (CG.p.length) group.add(new THREE.Mesh(CG.geometry(), world3d.glowPaint));
+    if (CF.p.length) group.add(new THREE.Mesh(CF.geometry(), world3d.paint));
+  }
 
   // The trees, bushes, rocks, poles… standing on this piece, and a soft shadow under each.
 
@@ -2232,6 +2323,110 @@ function buildBridgePiece(B, n, ox, oz) {
       B.place(P3.x[n] - ox, 0, P3.z[n] - oz, -P3.heading[n], 1);
       B.box(0, (ground + top) / 2, 0, (ha + thick) * 2, top - ground, 6, STONE);
       B.place(0, 0, 0, 0, 1);
+    }
+  }
+}
+
+// ----- The cave -----
+// (Daniel 2026-12-16: "an underground mountain cave… a very cool underground cave".)
+// A cave is a closed tunnel of rock built over the path: a ring of corners every CAVE_RING pieces
+// of path, joined up into big flat faces. From inside you see only its walls and roof; outside,
+// the rock mountain over it hides it (rockAndCliffs), with a rock face round each mouth.
+// It is as wide as the path's strip, and its roof is higher in some places (halls) than others.
+// Inside: stalactites and stalagmites, glowing crystals beside the path, and little lights on the
+// roof. It has 5 halls, each glowing in its own color.
+const CAVE_RING = 4, CAVE_SIDES = 10;
+const CAVE_ROCK = [rgb3("#262a36"), rgb3("#303545"), rgb3("#1d202a"), rgb3("#3a4052")];
+const CAVE_GLOW = [rgb3("#35e0ff"), rgb3("#b57bff"), rgb3("#ffb13d"), rgb3("#63ff9a"), rgb3("#ff6bb0")];
+const CAVE_FLOOR = { path: rgb3("#c3d3e6"), pathDark: rgb3("#b3c5db"), ground: rgb3("#6c7386"), bank: rgb3("#828a9e") };
+// The cave a piece of path is in (or null).
+function caveAt(n) {
+  for (const cv of ROCK.caves) if (n >= cv.from && n <= cv.to) return cv;
+  return null;
+}
+// How deep inside a cave point n of the path is: 0 = outside or right at a mouth, 1 = well inside.
+function caveDepth(n) {
+  const cv = caveAt(n);
+  return cv ? smooth3(0, 28, Math.min(n - cv.from, cv.to - n)) : 0;
+}
+// How high the roof is over the middle of the path at point n.
+function caveRoof(cv, n) {
+  const T = RACE.cave.tall, wave = 0.5 + 0.34 * Math.sin((n - cv.from) * 0.026 + 1) + 0.16 * Math.sin((n - cv.from) * 0.083);
+  // (Lower at the two mouths.)
+  return (T[0] + (T[1] - T[0]) * wave) * (0.8 + 0.2 * smooth3(0, 40, Math.min(n - cv.from, cv.to - n)));
+}
+// The glow color at point n: each hall has its own, and one runs gently into the next.
+function caveGlow(cv, n) {
+  const p = (n - cv.from) / (cv.to - cv.from + 1) * CAVE_GLOW.length - 0.5, i = Math.floor(p), last = CAVE_GLOW.length - 1;
+  return mix3(CAVE_GLOW[Math.max(0, Math.min(last, i))], CAVE_GLOW[Math.max(0, Math.min(last, i + 1))], smooth3(0.3, 0.7, p - i));
+}
+// The ring of corners at point n: from the floor on the left, up over the roof, down to the floor
+// on the right. (grow = a bigger ring round it: the rock face round a mouth.)
+function caveRing(cv, n, ox, oz, grow) {
+  const wl = P3.half[n] + P3.shL[n] - 0.4, wr = P3.half[n] + P3.shR[n] - 0.4, tall = caveRoof(cv, n), ring = [];
+  for (let k = 0; k <= CAVE_SIDES; k++) {
+    const a = Math.PI * k / CAVE_SIDES, c = -Math.cos(a), s = Math.sin(a);
+    let lat = (c < 0 ? wl : wr) * Math.sign(c) * Math.pow(Math.abs(c), 0.6), up = tall * Math.pow(s, 0.6);
+    if (grow) { lat += Math.sign(c) * Math.pow(Math.abs(c), 0.6) * grow; up = (tall + grow * 1.6) * Math.pow(s, 0.6); }
+    else if (k > 0 && k < CAVE_SIDES) { const pinch = 1 - 0.075 * rand2(n * 31 + k, 7 + cv.from); lat *= pinch; up *= pinch; } // (each corner pulled in a little: uneven rock)
+    const y = k === 0 || k === CAVE_SIDES ? stripHeight(n, lat) - 1.2 : P3.y[n] + up;
+    ring.push([P3.x[n] - ox + P3.cos[n] * lat, y, P3.z[n] - oz + P3.sin[n] * lat]);
+  }
+  return ring;
+}
+// The part of a cave that belongs to one piece of path (points first … last). W = its rock,
+// G = everything that glows, F = the rock faces round its mouths (out in the daylight).
+function buildCavePiece(cv, first, last, ox, oz, W, G, F) {
+  const from = Math.max(first, cv.from + Math.ceil((first - cv.from) / CAVE_RING) * CAVE_RING), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  for (let n = Math.max(from, cv.from); n < Math.min(last, cv.to); n += CAVE_RING) {
+    const m = Math.min(cv.to, n + CAVE_RING), A = caveRing(cv, n, ox, oz), B = caveRing(cv, m, ox, oz);
+    const glow = caveGlow(cv, n), deep = smooth3(0, 20, Math.min(n - cv.from, cv.to - n));
+    for (let k = 0; k < CAVE_SIDES; k++) {
+      // (Two big triangles for each face, each in its own shade of rock, with a little of the hall's glow in it: more low down, by the crystals.)
+      const low = 1 - Math.min(k, CAVE_SIDES - 1 - k) / (CAVE_SIDES / 2);
+      const tone = (seed) => { const c = mix3(CAVE_ROCK[Math.floor(rand2(seed, k * 3 + n) * CAVE_ROCK.length) % CAVE_ROCK.length], glow, (0.04 + 0.1 * low * low) * deep); return mix3(c, ROCK_PLAIN[1], (1 - deep) * 0.6); };
+      if ((k + n / CAVE_RING) % 2 < 1) { W.tri(A[k], A[k + 1], B[k + 1], tone(n + 3)); W.tri(A[k], B[k + 1], B[k], tone(n + 11)); }
+      else { W.tri(A[k], A[k + 1], B[k], tone(n + 3)); W.tri(A[k + 1], B[k + 1], B[k], tone(n + 11)); }
+      const r = rand2(n * 13 + k, 3 + cv.from), mid = mix(mix(A[k], A[k + 1], 0.3 + 0.4 * rand2(n, k + 40)), mix(B[k], B[k + 1], 0.5), 0.2 + 0.6 * rand2(n + 9, k));
+      if (k >= 3 && k <= CAVE_SIDES - 4) {
+        // On the roof: a stalactite hanging down (never so low that a sled, a gate or the camera could meet it)…
+        const tip = Math.max(P3.y[n] + 25, mid[1] - (4 + 9 * rand2(n + 5, k)));
+        if (r < 0.22 && mid[1] - tip > 2.5 && !TRACK.segments[n].gate) W.tube([mid[0], mid[1] + 0.6, mid[2]], 1.1 + 1.3 * rand2(n + 2, k), [mid[0] + rand2(n, k + 8) - 0.5, tip, mid[2] + rand2(n + 1, k + 8) - 0.5], 0, 4, mix3(rgb3("#4a5064"), glow, 0.2));
+        // …or a few little lights (like glow-worms, or stars).
+        else if (r > 0.5 && deep > 0.5) for (let q = 0; q < 3; q++) {
+          const p = mix(mix(A[k], A[k + 1], rand2(n + q, k + 60)), mix(B[k], B[k + 1], rand2(n + q, k + 70)), rand2(n + q, k + 80)), d = 0.35 + 0.3 * rand2(n + q, k + 90);
+          p[1] -= 0.25;
+          G.tri([p[0] - d, p[1], p[2] - d], [p[0] + d, p[1], p[2] - d * 0.3], [p[0], p[1], p[2] + d], mix3(glow, [1, 1, 1], 0.45));
+        }
+      }
+    }
+    // On the floor beside the path (not on it: nobody can ride there), on both sides: a stalagmite, or a cluster of glowing crystals.
+    for (const s of [-1, 1]) {
+      const room = s > 0 ? P3.shR[n] : P3.shL[n], r = rand2(n * 7 + (s > 0 ? 1 : 0), 21 + cv.from);
+      if (room < 6 || deep < 0.3 || r > 0.62) continue;
+      const lat = s * (P3.half[n] + room * (0.5 + 0.3 * rand2(n, 33 + s))), x = P3.x[n] - ox + P3.cos[n] * lat, z = P3.z[n] - oz + P3.sin[n] * lat, y = stripHeight(n, lat) - 0.3;
+      if (r < 0.26) {
+        W.tube([x, y, z], 1.4 + 1.4 * rand2(n, 50 + s), [x + rand2(n, 51) - 0.5, y + 3.5 + 7 * rand2(n, 52 + s), z + rand2(n, 53) - 0.5], 0, 5, mix3(rgb3("#5a6176"), glow, 0.25));
+      } else {
+        const count = 3 + Math.floor(rand2(n, 60 + s) * 3);
+        for (let q = 0; q < count; q++) {
+          const an = rand2(n + q, 61 + s) * 6.28, lean = 0.25 + 0.5 * rand2(n + q, 62), tallQ = (q ? 2.5 : 5) + 5 * rand2(n + q, 63 + s), wide = 0.5 + 0.5 * rand2(n + q, 64);
+          const bx = x + Math.cos(an) * q * 0.5, bz = z + Math.sin(an) * q * 0.5, tx = bx + Math.cos(an) * lean * tallQ * (q ? 1 : 0.2), tz = bz + Math.sin(an) * lean * tallQ * (q ? 1 : 0.2);
+          const body = mix3(glow, [1, 1, 1], 0.1 + 0.25 * rand2(n + q, 65));
+          G.tube([bx, y, bz], wide * 0.8, [tx, y + tallQ * 0.8, tz], wide, 4, body);
+          G.tube([tx, y + tallQ * 0.8, tz], wide, [tx + (tx - bx) * 0.25, y + tallQ, tz + (tz - bz) * 0.25], 0, 4, mix3(glow, [1, 1, 1], 0.6));
+        }
+      }
+    }
+  }
+  // The rock face round each mouth: from the cave's own ring out to a bigger one, so the slot the
+  // rock mountain leaves open over the path is closed above the mouth.
+  for (const n of [cv.from, cv.to]) {
+    if (n < first || n >= last) continue;
+    const A = caveRing(cv, n, ox, oz), B = caveRing(cv, n, ox, oz, 34);
+    for (let k = 0; k < CAVE_SIDES; k++) {
+      F.tri(A[k], A[k + 1], B[k + 1], ROCK_PLAIN[Math.floor(rand2(n + k, 5) * 3) % 3]);
+      F.tri(A[k], B[k + 1], B[k], ROCK_PLAIN[Math.floor(rand2(n + k, 9) * 3) % 3]);
     }
   }
 }
@@ -2374,6 +2569,16 @@ function makeGates() {
     const board = pictureBoard(half * 2, boardTall, 1400, Math.round(296 * boardTall / 14.4), (g, W, H) => paintGate(g, W, H, null));
     board.position.set(mid, RACE.gateClear + boardTall / 2, 0.7);
     group.add(board);
+    // A small number tag on the left end of the beam: which gate this is, counted from the start
+    // (Daniel 2026-12-16: "number tags numbering the question gates for later in case we ever need
+    // to change anything"). Gate 1 is the first one after the start.
+    const tag = pictureBoard(3.4, 3.4, 96, 96, (g, W, H) => {
+      roundedBox(g, 4, 4, W - 8, H - 8, 18, "#fde047", "#1e293b", 6);
+      g.fillStyle = "#1e293b"; g.font = "bold " + (gate.number + 1 > 9 ? 50 : 62) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(String(gate.number + 1), W / 2, H / 2 + 3);
+    });
+    tag.position.set(mid - half + 2.3, GATE_TALL + 1.9, 0.7);
+    group.add(tag);
     standAcross(group, gate.index);
     w3.gates.push({ number: gate.number, index: gate.index, group, board, shown: "" });
   }
@@ -3891,6 +4096,14 @@ function drawRace3d(view, w, h) {
   const reach = RACE.viewDistance * Math.max(0.55, w3.quality); // how far we can see, in 3D units
   w3.scene.fog.near = reach * 0.25;
   w3.scene.fog.far = reach;
+  // In a cave it is dim, and the mist is dark instead of pale (fading in and out at its mouths).
+  const dim = caveDepth(Math.floor(view.along / RACE.segmentLength));
+  if (dim !== w3.dim) {
+    w3.dim = dim;
+    w3.skyLight.intensity = 0.74 * (1 - (1 - RACE.cave.dark) * dim);
+    w3.sun.intensity = 0.5 * (1 - dim);
+    w3.scene.fog.color.setRGB(0.863 + (0.07 - 0.863) * dim, 0.906 + (0.08 - 0.906) * dim, 0.933 + (0.12 - 0.933) * dim);
+  }
 
   // The camera: behind and well above my sled, looking DOWN at the path ahead, so you can
   // see what is coming (RACE.camBack, camHeight, camAhead). (When the sled points right, the

@@ -1,6 +1,22 @@
 # State
 
-## Latest (2026-12-16b, live): varied walls, bare rock, "natural" clean-up
+## Latest (2026-12-16e, live): a longer course: two SHELVES, a CAVE, no snow after it, gate number tags
+
+Daniel 2026-12-16: "work on cliff side riding… enlarge the course a bit. Some cliffside riding could be starting a good distance before the switchbacks. After the switchbacks, the path should go into an underground mountain cave for a good amount of time, maybe 4 or 5 question gates with a very cool underground cave. Upon exiting, the snow should be gone from the landscape and there should be more cliffside for another gate or so before it levels out… put number tags numbering the question gates."
+- **Track (race-track.js "THE RIDE"):** 5894 → 7456 pieces (about 25% longer), 15 → 21 gates. New: **3b THE SHELF** after loop 1 (about 470 pieces, drop on the left, gate 6 on it), **4b THE CAVE** right after the 5-leg zigzag (724 pieces, gates 8–12; `TRACK.caves`, pieces have `cave`, `calm`, `walled`), **4c** 30 open pieces, then a second shelf (drop on the right, gate 13), then `straight(40)`. `snow = 0` from the middle of the cave on (the later `snow =` lines are gone). `gate(zone, more)` takes extras. Helper `shelf(side)` (side = where the DROP is) sets `shelf`, `wallL`, `wallR`. `seg.shelfAmt` / `shelfSide` (fades over ~30 pieces at both ends), strip beside a shelf = `RACE.rock.shelfStrip`, in the cave = `caveRoom(n)` (`RACE.cave.room`). No jumps on a shelf; no poles, trees or bushes in the cave.
+- **Shelf (race-3d.js rockAndCliffs):** `P3.shelfL / shelfR` (minus = cliff, plus = wall). Both are ordinary cliffs (entries in `CLIFF_U / CLIFF_D`, `shelfAt`), only right beside the strip: drop edge at `shelfEdge` past the strip (face about 5 further), wall foot at `shelfFoot`; heights `shelfDrop` 45, `shelfWall` 34; a narrower band of rock (4.5) that ignores `clear`. `sinkUnderPath` is off beside a shelf; `netHeight` lowers a cliff top by the sink. buildRock `cut`: the back edge of a cliff top stays level (no wall, no sliver); buildLandChunk: a sheer square at the back of a cliff top is drawn as level ground.
+- **Cave:** `ROCK.caves`; a rock mountain over it in rockAndCliffs (`RACE.cave.reach / rock`, cut flat at both mouths); `buildCavePiece` (race-3d.js, called from buildPathPiece): rings every `CAVE_RING` 4 pieces, `CAVE_SIDES` 10, as wide as the strip, roof `caveRoof` (`RACE.cave.tall`), 5 halls with their own glow color (`CAVE_GLOW`, `caveGlow` blends them), stalactites (never lower than 25 over the path), stalagmites and crystals on the strip, little roof lights, a rock face round each mouth. Paints `w3.cavePaint` (own dark colors) and `w3.glowPaint`. Floor colors `CAVE_FLOOR`. drawRace3d dims `w3.skyLight` / `w3.sun` and darkens the fog by `caveDepth` (`RACE.cave.dark`).
+- **Gate numbers:** a small yellow tag on the left end of every gate's beam (makeGates). Gate 1 = the first after the start.
+- `RACE.shelfWidth` 1.15: at 0.9 a sled leaving an outer lane of a gate was squeezed into the wall (rock question) before it could steer in.
+- Tested (headless Edge): t-map (map + closest stretches: same kinds of 107+ gaps as before), t-ride (241 chunks, 17 real frames, pass, 207,763 triangles at most, build time as before), t-drive (the game's own raceUpdate: cave ridden in ~38 s without leaving the path or stopping; hard steering in the cave stays inside; the shelf's wall stops a sled; off the drop it flies and lands ~68 below; both shelves ridden with 0–1 touches), pictures of both shelves, the mouths and all 5 halls. NOT tried on a phone. Not checked: the old flat 2D drawing; bots (they just follow the path).
+- Daniel still has to say: is falling off punishing enough (now: you land below, off the path, and ride on down there or press "back to the path")? Cave too long (about 38 s)?
+
+## Before that (2026-12-16c, 16d)
+- 16c: sound and voice switch back ON at the start of every game (game.js `soundBackOn`, from `changePhase`).
+- 16d: a rock is passed freely ONLY after a right answer (race-game.js `sledHits`: no after-crash grace for rocks; `scrapeAt`).
+
+## Before that (2026-12-16b): varied walls, bare rock, "natural" clean-up
+
 
 Daniel 2026-12-16 on 16a: "Good job… add more triangles as you need them, not all of the cliffs should have the same exact triangle pattern… only put snow on top of rock if the top of the rock is at the level of the snow at some point, like for a cliff… Clean up the landscape and make it look natural, resembling the laws of nature roughly." Done in race-3d.js (drawing only):
 - `wall`: 1 meeting point (5 triangles) or 2 (7 triangles: tall > 34, long > 44, or 30% of the others); where the points are along / up / out of the wall is random per wall (`spot(f, up, out)`).

@@ -1,13 +1,23 @@
 # Next session
 
 ## Where we stopped (2026-12-16)
+- **v 2026-12-16e (live):** the course is about 25% longer (21 gates). New: a long SHELF before the snowy face (rock wall on the right, a 45-tall cliff to fall off on the left, gate 6), a CAVE right after the 5-leg switchbacks (5 halls glowing blue / violet / amber / green / pink, gates 8–12, nobody can leave the path inside), no snow on the land after the cave, a second shelf (drop on the right, gate 13), and a yellow number tag on every gate. Details in STATE.md "Latest". Daniel has not tried it yet.
+
+## Next steps
+1. **Daniel tries 16e:** the shelves (too easy / too hard to fall? wall and drop close enough? `RACE.rock.shelfEdge / shelfDrop / shelfWall / shelfStrip`, `RACE.shelfWidth`), the cave (too long at ~38 s? dark enough? `RACE.cave`), the look after the cave (the path itself is still a white snow track on grass), the gate tags (big enough?).
+2. Ideas not done: a harder penalty for falling off a shelf; shelves on the hills part too; a flatter landscape after the second shelf (the hills part is unchanged); things to dodge inside the cave.
+3. **Tune rock placement** ("a few strange rock placements"): ask Daniel where.
+4. Also waiting: remove unneeded code (anona gift never handed out; `L.ledge` now unused); lag and glitches when someone ELSE hosts.
+
+## Earlier on 2026-12-16
+
 - **v 2026-12-16d (live):** a rock is passed freely ONLY after a right answer. Before, scraping a cliff / rock wall / tower (or crashing into a tree) made every small rock harmless for 0.8–1.4 s (race-game.js `sledHits`: the after-crash grace no longer applies to rocks; `scrapeAt` = a scrape gives no grace for trees either).
 - **v 2026-12-16c:** sound and voice switch back ON at the start of every game (game.js `soundBackOn`, called from `changePhase`; both games).
 - **v 2026-12-16b:** wall triangle patterns vary from wall to wall (1 or 2 meeting points, 5 or 7 triangles); no snow on rock that stands above the ground (formations, mountains, towers: only cliff tops are snowy); sheer drops in the ground with no rock on them are drawn as plain rock faces; the old rock towers (crags) and the cliff jump's face are simple too; rock tops round the bridges are clean plateaus. Daniel has not tried it yet.
 - **v 2026-12-16a:** rock is made of a few big triangles (tops = big flat triangles 40 wide, each wall = about 5 triangles), and the tops of the cliffs are ordinary snow / grass like the ground behind them (rock only on the face). Only the drawing changed. Daniel has not tried it yet.
 - Daniel on 14r (2026-12-16): the landscape is "exactly what I wanted" (cliffs, amount of rocks, loop bypasses); maybe a few strange rock placements, to tune after the rock is simple.
 
-## Next steps
+## Older next steps (before 16e)
 1. **Daniel tries 16d:** are the rocks simple enough? Bigger / smaller triangles = `ROCK_FACE` in race-3d.js (40 now; must divide 200: 20, 25, 40, 50). Does the snow on top of the cliffs look right?
 2. **Cliff-side riding (Daniel 2026-12-16, not started):** "cruising along on the side of a small cliff is very cool… it should become a much larger part of the race. Having the risk of falling off the cliff will incentivize people more to pay attention and stay on the track." Idea to propose first: stretches of path with a small cliff drop right at one edge (little or no side strip there), what happens when you fall (fly down, lose time riding back / rejoin lower), where on the track, how many. Ask Daniel before building.
 3. **Tune rock placement** ("a few strange rock placements"): ask Daniel where.

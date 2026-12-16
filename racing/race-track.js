@@ -22,7 +22,10 @@
 //   2. a very sharp bend (skid!) into deep woods: a path between GIANT trees, with one sharp bend
 //      after another, places where the path splits, and a secret shortcut behind the trees
 //   3. out of the woods over a BRIDGE, round in a big loop, and through the TUNNEL under that bridge
-//   4. the side of a steep mountain: a big wide curve (or the bumpy shortcut down the face), then two hairpins
+//   3b. THE SHELF: a long ride along a shelf in the mountainside, a rock wall on one side and a cliff to fall off on the other (gate 6 is on it)
+//   4. the side of a steep mountain: a big wide curve (or the bumpy shortcut down the face), the cliff jump, then THE zigzag (5 legs)
+//   4b. THE CAVE: through a rock mountain, past 5 gates (gates 8 to 12). When you come out, the snow is gone
+//   4c. a second shelf (gate 13 is on it), then the mountain levels out
 //   5. a second loop (bridge + tunnel), tilted like a bowl
 //   6. hills, with the path weaving between them (jumps off some of the hills, hairpins, a secret shortcut)
 //   7. a third loop (bridge + tunnel)
@@ -48,6 +51,7 @@ const TRACK = {
   crossings: [],  // the places where the path crosses over itself (one for each loop): { upper, lower (the two segments, one above the other), bridge: [from, to], tunnel: [from, to] (the pieces that run under the bridge), drop (how far below the bridge the path under it is) }. A segment on a bridge has `crossing` = its one
   waterZ: 0,  // where the Kinneret starts
   zigzags: [], // the zigzags down the mountainside: { legs: [{ from, to (segments), side (which side the next leg is on: -1 / 1), gap (the segment where there is a gap in the rocks along its bank) }] }
+  caves: [],   // the caves: { from, to (segments) }. Every piece of path inside one has `cave` = true
   cliffs: [],  // the cliff jumps: { index (the piece of path that drops straight down: its near end is the edge), z (where the edge is), drop (how far down, track units) }
   trails: [],  // the secret trails: narrow ways off the path, across the mountainside: { kind, half (half its width), x + z (its points on the map, one every `step`), count, length, hills, … }
   grid: null,  // the map cut into squares, each with the path points in it (to find the path near a spot quickly)
@@ -164,11 +168,11 @@ function trackProgress(z) {
 
   // An answer gate: a straight, wide, gently sloping stretch, with the gate in the middle.
   // (zone = how long that stretch is. Several gates in a row on one long straight use RACE.gateZoneShort.)
-  function gate(zone = RACE.gateZone) {
+  function gate(zone = RACE.gateZone, more) {
     const before = width;
     width = RACE.gateWidth;
     const index = segments.length + Math.floor(zone / 2);
-    straight(zone, 0.04, { calm: true });
+    straight(zone, 0.04, { calm: true, ...more });
     TRACK.gates.push({ number: TRACK.gates.length, index, z: index * L, center: 0, half: RACE.gateWidth });
     width = before;
   }
@@ -288,8 +292,29 @@ function trackProgress(z) {
   snow = 0.85;
   loop(1, 12);
 
-  // ----- 4. The side of a steep mountain: the big curve or its shortcut, then THE zigzag all the way down the face -----
+  // ----- 3b. THE SHELF (Daniel 2026-12-16: "cruising along on the side of a small cliff is very cool…
+  // it should become a much larger part of the race"): a long ride along a shelf cut into the
+  // mountainside. A rock wall stands right beside the path on one side, and on the other the ground
+  // ends in a cliff a little way past the path's edge: ride off the path there and you fall.
+  // (shelf = which side the DROP is on: -1 left, 1 right. race-3d.js builds the wall and the cliff;
+  // how tall and how close: RACE.rock.shelf….)
+  const shelf = (side) => ({ shelf: side, wallL: side < 0 ? -0.3 : 0.45, wallR: side < 0 ? 0.45 : -0.3 });
   zone = "face";
+  snow = 0.7;
+  width = RACE.shelfWidth;
+  const ledge = shelf(-1);
+  straight(30, 0.1, ledge);
+  turn(30, 3, 0.13, ledge);
+  straight(35, 0.13, ledge);
+  turn(-45, 3.5, 0.14, ledge);
+  straight(25, 0.12, ledge);
+  gate(RACE.gateZone, ledge);               // a gate on the shelf
+  turn(35, 3, 0.14, ledge);
+  straight(30, 0.13, ledge);
+  turn(-20, 2.5, 0.12, ledge);
+  straight(30, 0.1, ledge);
+
+  // ----- 4. The side of a steep mountain: the big curve or its shortcut, then THE zigzag all the way down the face -----
   snow = 0.6;
   width = RACE.wideWidth;
   const cliff = { wallL: -1, wallR: 1 };     // the wall on the right, the drop on the left
@@ -305,17 +330,52 @@ function trackProgress(z) {
   TRACK.cliffs.push({ index: segments.length, z: segments.length * L, drop: RACE.cliffDrop }); // (the first piece below it is the one that drops)
   straight(RACE.cliffLanding, 0.15, { ...cliff, calm: true });
   zigzag(5, -1, 55, 24, 0.13);
-  straight(15, 0.12);
-  gate();                                   // gate 5
+  straight(60, 0.12);
+
+  // ----- 4b. THE CAVE (Daniel 2026-12-16: "After the switchbacks, the path should go into an
+  // underground mountain cave for a good amount of time, maybe 4 or 5 question gates"): the path
+  // rides into a rock mountain and winds through it, past 5 gates. Nobody leaves the path in there
+  // (walled), and it is calm (no bumps, jumps, goats or trees). race-3d.js builds the mountain
+  // over it and the cave itself (buildCavePiece); how big: RACE.cave.
+  const cave = { from: segments.length, to: 0 };
+  const inCave = { cave: true, calm: true, walled: true, wallL: 0.15, wallR: 0.15 };
+  const widthBeforeCave = width;
+  zone = "cave";
+  width = RACE.pathWidth + 0.15;
+  straight(24, 0.1, inCave);                // in through the mouth
+  gate(RACE.gateZone, inCave);              // cave gate 1
+  turn(40, 4.5, 0.08, inCave);
+  gate(RACE.gateZone, inCave);              // cave gate 2
+  turn(-70, 4.5, 0.08, inCave);
+  snow = 0;                                 // (by the time you come out, the snow is gone: Daniel 2026-12-16)
+  gate(RACE.gateZone, inCave);              // cave gate 3
+  turn(60, 4.5, 0.08, inCave);
+  gate(RACE.gateZone, inCave);              // cave gate 4
+  turn(-30, 3.5, 0.08, inCave);
+  gate(RACE.gateZone, inCave);              // cave gate 5
+  straight(24, 0.1, inCave);                // and out into the daylight
+  cave.to = segments.length;
+  TRACK.caves.push(cave);
+
+  // ----- 4c. Out of the cave: no more snow, and another shelf (the drop is on the right this time) -----
+  zone = "face";
+  straight(30, 0.1);                        // (a little open ground first: room to steer back to the middle after the last cave gate)
+  width = RACE.shelfWidth;
+  const ledge2 = shelf(1);
+  straight(30, 0.12, ledge2);
+  turn(-30, 3, 0.13, ledge2);
+  gate(RACE.gateZone, ledge2);              // a gate on the second shelf
+  turn(30, 3, 0.12, ledge2);
+  straight(25, 0.1, ledge2);
+  width = widthBeforeCave;
+  straight(40, 0.06);                       // …and the mountain levels out
 
   // ----- 5. The second loop: to the left, and tilted like a bowl (zoom!) -----
-  snow = 0.45;
   loop(-1, 12, true);
   gate();                                   // a gate on the straight out of the loop
 
   // ----- 6. The hills: the path weaves between them; a jump off a hill, a corner with a secret cut, another zigzag -----
   zone = "hills";
-  snow = 0.3;
   width = 1.1;
   turn(-80, 7, 0.12);
   turn(70, 8, 0.12);
@@ -325,16 +385,13 @@ function trackProgress(z) {
   mark.corner = [segments.length, 0];
   turn(-110, 22, 0.12);                     // a very sharp corner (a hidden trail cuts across the inside of it)
   mark.corner[1] = segments.length;
-  snow = 0.2;
   gate();                                   // gate 6
   zigzag(3, 1, 50, 24, 0.12);
   turn(-60, 7, 0.12);
   turn(80, 7.5, 0.14, { banked: true });    // another tilted bend
-  snow = 0.1;
   gate();                                   // gate 7
 
   // ----- 7. The third loop -----
-  snow = 0;
   loop(1, 12);
   gate();                                   // a gate on the way out of the third loop
 
@@ -354,7 +411,7 @@ function trackProgress(z) {
   width = RACE.gateWidth;
   straight(RACE.gateZoneShort, 0.04, { calm: true });
   width = lastWidth;
-  gate(RACE.gateZoneShort);                 // the last gate (15 in all)
+  gate(RACE.gateZoneShort);                 // the last gate (21 in all; each gate's number is on a small yellow tag on its beam: race-3d.js makeGates)
   width = RACE.gateWidth;
   straight(RACE.gateZoneShort, 0.04, { calm: true });
   width = lastWidth;
@@ -526,6 +583,16 @@ function trackProgress(z) {
   const RW = RACE.roadWidth * U; // one road width, in map units
   const sameCrossing = (a, b) => TRACK.crossings.some((c) => a >= c.tunnel[0] - 10 && a <= c.tunnel[1] + 10 && b >= c.bridge[0] - 45 && b <= c.bridge[1] + 45);
   const rawRoom = [new Float32Array(N), new Float32Array(N)]; // (left, right)
+  // The shelves: how much of a shelf each piece is (0 … 1: it grows and fades over about 30 pieces
+  // at both ends, so the wall and the cliff rise gently), and which side its drop is on.
+  for (let n = 0; n < N; n++) {
+    let count = 0, side = 0;
+    for (let k = Math.max(0, n - 15); k <= Math.min(N - 1, n + 15); k++) if (segments[k].shelf) { count++; side = segments[k].shelf; }
+    segments[n].shelfAmt = count / 31; segments[n].shelfSide = side;
+  }
+  // In a cave: how far the floor goes on past the path's edge, to the cave's wall (map units). It
+  // changes along the way, so the cave is wider in some places and narrower in others.
+  const caveRoom = (n) => RACE.cave.room[0] + (RACE.cave.room[1] - RACE.cave.room[0]) * (0.5 + 0.3 * Math.sin(n * 0.045) + 0.2 * Math.sin(n * 0.117 + 2));
   // (Which zigzag each straight leg belongs to, and which pieces squeeze through rock round a bridge: see below.)
   const zigOf = new Int16Array(N).fill(-1), gorge = new Uint8Array(N);
   TRACK.zigzags.forEach((zig, z) => { for (const leg of zig.legs) for (let n = leg.from; n < leg.to; n++) zigOf[n] = z; });
@@ -557,7 +624,10 @@ function trackProgress(z) {
       // bridge (the path below squeezes through a gorge). There the strip is only a narrow ledge.
       if (legBeside) reach = Math.min(reach, RACE.rock.zigStrip * RW + half + 1);
       if (gorge[n]) reach = Math.min(reach, RACE.rock.gorgeStrip * RW + half + 1);
-      if (segments[n].walled) reach = Math.min(reach, half + 2.5); // (rock right against the path: see the bridges above)
+      if (segments[n].cave) reach = Math.min(reach, half + 1 + caveRoom(n)); // (the floor of the cave beside the path, out to its wall)
+      else if (segments[n].walled) reach = Math.min(reach, half + 2.5); // (rock right against the path: see the bridges above)
+      // (On a shelf the rock wall and the cliff are close beside the path: only a thin strip. It narrows gently at both ends.)
+      if (segments[n].shelfAmt > 0) reach = Math.min(reach, half + 1 + RACE.rock.shelfStrip + (RACE.shoulderWide * RW - RACE.rock.shelfStrip) * (1 - smooth(segments[n].shelfAmt)));
       // On the INSIDE of a tight bend the strip may not reach past the middle of the bend: there
       // it would fold over itself, and a sled cutting the corner looked sunk under the snow
       // (Daniel 2026-12-14). (Plus = the path bends right, so the inside is on the right.)
@@ -668,10 +738,10 @@ function trackProgress(z) {
 
   for (let n = 20; n < waterIndex - 5; n++) {
     const seg = segments[n];
-    if (seg.bridge || seg.under) continue; // (nothing grows on a bridge or under one)
+    if (seg.bridge || seg.under || seg.cave) continue; // (nothing grows on a bridge, under one, or in the cave)
     const progress = trackProgress(seg.p1.world.z);
     // Snow poles along the edges (not on the beach).
-    if (n % 12 === 0 && seg.sand === 0) { add(n, "pole", -(seg.width + 0.08)); add(n, "pole", seg.width + 0.08); }
+    if (n % 12 === 0 && seg.sand === 0 && !seg.cave) { add(n, "pole", -(seg.width + 0.08)); add(n, "pole", seg.width + 0.08); }
     if (seg.zone === "woods") {
       // The deep woods: GIANT trees tower over the path on both sides, all the way, with a snowy
       // bush or a rock at their feet here and there. (The small "baby" trees only stand ON the path.)
@@ -813,7 +883,7 @@ function trackProgress(z) {
     TRACK.ramps.push(ramp);
     for (let k = index; k < index + length; k++) (segments[k].ramps = segments[k].ramps || []).push(ramp);
   }
-  const noJumpsNear = (n, len) => { for (let k = n - 30; k <= n + len + 90; k++) if (segments[k].calm || segments[k].zig) return true; return false; };
+  const noJumpsNear = (n, len) => { for (let k = n - 30; k <= n + len + 90; k++) if (segments[k].calm || segments[k].zig || segments[k].shelf) return true; return false; };
   // How a jump from a ramp here would go at top speed: how many seconds in the air, and how
   // high above the ground at most. (A ramp just before the ground falls away steeply would
   // throw sleds half way down the mountain, and one on an uphill would hardly lift them.)

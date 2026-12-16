@@ -292,8 +292,22 @@ const RACE = {
     cliffMost: 160,       // …between two stretches of path far apart along the race there is ONE cliff, on the line half way between them: as tall as they are apart in height, but never taller than this (3D units; a tree is about 30)
     cliffRim: 9,          // (the band of rock along the top edge of a cliff reaches this far back from the edge, map units)
     cliffGain: 1.2,       // (with cliffs the mountainside rises and falls this much more in all than without them: taller cliffs)
+    shelfStrip: 1.5,      // a SHELF (race-track.js "THE SHELF"): the strip of ground beside the path is only this wide there (map units; a sled is 6 wide)…
+    shelfEdge: 5,         // …the cliff's edge is about this far past that strip, plus 5 more for the rock along its top (so the drop is about 12 past the path's edge)…
+    shelfDrop: 45,        // …it is this tall (3D units; a tree is about 30)…
+    shelfFoot: 7,         // …on the other side the rock wall stands about 2 past the strip (this, less 5)…
+    shelfWall: 34,        // …and is this tall
     wallSlope: 2,         // off the path, ground in front of you steeper than this (2 = it rises 2 for every 1 forward) is a rock wall: you scrape along it (race-game.js rockWall). The rock hills rise about 2 … 3.3, a gorge or a cliff 4 … 8, nearly all the rest of the mountain under 1.5
   },
+  // THE CAVE (Daniel 2026-12-16): the path rides through a rock mountain (race-track.js "THE CAVE"; race-3d.js buildCavePiece).
+  cave: {
+    room: [9, 17],        // how far the cave's floor goes on past the path's edge, to its wall (map units): the narrow places … the wide ones
+    tall: [34, 54],       // how high its roof is over the path (3D units; a gate is about 20 tall, the camera rides 13 … 20 up): the low places … the big halls
+    rock: 70,             // the rock mountain over it stands at least this high above the path…
+    reach: 120,           // …and reaches about this far to each side of it (map units)
+    dark: 0.7,            // how much of the daylight is left deep inside (1 = as bright as outside)
+  },
+  shelfWidth: 1.15,       // half the width of the path on a shelf (not much narrower than a gate, 1.7: right after a gate the outer lanes must have time to steer in before the wall and the drop close in) (see RACE.rock.shelf…)
   // THE CLIFF JUMP (Daniel 2026-12-14): on the side of the mountain, the path rides off the edge of a
   // cliff and everyone flies down to the snow below (race-track.js; the jump itself: sledFlight).
   cliffDrop: 2200,        // how far down it is (track units; a sled is 600 wide)
