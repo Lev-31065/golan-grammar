@@ -18,6 +18,7 @@ let bumpAt = -Infinity;   // when I last bumped into another sled
 let bumpDir = 1;          // which way that bump pushed me
 let raceTurn = 0;         // goes up and down as the track turns (slides the mountains)
 let crashAt = -Infinity;  // when I last hit something HARD: a tree or a rock (for the screen shake)
+let scrapeAt = -Infinity; // when that last hard hit was only SCRAPING a cliff, rock wall or rock tower (knockedByRock): that gives no protection from other rocks (Daniel 2026-12-16)
 let crashDir = 1;         // which way that crash shoved me: -1 = left, 1 = right
 let lastRaceSend = -Infinity; // when I last told the referee where I am (game clock)
 let lastCountdown = null; // the last countdown number I beeped for
@@ -1028,6 +1029,8 @@ function deepSnowSpeed() {
 // A penguin is dragging me (and for a moment after): I go straight THROUGH everything, and
 // everything I touch meanwhile can't stop me for 3 seconds after I leave it either, so the
 // drag never ends with my sled stuck in a tree. (Daniel 2026-12-08)
+// A ROCK is passed freely only after a right answer (rockSafeUntil, bouldersDone): crashing into
+// a tree, or scraping along a cliff, gives no protection from rocks (Daniel 2026-12-16).
 function sledHits(wx, wz, heading) {
   const fx = Math.sin(heading), fz = -Math.cos(heading);
   const ghost = gameTime - dragAt < dragTime + RACE.penguinGhost;
@@ -1040,7 +1043,7 @@ function sledHits(wx, wz, heading) {
       if (dx * dx + dz * dz > reach * reach) continue;
       if (ghost) { forgetOld(thing.soft ? softHits : hardHits).set(thing, gameTime); return; } // (passing through it)
       if (thing.soft ? gameTime - softAt < 0.35 || gameTime - (softHits.get(thing) || -Infinity) < 3
-        : gameTime - crashAt <= (roaming ? 1.4 : 0.8) || gameTime - (hardHits.get(thing) || -Infinity) < 3) return;
+        : (!thing.rock && crashAt !== scrapeAt && gameTime - crashAt <= (roaming ? 1.4 : 0.8)) || gameTime - (hardHits.get(thing) || -Infinity) < 3) return;
       found = thing;
       return;
     }
@@ -1417,6 +1420,7 @@ function cragHit(me, dt) {
 function knockedByRock(me, before, brush) {
   if (gameTime - crashAt <= 0.4) return;
   crashAt = gameTime;
+  scrapeAt = gameTime; // (only a scrape: trees and rocks can still stop me, see sledHits)
   crashPower = Math.min(1, before / RACE.maxSpeed) * (1 - brush);
   playSound("clack", 0.35 + 0.65 * crashPower);
   const bump = rideEffects(me.look).bump;
