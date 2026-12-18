@@ -86,6 +86,7 @@ let turnBlendAt = -Infinity, turnBlendBy = 0; // (just broke free to turn furthe
 let turnBlendRoam = false, turnBlendWas = null; // (…roaming or not, and which way the sled was drawn, in the last frame drawn)
 let eagleAt = -Infinity, eagleFromX = 0, eagleStopY = 0, eagleSpeedNow = 0, myEagleCount = 0; // an EAGLE is carrying me: since when, from where sideways, where it puts me down, how fast (eagleStart)
 let fallAt = -Infinity, fallDir = 0; // I rode off the edge of the bridge in the cavern and am FALLING: since when, and to which side (startFall)
+let fallSafeUntil = -Infinity;       // …and I can't fall off it again before this time (just back on it, or still spinning)
 const dropHits = new Map();          // the falling stalactites that hit me: its id → when (it can't hit me again right away)
 const DROP = { stage: "gone", t: 0 }; // (scratch space for dropSpot)
 let draftFor = 0, drafting = false, draftId = null; // SLIPSTREAM: how long I have been right behind a sled, am I getting its speed now, which sled it is
@@ -829,11 +830,15 @@ function raceUpdate(dt) {
     // The stone BRIDGE across the cavern has nothing along its edges (race-track.js: brink): ride
     // off it and you FALL (startFall). (Not with assisted steering, which keeps to the path; and
     // not on a phone that draws the old flat picture.)
-    const brink = segment.brink && !easyMode && race3dAvailable();
+    // (Still spinning, or a question still up, or only just back from one? Then the edge holds you: a sled that
+    // can't steer yet would only slide straight off again.)
+    if (splat || gameTime - spinAt < spinFor + 0.3) fallSafeUntil = gameTime + 1.2;
+    const brinkHere = segment.brink && !easyMode && race3dAvailable();
+    const brink = brinkHere && gameTime > fallSafeUntil;
     if (brink && !flying && !bouncing && !splat && Math.abs(me.x) > segment.width + room + 0.02) { startFall(me); return; }
-    const walls = segment.walled && !brink && !dragged; // (a penguin carries the sled right over a bridge's wall: Daniel 2026-12-09)
-    const canRoam = !easyMode && race3dAvailable() && !walls && !brink && segment.sand < 0.3 && !inWater && me.y > TRACK.startZ && me.y < TRACK.finishZ;
-    const farthest = brink ? (splat ? segment.width - 0.2 : Infinity) : walls ? segment.width - 0.17 : easyMode ? Math.max(0.1, segment.width - 0.1) : canRoam ? Infinity : segment.width + Math.min(room, RACE.shoulder * 0.8);
+    const walls = segment.walled && !brinkHere && !dragged; // (a penguin carries the sled right over a bridge's wall: Daniel 2026-12-09)
+    const canRoam = !easyMode && race3dAvailable() && !walls && !brinkHere && segment.sand < 0.3 && !inWater && me.y > TRACK.startZ && me.y < TRACK.finishZ;
+    const farthest = brink ? Infinity : brinkHere ? segment.width + room - 0.03 : walls ? segment.width - 0.17 : easyMode ? Math.max(0.1, segment.width - 0.1) : canRoam ? Infinity : segment.width + Math.min(room, RACE.shoulder * 0.8);
     me.x = Math.max(-farthest, Math.min(farthest, me.x));
     if (canRoam && !flying && Math.abs(me.x) > segment.width + room + 0.03) startRoaming(me);
     // Turned all the way and STILL holding the arrow that way? Then the sled breaks free and
@@ -2117,10 +2122,14 @@ function raceRender() {
   for (const drop of racing ? TRACK.drops : []) {
     if (Math.abs(drop.z - myY) > 40000) continue;
     dropSpot(drop, gameTime, DROP);
-    if (DROP.stage === "gone") continue;
-    const high = RACE.cave.high[0] * 0.62 / 0.01; // (where it hangs, in track units)
-    const air = DROP.stage === "warn" ? high : DROP.stage === "fall" ? high * (1 - DROP.t * DROP.t) : DROP.stage === "sink" ? -1500 * DROP.t : 0;
+    // (Daniel 2026-12-18: "the stalactite could hang much lower so it's just above the sleds normally … also make
+    // them much bigger/wider". So it always hangs there, its point just over your head, under a stump of rock in
+    // the roof; it shakes, drops the last little way, stands in the snow, sinks, and a new one grows down.)
+    const C = RACE.cave, hang = C.dropHang * 100, long = C.dropLong * 100; // (in track units)
+    const grow = DROP.t * DROP.t * (3 - 2 * DROP.t);
+    const air = DROP.stage === "gone" ? hang + long * 0.9 * (1 - grow) : DROP.stage === "warn" ? hang : DROP.stage === "fall" ? hang - (hang + 250) * DROP.t * DROP.t : DROP.stage === "sink" ? -250 - long * DROP.t : -250;
     things.push({ id: "drop" + drop.id, kind: "stalactite", x: drop.x, y: drop.z, air, shake: DROP.stage === "warn" ? 0.4 + DROP.t : 0 });
+    things.push({ id: "dropRoot" + drop.id, kind: "dropRoot", x: drop.x, y: drop.z, air: hang + long * 0.8 });
     if (DROP.stage === "warn" || DROP.stage === "fall") things.push({ id: "dropShadow" + drop.id, kind: "dropShadow", x: drop.x, y: drop.z, air: 0, size: DROP.stage === "warn" ? 0.45 + 0.55 * DROP.t : 1 });
   }
   const gate = racing && gateQuestion ?
@@ -2449,6 +2458,7 @@ function raceOnPhase(phase) {
     eagleAt = -Infinity;
     fallAt = -Infinity;
     dropHits.clear();
+    fallSafeUntil = -Infinity;
     draftFor = 0;
     drafting = false;
     draftId = null;

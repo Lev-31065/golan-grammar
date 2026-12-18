@@ -282,6 +282,8 @@ const RACE = {
     touchSafe: 2.5,       // …and after a right answer nothing counts for this many seconds, so you can get away from it
     zigStrip: 0.3,        // between two legs of a zigzag: the strip of ground beside the path is only this wide (road widths) before the rock hill rises
     zigHeight: 18,        // …and the rock hill rises this high above the higher of the two legs (3D units; a sled is 6 wide)
+    zigPeak: 26,          // …and along its top stand pointed peaks, up to this much higher still (3D units), with low saddles between them (Daniel 2026-12-18: no flat "sheets" on top)
+    zigTent: 0.5,         // …and its top keeps climbing toward the middle between the two legs: this much higher for every unit in from its edge
     zigTaper: 20,         // …lower near the hairpins (it reaches full height this many segments into the legs), so you can see round the bend
     gullyHalf: 4,         // the gully down through the rock hill at each leg's secret gap: half its width (segments; a sled is 0.3 of one)…
     gullyFunnel: 3,       // …and this much wider where it leaves the upper leg, so it is easy to drop into
@@ -326,10 +328,14 @@ const RACE = {
     drops: [0.3, 0.55, 0.8], // where the spots are: how far through the cave (0 = its first mouth, 1 = its last). Two stalactites at each, side by side
     dropEvery: 7,         // one round takes this long (seconds):
     dropWarn: 1.6,        //   it hangs over the path, shaking, with its shadow on the snow (look out!)…
-    dropFall: 0.55,       //   …falls…
+    dropFall: 0.3,        //   …drops (it hangs low: not far to go)…
     dropStuck: 2.4,       //   …stands stuck in the snow (still in the way)…
-    dropSink: 0.6,        //   …and sinks away. (The rest of the time: nothing there.)
-    dropReach: 0.75,      // it hits a sled whose middle is within this much of (half a sled + its own thickness)
+    dropSink: 0.7,        //   …and sinks away. (The rest of the time a new one grows down out of the roof, and hangs there.)
+    dropReach: 0.85,      // it hits a sled whose middle is within this much of (half a sled + most of its own thickness)
+    dropHang: 5.5,        // its point hangs this high over the path (3D units): just above the sleds (Daniel 2026-12-18)
+    dropWide: 7.5,        // how thick it is at the top: its radius (3D units; a sled is 6 wide). "Much bigger/wider" (Daniel 2026-12-18)
+    dropLong: 38,         // …and how long it is (3D units)
+    dropApart: 12,        // the two at one spot are this many pieces apart along the path (so there is a way through between them) (and they take turns: when one stands in the path the other hangs)
   },
   shelfWidth: 1.15,       // half the width of the path on a shelf (not much narrower than a gate, 1.7: right after a gate the outer lanes must have time to steer in before the wall and the drop close in) (see RACE.rock.shelf…)
   // THE CLIFF JUMP (Daniel 2026-12-14): on the side of the mountain, the path rides off the edge of a

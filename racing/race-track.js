@@ -342,31 +342,65 @@ function trackProgress(z) {
   const inCave = { cave: true, calm: true, walled: true, wallL: 0.15, wallR: 0.15 };
   const widthBeforeCave = width;
   zone = "cave";
+  // (Daniel 2026-12-18: "instead of a uniform road … less constant, with more narrowing and widening, and ups and
+  // downs and lefts and rights". So between the gates the bridge squeezes down to a narrow rib of rock and opens
+  // out to a wide deck, dives and climbs back up a rise, and wiggles left and right. `width` is smoothed over
+  // about 20 pieces each way and the slope too, so each stretch here is long enough to be felt.)
+  const NARROW = 0.85, WIDE = 1.75;
   width = RACE.pathWidth + 0.15;
   straight(24, 0.1, inCave);                // in through the mouth
   gate(RACE.gateZone, inCave);              // cave gate 1
-  turn(40, 4.5, 0.08, inCave);
-  straight(40, 0.09, inCave);
-  turn(-60, 4.5, 0.08, inCave);
+  width = NARROW;
+  turn(40, 4.5, 0.2, inCave);               // a narrow dive…
+  turn(-28, 5, 0.22, inCave);
+  width = WIDE;
+  turn(28, 5, -0.07, inCave);               // …up a wide rise…
+  straight(16, -0.06, inCave);
+  width = RACE.pathWidth;
+  turn(-60, 4.5, 0.1, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 2
-  turn(50, 4.5, 0.08, inCave);
-  straight(30, 0.09, inCave);
+  width = NARROW;
+  turn(50, 5, 0.2, inCave);
+  width = WIDE;
+  turn(-32, 5, -0.06, inCave);
+  width = RACE.pathWidth;
+  turn(32, 5, 0.16, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 3
-  turn(-80, 4.5, 0.08, inCave);
+  width = NARROW + 0.1;
+  turn(-80, 4.5, 0.18, inCave);
   snow = 0;                                 // (by the time you come out, the snow is gone: Daniel 2026-12-16)
-  straight(50, 0.09, inCave);
-  turn(70, 4.5, 0.08, inCave);
+  width = WIDE;
+  straight(22, -0.08, inCave);              // up and over a hump
+  width = NARROW;
+  turn(36, 5, 0.22, inCave);                // and a narrow S down its far side
+  turn(-36, 5, 0.2, inCave);
+  width = RACE.pathWidth + 0.15;
+  turn(70, 4.5, 0.04, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 4
-  turn(-40, 4, 0.08, inCave);
-  straight(40, 0.09, inCave);
+  width = NARROW;
+  turn(-40, 4, 0.2, inCave);
+  width = WIDE;
+  turn(30, 5.5, -0.07, inCave);
+  width = RACE.pathWidth - 0.15;
+  turn(-30, 5.5, 0.22, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 5
-  turn(60, 4.5, 0.08, inCave);
-  straight(40, 0.09, inCave);
-  turn(-70, 4.5, 0.08, inCave);
+  width = WIDE;
+  turn(60, 4.5, 0.02, inCave);
+  width = NARROW;
+  straight(26, 0.26, inCave);               // the big dive, on a thin rib of rock
+  width = WIDE;
+  straight(20, -0.09, inCave);
+  width = RACE.pathWidth;
+  turn(-70, 4.5, 0.12, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 6
-  turn(30, 3.5, 0.08, inCave);
-  straight(30, 0.09, inCave);
+  width = NARROW + 0.1;
+  turn(30, 3.5, 0.2, inCave);
+  width = WIDE;
+  turn(-30, 6, -0.05, inCave);
+  width = RACE.pathWidth;
+  turn(30, 6, 0.16, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 7
+  width = RACE.pathWidth + 0.15;
   straight(24, 0.1, inCave);                // and out into the daylight
   cave.to = segments.length;
   TRACK.caves.push(cave);
@@ -620,7 +654,7 @@ function trackProgress(z) {
     const nearGate = (i) => TRACK.gates.some((g) => Math.abs(g.index - i) < RACE.gateZone * 0.5 + 45);
     for (let tries = 0; tries < 60 && (nearGate(at) || !segments[at].brink); tries++) at += 5;
     if (nearGate(at) || !segments[at].brink) continue;
-    for (const side of [-1, 1]) TRACK.drops.push({ id: TRACK.drops.length, index: at + (side > 0 ? 4 : 0), z: (at + (side > 0 ? 4 : 0)) * L, x: side * segments[at].width * 0.45, phase: TRACK.drops.length * 0.35 + share * 9 });
+    for (const side of [-1, 1]) TRACK.drops.push({ id: TRACK.drops.length, index: at + (side > 0 ? RACE.cave.dropApart : 0), z: (at + (side > 0 ? RACE.cave.dropApart : 0)) * L, x: side * segments[at].width * 0.45, phase: share * 9 + (side > 0 ? RACE.cave.dropEvery / 2 : 0) });
   }
   // In a cave: how far the floor goes on past the path's edge, to the cave's wall (map units). It
   // changes along the way, so the cave is wider in some places and narrower in others.
@@ -1515,8 +1549,8 @@ function dropSpot(drop, time, out) {
 const DROP_SPOT = { stage: "gone", t: 0 };
 function sledHitsDrop(sled, drop, time) {
   dropSpot(drop, time, DROP_SPOT);
-  if (!(DROP_SPOT.stage === "stuck" || (DROP_SPOT.stage === "fall" && DROP_SPOT.t > 0.8))) return false;
-  const reach = (SLED_WIDTH / 2 + 220) * RACE.cave.dropReach;
+  if (!(DROP_SPOT.stage === "stuck" || (DROP_SPOT.stage === "fall" && DROP_SPOT.t > 0.5))) return false; // (it hangs just over the sleds: it hits at once)
+  const reach = (SLED_WIDTH / 2 + RACE.cave.dropWide * 100 * 0.8) * RACE.cave.dropReach; // (half a sled + most of its own thickness)
   return Math.abs(sled.x - drop.x) < reach / RACE.roadWidth && drop.z > sled.y - reach && drop.z < sled.y + RACE.sledLength + reach * 0.5;
 }
 

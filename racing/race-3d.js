@@ -493,7 +493,12 @@ function rockAndCliffs(px, pz, L) {
     // (How high the rock is here is worked out even just outside it, so its edge stands at full height.)
     // (It is a RIDGE, not a box: low along both legs, rising to a crest in the middle. Daniel 2026-12-18: "keep the rocks not just being built straight up like towers".)
     const ridge = R.slopeFoot + (1 - R.slopeFoot) * smooth3(0, R.slopeWide * 0.45, e);
-    const top = Math.max(NEAR_A.y, NEAR_B.y) + low * R.zigHeight * 1.3 * ridge * (0.85 + 0.3 * noise2(px * 0.03, pz * 0.03)) + 2.5 * rough2(px * 0.05, pz * 0.05) + Math.min(Math.max(e, 0), 25) * 0.12;
+    // (Its top is not a flat sheet either: it keeps climbing all the way to the middle between the two legs, like a
+    // tent, and along it stand pointed PEAKS with low saddles between them. Daniel 2026-12-18: "weird sheets on top of
+    // the rocks instead of the rocks going higher and coming to a point".)
+    const deep = Math.max(e, 0), pointed = 1 - Math.abs(2 * noise2(px * 0.021 + 7.3, pz * 0.021 - 3.1) - 1);
+    const peaks = R.zigPeak * low * pointed * pointed * smooth3(1, 13, deep) + Math.min(deep, 40) * R.zigTent;
+    const top = Math.max(NEAR_A.y, NEAR_B.y) + low * R.zigHeight * 1.3 * ridge * (0.85 + 0.3 * noise2(px * 0.03, pz * 0.03)) + peaks + 2.5 * rough2(px * 0.05, pz * 0.05);
     topSum += (amount + 0.001) * top; weight += amount + 0.001; ledgeSum += amount + 0.001;
     mass = Math.max(mass, amount);
   }
@@ -3752,12 +3757,21 @@ function makeItems() {
   // A falling STALACTITE of the cavern (race-track.js: dropSpot): a long spike of pale rock, point
   // down, its point at (0, 0, 0). And the round shadow it throws on the path before it falls.
   const D = new MeshBuilder();
-  D.tube([0, 13, 0], 2.3, [0, 0, 0], 0, 6, rgb3("#aab3c9"));
-  D.tube([0, 13, 0], 2.3, [0, 14.5, 0], 1.2, 6, rgb3("#8b94ab"));
-  w3.dropShape = D.geometry();
-  const DS = new MeshBuilder();
-  for (let k = 0; k < 10; k++) DS.tri([0, 0, 0], [Math.cos(k * 0.6283) * 3.2, 0, Math.sin(k * 0.6283) * 3.2], [Math.cos((k + 1) * 0.6283) * 3.2, 0, Math.sin((k + 1) * 0.6283) * 3.2], rgb3("#141722"));
-  w3.dropShadowShape = DS.geometry();
+  {
+    const wide = RACE.cave.dropWide, long = RACE.cave.dropLong;
+    D.tube([0, long * 0.45, 0], wide * 0.62, [0, 0, 0], 0, 7, rgb3("#b4bcd0"));
+    D.tube([0, long, 0], wide, [0, long * 0.45, 0], wide * 0.62, 7, rgb3("#98a1b8"));
+    D.tube([0, long, 0], wide, [0, long + 1.5, 0], wide * 0.5, 7, rgb3("#7d869d"));
+    w3.dropShape = D.geometry();
+    // (the stump of rock in the roof that it hangs from: it stays up there)
+    const DR = new MeshBuilder();
+    DR.tube([0, 0, 0], wide * 0.95, [0, 14, 0], wide * 1.25, 7, rgb3("#6f768c"));
+    DR.tube([0, 14, 0], wide * 1.25, [0, 120, 0], wide * 2.6, 7, rgb3("#5c6278"));
+    w3.dropRootShape = DR.geometry();
+    const DS = new MeshBuilder();
+    for (let k = 0; k < 10; k++) DS.tri([0, 0, 0], [Math.cos(k * 0.6283) * wide, 0, Math.sin(k * 0.6283) * wide], [Math.cos((k + 1) * 0.6283) * wide, 0, Math.sin((k + 1) * 0.6283) * wide], rgb3("#141722"));
+    w3.dropShadowShape = DS.geometry();
+  }
   // A penguin lying on its belly, sliding head first (its beak points toward -z, the way it goes):
   // a black back, a white front, an orange beak and feet, and its flippers held out like wings.
   const N = new MeshBuilder();
@@ -3841,8 +3855,9 @@ function updateItems(view) {
         : thing.kind === "corn" ? new THREE.Mesh(cornShape(), w3.smoothPaint)
         : thing.kind === "stalactite" ? new THREE.Mesh(w3.dropShape, w3.cavePaint)
         : thing.kind === "dropShadow" ? new THREE.Mesh(w3.dropShadowShape, w3.cavePaint)
+        : thing.kind === "dropRoot" ? new THREE.Mesh(w3.dropRootShape, w3.cavePaint)
         : new THREE.Mesh(thing.kind === "banana" ? w3.bananaShape : w3.mangoShape, w3.paint);
-      mesh.scale.setScalar(thing.kind === "goat" ? 1.15 : thing.kind === "corn" ? 1.9 : thing.kind === "stalactite" || thing.kind === "dropShadow" ? 1 : 1.4); // (a bit bigger than life, so you can see it coming)
+      mesh.scale.setScalar(thing.kind === "goat" ? 1.15 : thing.kind === "corn" ? 1.9 : thing.kind === "stalactite" || thing.kind === "dropShadow" || thing.kind === "dropRoot" ? 1 : 1.4); // (a bit bigger than life, so you can see it coming)
       w3.scene.add(mesh);
       w3.things.set(thing.id, mesh);
     }
@@ -3876,8 +3891,11 @@ function updateItems(view) {
       mesh.rotation.set(0, -SPOT.heading - (thing.dragging ? thing.dir * Math.PI / 2 : 0), wobble * (thing.dragging ? 0.12 : 0.2));
     } else if (thing.kind === "stalactite") {
       // Hanging over the path and shaking (about to fall), falling, or standing stuck in the snow.
-      mesh.position.set(SPOT.x + Math.sin(view.time * 47 + thing.x * 9) * 0.25 * (thing.shake || 0), SPOT.y + (thing.air || 0) * U3 - 1.2, SPOT.z);
+      mesh.position.set(SPOT.x + Math.sin(view.time * 47 + thing.x * 9) * 0.3 * (thing.shake || 0), SPOT.y + (thing.air || 0) * U3, SPOT.z);
       mesh.rotation.set(Math.sin(view.time * 39) * 0.05 * (thing.shake || 0), thing.x * 5, Math.sin(view.time * 43 + 1) * 0.05 * (thing.shake || 0));
+    } else if (thing.kind === "dropRoot") {
+      mesh.position.set(SPOT.x, SPOT.y + (thing.air || 0) * U3, SPOT.z);
+      mesh.rotation.set(0, thing.x * 5, 0);
     } else if (thing.kind === "dropShadow") {
       mesh.position.set(SPOT.x, SPOT.y + 0.12, SPOT.z);
       mesh.scale.setScalar(thing.size || 1);

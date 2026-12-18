@@ -240,11 +240,14 @@ function speakText(line, finish, attempt = 0) {
 }
 
 // Small helpers so other files don't have to build the lines by hand.
-// (A question that is itself Hebrew, like a letter in the first level, is read in the Hebrew voice.)
+// (A question that is itself Hebrew, like a letter in the first level, is read in the Hebrew voice.
+// entry.say = what the Hebrew voice reads for this one, whatever the screen shows: the NAME of a
+// letter ("אָלֶף": a voice can't say a lone letter right), or a word of the vowels level. words.js.)
 function englishLine(entry) {
+  if (entry.say) return { text: entry.say, lang: "he" };
   return entry.promptHe ? { text: entry.hebrew, lang: "he" } : { text: entry.english, lang: PROMPT_LANG }; // (Hebrew in the German course)
 }
-function hebrewLine(entry) { return { text: entry.hebrew, lang: ANSWER_LANG, file: entry.audio }; } // (the answer: Spanish in the Spanish course)
+function hebrewLine(entry) { return { text: entry.say || entry.hebrew, lang: ANSWER_LANG, file: entry.audio }; } // (the answer: Spanish in the Spanish course)
 
 // The 🗣️ button: voice on or off.
 function toggleVoice() {
