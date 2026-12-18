@@ -641,6 +641,8 @@ function drawRaceScene(ctx, w, h, scene) {
     else if (thing.kind === "penguin") putExtra(thing.y, thing.x, "🐧", 0);
     else if (thing.kind === "pigeon" || thing.kind === "eagle") putExtra(thing.y, thing.x, thing.kind === "pigeon" ? "🕊️" : "🦅", (thing.air || 0) + 250);
     else if (thing.kind === "corn") putExtra(thing.y, thing.x, "🌽", 0); // (a corn stalk: food for my farm)
+    else if (thing.kind === "stalactite") putExtra(thing.y, thing.x, "🪨", thing.air || 0); // (a falling stalactite in the cavern)
+    else if (thing.kind === "dropShadow") continue;
     else putExtra(thing.y, thing.x, thing.kind === "banana" ? "🍌" : "🥭", thing.kind === "banana" ? 0 : 250);
   }
 

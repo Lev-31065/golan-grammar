@@ -85,6 +85,9 @@ let pushPast = 0;        // how long I have held the arrow with my sled turned a
 let turnBlendAt = -Infinity, turnBlendBy = 0; // (just broke free to turn further, or came back onto the path: how the drawing of the sled is eased across, see raceRender)
 let turnBlendRoam = false, turnBlendWas = null; // (…roaming or not, and which way the sled was drawn, in the last frame drawn)
 let eagleAt = -Infinity, eagleFromX = 0, eagleStopY = 0, eagleSpeedNow = 0, myEagleCount = 0; // an EAGLE is carrying me: since when, from where sideways, where it puts me down, how fast (eagleStart)
+let fallAt = -Infinity, fallDir = 0; // I rode off the edge of the bridge in the cavern and am FALLING: since when, and to which side (startFall)
+const dropHits = new Map();          // the falling stalactites that hit me: its id → when (it can't hit me again right away)
+const DROP = { stage: "gone", t: 0 }; // (scratch space for dropSpot)
 let draftFor = 0, drafting = false, draftId = null; // SLIPSTREAM: how long I have been right behind a sled, am I getting its speed now, which sled it is
 let dragHeading = 0; const DRAG_HERE = { x: 0, z: 0, heading: 0 }; // (which way the path ran where a penguin caught me: it drags me across that)
 let dragAt = -Infinity, dragDir = 0, myDragCount = 0; // a PENGUIN caught me: when, which way it drags me (-1 left, 1 right), and how many times it has happened (the referee counts)
@@ -703,6 +706,9 @@ function raceUpdate(dt) {
   if (started && eagleAt > -Infinity) {
     eagleUpdate(me, dt); // (an eagle is carrying me: nothing else moves me, and nothing can stop me)
     me.air = myAir;
+  } else if (started && fallAt > -Infinity) {
+    fallUpdate(me, dt); // (I rode off the bridge in the cavern: falling)
+    me.air = 0;
   } else if (started && boulderStop) {
     // I ran into a boulder: I sit here until I answer its question (the quiz popup is open).
     mySpeed = 0;
@@ -820,9 +826,14 @@ function raceUpdate(dt) {
     // is "roaming" on the mountain itself (see roamUpdate). Not from a bridge (it has walls),
     // not on the beach, and not on a phone that draws the old flat picture (there it stops at the edge).
     const room = me.x > 0 ? segment.roomR : segment.roomL;
-    const walls = segment.walled && !dragged; // (a penguin carries the sled right over a bridge's wall: Daniel 2026-12-09)
-    const canRoam = !easyMode && race3dAvailable() && !walls && segment.sand < 0.3 && !inWater && me.y > TRACK.startZ && me.y < TRACK.finishZ;
-    const farthest = walls ? segment.width - 0.17 : easyMode ? Math.max(0.1, segment.width - 0.1) : canRoam ? Infinity : segment.width + Math.min(room, RACE.shoulder * 0.8);
+    // The stone BRIDGE across the cavern has nothing along its edges (race-track.js: brink): ride
+    // off it and you FALL (startFall). (Not with assisted steering, which keeps to the path; and
+    // not on a phone that draws the old flat picture.)
+    const brink = segment.brink && !easyMode && race3dAvailable();
+    if (brink && !flying && !bouncing && !splat && Math.abs(me.x) > segment.width + room + 0.02) { startFall(me); return; }
+    const walls = segment.walled && !brink && !dragged; // (a penguin carries the sled right over a bridge's wall: Daniel 2026-12-09)
+    const canRoam = !easyMode && race3dAvailable() && !walls && !brink && segment.sand < 0.3 && !inWater && me.y > TRACK.startZ && me.y < TRACK.finishZ;
+    const farthest = brink ? (splat ? segment.width - 0.2 : Infinity) : walls ? segment.width - 0.17 : easyMode ? Math.max(0.1, segment.width - 0.1) : canRoam ? Infinity : segment.width + Math.min(room, RACE.shoulder * 0.8);
     me.x = Math.max(-farthest, Math.min(farthest, me.x));
     if (canRoam && !flying && Math.abs(me.x) > segment.width + room + 0.03) startRoaming(me);
     // Turned all the way and STILL holding the arrow that way? Then the sled breaks free and
@@ -918,6 +929,24 @@ function raceUpdate(dt) {
       playSound("thump");
       playSound("bleat");
       sendToServer({ type: "goat", id: goat.id, dir });
+    }
+
+    // The FALLING STALACTITES in the cavern (race-track.js: TRACK.drops, dropSpot): one comes down on
+    // me, or I ride into one standing in the snow = I spin out, and there is a question to answer.
+    for (const drop of TRACK.drops) {
+      if (Math.abs(drop.z - me.y) > 3000 || gameTime - (dropHits.get(drop.id) || -Infinity) < RACE.cave.dropEvery * 0.6) continue;
+      if (splat || eagleAt > -Infinity || !sledHitsDrop(me, drop, gameTime)) continue;
+      dropHits.set(drop.id, gameTime);
+      spinAt = gameTime;
+      spinFor = RACE.spinTime;
+      mySpins += 1;
+      mySpeed *= RACE.spinSpeed;
+      crashAt = gameTime;
+      crashPower = 0.6;
+      playSound("clack");
+      playSound("spin");
+      sendToServer({ type: "spun" });
+      startSplat("stalactite");
     }
 
     // The mountains slide as the track turns.
@@ -1146,6 +1175,42 @@ function eagleUpdate(me, dt) {
     playSound("land");
     if (race3dAvailable()) race3dSplash(me.y, me.x, false);
   }
+}
+
+// THE CAVERN: I rode off the edge of the stone bridge (it has nothing along its edges). I fall
+// toward the lava for RACE.cave.fallTime seconds; then I am back on the bridge, in the middle,
+// nearly stopped and spinning, with a question to answer. (Daniel 2026-12-18.)
+function startFall(me) {
+  fallAt = gameTime;
+  fallDir = me.x >= 0 ? 1 : -1;
+  myVy = 0;
+  steerFingers.clear();
+  skidFingers.clear();
+  playSound("swish");
+}
+function fallUpdate(me, dt) {
+  const t = gameTime - fallAt;
+  me.y += mySpeed * 0.35 * dt;                   // (still drifting forward a little…
+  me.x += fallDir * 0.45 * dt;                   // …and out, away from the bridge…
+  myAir = Math.max(-4200 * t * t, -RACE.cave.deep[0] * 100 + 150); // (down to the cavern floor)
+  //                        // …and DOWN, faster and faster)
+  mySteer = 0; mySlide = 0; myCarve = 0; myTwist = 0;
+  if (t < RACE.cave.fallTime) return;
+  // Back up on the bridge.
+  fallAt = -Infinity;
+  myAir = 0;
+  myVy = 0;
+  me.x = 0;
+  mySpeed = RACE.cave.fallSpeed;
+  spinAt = gameTime;
+  spinFor = RACE.spinTime;
+  mySpins += 1;
+  crashAt = gameTime;
+  crashPower = 0.5;
+  playSound("poof");
+  playSound("spin");
+  sendToServer({ type: "spun" });
+  startSplat("fall");
 }
 
 // A bush or a snowman: I plough right through it in a spray of snow, only slower.
@@ -1668,6 +1733,8 @@ function startSplat(kind) {
     rimon:  ["💥 Rimon seeds everywhere! Answer to wipe them off", "💥 גַּרְעִינֵי רִמּוֹן בְּכָל מָקוֹם! עֲנוּ כְּדֵי לְנַגֵּב"],
     pigeon: ["🕊️ Feathers in your face! Answer to shake them off", "🕊️ נוֹצוֹת בַּפָּנִים! עֲנוּ כְּדֵי לְנַעֵר אוֹתָן"],
     banana: ["🍌 You slipped on a banana peel! Answer to get going", "🍌 הַחְלַקְתֶּם עַל קְלִפַּת בָּנָנָה! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
+    fall:   ["🌋 You fell off the bridge! Answer to climb back on", "🌋 נְפַלְתֶּם מֵהַגֶּשֶׁר! עֲנוּ כְּדֵי לְטַפֵּס חֲזָרָה"],
+    stalactite: ["🪨 A stalactite fell on you! Answer to get going", "🪨 נָטִיף נָפַל עֲלֵיכֶם! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
   }[kind];
   // (Never the same word as the gate just ahead: that one is asked at the gate.)
   openQuiz({ title: titles[0], titleHe: titles[1], closable: false, avoid: gateQuestion ? gateQuestion.entry : null, onCorrect: () => {} });
@@ -1676,7 +1743,7 @@ function startSplat(kind) {
 // The mess on the screen: big splashes (mango: orange juice; rimon: red juice with seeds;
 // pigeon: grey-white feathers), with drips running down.
 function drawSplat(ctx, w, h) {
-  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"], banana: ["#facc15", "#fde68a"] }[splat.kind];
+  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"], banana: ["#facc15", "#fde68a"], fall: ["#ea580c", "#facc15"], stalactite: ["#64748b", "#cbd5e1"] }[splat.kind];
   ctx.save();
   ctx.globalAlpha = 0.88;
   for (const b of splat.blobs) {
@@ -2046,7 +2113,18 @@ function raceRender() {
       things.push({ id: "goat" + goat.id, kind: "goat", x: GOAT.x, y: GOAT.z, air: 0, facing: GOAT.facing, tumble: 0, phase: goat.phase });
     }
   }
-  const gate = racing && gateQuestion ? { number: gateQuestion.gate.number, english: gatePrompt(gateQuestion.entry), choices: gateQuestion.choices, wrong: gateQuestion.wrong } : null;
+  // The falling stalactites in the cavern near me (and the shadow each one throws on the path before it falls).
+  for (const drop of racing ? TRACK.drops : []) {
+    if (Math.abs(drop.z - myY) > 40000) continue;
+    dropSpot(drop, gameTime, DROP);
+    if (DROP.stage === "gone") continue;
+    const high = RACE.cave.high[0] * 0.62 / 0.01; // (where it hangs, in track units)
+    const air = DROP.stage === "warn" ? high : DROP.stage === "fall" ? high * (1 - DROP.t * DROP.t) : DROP.stage === "sink" ? -1500 * DROP.t : 0;
+    things.push({ id: "drop" + drop.id, kind: "stalactite", x: drop.x, y: drop.z, air, shake: DROP.stage === "warn" ? 0.4 + DROP.t : 0 });
+    if (DROP.stage === "warn" || DROP.stage === "fall") things.push({ id: "dropShadow" + drop.id, kind: "dropShadow", x: drop.x, y: drop.z, air: 0, size: DROP.stage === "warn" ? 0.45 + 0.55 * DROP.t : 1 });
+  }
+  const gate = racing && gateQuestion ?
+ { number: gateQuestion.gate.number, english: gatePrompt(gateQuestion.entry), choices: gateQuestion.choices, wrong: gateQuestion.wrong } : null;
   // (Bounced back by a gate: the sled hops through the air on the way.)
   const sinceBounce = gameTime - bounceAt;
   const hop = racing && sinceBounce >= 0 && sinceBounce < RACE.gateBounceTime ? Math.sin(sinceBounce / RACE.gateBounceTime * Math.PI) * 380 : 0;
@@ -2369,6 +2447,8 @@ function raceOnPhase(phase) {
     myDragCount = me ? me.dragCount || 0 : 0;
     myEagleCount = me ? me.eagleCount || 0 : 0;
     eagleAt = -Infinity;
+    fallAt = -Infinity;
+    dropHits.clear();
     draftFor = 0;
     drafting = false;
     draftId = null;

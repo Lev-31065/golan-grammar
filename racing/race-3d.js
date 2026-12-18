@@ -569,7 +569,8 @@ function rockAndCliffs(px, pz, L) {
     const hill = R.slopeFoot + (1 - R.slopeFoot) * smooth3(0, R.slopeWide * 1.4, reach - d);
     const top = NEAR_A.y + C.rock * hill * (1 + 0.2 * noise2(px * 0.013, pz * 0.013)) + 45 * Math.max(0, 1 - d / reach) + 6 * Math.round(1.5 * noise2(px * 0.017 + 40, pz * 0.017)) + 2.5 * rough2(px * 0.05, pz * 0.05);
     topSum += (amount + 0.001) * top; weight += amount + 0.001; ledgeSum += amount + 0.001;
-    mass = Math.max(mass, amount * clear);
+    // (Over the CAVERN the mountain is whole: the cavern is far wider than the path, so a slot over the path would show daylight. Over the tunnels the slot stays, roofed by the tunnel and its lid.)
+    mass = Math.max(mass, amount * (cavernAt(NEAR_A.j) > 0 ? 1 : clear));
     inner = Math.max(inner, Math.min(1, amount * 2));
   }
   // A ROCK MOUNTAIN (TRACK.mounts, race-track.js): one big peak standing on its own. A sheer foot
@@ -1572,6 +1573,7 @@ function buildLandChunk(cx, cz) {
     const a = gz * GRID + gx, b = a + 1, c = a + GRID, d = c + 1;
     if (Math.min(away[a], away[b], away[c], away[d]) > LAND_REACH) continue; // past the edge of the mountain
     if (Math.min(mass[a], mass[b], mass[c], mass[d]) > 0.85) continue; // deep under rock: nobody sees this ground
+    if (Math.max(away[a], away[b], away[c], away[d]) < 110 && cavernAt(nearest[a]) > 0 && cavernAt(nearest[b]) > 0 && cavernAt(nearest[c]) > 0 && cavernAt(nearest[d]) > 0) continue; // (inside the CAVERN: its floor is far below, and the path crosses it on a bridge: no ground here)
     // (A SHEER DROP in the ground that no rock covers, like a step too low for a cliff's rock or
     // the bank beside a hairpin: a bare rock face, not snow stretched down a wall. Daniel
     // 2026-12-16: "make it look natural". Drawn with the rock further down.)
@@ -1642,6 +1644,7 @@ function buildLandChunk(cx, cz) {
   }
   // The CRAGS in this square: huge towers of rock (race-track.js; a sled runs into them in race-game.js: cragHit).
   for (const crag of cragsIn(cx, cz)) {
+    { const at = landAt(crag.x, crag.z); if (cavernAt(at.n) > 0 && at.t < 130) continue; } // (not inside the cavern: there the mountain is hollow)
     let ground = Infinity;
     for (let a = 0; a < 8; a++) ground = Math.min(ground, landGround(crag.x + Math.cos(a * 0.785) * crag.r * 0.8, crag.z + Math.sin(a * 0.785) * crag.r * 0.8));
     ground = Math.min(ground, landGround(crag.x, crag.z)) - 1;
@@ -2393,62 +2396,181 @@ function caveGlow(cv, n) {
   const p = (n - cv.from) / (cv.to - cv.from + 1) * CAVE_GLOW.length - 0.5, i = Math.floor(p), last = CAVE_GLOW.length - 1;
   return mix3(CAVE_GLOW[Math.max(0, Math.min(last, i))], CAVE_GLOW[Math.max(0, Math.min(last, i + 1))], smooth3(0.3, 0.7, p - i));
 }
+// The CAVERN (Daniel 2026-12-18: "cruising through a giant underground cavern, on a stone carved
+// bridge with no siderails, and seeing the large cavern all around with stalagmites and stalactites
+// and the gem rocks and lava rivers to cross"). Past the tunnel at each mouth the same ring of
+// corners opens right out (cavernAt, race-track.js: 0 = tunnel … 1 = cavern): its walls stand far
+// from the path, its roof is high, and its floor is far BELOW the path, which rides across on a
+// stone bridge (buildCavePiece). How big: RACE.cave.wide / high / deep.
+const CAVE_SIZE = { wideL: 0, wideR: 0, high: 0, deep: 0 };
+function cavernSize(cv, n) {
+  const C = RACE.cave, q = n - cv.from, wave = (a, b, c) => 0.5 + 0.5 * Math.sin(q * a + b + 0.7 * Math.sin(q * c));
+  CAVE_SIZE.wideL = C.wide[0] + (C.wide[1] - C.wide[0]) * wave(0.013, 0.4, 0.031);
+  CAVE_SIZE.wideR = C.wide[0] + (C.wide[1] - C.wide[0]) * wave(0.011, 2.9, 0.027);
+  CAVE_SIZE.high = C.high[0] + (C.high[1] - C.high[0]) * wave(0.017, 2, 0.023);
+  CAVE_SIZE.deep = C.deep[0] + (C.deep[1] - C.deep[0]) * wave(0.021, 4, 0.019);
+  return CAVE_SIZE;
+}
+// Where the LAVA RIVERS run on the cavern's floor at point n: sideways from the path (map units),
+// and half their width. They wander from one side of the cavern to the other, so the bridge
+// crosses over them again and again.
+const LAVA_COLORS = [rgb3("#ff5a1f"), rgb3("#ff8a1f"), rgb3("#ffc93d"), rgb3("#e8380f")];
+function lavaRivers(cv, n) {
+  const q = n - cv.from;
+  return [
+    { at: 62 * Math.sin(q * 0.0105 + 0.9), half: 7 + 3 * Math.sin(q * 0.05) },
+    { at: 55 * Math.sin(q * 0.0163 + 3.6) + 12 * Math.sin(q * 0.041), half: 4.5 + 2 * Math.sin(q * 0.07 + 1) },
+  ];
+}
 // The ring of corners at point n: from the floor on the left, up over the roof, down to the floor
 // on the right. (grow = a bigger ring round it: the rock face round a mouth.)
 function caveRing(cv, n, ox, oz, grow) {
-  const wl = P3.half[n] + P3.shL[n] - 0.4, wr = P3.half[n] + P3.shR[n] - 0.4, tall = caveRoof(cv, n), ring = [];
+  const open = grow ? 0 : cavernAt(n), size = cavernSize(cv, n);
+  const tl = P3.half[n] + P3.shL[n] - 0.4, tr = P3.half[n] + P3.shR[n] - 0.4;
+  const wl = tl + (size.wideL - tl) * open, wr = tr + (size.wideR - tr) * open;
+  const tall = caveRoof(cv, n) + (size.high - caveRoof(cv, n)) * open, deep = size.deep * open, ring = [];
   for (let k = 0; k <= CAVE_SIDES; k++) {
     const a = Math.PI * k / CAVE_SIDES, c = -Math.cos(a), s = Math.sin(a);
-    let lat = (c < 0 ? wl : wr) * Math.sign(c) * Math.pow(Math.abs(c), 0.6), up = tall * Math.pow(s, 0.6);
+    let lat = (c < 0 ? wl : wr) * Math.sign(c) * Math.pow(Math.abs(c), 0.6), up = (tall + deep) * Math.pow(s, 0.6) - deep;
     if (grow) { lat += Math.sign(c) * Math.pow(Math.abs(c), 0.6) * grow; up = (tall + grow * 1.6) * Math.pow(s, 0.6); }
-    else if (k > 0 && k < CAVE_SIDES) { const pinch = 1 - 0.075 * rand2(n * 31 + k, 7 + cv.from); lat *= pinch; up *= pinch; } // (each corner pulled in a little: uneven rock)
-    const y = k === 0 || k === CAVE_SIDES ? stripHeight(n, lat) - 1.2 : P3.y[n] + up;
+    else if (k > 0 && k < CAVE_SIDES) { const pinch = 1 - (0.075 + 0.1 * open) * rand2(n * 31 + k, 7 + cv.from); lat *= pinch; up = (up + deep) * pinch - deep; } // (each corner pulled in a little: uneven rock)
+    let y = P3.y[n] + up;
+    if (k === 0 || k === CAVE_SIDES) {
+      // (The foot of the wall: on the tunnel's floor, or down on the cavern's.)
+      const tunnelFoot = open < 1 ? stripHeight(n, Math.sign(c) * (c < 0 ? tl : tr)) - 1.2 : 0;
+      y = tunnelFoot + (P3.y[n] - deep - tunnelFoot) * open;
+    }
     ring.push([P3.x[n] - ox + P3.cos[n] * lat, y, P3.z[n] - oz + P3.sin[n] * lat]);
   }
   return ring;
 }
 // The part of a cave that belongs to one piece of path (points first … last). W = its rock,
-// G = everything that glows, F = the rock faces round its mouths (out in the daylight).
+// G = everything that glows, F = the rock that is out in the daylight (the faces round its mouths,
+// and the lid over the tunnels).
 function buildCavePiece(cv, first, last, ox, oz, W, G, F) {
+  const C = RACE.cave;
   const from = Math.max(first, cv.from + Math.ceil((first - cv.from) / CAVE_RING) * CAVE_RING), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const LAVA_GLOW = rgb3("#ff7a2a"), DECK = [rgb3("#565c70"), rgb3("#474c5e"), rgb3("#3a3e4e")];
+  // A spot in the cavern: point n of the path, `lat` sideways, `y` up from the path.
+  const spot = (n, lat, y) => [P3.x[n] - ox + P3.cos[n] * lat, P3.y[n] + y, P3.z[n] - oz + P3.sin[n] * lat];
+  // A cluster of glowing crystals standing at a spot (big = how big).
+  const crystals = (x, y, z, seed, glow, big) => {
+    const count = 3 + Math.floor(rand2(seed, 60) * 3);
+    for (let q = 0; q < count; q++) {
+      const an = rand2(seed + q, 61) * 6.28, lean = 0.25 + 0.5 * rand2(seed + q, 62), tallQ = ((q ? 2.5 : 5) + 5 * rand2(seed + q, 63)) * big, wide = (0.5 + 0.5 * rand2(seed + q, 64)) * big;
+      const bx = x + Math.cos(an) * q * 0.5 * big, bz = z + Math.sin(an) * q * 0.5 * big, tx = bx + Math.cos(an) * lean * tallQ * (q ? 1 : 0.2), tz = bz + Math.sin(an) * lean * tallQ * (q ? 1 : 0.2);
+      const body = mix3(glow, [1, 1, 1], 0.1 + 0.25 * rand2(seed + q, 65));
+      G.tube([bx, y, bz], wide * 0.8, [tx, y + tallQ * 0.8, tz], wide, 4, body);
+      G.tube([tx, y + tallQ * 0.8, tz], wide, [tx + (tx - bx) * 0.25, y + tallQ, tz + (tz - bz) * 0.25], 0, 4, mix3(glow, [1, 1, 1], 0.6));
+    }
+  };
   for (let n = Math.max(from, cv.from); n < Math.min(last, cv.to); n += CAVE_RING) {
     const m = Math.min(cv.to, n + CAVE_RING), A = caveRing(cv, n, ox, oz), B = caveRing(cv, m, ox, oz);
     const glow = caveGlow(cv, n), deep = smooth3(0, 20, Math.min(n - cv.from, cv.to - n));
+    const open = cavernAt(n), openB = cavernAt(m), size = cavernSize(cv, n), wideL = size.wideL, wideR = size.wideR, high = size.high, floor = -size.deep * open;
     for (let k = 0; k < CAVE_SIDES; k++) {
-      // (Two big triangles for each face, each in its own shade of rock, with a little of the hall's glow in it: more low down, by the crystals.)
+      // (Two big triangles for each face, each in its own shade of rock, with a little of the hall's glow in it: more low down, by the crystals. Low down in the cavern: the red light of the lava.)
       const low = 1 - Math.min(k, CAVE_SIDES - 1 - k) / (CAVE_SIDES / 2);
-      const tone = (seed) => { const c = mix3(CAVE_ROCK[Math.floor(rand2(seed, k * 3 + n) * CAVE_ROCK.length) % CAVE_ROCK.length], glow, (0.04 + 0.1 * low * low) * deep); return mix3(c, ROCK_PLAIN[1], (1 - deep) * 0.6); };
+      const tone = (seed) => { let c = mix3(CAVE_ROCK[Math.floor(rand2(seed, k * 3 + n) * CAVE_ROCK.length) % CAVE_ROCK.length], glow, (0.04 + 0.1 * low * low) * deep); if (open > 0) c = mix3(c, LAVA_GLOW, 0.22 * low * low * open); return mix3(c, ROCK_PLAIN[1], (1 - deep) * 0.6); };
       if ((k + n / CAVE_RING) % 2 < 1) { W.tri(A[k], A[k + 1], B[k + 1], tone(n + 3)); W.tri(A[k], B[k + 1], B[k], tone(n + 11)); }
       else { W.tri(A[k], A[k + 1], B[k], tone(n + 3)); W.tri(A[k + 1], B[k + 1], B[k], tone(n + 11)); }
       const r = rand2(n * 13 + k, 3 + cv.from), mid = mix(mix(A[k], A[k + 1], 0.3 + 0.4 * rand2(n, k + 40)), mix(B[k], B[k + 1], 0.5), 0.2 + 0.6 * rand2(n + 9, k));
       if (k >= 3 && k <= CAVE_SIDES - 4) {
-        // On the roof: a stalactite hanging down (never so low that a sled, a gate or the camera could meet it)…
-        const tip = Math.max(P3.y[n] + 25, mid[1] - (4 + 9 * rand2(n + 5, k)));
-        if (r < 0.22 && mid[1] - tip > 2.5 && !TRACK.segments[n].gate) W.tube([mid[0], mid[1] + 0.6, mid[2]], 1.1 + 1.3 * rand2(n + 2, k), [mid[0] + rand2(n, k + 8) - 0.5, tip, mid[2] + rand2(n + 1, k + 8) - 0.5], 0, 4, mix3(rgb3("#4a5064"), glow, 0.2));
+        // On the roof: a stalactite hanging down (never so low that a sled, a gate or the camera could meet it).
+        // In the cavern they are HUGE, some as long as a tall tree.
+        const long = (4 + 9 * rand2(n + 5, k)) * (1 + open * (1.5 + 3.5 * rand2(n + 6, k) * rand2(n + 7, k)));
+        const tip = Math.max(P3.y[n] + 25 + 9 * open, mid[1] - long), thick = (1.1 + 1.3 * rand2(n + 2, k)) * (1 + open * 2.2 * (mid[1] - tip) / 40);
+        if (r < 0.22 + 0.1 * open && mid[1] - tip > 2.5 && !TRACK.segments[n].gate) W.tube([mid[0], mid[1] + 0.6, mid[2]], thick, [mid[0] + rand2(n, k + 8) - 0.5, tip, mid[2] + rand2(n + 1, k + 8) - 0.5], 0, open > 0.5 ? 5 : 4, mix3(rgb3("#4a5064"), glow, 0.2));
         // …or a few little lights (like glow-worms, or stars).
         else if (r > 0.5 && deep > 0.5) for (let q = 0; q < 3; q++) {
-          const p = mix(mix(A[k], A[k + 1], rand2(n + q, k + 60)), mix(B[k], B[k + 1], rand2(n + q, k + 70)), rand2(n + q, k + 80)), d = 0.35 + 0.3 * rand2(n + q, k + 90);
+          const p = mix(mix(A[k], A[k + 1], rand2(n + q, k + 60)), mix(B[k], B[k + 1], rand2(n + q, k + 70)), rand2(n + q, k + 80)), d = (0.35 + 0.3 * rand2(n + q, k + 90)) * (1 + open);
           p[1] -= 0.25;
           G.tri([p[0] - d, p[1], p[2] - d], [p[0] + d, p[1], p[2] - d * 0.3], [p[0], p[1], p[2] + d], mix3(glow, [1, 1, 1], 0.45));
         }
+      } else if (open > 0.6 && r < 0.1) {
+        // On the cavern's walls: a cluster of gem crystals growing out of the rock.
+        crystals(mid[0], mid[1], mid[2], n * 7 + k, glow, 1.4 + 1.8 * rand2(n + 3, k + 20));
       }
     }
-    // On the floor beside the path (not on it: nobody can ride there), on both sides: a stalagmite, or a cluster of glowing crystals.
-    for (const s of [-1, 1]) {
-      const room = s > 0 ? P3.shR[n] : P3.shL[n], r = rand2(n * 7 + (s > 0 ? 1 : 0), 21 + cv.from);
-      if (room < 6 || deep < 0.3 || r > 0.62) continue;
-      const lat = s * (P3.half[n] + room * (0.5 + 0.3 * rand2(n, 33 + s))), x = P3.x[n] - ox + P3.cos[n] * lat, z = P3.z[n] - oz + P3.sin[n] * lat, y = stripHeight(n, lat) - 0.3;
-      if (r < 0.26) {
-        W.tube([x, y, z], 1.4 + 1.4 * rand2(n, 50 + s), [x + rand2(n, 51) - 0.5, y + 3.5 + 7 * rand2(n, 52 + s), z + rand2(n, 53) - 0.5], 0, 5, mix3(rgb3("#5a6176"), glow, 0.25));
-      } else {
-        const count = 3 + Math.floor(rand2(n, 60 + s) * 3);
-        for (let q = 0; q < count; q++) {
-          const an = rand2(n + q, 61 + s) * 6.28, lean = 0.25 + 0.5 * rand2(n + q, 62), tallQ = (q ? 2.5 : 5) + 5 * rand2(n + q, 63 + s), wide = 0.5 + 0.5 * rand2(n + q, 64);
-          const bx = x + Math.cos(an) * q * 0.5, bz = z + Math.sin(an) * q * 0.5, tx = bx + Math.cos(an) * lean * tallQ * (q ? 1 : 0.2), tz = bz + Math.sin(an) * lean * tallQ * (q ? 1 : 0.2);
-          const body = mix3(glow, [1, 1, 1], 0.1 + 0.25 * rand2(n + q, 65));
-          G.tube([bx, y, bz], wide * 0.8, [tx, y + tallQ * 0.8, tz], wide, 4, body);
-          G.tube([tx, y + tallQ * 0.8, tz], wide, [tx + (tx - bx) * 0.25, y + tallQ, tz + (tz - bz) * 0.25], 0, 4, mix3(glow, [1, 1, 1], 0.6));
-        }
+    if (open < 0.4) {
+      // On the tunnel's floor beside the path (not on it: nobody can ride there), on both sides: a stalagmite, or a cluster of glowing crystals.
+      for (const s of [-1, 1]) {
+        const room = s > 0 ? P3.shR[n] : P3.shL[n], r = rand2(n * 7 + (s > 0 ? 1 : 0), 21 + cv.from);
+        if (room < 6 || deep < 0.3 || r > 0.62) continue;
+        const lat = s * (P3.half[n] + room * (0.5 + 0.3 * rand2(n, 33 + s))), x = P3.x[n] - ox + P3.cos[n] * lat, z = P3.z[n] - oz + P3.sin[n] * lat, y = stripHeight(n, lat) - 0.3;
+        if (r < 0.26) W.tube([x, y, z], 1.4 + 1.4 * rand2(n, 50 + s), [x + rand2(n, 51) - 0.5, y + 3.5 + 7 * rand2(n, 52 + s), z + rand2(n, 53) - 0.5], 0, 5, mix3(rgb3("#5a6176"), glow, 0.25));
+        else crystals(x, y, z, n * 3 + s, glow, 1);
+      }
+    }
+    if (open <= 0 && openB <= 0) {
+      // Over a TUNNEL the rock mountain leaves a slot open above the path (rockAndCliffs). A lid of
+      // rock closes it, high up, so from outside the mountain is whole.
+      if (n > cv.from + 4 && m < cv.to - 4) {
+        const lid = C.rock * 0.8 + 25, a = P3.half[n] + Math.max(P3.shL[n], P3.shR[n]) + 9, b = P3.half[m] + Math.max(P3.shL[m], P3.shR[m]) + 9;
+        F.quad(spot(n, -a, lid), spot(n, a, lid), spot(m, b, lid), spot(m, -b, lid), ROCK_PLAIN[Math.floor(rand2(n, 77) * 3) % 3]);
+      }
+      continue;
+    }
+    // ----- From here on: only in the cavern -----
+    // Its FLOOR, far below the path: dark rock, in a few wide bands from wall to wall…
+    const bands = 6, FA = A[0], FZ = A[CAVE_SIDES], FB = B[0], FY = B[CAVE_SIDES];
+    for (let k = 0; k < bands; k++) {
+      const t0 = k / bands, t1 = (k + 1) / bands, shade = mix3(CAVE_ROCK[(k + Math.floor(n / CAVE_RING)) % CAVE_ROCK.length], LAVA_GLOW, 0.1 * open);
+      W.quad(mix(FA, FZ, t0), mix(FA, FZ, t1), mix(FB, FY, t1), mix(FB, FY, t0), shade3(shade, 0.8));
+    }
+    // …and the LAVA RIVERS on it: bright, glowing bands that wander from side to side (the bridge crosses over them).
+    if (open > 0.5) {
+      const ra = lavaRivers(cv, n), rb = lavaRivers(cv, m), sizeB = cavernSize(cv, m), bl = sizeB.wideL, br = sizeB.wideR, fb = -sizeB.deep * openB;
+      for (let i = 0; i < ra.length; i++) {
+        const a0 = Math.max(-wideL * 0.8, ra[i].at - ra[i].half), a1 = Math.min(wideR * 0.8, ra[i].at + ra[i].half), b0 = Math.max(-bl * 0.8, rb[i].at - rb[i].half), b1 = Math.min(br * 0.8, rb[i].at + rb[i].half);
+        if (a1 - a0 < 2 || b1 - b0 < 2) continue;
+        const hot = LAVA_COLORS[Math.floor(rand2(n * 3 + i, 91) * LAVA_COLORS.length) % LAVA_COLORS.length], am = (a0 + a1) / 2, bm = (b0 + b1) / 2;
+        // (The middle of the river is brighter than its banks.)
+        G.quad(spot(n, a0, floor + 0.7), spot(n, am, floor + 0.9), spot(m, bm, fb + 0.9), spot(m, b0, fb + 0.7), hot);
+        G.quad(spot(n, am, floor + 0.9), spot(n, a1, floor + 0.7), spot(m, b1, fb + 0.7), spot(m, bm, fb + 0.9), mix3(hot, LAVA_COLORS[2], 0.45));
+      }
+    }
+    // The stone BRIDGE under the path: a thick slab of carved rock with nothing along its edges…
+    {
+      const ea = P3.half[n] + Math.min(P3.shL[n], P3.shR[n]), eb = P3.half[m] + Math.min(P3.shL[m], P3.shR[m]), thick = 3 + 5 * open;
+      const la = stripHeight(n, -ea) - P3.y[n] - 0.25, ra2 = stripHeight(n, ea) - P3.y[n] - 0.25, lb = stripHeight(m, -eb) - P3.y[m] - 0.25, rb2 = stripHeight(m, eb) - P3.y[m] - 0.25;
+      const shade = DECK[Math.floor(n / CAVE_RING) % 3];
+      W.quad(spot(n, -ea, la), spot(m, -eb, lb), spot(m, -eb + 1.5, lb - thick), spot(n, -ea + 1.5, la - thick), shade);
+      W.quad(spot(n, ea, ra2), spot(n, ea - 1.5, ra2 - thick), spot(m, eb - 1.5, rb2 - thick), spot(m, eb, rb2), shade3(shade, 0.85));
+      W.quad(spot(n, -ea + 1.5, la - thick), spot(m, -eb + 1.5, lb - thick), spot(m, eb - 1.5, rb2 - thick), spot(n, ea - 1.5, ra2 - thick), DECK[2]);
+      // …standing on great stone pillars that come up out of the cavern's floor.
+      if (open > 0.9 && Math.floor(n / CAVE_RING) % 9 === 0) {
+        const top = spot(n, 0, Math.min(la, ra2) - thick + 0.5), foot = spot(n, 0, floor - 1);
+        W.tube(foot, ea * 0.75, [top[0], top[1] - 9, top[2]], ea * 0.42, 6, mix3(DECK[1], LAVA_GLOW, 0.18));
+        W.tube([top[0], top[1] - 9, top[2]], ea * 0.42, top, ea * 0.92, 6, DECK[0]);
+      }
+    }
+    // LAVA FALLS: here and there a glowing stream runs down the cavern's wall into the lava below.
+    if (open > 0.8) for (const side of [0, 1]) {
+      if (rand2(n * 17 + side, 29 + cv.from) > 0.07) continue;
+      const ks = side ? [CAVE_SIDES - 3, CAVE_SIDES - 2, CAVE_SIDES - 1, CAVE_SIDES] : [3, 2, 1, 0], mid = spot(n, 0, 10);
+      const inward = (p) => [p[0] + (mid[0] - p[0]) * 0.012, p[1], p[2] + (mid[2] - p[2]) * 0.012]; // (a hair in front of the rock)
+      for (let q = 0; q < 3; q++) {
+        const a0 = inward(mix(A[ks[q]], B[ks[q]], 0.3)), a1 = inward(mix(A[ks[q]], B[ks[q]], 0.7)), b0 = inward(mix(A[ks[q + 1]], B[ks[q + 1]], 0.3)), b1 = inward(mix(A[ks[q + 1]], B[ks[q + 1]], 0.7));
+        G.quad(a0, a1, b1, b0, LAVA_COLORS[(q + Math.floor(n / CAVE_RING)) % LAVA_COLORS.length]);
+      }
+    }
+    if (open < 0.6) continue;
+    // STALAGMITES standing on the cavern's floor: some short, some reaching up past the bridge.
+    // GEM ROCKS between them: big clusters of glowing crystals. And here and there a great COLUMN
+    // of rock, from the floor right up to the roof.
+    for (let q = 0; q < 3; q++) {
+      const r = rand2(n * 11 + q, 41 + cv.from), side = rand2(n * 5 + q, 43) < 0.5 ? -1 : 1, wide = side < 0 ? wideL : wideR;
+      const out = P3.half[n] + 9 + (wide * 0.82 - P3.half[n] - 9) * rand2(n * 3 + q, 47), lat = side * out, base = spot(n, lat, floor - 0.5);
+      if (r < 0.2) {
+        const tallQ = size.deep * (0.35 + 1.05 * rand2(n + q, 51) * rand2(n + q, 52)), thick = 2.5 + tallQ * 0.09;
+        W.tube(base, thick, [base[0] + rand2(n, 53 + q) * 2 - 1, base[1] + tallQ, base[2] + rand2(n, 54 + q) * 2 - 1], 0, 5, mix3(mix3(rgb3("#4c5266"), glow, 0.18), LAVA_GLOW, 0.14));
+      } else if (r < 0.27) {
+        crystals(base[0], base[1], base[2], n * 13 + q, q % 2 ? glow : CAVE_GLOW[(Math.floor(n / 40) + q) % CAVE_GLOW.length], 1.8 + 2.4 * rand2(n + q, 56));
+      } else if (r > 0.985 && out > P3.half[n] + 22) {
+        const roof = spot(n, lat, high * 0.97), thick = 6 + 5 * rand2(n + q, 57), waist = [(base[0] + roof[0]) / 2, (base[1] + roof[1]) / 2, (base[2] + roof[2]) / 2];
+        W.tube(base, thick * 1.5, waist, thick * 0.7, 6, mix3(rgb3("#454a5c"), LAVA_GLOW, 0.12));
+        W.tube(waist, thick * 0.7, roof, thick * 1.6, 6, mix3(rgb3("#3d4253"), glow, 0.12));
       }
     }
   }
@@ -3627,6 +3749,15 @@ function makeItems() {
   M.tube([0, 1.8, 0], 0.16, [0.1, 2.5, 0], 0.12, 4, rgb3("#713f12"), true);
   M.tri([0.1, 2.4, 0], [1.3, 2.9, 0.3], [0.9, 2.2, -0.3], rgb3("#16a34a"));
   w3.mangoShape = M.geometry();
+  // A falling STALACTITE of the cavern (race-track.js: dropSpot): a long spike of pale rock, point
+  // down, its point at (0, 0, 0). And the round shadow it throws on the path before it falls.
+  const D = new MeshBuilder();
+  D.tube([0, 13, 0], 2.3, [0, 0, 0], 0, 6, rgb3("#aab3c9"));
+  D.tube([0, 13, 0], 2.3, [0, 14.5, 0], 1.2, 6, rgb3("#8b94ab"));
+  w3.dropShape = D.geometry();
+  const DS = new MeshBuilder();
+  for (let k = 0; k < 10; k++) DS.tri([0, 0, 0], [Math.cos(k * 0.6283) * 3.2, 0, Math.sin(k * 0.6283) * 3.2], [Math.cos((k + 1) * 0.6283) * 3.2, 0, Math.sin((k + 1) * 0.6283) * 3.2], rgb3("#141722"));
+  w3.dropShadowShape = DS.geometry();
   // A penguin lying on its belly, sliding head first (its beak points toward -z, the way it goes):
   // a black back, a white front, an orange beak and feet, and its flippers held out like wings.
   const N = new MeshBuilder();
@@ -3708,8 +3839,10 @@ function updateItems(view) {
         : thing.kind === "rimon" ? new THREE.Mesh(w3.rimonShape, w3.smoothPaint)
         : thing.kind === "penguin" ? new THREE.Mesh(w3.penguinShape, w3.smoothPaint)
         : thing.kind === "corn" ? new THREE.Mesh(cornShape(), w3.smoothPaint)
+        : thing.kind === "stalactite" ? new THREE.Mesh(w3.dropShape, w3.cavePaint)
+        : thing.kind === "dropShadow" ? new THREE.Mesh(w3.dropShadowShape, w3.cavePaint)
         : new THREE.Mesh(thing.kind === "banana" ? w3.bananaShape : w3.mangoShape, w3.paint);
-      mesh.scale.setScalar(thing.kind === "goat" ? 1.15 : thing.kind === "corn" ? 1.9 : 1.4); // (a bit bigger than life, so you can see it coming)
+      mesh.scale.setScalar(thing.kind === "goat" ? 1.15 : thing.kind === "corn" ? 1.9 : thing.kind === "stalactite" || thing.kind === "dropShadow" ? 1 : 1.4); // (a bit bigger than life, so you can see it coming)
       w3.scene.add(mesh);
       w3.things.set(thing.id, mesh);
     }
@@ -3741,7 +3874,15 @@ function updateItems(view) {
       const wobble = Math.sin(view.time * (thing.dragging ? 22 : 9) + thing.id);
       mesh.position.set(SPOT.x, SPOT.y + 0.05, SPOT.z);
       mesh.rotation.set(0, -SPOT.heading - (thing.dragging ? thing.dir * Math.PI / 2 : 0), wobble * (thing.dragging ? 0.12 : 0.2));
+    } else if (thing.kind === "stalactite") {
+      // Hanging over the path and shaking (about to fall), falling, or standing stuck in the snow.
+      mesh.position.set(SPOT.x + Math.sin(view.time * 47 + thing.x * 9) * 0.25 * (thing.shake || 0), SPOT.y + (thing.air || 0) * U3 - 1.2, SPOT.z);
+      mesh.rotation.set(Math.sin(view.time * 39) * 0.05 * (thing.shake || 0), thing.x * 5, Math.sin(view.time * 43 + 1) * 0.05 * (thing.shake || 0));
+    } else if (thing.kind === "dropShadow") {
+      mesh.position.set(SPOT.x, SPOT.y + 0.12, SPOT.z);
+      mesh.scale.setScalar(thing.size || 1);
     } else if (thing.kind === "corn") {
+
       // A corn stalk standing in the snow, swaying a little. Drive over it: food for my farm (race-game.js).
       mesh.position.set(SPOT.x, SPOT.y, SPOT.z);
       mesh.rotation.set(Math.sin(view.time * 2.2 + (thing.phase || 0)) * 0.06, -SPOT.heading, Math.sin(view.time * 1.7 + (thing.phase || 0)) * 0.08); // (phase: a number, so stalks sway out of step. The id is a word like "corn3")
@@ -4151,7 +4292,7 @@ function drawRace3d(view, w, h) {
   // Never inside a ROCK formation (in a canyon, or scraping along a rock wall): the camera comes in
   // closer to the sled, as close as it takes (quickly in, slowly back out again).
   let near = 1;
-  if (insideRock(camX, camY, camZ)) {
+  if (!P3.cave[index] && insideRock(camX, camY, camZ)) { // (not in a cave: there the whole mountain is over the path)
     for (near = 0.85; near > 0.2; near -= 0.15) if (!insideRock(sledX - fx * RACE.camBack * back * near, camY, sledZ - fz * RACE.camBack * back * near)) break;
   }
   const realDt = Math.min(0.1, Math.max(0.001, took / 1000));

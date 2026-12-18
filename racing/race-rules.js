@@ -305,9 +305,31 @@ const RACE = {
   cave: {
     room: [9, 17],        // how far the cave's floor goes on past the path's edge, to its wall (map units): the narrow places … the wide ones
     tall: [34, 54],       // how high its roof is over the path (3D units; a gate is about 20 tall, the camera rides 13 … 20 up): the low places … the big halls
-    rock: 70,             // the rock mountain over it stands at least this high above the path…
-    reach: 120,           // …and reaches about this far to each side of it (map units)
+    rock: 135,            // the rock mountain over it stands at least this high above the path…
+    reach: 175,           // …and reaches about this far to each side of it (map units)
     dark: 0.7,            // how much of the daylight is left deep inside (1 = as bright as outside)
+    // THE CAVERN (Daniel 2026-12-18: "cruising through a giant underground cavern, on a stone carved
+    // bridge with no siderails… stalagmites and stalactites and the gem rocks and lava rivers to cross").
+    // At each mouth the cave is a tunnel, as above. Further in it opens out into one giant cavern, and
+    // the path rides across it on a stone bridge with nothing along its edges.
+    tunnel: 70,           // how many pieces of path from each mouth stay a tunnel…
+    opening: 60,          // …and over how many more it opens out into the cavern
+    wide: [60, 105],      // the cavern's walls stand this far from the path (map units): the closest … the furthest
+    high: [70, 105],      // its roof is this high over the path (3D units; the rock mountain over it must be higher: rock)
+    deep: [22, 36],       // its floor, with the lava rivers, is this far below the path (not too deep: you should see the lava over the edge of the bridge)
+    edge: 1.6,            // the bridge is only this much wider than the path on each side (map units)
+    fallTime: 1.1,        // ride off the edge of the bridge: you fall for this long (seconds), then you are back on the bridge with a question to answer
+    fallSpeed: 600,       // …and start again at this speed
+    // FALLING STALACTITES ("at a certain spot on the trail 2 stalactites can fall and sink into the
+    // snow, causing a spin out and question to whoever they hit"). Where they fall: race-track.js
+    // TRACK.drops. They go by the clock, the same on every phone (dropSpot), again and again:
+    drops: [0.3, 0.55, 0.8], // where the spots are: how far through the cave (0 = its first mouth, 1 = its last). Two stalactites at each, side by side
+    dropEvery: 7,         // one round takes this long (seconds):
+    dropWarn: 1.6,        //   it hangs over the path, shaking, with its shadow on the snow (look out!)…
+    dropFall: 0.55,       //   …falls…
+    dropStuck: 2.4,       //   …stands stuck in the snow (still in the way)…
+    dropSink: 0.6,        //   …and sinks away. (The rest of the time: nothing there.)
+    dropReach: 0.75,      // it hits a sled whose middle is within this much of (half a sled + its own thickness)
   },
   shelfWidth: 1.15,       // half the width of the path on a shelf (not much narrower than a gate, 1.7: right after a gate the outer lanes must have time to steer in before the wall and the drop close in) (see RACE.rock.shelf…)
   // THE CLIFF JUMP (Daniel 2026-12-14): on the side of the mountain, the path rides off the edge of a

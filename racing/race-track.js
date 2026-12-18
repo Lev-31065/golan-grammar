@@ -47,6 +47,7 @@ const TRACK = {
   ramps: [],  // snow jumps: { index (the segment it starts on), length (segments), z0, z1 (its top edge), offset + half (where it is across the path, and half its width), height, kind ("snow", "hill" or "pier") }
   forks: [],  // places where the path splits in two around an island: { from, to (segments), kind ("woods", "hill", "face" or "secret"), jumpSide (-1 / 1: the side with the jumps, 0 = none), fastSide (-1 / 1: the shortcut side, where sleds go faster; 0 = none), fastSpeed (how much faster), secretSide (-1 / 1: the side a SECRET shortcut is hidden on; 0 = not a secret one) }
   goats: [],  // mountain goats wandering about on the path: { id, z (where it lives), range (how far it walks to each side), speed, phase }
+  drops: [],  // the falling stalactites in the cavern: { id, index, z, x (sideways, in road widths), phase } (see dropSpot)
   layout: null,   // where every piece of the path is on the map: { x, z, heading } (lists; in 3D units: one track unit = 0.01)
   crossings: [],  // the places where the path crosses over itself (one for each loop): { upper, lower (the two segments, one above the other), bridge: [from, to], tunnel: [from, to] (the pieces that run under the bridge), drop (how far below the bridge the path under it is) }. A segment on a bridge has `crossing` = its one
   waterZ: 0,  // where the Kinneret starts
@@ -603,9 +604,28 @@ function trackProgress(z) {
     for (let k = Math.max(0, n - 15); k <= Math.min(N - 1, n + 15); k++) if (segments[k].shelf) { count++; side = segments[k].shelf; }
     segments[n].shelfAmt = count / 31; segments[n].shelfSide = side;
   }
+  // THE CAVERN: each cave is a tunnel at its two mouths, and opens out into a giant cavern in
+  // between (RACE.cave.tunnel, opening). `cavern` on a piece of path = how far it has opened out
+  // there (0 = tunnel … 1 = the open cavern). Where it is fully open, the path is a stone bridge
+  // with nothing along its edges (`brink`): ride off it and you fall (race-game.js).
+  for (const cv of TRACK.caves) for (let n = cv.from; n < cv.to; n++) {
+    const C = RACE.cave, t = Math.max(0, Math.min(1, (Math.min(n - cv.from, cv.to - n) - C.tunnel) / C.opening));
+    segments[n].cavern = t * t * (3 - 2 * t);
+    // (Not around a gate: its side lanes reach right to the edge, and a turn just after it would tip a sled off.)
+    segments[n].brink = segments[n].cavern > 0.97 && !TRACK.gates.some((gate) => n > gate.index - 40 && n < gate.index + 90);
+  }
+  // The FALLING STALACTITES: two side by side at each spot (RACE.cave.drops), never near a gate.
+  for (const cv of TRACK.caves) for (const share of RACE.cave.drops) {
+    let at = Math.round(cv.from + (cv.to - cv.from) * share);
+    const nearGate = (i) => TRACK.gates.some((g) => Math.abs(g.index - i) < RACE.gateZone * 0.5 + 45);
+    for (let tries = 0; tries < 60 && (nearGate(at) || !segments[at].brink); tries++) at += 5;
+    if (nearGate(at) || !segments[at].brink) continue;
+    for (const side of [-1, 1]) TRACK.drops.push({ id: TRACK.drops.length, index: at + (side > 0 ? 4 : 0), z: (at + (side > 0 ? 4 : 0)) * L, x: side * segments[at].width * 0.45, phase: TRACK.drops.length * 0.35 + share * 9 });
+  }
   // In a cave: how far the floor goes on past the path's edge, to the cave's wall (map units). It
   // changes along the way, so the cave is wider in some places and narrower in others.
-  const caveRoom = (n) => RACE.cave.room[0] + (RACE.cave.room[1] - RACE.cave.room[0]) * (0.5 + 0.3 * Math.sin(n * 0.045) + 0.2 * Math.sin(n * 0.117 + 2));
+  // (On the bridge across the cavern: only RACE.cave.edge.)
+  const caveRoom = (n) => { const tunnel = RACE.cave.room[0] + (RACE.cave.room[1] - RACE.cave.room[0]) * (0.5 + 0.3 * Math.sin(n * 0.045) + 0.2 * Math.sin(n * 0.117 + 2)), open = segments[n].cavern || 0; return tunnel + (RACE.cave.edge - tunnel) * open; };
   // (Which zigzag each straight leg belongs to, and which pieces squeeze through rock round a bridge: see below.)
   const zigOf = new Int16Array(N).fill(-1), gorge = new Uint8Array(N);
   TRACK.zigzags.forEach((zig, z) => { for (const leg of zig.legs) for (let n = leg.from; n < leg.to; n++) zigOf[n] = z; });
@@ -1466,6 +1486,38 @@ function sledHitsGoat(sled, goat, time) {
   goatSpot(goat, time, GOAT_SPOT);
   return Math.abs(sled.x - GOAT_SPOT.x) < (SLED_WIDTH / 2 + RACE.goatWide / 2) / RACE.roadWidth
     && GOAT_SPOT.z > sled.y - RACE.goatWide / 2 && GOAT_SPOT.z < sled.y + RACE.sledLength + RACE.goatWide / 2;
+}
+
+// ---------- The cavern, and its falling stalactites ----------
+// How far the cave has opened out into the giant cavern at piece n of the path: 0 = not in a cave,
+// or in the tunnel at one of its mouths … 1 = the open cavern.
+function cavernAt(n) {
+  const seg = TRACK.segments[Math.max(0, Math.min(TRACK.segments.length - 1, n))];
+  return seg.cavern || 0;
+}
+// A falling stalactite goes round and round by the clock, the same on every phone: it hangs
+// shaking over the path (its shadow on the snow warns you), falls, stands stuck in the snow, sinks
+// away, and after a while the next one has grown. Fills in and returns `out`:
+// { stage ("gone", "warn", "fall", "stuck" or "sink"), t (how far through that stage, 0 … 1) }.
+function dropSpot(drop, time, out) {
+  const C = RACE.cave;
+  let t = (time + drop.phase) % C.dropEvery;
+  if (t < 0) t += C.dropEvery;
+  const stages = [["warn", C.dropWarn], ["fall", C.dropFall], ["stuck", C.dropStuck], ["sink", C.dropSink]];
+  for (const [stage, long] of stages) {
+    if (t < long) { out.stage = stage; out.t = t / long; return out; }
+    t -= long;
+  }
+  out.stage = "gone"; out.t = t / Math.max(0.01, C.dropEvery - C.dropWarn - C.dropFall - C.dropStuck - C.dropSink);
+  return out;
+}
+// Is this stalactite hitting a sled right now? (As it comes down the last bit, and while it stands in the snow.)
+const DROP_SPOT = { stage: "gone", t: 0 };
+function sledHitsDrop(sled, drop, time) {
+  dropSpot(drop, time, DROP_SPOT);
+  if (!(DROP_SPOT.stage === "stuck" || (DROP_SPOT.stage === "fall" && DROP_SPOT.t > 0.8))) return false;
+  const reach = (SLED_WIDTH / 2 + 220) * RACE.cave.dropReach;
+  return Math.abs(sled.x - drop.x) < reach / RACE.roadWidth && drop.z > sled.y - reach && drop.z < sled.y + RACE.sledLength + reach * 0.5;
 }
 
 // ---------- The slope and the speed ----------

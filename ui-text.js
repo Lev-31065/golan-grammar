@@ -293,6 +293,8 @@ Gate {} skipped: no gift | Saltaste la puerta {}: sin regalo | Tor {} übersprun
 🐧 Your penguin caught {}! | 🐧 ¡Tu pingüino atrapó a {}! | 🐧 Dein Pinguin hat {} erwischt!
 🍌 You slipped on a banana peel! | 🍌 ¡Te resbalaste con una cáscara de plátano! | 🍌 Du bist auf einer Bananenschale ausgerutscht!
 🍌 You slipped on a banana peel! Answer to get going | 🍌 ¡Te resbalaste con una cáscara de plátano! Responde para seguir | 🍌 Du bist auf einer Bananenschale ausgerutscht! Antworte, um weiterzufahren
+🌋 You fell off the bridge! Answer to climb back on | 🌋 ¡Te caíste del puente! Responde para volver a subir | 🌋 Du bist von der Brücke gefallen! Antworte, um wieder hinaufzuklettern
+🪨 A stalactite fell on you! Answer to get going | 🪨 ¡Te cayó una estalactita! Responde para seguir | 🪨 Ein Stalaktit ist auf dich gefallen! Antworte, um weiterzufahren
 🕊️ {}'s pigeon dived at you! | 🕊️ ¡La paloma de {} se lanzó contra ti! | 🕊️ Die Taube von {} hat dich angegriffen!
 🕊️ A pigeon dived at you! | 🕊️ ¡Una paloma se lanzó contra ti! | 🕊️ Eine Taube hat dich angegriffen!
 💥 {}'s rimon blew up next to you! | 💥 ¡La granada de {} explotó junto a ti! | 💥 Der Granatapfel von {} ist neben dir explodiert!
