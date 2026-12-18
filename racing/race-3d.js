@@ -491,7 +491,9 @@ function rockAndCliffs(px, pz, L) {
     const amount = inside * (1 - gully);
     if (e < -8) continue;
     // (How high the rock is here is worked out even just outside it, so its edge stands at full height.)
-    const top = Math.max(NEAR_A.y, NEAR_B.y) + low * R.zigHeight * (0.85 + 0.3 * noise2(px * 0.03, pz * 0.03)) + 2.5 * rough2(px * 0.05, pz * 0.05) + Math.min(Math.max(e, 0), 25) * 0.12;
+    // (It is a RIDGE, not a box: low along both legs, rising to a crest in the middle. Daniel 2026-12-18: "keep the rocks not just being built straight up like towers".)
+    const ridge = R.slopeFoot + (1 - R.slopeFoot) * smooth3(0, R.slopeWide * 0.45, e);
+    const top = Math.max(NEAR_A.y, NEAR_B.y) + low * R.zigHeight * 1.3 * ridge * (0.85 + 0.3 * noise2(px * 0.03, pz * 0.03)) + 2.5 * rough2(px * 0.05, pz * 0.05) + Math.min(Math.max(e, 0), 25) * 0.12;
     topSum += (amount + 0.001) * top; weight += amount + 0.001; ledgeSum += amount + 0.001;
     mass = Math.max(mass, amount);
   }
@@ -542,7 +544,9 @@ function rockAndCliffs(px, pz, L) {
     const reach = R.massifReach * (0.9 + 0.28 * noise2(px * 0.011 + 5, pz * 0.011 + 9));
     if (far > reach + 14 && beside <= 0) continue;
     const amount = Math.max(1 - smooth3(reach - 24, reach, far), beside);
-    let top = h + R.massifHeight * (0.8 + 0.35 * noise2(px * 0.03, pz * 0.03)) + 5 * Math.round(1.6 * noise2(px * 0.017 + 40, pz * 0.017)) + 2.5 * rough2(px * 0.05, pz * 0.05);
+    // (Low at its outer edge, sloping up to its full height further in: a hill of rock, not a block.)
+    const hill = R.slopeFoot + (1 - R.slopeFoot) * Math.max(smooth3(0, R.slopeWide, reach - far), beside);
+    let top = h + hill * (R.massifHeight * (0.8 + 0.35 * noise2(px * 0.03, pz * 0.03)) + 5 * Math.round(1.6 * noise2(px * 0.017 + 40, pz * 0.017))) + 2.5 * rough2(px * 0.05, pz * 0.05);
     const byBridge = 1 - smooth3(R.gorgeReach - 30, R.gorgeReach, far);
     if (byBridge > 0) top += Math.max(0, g.deck + R.gorgeHeight * (0.8 + 0.4 * noise2(px * 0.04, pz * 0.04)) - top) * byBridge;
     topSum += (amount + 0.001) * top; weight += amount + 0.001; ledgeSum += amount + 0.001;
@@ -561,7 +565,9 @@ function rockAndCliffs(px, pz, L) {
     const inside = Math.min((px - P3.x[cv.from]) * cv.sinF - (pz - P3.z[cv.from]) * cv.cosF, -((px - P3.x[cv.to]) * cv.sinT - (pz - P3.z[cv.to]) * cv.cosT));
     const amount = (1 - smooth3(reach - 24, reach, d)) * smooth3(-5, 3, inside);
     if (amount <= 0) continue;
-    const top = NEAR_A.y + C.rock * (1 + 0.2 * noise2(px * 0.013, pz * 0.013)) + 45 * Math.max(0, 1 - d / reach) + 6 * Math.round(1.5 * noise2(px * 0.017 + 40, pz * 0.017)) + 2.5 * rough2(px * 0.05, pz * 0.05);
+    // (Its sides slope up from a low foot. Its two ends, where the mouths are, stay sheer faces.)
+    const hill = R.slopeFoot + (1 - R.slopeFoot) * smooth3(0, R.slopeWide * 1.4, reach - d);
+    const top = NEAR_A.y + C.rock * hill * (1 + 0.2 * noise2(px * 0.013, pz * 0.013)) + 45 * Math.max(0, 1 - d / reach) + 6 * Math.round(1.5 * noise2(px * 0.017 + 40, pz * 0.017)) + 2.5 * rough2(px * 0.05, pz * 0.05);
     topSum += (amount + 0.001) * top; weight += amount + 0.001; ledgeSum += amount + 0.001;
     mass = Math.max(mass, amount * clear);
     inner = Math.max(inner, Math.min(1, amount * 2));
@@ -571,7 +577,7 @@ function rockAndCliffs(px, pz, L) {
   // LEVEL ground of its own (m.base: as high as the ground on the higher side of it), so where a
   // tall cliff runs into it, the mountain's own face goes all the way down to the ground below.
   // (Its top is finished below, once the cliffs are in: mountShape = how far above m.base it is.)
-  let mount = 0, mountShape = 0, mountBase = 0, mountMin = 0;
+  let mount = 0, mountShape = 0, mountBase = 0, mountMin = 0, mountOwn = 0;
   for (const m of ROCK.mounts) {
     if (m.base === undefined || px < m.box[0] || px > m.box[1] || pz < m.box[2] || pz > m.box[3]) continue;
     const dx = px - m.x, dz = pz - m.z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
@@ -580,11 +586,16 @@ function rockAndCliffs(px, pz, L) {
     const u = Math.min(1, d / r), rib = 1 + 0.1 * Math.sin(a * 5 + m.seed * 2.1) * u;
     // (A rounded top, steeper lower down, and a lower shoulder to one side of it.)
     const v = Math.min(1, Math.hypot(dx - Math.cos(m.seed) * m.r * 0.4, dz - Math.sin(m.seed) * m.r * 0.4) / (m.r * 0.5));
-    const dome = Math.max(Math.pow(1 - Math.pow(u, 1.7), 1.15), 0.62 * Math.pow(1 - Math.pow(v, 1.7), 1.15) * (1 - smooth3(0.8, 1, u)));
+    // (A PEAK: its sides slope all the way from a low foot up to a point, like a real mountain,
+    // instead of standing straight up like a tower with a round cap: Daniel 2026-12-18.)
+    const peak = (w) => Math.pow(1 - Math.pow(w, 1.15), 1.3);
+    const dome = Math.max(peak(u), 0.6 * peak(v) * (1 - smooth3(0.8, 1, u)));
     mount = (1 - smooth3(r - 7, r, d)) * clear;
-    mountShape = m.h * (0.16 + 0.84 * dome * rib) + 2 * rough2(px * 0.05, pz * 0.05) * u;
+    mountShape = m.h * (0.09 + 0.91 * dome * rib) + 2 * rough2(px * 0.05, pz * 0.05) * u;
 
-    mountBase = m.base; mountMin = m.h * 0.12;
+    // (In its middle it stands on its own level ground, m.base. Toward its foot that eases to the real
+    // ground there, so where it straddles a cliff its low side is a long slope too, not a sheer tower.)
+    mountBase = m.base; mountMin = m.h * 0.09; mountOwn = 1 - smooth3(0.3, 0.95, u);
   }
   // A ROCK FIELD (landAt worked out where: L.fieldRaw; buildLandChunk stands the small rocks in it).
   // (farExact: the exact distance² to the closest FAR stretch of path, for the cliff between it and the closest one.)
@@ -688,7 +699,7 @@ function rockAndCliffs(px, pz, L) {
   const rimTop = h + rimUp;
   if (mountShape > 0) {
     // (The rock mountain here: on its own level ground, and never less than a good step above the real ground.)
-    const peak = Math.max(mountBase + mountShape, h + mountMin);
+    const peak = Math.max(h + (mountBase - h) * mountOwn + mountShape, h + mountMin);
     top = weight > 0 ? (top * weight + peak * (mount + 0.001)) / (weight + mount + 0.001) : peak;
     mass = Math.max(mass, mount);
   }
@@ -1497,6 +1508,7 @@ function buildLandChunk(cx, cz) {
   const height = new Float32Array(count), sunk = new Float32Array(count), away = new Float32Array(count);
   const snow = new Float32Array(count), sand = new Float32Array(count), lift = new Float32Array(count), rock = new Float32Array(count), mass = new Float32Array(count), rockTop = new Float32Array(count);
   const rim = new Float32Array(count), ledge = new Float32Array(count), field = new Float32Array(count); // (see rockAndCliffs)
+  const seen = new Float32Array(count), onCliff = new Uint8Array(count); // (see below: the top of a cliff)
   const nearest = new Int32Array(count); // (the path point closest to each spot: that tells us if it is in the woods)
   for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) {
     const k = gz * GRID + gx;
@@ -1505,6 +1517,13 @@ function buildLandChunk(cx, cz) {
     height[k] = L.h; away[k] = L.t; snow[k] = L.snow; sand[k] = L.sand; lift[k] = L.h - L.base; rock[k] = L.rock; mass[k] = L.mass; rockTop[k] = L.top; rim[k] = L.rim; ledge[k] = L.ledge; field[k] = L.field;
     // Right under the path the ground is pushed down a little, so the path strip sits on top of it.
     sunk[k] = landNetHeight(L);
+    // The top of a CLIFF is ordinary ground: the net of the ground itself is drawn level, right out
+    // to the cliff's edge, so the regular snow lies on top of the rock (Daniel 2026-12-18: "make the
+    // regular snow overlap the rock shelf on top"). (The real ground dives down, hidden under the
+    // band of rock along the edge: `height` keeps that; `seen` is what you see.)
+    onCliff[k] = L.rim >= RACE.rock.edge && L.rim > L.mass ? 1 : 0;
+    seen[k] = onCliff[k] ? Math.max(sunk[k], L.top) : L.h;
+    if (onCliff[k]) sunk[k] = seen[k];
   }
   const positions = new Float32Array(count * 3), colors = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3), uvs = new Float32Array(count * 2); // (soft light + the snow picture)
@@ -1513,16 +1532,30 @@ function buildLandChunk(cx, cz) {
   // (The slope at the chunk's edge must be worked out exactly as the next chunk works it out, or
   // the light jumps there and a straight "seam" shows on the mountain: Daniel 2026-12-13.)
   const outside = new Map();
-  const heightAt = (gx, gz) => {
-    if (gx >= 0 && gx < GRID && gz >= 0 && gz < GRID) return height[gz * GRID + gx];
+  // (own = the height of the corner that is asking. For a corner on top of a cliff, a corner far
+  // below it doesn't count; for a corner at the foot of a cliff, the cliff's top doesn't. Else the
+  // snow at the edge and at the foot would be lit and colored like a wall.)
+  const seenOutside = (gx, gz) => {
     const key = gx * 1000 + gz;
-    if (!outside.has(key)) outside.set(key, landAt(x0 + gx * CELL, z0 + gz * CELL, list).h);
+    if (!outside.has(key)) {
+      const L = landAt(x0 + gx * CELL, z0 + gz * CELL, list), cliff = L.rim >= RACE.rock.edge && L.rim > L.mass, h = L.h, top = L.top;
+      outside.set(key, [cliff ? Math.max(landNetHeight(L), top) : h, cliff ? 1 : 0]);
+    }
     return outside.get(key);
+  };
+  const heightAt = (gx, gz, own, ownCliff) => {
+    let h, cliff;
+    if (gx >= 0 && gx < GRID && gz >= 0 && gz < GRID) { h = seen[gz * GRID + gx]; cliff = onCliff[gz * GRID + gx]; }
+    else { const s = seenOutside(gx, gz); h = s[0]; cliff = s[1]; }
+    if (ownCliff && h < own - 4) return own;
+    if (!ownCliff && cliff && h > own + 4) return own;
+    return h;
   };
   for (let gz = 0; gz < GRID; gz++) for (let gx = 0; gx < GRID; gx++) {
     const k = gz * GRID + gx;
-    const hx = heightAt(gx + 1, gz) - heightAt(gx - 1, gz);
-    const hz = heightAt(gx, gz + 1) - heightAt(gx, gz - 1);
+    const own = seen[k], oc = onCliff[k];
+    const hx = heightAt(gx + 1, gz, own, oc) - heightAt(gx - 1, gz, own, oc);
+    const hz = heightAt(gx, gz + 1, own, oc) - heightAt(gx, gz - 1, own, oc);
     const steep = Math.hypot(hx, hz) / (CELL * 2);
     steepness[k] = steep;
     // Which way the ground faces here (for the light), from the slope.
@@ -1530,7 +1563,7 @@ function buildLandChunk(cx, cz) {
     const nl = Math.hypot(sx, 1, sz);
     normals[k * 3] = -sx / nl; normals[k * 3 + 1] = 1 / nl; normals[k * 3 + 2] = -sz / nl;
     uvs[k * 2] = gx * CELL / SNOW_TILE; uvs[k * 2 + 1] = gz * CELL / SNOW_TILE;
-    const c = landColor(x0 + gx * CELL, z0 + gz * CELL, snow[k], sand[k], steep, lift[k], rock[k]);
+    const c = landColor(x0 + gx * CELL, z0 + gz * CELL, snow[k], sand[k], steep, lift[k] + (oc ? seen[k] - height[k] : 0), rock[k]);
     positions[k * 3] = gx * CELL; positions[k * 3 + 1] = sunk[k]; positions[k * 3 + 2] = gz * CELL;
     colors[k * 3] = c[0]; colors[k * 3 + 1] = c[1]; colors[k * 3 + 2] = c[2];
   }
@@ -1538,11 +1571,12 @@ function buildLandChunk(cx, cz) {
   for (let gz = 0; gz < GRID - 1; gz++) for (let gx = 0; gx < GRID - 1; gx++) {
     const a = gz * GRID + gx, b = a + 1, c = a + GRID, d = c + 1;
     if (Math.min(away[a], away[b], away[c], away[d]) > LAND_REACH) continue; // past the edge of the mountain
-    if (Math.min(Math.max(mass[a], rim[a]), Math.max(mass[b], rim[b]), Math.max(mass[c], rim[c]), Math.max(mass[d], rim[d])) > 0.85) continue; // deep under rock: nobody sees this ground
+    if (Math.min(mass[a], mass[b], mass[c], mass[d]) > 0.85) continue; // deep under rock: nobody sees this ground
     // (A SHEER DROP in the ground that no rock covers, like a step too low for a cliff's rock or
     // the bank beside a hairpin: a bare rock face, not snow stretched down a wall. Daniel
     // 2026-12-16: "make it look natural". Drawn with the rock further down.)
     const lowest = Math.min(sunk[a], sunk[b], sunk[c], sunk[d]), highest = Math.max(sunk[a], sunk[b], sunk[c], sunk[d]);
+    if (highest - lowest > SHEER_DROP && (onCliff[a] || onCliff[b] || onCliff[c] || onCliff[d])) continue; // (the edge of a cliff runs through this little square: buildRock draws the piece of its top that is in it, and its face)
     if (highest - lowest > SHEER_DROP && sand[a] < 0.3) { sheer.push(a); continue; }
     index.push(a, c, b, b, c, d);
   }
@@ -1651,23 +1685,11 @@ function buildLandChunk(cx, cz) {
   const S = new MeshBuilder();
   for (const a of sheer) {
     const gx = a % GRID, gz = Math.floor(a / GRID), corner = (k) => [(k % GRID) * CELL, sunk[k], Math.floor(k / GRID) * CELL];
-    // (Along the BACK of a cliff's top, the ground dives away under the cliff's rock inside one
-    // little square, and the part of that square the rock doesn't cover showed as a brown sliver
-    // lying on the snow. There it is drawn as level ground instead, as high as the cliff's top.)
-    const ks = [a, a + 1, a + GRID, a + GRID + 1], E = RACE.rock.edge;
-    if (ks.some((k) => rim[k] >= E && rim[k] > mass[k])) {
-      const ys = ks.map((k) => rim[k] >= E && rim[k] > mass[k] ? Math.max(sunk[k], rockTop[k]) : sunk[k]);
-      if (Math.max(...ys) - Math.min(...ys) < SHEER_DROP) {
-        const P = ks.map((k, q) => [(k % GRID) * CELL, ys[q], Math.floor(k / GRID) * CELL]), C = ks.map((k) => [colors[k * 3], colors[k * 3 + 1], colors[k * 3 + 2]]);
-        for (const q of [0, 2, 1, 1, 2, 3]) S.vert(P[q][0], P[q][1], P[q][2], C[q]);
-        continue;
-      }
-    }
     const col = ROCK_CLIFF[Math.floor(rand2(Math.floor((x0 + gx * CELL) / 40) * 3 + 1, Math.floor((z0 + gz * CELL) / 40) * 5 + 2) * 3) % 3];
     B.tri(corner(a), corner(a + GRID), corner(a + 1), col);
     B.tri(corner(a + 1), corner(a + GRID), corner(a + GRID + 1), col);
   }
-  buildRock(B, S, x0, z0, height, mass, rim, rockTop, snow, lift, sand, rock);
+  buildRock(B, S, x0, z0, height, mass, rim, rockTop, snow, lift, sand, rock, sunk, colors);
   if (S.p.length) group.add(new THREE.Mesh(S.groundGeometry(0, 0), world3d.groundPaint));
   if (B.p.length) group.add(new THREE.Mesh(B.geometry(), world3d.paint));
   group.userData.trees = trees;
@@ -1692,7 +1714,7 @@ function buildLandChunk(cx, cz) {
 // areas and then rock could just be on the side".)
 // Close to a bridge the top keeps its real height at every corner of the net (ROCK_BRIDGE): it
 // must stay clear of the deck.
-const ROCK_FACE = 40, ROCK_BRIDGE = 70;
+const ROCK_FACE = 25, ROCK_BRIDGE = 70; // (ROCK_FACE must divide 200: 20, 25, 40 or 50)
 const rockShades = (dark, light) => [rgb3(dark), mix3(rgb3(dark), rgb3(light), 0.5), rgb3(light)];
 const ROCK_PLAIN = rockShades("#655e56", "#948b7e"), ROCK_CLIFF = rockShades("#6d6459", "#a59a8b");
 const ROCK_MOUNTS = [
@@ -1703,7 +1725,7 @@ const ROCK_MOUNTS = [
   rockShades("#4c4744", "#76706a"), // dark basalt
   rockShades("#7f7445", "#b3a466"), // ochre
 ];
-function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony) {
+function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony, seen, groundColors) {
   const E = RACE.rock.edge, n = GRID, count = n * n, G = ground, T = top;
   const M = new Float32Array(count); // (how much rock at each corner: a formation's, or a cliff's)
   let any = false;
@@ -1721,6 +1743,8 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
     return false;
   };
   const isCliff = (k) => rim[k] > mass[k]; // (this corner's rock is the edge of a cliff, not a formation)
+  // (Close round a bridge the rock stays a tall block, as before: the bridge is "between two very large rock formations".)
+  const byBridgeNear = (wx, wz) => { for (const g of bridges) if (Math.abs(wx - g.x) < ROCK_BRIDGE && Math.abs(wz - g.z) < ROCK_BRIDGE) return true; return false; };
 
   // The big flat faces of the TOP: the rock's height is taken only every ROCK_FACE units (the
   // corners of the big faces), and flat triangles span between those spots.
@@ -1746,8 +1770,14 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
     const k = cj * CF * n + ci * CF, wx = x0 + ci * CS, wz = z0 + cj * CS, inside = M[k] >= E;
     let t = inside ? T[k] : -Infinity;
     const m = inside ? null : mountAt(wx, wz, 45);
-    if (m && m.base !== undefined) t = Math.max(T[k], m.base + 0.16 * m.h); // (just outside a rock mountain: as high as its foot)
-    else {
+    if (!byBridgeNear(wx, wz)) {
+      // (Its own height, or a little more if the rock right beside it is higher. NOT the highest
+      // rock for a long way round, as it used to be: that made every rock a flat-topped block with
+      // walls straight up. Now the big faces follow the rock's real shape: low at the edge, sloping
+      // up to a crest. Daniel 2026-12-18: "keep the rocks not just being built straight up like towers".)
+      t = T[k];
+      for (const [dx, dz] of [[5, 0], [-5, 0], [0, 5], [0, -5]]) { const s = sample(wx + dx, wz + dz); if (s.m >= E && s.t > t) t = s.t; }
+    } else {
       // (The highest rock close by: so a peak between two big corners is not lost, and a big
       // corner just OUTSIDE the rock is as high as the rock beside it, so its edge stands tall.)
       // (Every other corner of the net, up to 20 away each way: 30 if this spot has no rock itself.)
@@ -1779,7 +1809,8 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i;
     if (M[k] < E) continue;
-    if (isCliff(k) || byBridge(x0 + i * CELL, z0 + j * CELL)) { Y[k] = T[k]; continue; }
+    if (isCliff(k)) { Y[k] = seen[k]; continue; } // (the top of a cliff: exactly where the ground's own net is)
+    if (byBridge(x0 + i * CELL, z0 + j * CELL)) { Y[k] = T[k]; continue; }
     const f = flat(i * CELL, j * CELL);
     if (f >= G[k] + 0.3) { Y[k] = f; onFace[k] = 1; } else Y[k] = G[k] + 0.3;
   }
@@ -1838,7 +1869,7 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
   };
   // One piece of the top of a CLIFF: ordinary ground (its color at each corner, like the ground's own net).
   const groundCol = (x, z, sn, sd, lf, st) => landColor(x0 + x, z0 + z, sn, sd, 0.1, lf, st);
-  const nodeCol = (k) => groundCol((k % n) * CELL, Math.floor(k / n) * CELL, snow[k], sand[k], lift[k] + Y[k] - G[k], stony[k]);
+  const nodeCol = (k) => isCliff(k) ? [groundColors[k * 3], groundColors[k * 3 + 1], groundColors[k * 3 + 2]] : groundCol((k % n) * CELL, Math.floor(k / n) * CELL, snow[k], sand[k], lift[k] + Y[k] - G[k], stony[k]);
   const cutCol = (c) => {
     if (!c.col) { const mixed = (v) => v[c.lo] + (v[c.hi] - v[c.lo]) * c.t; c.col = groundCol(c.x, c.z, mixed(snow), mixed(sand), mixed(lift) + c.y - c.g, mixed(stony)); }
     return c.col;
@@ -1855,12 +1886,13 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
   // (`edges`): the walls are built from them afterwards.
   const edges = [];
   const P = [null, null, null, null], isCut = [false, false, false, false], PK = [0, 0, 0, 0];
-  const piece = (k0, k1, k2, where) => {
+  const piece = (k0, k1, k2, where, level) => {
     const ks = [k0, k1, k2], inside = [M[k0] >= E, M[k1] >= E, M[k2] >= E];
     if (!inside[0] && !inside[1] && !inside[2]) return;
     const snowy = (snow[k0] + snow[k1] + snow[k2]) / 3 * 1.25 + (lift[k0] + lift[k1] + lift[k2]) / 900;
     let cliff = true; // (a piece of a cliff's top: every corner of it inside the rock is a cliff's)
     for (let e = 0; e < 3; e++) if (inside[e] && !isCliff(ks[e])) cliff = false;
+    if (cliff && level) return; // (a level piece of a cliff's top: the ground's own net draws it, with the regular snow: buildLandChunk)
     let m = 0, leave = -1;
     for (let e = 0; e < 3; e++) {
       const ka = ks[e], kb = ks[(e + 1) % 3];
@@ -1896,8 +1928,9 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
     for (let j = cj * CF; j < (cj + 1) * CF; j++) for (let i = ci * CF; i < (ci + 1) * CF; i++) {
       const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
       if (M[a] < E && M[b] < E && M[c] < E && M[d] < E) continue;
-      piece(a, c, b, cj * cn + ci);
-      piece(b, c, d, cj * cn + ci);
+      const level = Math.max(seen[a], seen[b], seen[c], seen[d]) - Math.min(seen[a], seen[b], seen[c], seen[d]) <= SHEER_DROP;
+      piece(a, c, b, cj * cn + ci, level);
+      piece(b, c, d, cj * cn + ci, level);
     }
   }
 

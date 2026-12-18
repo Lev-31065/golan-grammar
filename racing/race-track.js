@@ -24,7 +24,7 @@
 //   3. out of the woods over a BRIDGE, round in a big loop, and through the TUNNEL under that bridge
 //   3b. THE SHELF: a long ride along a shelf in the mountainside, a rock wall on one side and a cliff to fall off on the other (gate 6 is on it)
 //   4. the side of a steep mountain: a big wide curve (or the bumpy shortcut down the face), the cliff jump, then THE zigzag (5 legs)
-//   4b. THE CAVE: through a rock mountain, past 5 gates (gates 8 to 12). When you come out, the snow is gone
+//   4b. THE CAVE: through a rock mountain, past 7 gates (gates 8 to 14). When you come out, the snow is gone
 //   4c. a second shelf (gate 13 is on it), then the mountain levels out
 //   5. a second loop (bridge + tunnel), tilted like a bowl
 //   6. hills, with the path weaving between them (jumps off some of the hills, hairpins, a secret shortcut)
@@ -334,7 +334,7 @@ function trackProgress(z) {
 
   // ----- 4b. THE CAVE (Daniel 2026-12-16: "After the switchbacks, the path should go into an
   // underground mountain cave for a good amount of time, maybe 4 or 5 question gates"): the path
-  // rides into a rock mountain and winds through it, past 5 gates. Nobody leaves the path in there
+  // rides into a rock mountain and winds through it, past 7 gates (twice as long since 2026-12-18: Daniel). Nobody leaves the path in there
   // (walled), and it is calm (no bumps, jumps, goats or trees). race-3d.js builds the mountain
   // over it and the cave itself (buildCavePiece); how big: RACE.cave.
   const cave = { from: segments.length, to: 0 };
@@ -345,14 +345,27 @@ function trackProgress(z) {
   straight(24, 0.1, inCave);                // in through the mouth
   gate(RACE.gateZone, inCave);              // cave gate 1
   turn(40, 4.5, 0.08, inCave);
+  straight(40, 0.09, inCave);
+  turn(-60, 4.5, 0.08, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 2
-  turn(-70, 4.5, 0.08, inCave);
-  snow = 0;                                 // (by the time you come out, the snow is gone: Daniel 2026-12-16)
+  turn(50, 4.5, 0.08, inCave);
+  straight(30, 0.09, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 3
-  turn(60, 4.5, 0.08, inCave);
+  turn(-80, 4.5, 0.08, inCave);
+  snow = 0;                                 // (by the time you come out, the snow is gone: Daniel 2026-12-16)
+  straight(50, 0.09, inCave);
+  turn(70, 4.5, 0.08, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 4
-  turn(-30, 3.5, 0.08, inCave);
+  turn(-40, 4, 0.08, inCave);
+  straight(40, 0.09, inCave);
   gate(RACE.gateZone, inCave);              // cave gate 5
+  turn(60, 4.5, 0.08, inCave);
+  straight(40, 0.09, inCave);
+  turn(-70, 4.5, 0.08, inCave);
+  gate(RACE.gateZone, inCave);              // cave gate 6
+  turn(30, 3.5, 0.08, inCave);
+  straight(30, 0.09, inCave);
+  gate(RACE.gateZone, inCave);              // cave gate 7
   straight(24, 0.1, inCave);                // and out into the daylight
   cave.to = segments.length;
   TRACK.caves.push(cave);
