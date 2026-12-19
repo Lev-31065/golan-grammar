@@ -1,6 +1,24 @@
 # State
 
-## Latest (2026-12-16e, live): a longer course: two SHELVES, a CAVE, no snow after it, gate number tags
+## Latest (2026-12-19a, live): cave mouth wall, stalactites, assisted steering, islands before gates
+
+Daniel 2026-12-19 on 18c: "it's good. I like the path." Then asked for:
+- **Cave "rock wall glitch" at both mouths (fixed):** the rock mountain over the cave leaves a slot open over the two tunnels and is whole over the cavern, so its edge ran ACROSS the path where each tunnel opens out, and `buildRock` stood a wall there. race-3d.js `inCaveSlot(px, pz)`: `wall()` skips any wall whose middle is over the path inside a cave (more than 6 pieces in from a mouth, within the strip + 10). Nobody can see those walls (the cave has its own). Not checked: the mountain seen from high above (the lid still covers the slot).
+- **Falling stalactites** (`RACE.cave`): `dropWide` 7.5 → 10.5, `dropHang` 5.5 → 8, round `dropEvery` 7 → 3.6 s (`dropWarn` 1.2, `dropFall` 0.22, `dropStuck` 0.12, `dropSink` 0.3: it goes straight down through the path). `sledHitsDrop` also hits during the first 40% of "sink".
+- **Islands end before gates:** `RACE.forkBeforeGate` 85 (race-track.js, the island loop: `tail`). The woods and hill splits used to end 11 pieces before gates 4 and 17; now 89.
+- **Assisted steering (race-game.js):**
+  - Lanes cover the whole width all the time: `easyRoom(segment)` = width − `RACE.easyEdge` (0.22), `easyLanes` = how many each side (1 on a normal path = left / middle / right; 2 from width 1.25; 4 in a split; 5+ on a snowfield), `easyStep` = how far apart here. `easyMost` remembers the count, so when the path widens or narrows the sled keeps its share of the way across.
+  - Smooth lane changes: sideways speed eases in and out (`easyLaneSpeed` 1.25, was 2.2; `easyLaneEase` 6; `easyLaneAim` 2.3) and the nose turns as far as a hand-steered sled moving sideways that fast. One lane (0.57): 0.73 s, peak 1.0 widths/s, nose 0.65 of a full turn.
+  - `RACE.easyDodge` false: no more going round trees / rocks in the lane by itself (the old loop is still there for `true`). The mountain-face shortcut still weaves by itself (`shortcutLine`): Claude's choice, not asked.
+- Tested headless (rig copied to the 2026-12-19 scratchpad): t-easy2.js (whole rides in the left, middle and right lanes: 23/23 gates, never off the path, no trees or rocks hit from an edge lane), t-drive.js, t-cavern.js, t-info.js (islands / gates), pictures of both mouths. NOT tried on a phone.
+- The course is 8589 pieces and 23 gates now; a clean assisted ride is about 450–460 s (7.5 min).
+
+## 2026-12-18a → 18c (live then; these notes were not written at the time, taken from the git log)
+- 18a: cave twice as long (7 gates), regular snow on top of the cliff shelves, rock hills and mountains slope up instead of standing like towers.
+- 18b: the cave opens into a giant CAVERN: a stone bridge with no rails over lava rivers, crystals, stalagmites, falling stalactites that spin you out (`RACE.cave` tunnel / opening / wide / high / deep / drops…; race-track.js `cavernAt`, `dropSpot`, `sledHitsDrop`, `TRACK.drops`; ride off the bridge = fall + question).
+- 18c: cave path narrows, widens, dives, climbs and wiggles; big low-hanging stalactites; pointed peaks on the switchback rocks; letter and vowel levels read by the Hebrew voice, final letters named Sofit.
+
+## Before that (2026-12-16e): a longer course: two SHELVES, a CAVE, no snow after it, gate number tags
 
 Daniel 2026-12-16: "work on cliff side riding… enlarge the course a bit. Some cliffside riding could be starting a good distance before the switchbacks. After the switchbacks, the path should go into an underground mountain cave for a good amount of time, maybe 4 or 5 question gates with a very cool underground cave. Upon exiting, the snow should be gone from the landscape and there should be more cliffside for another gate or so before it levels out… put number tags numbering the question gates."
 - **Track (race-track.js "THE RIDE"):** 5894 → 7456 pieces (about 25% longer), 15 → 21 gates. New: **3b THE SHELF** after loop 1 (about 470 pieces, drop on the left, gate 6 on it), **4b THE CAVE** right after the 5-leg zigzag (724 pieces, gates 8–12; `TRACK.caves`, pieces have `cave`, `calm`, `walled`), **4c** 30 open pieces, then a second shelf (drop on the right, gate 13), then `straight(40)`. `snow = 0` from the middle of the cave on (the later `snow =` lines are gone). `gate(zone, more)` takes extras. Helper `shelf(side)` (side = where the DROP is) sets `shelf`, `wallL`, `wallR`. `seg.shelfAmt` / `shelfSide` (fades over ~30 pieces at both ends), strip beside a shelf = `RACE.rock.shelfStrip`, in the cave = `caveRoom(n)` (`RACE.cave.room`). No jumps on a shelf; no poles, trees or bushes in the cave.
