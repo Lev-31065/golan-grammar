@@ -162,6 +162,7 @@ const easyButton = document.getElementById("easy-button");
 const steerPads = { "-1": document.getElementById("steer-left"), "1": document.getElementById("steer-right") };
 let easyMode = false;     // is THIS race in easy mode? (decided when the race starts)
 let easyLane = 0;         // the lane I picked: 0 = the middle of the path, -1 = one lane to the left, 2 = two lanes to the right…
+let easyMost = 0;         // how many lanes there were on each side of the middle the last time I looked (the path gets wider and narrower)
 let easyAtGate = false;   // close to a gate? Then there are only 3 lanes (-2, 0, 2: its three answers)
 let easyPlan = null;      // a secret shortcut I asked for (one of easyShortcuts()): the sled takes it when it gets there
 let easyRide = null;      // the secret shortcut my sled is riding right now: { line (points on the map), at (how far along each point is), s (how far I am), … }
@@ -195,8 +196,19 @@ function showEasyButton() {
 }
 
 // How many lanes there are on each side of the middle lane here (1 on a normal stretch = 3 lanes in all).
+// The lanes are spread over the WHOLE width of the path, all the way: the outside lanes run right
+// along its two edges (Daniel 2026-12-19: "take advantage of the width of the path the whole time,
+// not just before question gates". Before, the outside lanes of a normal stretch were only about
+// half way out.) RACE.easyLane = about how far apart they are.
+function easyRoom(segment) {
+  return Math.max(0.1, segment.width - RACE.easyEdge); // how far from the middle the outside lane is
+}
 function easyLanes(segment) {
-  return Math.max(0, Math.floor((segment.width - 0.3) / RACE.easyLane + 0.001));
+  return Math.max(1, Math.floor(easyRoom(segment) / RACE.easyLane + 0.3)); // (a normal stretch: left, middle, right)
+}
+// How far apart the lanes are here.
+function easyStep(segment) {
+  return easyRoom(segment) / easyLanes(segment);
 }
 
 // One press of an arrow: over to the next lane on that side.
@@ -225,8 +237,13 @@ function easyNudge(side) {
 
 // Where my sled wants to be, sideways, in easy mode (in road widths from the middle of the path).
 function easyTarget(me, segment) {
-  const room = Math.max(0.1, segment.width - 0.3); // (stay on the path)
-  const step = RACE.easyLane, most = easyLanes(segment);
+  const room = easyRoom(segment); // (stay on the path)
+  const step = easyStep(segment), most = easyLanes(segment);
+  // (The path got wider or narrower, so the number of lanes changed: I stay the same share of the way across it.)
+  if (!easyAtGate && easyMost !== most) {
+    if (easyMost > 0) easyLane = Math.sign(easyLane) * Math.round(Math.abs(easyLane) / easyMost * most);
+    easyMost = most;
+  }
   // On the way to a secret shortcut: right along that edge of the path, until it starts.
   if (easyPlan) return easyPlan.side * Math.max(0.1, segment.width - 0.12);
   // Close to a gate there are exactly three lanes: its three answers. (Until I am through the
@@ -240,6 +257,7 @@ function easyTarget(me, segment) {
     // (Through it: back to the ordinary lanes, in the one I am in.)
     easyAtGate = false;
     easyLane = Math.round(me.x / step);
+    easyMost = most;
   }
   if (!easyAtGate) easyLane = Math.max(-most, Math.min(most, easyLane)); // (the path got narrower: the outside lanes are gone)
   let target = Math.max(-room, Math.min(room, easyLane * step));
@@ -274,7 +292,10 @@ function easyTarget(me, segment) {
     const line = shortcutLine(segment);
     if (line !== null) return line;
   }
-  // Trees and rocks standing on the path: the sled goes round them by itself.
+  // Trees and rocks standing on the path: the sled does NOT go round them by itself any more
+  // (Daniel 2026-12-19: "the assisted mode should not avoid rocks or trees in the lane"): change
+  // lanes yourself. (RACE.easyDodge = true brings the old dodging back.)
+  if (!RACE.easyDodge) return target;
   const onIsland = Math.abs(me.x - segment.islandAt) < segment.island;
   const last = Math.min(TRACK.segments.length - 1, segment.index + RACE.easyLook);
   // (From the segment my sled is on: a sled is long, so a tree there is still alongside it.)
@@ -413,7 +434,7 @@ function easyRideUpdate(me, dt, spinning) {
     easyRide = null;
     me.y = ride.endY;
     me.x = ride.endX;
-    easyLane = Math.round(me.x / RACE.easyLane);
+    { const seg = findSegment(me.y); easyMost = easyLanes(seg); easyLane = Math.max(-easyMost, Math.min(easyMost, Math.round(me.x / easyStep(seg)))); }
     easySide = 0;
     mySteer = 0;
     mySlide = 0;
@@ -726,7 +747,7 @@ function raceUpdate(dt) {
     if (easyMode) {
       // (Easy mode: slide over to the lane I picked while the gate throws me back.)
       const gap = easyTarget(me, findSegment(me.y)) - me.x;
-      me.x += Math.max(-1, Math.min(1, gap * 4)) * RACE.easyLaneSpeed * dt;
+      me.x += Math.max(-1, Math.min(1, gap * 4)) * RACE.easyLaneSpeed * 1.8 * dt; // (quickly: I am in the air)
       mySteer = 0;
     } else {
       // (Bounced from out on the mountain, beside the gate: glide back onto the path during the hop, don't jump there.)
@@ -777,10 +798,15 @@ function raceUpdate(dt) {
     } else if (easyMode) {
       // EASY MODE: the sled follows the path by itself (bends don't pull it off), and slides
       // over to the lane I picked. Its nose turns a little toward where it is going.
+      // (Daniel 2026-12-19: it "jumps sideways very fast instead of a slightly smoother steering
+      // with turning the sled". So the sideways speed now builds up and dies away gently
+      // (RACE.easyLaneEase), it is slower (easyLaneSpeed), and the nose points the way the sled
+      // is really going: it turns into the lane change and straightens out at the end.)
       const gap = easyTarget(me, segment) - me.x;
-      const want = flying || spinning ? 0 : Math.max(-1, Math.min(1, gap * 4));
-      mySlide = want * RACE.easyLaneSpeed;
-      mySteer += (want * 0.7 - mySteer) * Math.min(1, 8 * dt);
+      const want = flying || spinning ? 0 : Math.max(-1, Math.min(1, gap * RACE.easyLaneAim));
+      mySlide += (want * RACE.easyLaneSpeed - mySlide) * Math.min(1, RACE.easyLaneEase * dt);
+      const nose = mySlide / (RACE.steerSpeed * Math.max(fraction, 0.5)); // (as far round as a sled steered by hand would be turned, to move sideways this fast)
+      mySteer += (Math.max(-1, Math.min(1, nose)) - mySteer) * Math.min(1, 10 * dt);
     } else if (!flying) mySlide += (wanted - mySlide) * Math.min(1, (skidding ? RACE.skidGrip : RACE.grip) * dt);
     me.x += mySlide * dt;
     me.x -= segment.curve * RACE.curvePush * fraction * fraction * dt;
@@ -2420,6 +2446,7 @@ function raceOnPhase(phase) {
     roaming = false;
     easyMode = raceEasy(); // (easy mode or not: decided now, for the whole race)
     easyLane = 0;
+    easyMost = 0;
     easySide = 0;
     easyPressed = 0;
     moveAt = -Infinity;

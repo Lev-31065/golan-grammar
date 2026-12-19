@@ -545,12 +545,16 @@ function trackProgress(z) {
   // (On the mountain face the island is over to the LEFT and wiggles: the narrow, twisty way
   // on its left is the shortcut; the wide way on its right is the big easy curve.)
   for (const fork of TRACK.forks) {
+    // (The island is over a good way BEFORE the next gate: RACE.forkBeforeGate. Daniel 2026-12-19:
+    // "we can't have split paths right up to the gates". It used to end 11 pieces before two of them.)
+    const gateAfter = TRACK.gates.find((gate) => gate.index > fork.from + 40);
+    const tail = Math.min(fork.to + 30, gateAfter ? gateAfter.index - RACE.forkBeforeGate : Infinity);
     for (let n = fork.from - 10; n <= fork.to + 30; n++) {
       const seg = segments[n];
       // (The front tip grows slowly, so there is time to pick a side; the tail closes a bit quicker.)
-      const ends = smooth(Math.min((n - (fork.from - 10)) / 45, (fork.to + 30 - n) / 25));
+      const ends = smooth(Math.min((n - (fork.from - 10)) / 45, (tail - n) / 25));
       // (A secret way opens and closes much more slowly, so there is time to slip in behind the trees.)
-      const slowEnds = smooth(Math.min((n - (fork.from - 10)) / 75, (fork.to + 30 - n) / 40));
+      const slowEnds = smooth(Math.min((n - (fork.from - 10)) / 75, (tail - n) / 40));
       if (fork.kind === "face") {
         seg.island = Math.max(0, Math.min(RACE.faceIsland, seg.width - 2.3)) * ends;
         seg.islandAt = fork.fastSide * (RACE.faceIsland + 0.5 * Math.sin((n - fork.from) * 0.1)) * ends * (seg.island > 0 ? 1 : 0);
@@ -1549,7 +1553,7 @@ function dropSpot(drop, time, out) {
 const DROP_SPOT = { stage: "gone", t: 0 };
 function sledHitsDrop(sled, drop, time) {
   dropSpot(drop, time, DROP_SPOT);
-  if (!(DROP_SPOT.stage === "stuck" || (DROP_SPOT.stage === "fall" && DROP_SPOT.t > 0.5))) return false; // (it hangs just over the sleds: it hits at once)
+  if (!(DROP_SPOT.stage === "stuck" || (DROP_SPOT.stage === "fall" && DROP_SPOT.t > 0.5) || (DROP_SPOT.stage === "sink" && DROP_SPOT.t < 0.4))) return false; // (it hangs just over the sleds: it hits at once, and while its thick top is still going down through the path)
   const reach = (SLED_WIDTH / 2 + RACE.cave.dropWide * 100 * 0.8) * RACE.cave.dropReach; // (half a sled + most of its own thickness)
   return Math.abs(sled.x - drop.x) < reach / RACE.roadWidth && drop.z > sled.y - reach && drop.z < sled.y + RACE.sledLength + reach * 0.5;
 }

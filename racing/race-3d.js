@@ -1956,6 +1956,7 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
     for (const c of line) { tall = Math.max(tall, c.y - c.g); if (c.cliff) cliff = true; }
     if (tall < 1.5) return; // (no wall to speak of: the back of a cliff's top)
     const mid = line[Math.floor(last / 2)];
+    if (inCaveSlot(x0 + mid.x, z0 + mid.z)) return; // (inside a cave: see inCaveSlot)
     const kind = kindAt(mid.x, mid.z, cliff), id = Math.round(x0 + (first.x + end.x) / 2) * 7 + Math.round(z0 + (first.z + end.z) / 2) * 13;
     const shade = (part) => pick(kind, id, where, part);
     if (tall < 7 || first === end) {
@@ -2009,6 +2010,23 @@ function buildRock(B, S, x0, z0, ground, mass, rim, top, snow, lift, sand, stony
   // (Start each line where the edge comes into the big square; what is left over afterwards are rings.)
   for (const edge of edges) if (!edge.done && !(edge.a.from && edge.a.from.where === edge.where)) follow(edge);
   for (const edge of edges) if (!edge.done) follow(edge);
+}
+
+// Is this spot of the map over the path INSIDE a cave? The rock mountain over a cave leaves a slot
+// open over the tunnels at its two mouths, and is whole over the cavern between them. Where the
+// slot ends, the mountain's edge runs right ACROSS the path, and its wall stood in the tunnel:
+// "a weird rock wall glitch on both the entrance and exit that everyone rides through" (Daniel
+// 2026-12-19). Nobody can see the mountain's own walls in there (the cave has its own walls and
+// roof), so they are simply not built.
+const SLOT_SPOT = { j: 0, f: 0, lat: 0, y: 0 };
+function inCaveSlot(px, pz) {
+  for (const cv of ROCK.caves) {
+    if (px < cv.box[0] || px > cv.box[1] || pz < cv.box[2] || pz > cv.box[3]) continue;
+    nearestOn(px, pz, cv.from, cv.to, SLOT_SPOT, 6);
+    const j = SLOT_SPOT.j;
+    if (j > cv.from + 6 && j < cv.to - 6 && Math.abs(SLOT_SPOT.lat) < P3.half[j] + Math.max(P3.shL[j], P3.shR[j]) + 10) return true;
+  }
+  return false;
 }
 
 // The crags (TRACK.crags, race-track.js) whose middle is in one square of the mountain.

@@ -88,7 +88,11 @@ const RACE = {
   easyLane: 0.565,        // how far apart the lanes are (road widths; a sled is 0.3 wide). The lanes go right across the path: 3 on a normal stretch, more where it is wide. At a gate there are exactly 3: one for each answer
   easyGateAt: 110,        // this many segments before a gate, the arrows start picking one of its 3 answers
   easySecretAt: 55,       // a secret shortcut can be taken from this many segments before it: be in the lane at that edge of the path and press the arrow again (the arrow glows gold)
-  easyLaneSpeed: 2.2,     // how fast the sled slides over to the next lane (road widths per second)
+  easyEdge: 0.22,         // the outside lanes run this far in from the path's two edges (road widths; half a sled is 0.15)
+  easyLaneSpeed: 1.25,    // how fast the sled moves over to the next lane at most (road widths per second; was 2.2: "jumps sideways very fast", Daniel 2026-12-19)
+  easyLaneEase: 6,        // …how quickly that sideways speed builds up and dies away (higher = snappier, 100 = at once, like before)
+  easyLaneAim: 2.3,       // …and how early it starts slowing down before the lane (lower = earlier and softer)
+  easyDodge: false,       // does the sled go round trees and rocks standing in its lane by itself? No: you change lanes yourself (Daniel 2026-12-19)
   easyRepeat: 0.3,        // hold an arrow: it changes lane again every this many seconds
   easySpeed: 0.92,        // top speed in easy mode (0.92 = 92%): a little slower, because it never has to skid or slow down for a bend
   easyLook: 45,           // how many segments ahead it looks for trees and rocks standing on the path, to go round them by itself
@@ -105,7 +109,8 @@ const RACE = {
   afterFinish: 4.5,       // seconds after the last player finishes before the results show (time for the splash!)
   // Alternate paths: the path splits in two around an island of rocks and trees, then joins up again
   forkWidth: 2.8,        // half the width of the whole split (both ways + the island)
-  forkIsland: 1.1,        // half the width of the island in the middle
+  forkBeforeGate: 85,     // the island is over this many pieces of path before the next gate (about 4.5 seconds), so nobody comes out of a split right at a gate (Daniel 2026-12-19)
+  forkIsland: 1.1,       // half the width of the island in the middle
   faceWidth: 3.4,         // the mountain face: half the width of the big curve + the island + the shortcut together
   faceIsland: 0.9,        // …half the width of the island between them
   faceSpeed: 1.2,         // …and on the shortcut your top speed is this much higher (1.2 = 120%): it is steeper
@@ -326,14 +331,14 @@ const RACE = {
     // snow, causing a spin out and question to whoever they hit"). Where they fall: race-track.js
     // TRACK.drops. They go by the clock, the same on every phone (dropSpot), again and again:
     drops: [0.3, 0.55, 0.8], // where the spots are: how far through the cave (0 = its first mouth, 1 = its last). Two stalactites at each, side by side
-    dropEvery: 7,         // one round takes this long (seconds):
-    dropWarn: 1.6,        //   it hangs over the path, shaking, with its shadow on the snow (look out!)…
-    dropFall: 0.3,        //   …drops (it hangs low: not far to go)…
-    dropStuck: 2.4,       //   …stands stuck in the snow (still in the way)…
-    dropSink: 0.7,        //   …and sinks away. (The rest of the time a new one grows down out of the roof, and hangs there.)
+    dropEvery: 3.6,       // one round takes this long (seconds):
+    dropWarn: 1.2,        //   it hangs over the path, shaking, with its shadow on the snow (look out!)…
+    dropFall: 0.22,       //   …drops (it hangs low: not far to go)…
+    dropStuck: 0.12,      //   …hits the path (only for a blink: Daniel 2026-12-19 "fall all the way through faster and more frequently")…
+    dropSink: 0.3,        //   …and goes on down through it, as fast as it fell. (The rest of the time a new one grows down out of the roof, and hangs there.)
     dropReach: 0.85,      // it hits a sled whose middle is within this much of (half a sled + most of its own thickness)
-    dropHang: 5.5,        // its point hangs this high over the path (3D units): just above the sleds (Daniel 2026-12-18)
-    dropWide: 7.5,        // how thick it is at the top: its radius (3D units; a sled is 6 wide). "Much bigger/wider" (Daniel 2026-12-18)
+    dropHang: 8,          // its point hangs this high over the path (3D units): a little above the sleds (Daniel 2026-12-19: "slightly higher"; was 5.5)
+    dropWide: 10.5,       // how thick it is at the top: its radius (3D units; a sled is 6 wide). "Should be wider" (Daniel 2026-12-19; was 7.5)
     dropLong: 38,         // …and how long it is (3D units)
     dropApart: 12,        // the two at one spot are this many pieces apart along the path (so there is a way through between them) (and they take turns: when one stands in the path the other hangs)
   },
