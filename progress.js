@@ -378,7 +378,7 @@ function autoStartAt(deckId) {
 
 // The main "A" levels, the only ones Auto uses above the reading basics.
 function mainLevels() {
-  return DECKS.filter((deck) => !deck.review && !deck.checkpoint && !deck.basics);
+  return DECKS.filter((deck) => !deck.review && !deck.forms && !deck.checkpoint && !deck.basics); // (forms = a C level: more forms, levels-c.js)
 }
 
 // Where a level sits among the main levels: -1 = the reading basics.

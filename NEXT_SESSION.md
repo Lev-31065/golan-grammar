@@ -1,16 +1,15 @@
 # Next session
 
 ## Where we stopped (2026-12-19)
-- **v 2026-12-19a (live):** cave mouth wall glitch fixed, stalactites wider / higher / faster / more often, islands end well before gates, assisted steering uses the whole path with smooth lane changes and no auto-dodging. Details in STATE.md "Latest". Daniel has not tried it yet.
-- **Waiting for Daniel's answer: MORE CONJUGATIONS** (Daniel 2026-12-19: "more forms/questions with each word, and with each conjugation of each verb, noun, and adjective. Conjugating is a really important skill"). Claude proposed (nothing built yet):
-  - Word tables + a generator (like `conjWords` in words.js) instead of hand-written lines: verbs (present 4 forms, past 9, future 9), nouns (singular / plural, with הַ), adjectives (4 forms, matched to a noun). Wrong answers = the other gender / person / tense / number.
-  - Start with the 17 verbs whose past + future tables are already in words.js (`conj-*` decks, tested by Daniel), so no new nikud is needed for step 1.
-  - Open questions asked: (1) put the new questions INTO the existing levels (bigger levels) or in NEW levels right after each one ("Past tense: all forms")? Claude recommends new levels. (2) which first: verbs (recommended), nouns or adjectives? (3) who checks the nikud of new tables?
+- **v 2026-12-19b (live):** 26 new **C levels** ("more forms", 3,388 questions: every person of 95 verbs in present / past / future, plurals, adjective forms, prepositions in every person, commands…) in the new file levels-c.js. Pick one by hand in the level list (like "12C"). Nikud not checked by anyone (Daniel's choice for now). Details in STATE.md "Latest".
+- **v 2026-12-19a (same day):** cave mouth wall glitch fixed, stalactites wider / higher / faster / more often, islands end well before gates, assisted steering uses the whole path with smooth lane changes and no auto-dodging.
+- Daniel has not tried either on a phone yet.
 
 ## Next steps
-1. Daniel tries 19a: the cave mouths, the stalactites (too many hits now?), the splits before gates 4 and 17, assisted steering (lane speed `RACE.easyLaneSpeed`, edge lanes `RACE.easyEdge`, 3 lanes on a normal path enough?).
-2. Daniel answers the conjugation questions, then build step 1.
-3. Still waiting: strange rock placements (where?), unused code (anona gift, `L.ledge`), lag when someone ELSE hosts.
+1. **Daniel tries a few C levels** (12C present, 16C past, 26C little words with endings, 4C plurals): are the questions the right kind? Too long (some have 250–330 questions)? Any wrong Hebrew he spots.
+2. **Open question (asked, not answered): should AUTO use the C questions?** Today Auto only plays A levels, so most players never see B or C. Claude's suggestion: once Auto has found your level, about 1 question in 3 comes from that level's C list, and those answers do NOT move your level up or down (so Daniel's Auto rules stay as tuned). Not built.
+3. Daniel tries 19a: cave mouths, stalactites (too many hits now?), the splits before gates 4 and 17, assisted steering (`RACE.easyLaneSpeed`, `RACE.easyEdge`; 3 lanes on a normal path enough? the mountain-face shortcut still weaves by itself: keep?).
+4. Later: a Hebrew teacher checks the C lists (and levels 24–30); C levels for Spanish and German; C questions in the checkpoints?; strange rock placements (where?); unused code (anona gift, `L.ledge`); lag when someone ELSE hosts.
 
 ## Earlier (2026-12-16)
 - **v 2026-12-16e (live):** the course is about 25% longer (21 gates). New: a long SHELF before the snowy face (rock wall on the right, a 45-tall cliff to fall off on the left, gate 6), a CAVE right after the 5-leg switchbacks (5 halls glowing blue / violet / amber / green / pink, gates 8–12, nobody can leave the path inside), no snow on the land after the cave, a second shelf (drop on the right, gate 13), and a yellow number tag on every gate. Details in STATE.md "Latest". Daniel has not tried it yet.
@@ -82,7 +81,7 @@
 - Never upload the `supabase` folder (Daniel's local `usage.sql` has his email in it). Never write his email into a project file.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
 - Game files now live in `ctf/` and `racing/` (moved and deleted files need `git rm` / `git add` in the clone). Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Before copying, compare the project folder with the clone (`diff -rq --strip-trailing-cr -x .git -x supabase`); check "Only in" for NEW files (copy and `git add` them by name). Then wait until the live rules.js shows the new version.
-- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (34 now). The test rig of 2026-12-19 (run.sh, t-*.js) is in that day's scratchpad `rig/`; copy it from the newest old scratchpad if it is gone.
+- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (35 now). The test rig of 2026-12-19 (run.sh, t-*.js) is in that day's scratchpad `rig/`; copy it from the newest old scratchpad if it is gone.
 - New interface text? Add a line for it to `UI_TEXT` in ui-text.js (English | Spanish | German), or it shows only the native line in the other courses. Never declare a global that another file already has (course.js's `HEBREW_LETTERS` once broke all of decks.js: now `UI_HEBREW_LETTERS`).
 - Course tests: `run-c.sh <src> <test.js> <course|none|pick> [png]` sets the course before the page loads (t-course.js, t-course2.js, t-ctf-es.js).
 - No `node` and no `python` on this computer. Scripted edits: perl (use `s{…}{…}`, never `|` as delimiter with `||` in the pattern; braces in a replacement break `s{}{}`). Perl patterns with Hebrew fail silently: use the Edit tool for anything with Hebrew, and for anything with `{` `}` in the replacement. After a big Hebrew edit, grep for the replacement character (U+FFFD).

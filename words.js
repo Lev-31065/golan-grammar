@@ -948,8 +948,10 @@ const CHECKPOINTS = SPANISH_LEVELS ? CHECKPOINTS_ES : GERMAN_LEVELS ? CHECKPOINT
   : ["level-5", "level-10", "level-12", "level-participles", "level-real-plans", "level-real-health"];
 // The B lists of this course (levels-b.js for Hebrew, levels-es.js for Spanish).
 const COURSE_B = SPANISH_LEVELS ? LEVEL_B_ES : GERMAN_LEVELS ? LEVEL_B_DE : (typeof LEVEL_B !== "undefined" ? LEVEL_B : {});
+// The C lists of this course: more forms of each level's words (levels-c.js; Hebrew only for now).
+const COURSE_C = !OWN_LEVELS && typeof buildLevelC === "function" ? buildLevelC(LEVELS.map((level) => level.id)) : {};
 
-// DECKS = every level in order: 1, 2A, 2B, 3A, 3B ... with the checkpoints in between.
+// DECKS = every level in order: 1, 2A, 2B, 2C, 3A, 3B, 3C ... with the checkpoints in between.
 const DECKS = [];
 const wordsSoFar = []; // one list per level so far (its A + B words), for the checkpoints
 LEVELS.forEach((level, index) => {
@@ -977,6 +979,25 @@ LEVELS.forEach((level, index) => {
     DECKS.push(deckB);
   }
   wordsSoFar.push([...level.words, ...ownB]);
+
+  // The C part: MORE FORMS of this level's words (levels-c.js): every person of each verb, the
+  // plural of each noun, the four forms of each adjective… (Daniel 2026-12-19.) Only levels that
+  // have a C list get one. Its id comes from the level's id ("level-11" → "forms-11"), like a B
+  // level's. Auto never picks C levels, and the review checkpoints don't ask their questions.
+  const ownC = COURSE_C[level.id] || [];
+  if (ownC.length) {
+    const deckC = {
+      id: level.id.replace("level-", "forms-"),
+      number: upTo + "C",
+      numberHe: upTo + "ג",
+      english: `${level.english}: more forms`,
+      hebrew: `${level.hebrew}: עוֹד צוּרוֹת`,
+      forms: true,
+      words: ownC,
+    };
+    rememberHome(ownC, deckC);
+    DECKS.push(deckC);
+  }
 
   const checkpointNumber = CHECKPOINTS.indexOf(level.id) + 1; // 0 = no checkpoint here
   if (checkpointNumber > 0) {
