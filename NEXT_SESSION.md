@@ -1,6 +1,7 @@
 # Next session
 
 ## Where we stopped (2026-12-21)
+- **v 2026-12-21b (live): Auto now mixes in the C questions** (Daniel: "of course"): once your level is found, about 1 question in 3 is from that level's C part; those answers don't move your level. All four courses. Setting: `AUTO_LEVEL.formsShare` (rules.js). Not tried on a phone.
 - **v 2026-12-21a (live):**
   - **C levels for Spanish (45 levels, 2,805 questions) and German (45 levels, 2,753 questions)**: new files levels-c-es.js and levels-c-de.js. Picked by hand in the level list (like "25C"); not in Auto, not in the checkpoints.
   - **New course: English from Hebrew** (levels-en.js): 47 levels (2 numbers, 15 word levels, 30 grammar levels), 5,209 questions with A, B and C parts. In the language picker as "לִלְמֹד אַנְגְּלִית". English on top, Hebrew under it, everywhere.
@@ -12,7 +13,7 @@
 ## Next steps
 1. **Daniel tries the English course** (🌐 → לִלְמֹד אַנְגְּלִית): a word level, 19A "I am", 37C irregular past, a whole race. Is the Hebrew natural? Are the tags clear ((עכשיו), (בקיצור), (must))? Hebrew speakers to test it with?
 2. **Daniel tries a Spanish or German C level** and the 📲 tile on his phone (does "Install now" show on Android? are the iPhone steps right?).
-3. **Still open: should AUTO use the C questions?** (All four courses now have them; today only someone who picks a C level sees them. Claude's suggestion below.)
+3. Daniel plays on Auto for a while: is 1 in 3 C questions too many / too few? Should C answers count for the level after all?
 4. Ideas not done: an English alphabet / reading level for Hebrew speakers; English course text on the privacy page and README is only one line; unify the tag style between the English levels; someone who speaks each language checks the lists.
 
 ## Earlier (2026-12-19)
@@ -22,7 +23,7 @@
 
 ## Next steps
 1. **Daniel tries a few C levels** (12C present, 16C past, 26C little words with endings, 4C plurals): are the questions the right kind? Too long (some have 250–330 questions)? Any wrong Hebrew he spots.
-2. **Open question (asked, not answered): should AUTO use the C questions?** Today Auto only plays A levels, so most players never see B or C. Claude's suggestion: once Auto has found your level, about 1 question in 3 comes from that level's C list, and those answers do NOT move your level up or down (so Daniel's Auto rules stay as tuned). Not built.
+2. ~~Open question: should AUTO use the C questions?~~ ANSWERED 2026-12-21: yes, built in v 2026-12-21b. Today Auto only plays A levels, so most players never see B or C. Claude's suggestion: once Auto has found your level, about 1 question in 3 comes from that level's C list, and those answers do NOT move your level up or down (so Daniel's Auto rules stay as tuned). Not built.
 3. Daniel tries 19a: cave mouths, stalactites (too many hits now?), the splits before gates 4 and 17, assisted steering (`RACE.easyLaneSpeed`, `RACE.easyEdge`; 3 lanes on a normal path enough? the mountain-face shortcut still weaves by itself: keep?).
 4. Later: a Hebrew teacher checks the C lists (and levels 24–30); C levels for Spanish and German; C questions in the checkpoints?; strange rock placements (where?); unused code (anona gift, `L.ledge`); lag when someone ELSE hosts.
 

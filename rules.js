@@ -93,6 +93,9 @@ const AUTO_LEVEL = {
   downOf: 5, downRight: 2, downSteps: 2, // 2 or fewer of the last 5 right → 2 down
   bigUpOf: 10, bigUpRight: 9, bigUpSteps: 5, bigUpKeep: 6,     // 9 of the last 10 on any levels → 5 up; then keep the last 6
   bigDownOf: 7, bigDownRight: 3, bigDownSteps: 4, bigDownKeep: 3, // 3 or fewer of the last 7 on any levels → 4 down; then keep the last 3
+  // 3) The C parts ("more forms"): once your level is found, this share of the questions comes from
+  //    that level's C part (about 1 in 3). Those answers don't move your level. (Daniel 2026-12-21)
+  formsShare: 1 / 3,
 };
 
 // ---------- Teacher decks ("My decks", decks.js) ----------
@@ -298,7 +301,7 @@ const PUBLIC = {
 // Shown small on the home screen, so you can check that a phone has the NEWEST copy of
 // the game (phones keep old copies for a while). Change it with every upload, together
 // with the ?v=… after each script and style.css in index.html.
-const GAME_VERSION = "2026-12-21a";
+const GAME_VERSION = "2026-12-21b";
 
 // ---------- Helpers ----------
 

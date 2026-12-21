@@ -982,8 +982,11 @@ function useRoomDeck(deckId) {
 }
 
 // quiz.js calls this after every answer. Only does something on Auto.
-function autoLevelAnswer(correct) {
+// entry = the question. A question from a C part ("more forms", mixed in by pickNextWord) doesn't
+// move the level: the Auto rules were tuned on the A questions (Daniel 2026-12-21).
+function autoLevelAnswer(correct, entry) {
   if (!playingAuto()) return;
+  if (isFormsQuestion(entry)) return;
   const move = noteAutoAnswer(correct);
   if (!move) return;
   useDeck(autoDeckId());

@@ -1,5 +1,11 @@
 # State
 
+## Latest (2026-12-21b, live): AUTO MIXES IN THE C QUESTIONS
+- Daniel 2026-12-21: "Yes auto should of course use it" (Claude's suggestion from 12-19). Once Auto has FOUND your level, about 1 question in 3 comes from that level's C part (`AUTO_LEVEL.formsShare` 1/3 in rules.js). Answers to them do NOT move your level (game.js `autoLevelAnswer(correct, entry)` skips them; quiz.js and race-game.js pass the question). While Auto is still finding your level: no C questions. A level picked by hand: as before (A level = only A, C level = only C).
+- Code: progress.js `pickNextWord` → `autoFormsPool` (the C questions of the level Auto plays now; words.js gives every A level with a C part `level.formsDeck`) and `flashcardPick` (the old flashcard order, now used for either list); `isFormsQuestion(entry)` (by `homeLevelOf`: a girl's copy counts too).
+- All four courses (he, es, de, en). Checkpoints still don't ask C questions.
+- Tested headless (t-autoc.js, every course): C share 32–35% of 3000 picks; 12 wrong C answers leave the level as it was; wrong A answers still move it down; 0 C questions while finding the level or with a level picked by hand; Auto on a basics level (no C) still works. Not tried on a phone.
+
 ## Latest (2026-12-21a, live): C levels for Spanish and German, a new course ENGLISH FROM HEBREW, "Add to home screen", no arrows box
 
 Daniel 2026-12-21: "add C levels to the other language learning, and also add a course for learning english from hebrew"; then: an install-to-home-screen button in the ☰ menu, and "when starting a race, get rid of the popup saying how the arrows work".

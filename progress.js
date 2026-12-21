@@ -160,6 +160,28 @@ function pickNextWord(avoid) {
   const placing = placementPick(pool);
   if (placing) { lastAskedKey = wordKey(placing); return placing; }
 
+  // Auto has FOUND your level: about 1 question in 3 comes from that level's C part ("more forms":
+  // every person of each verb, plurals…). (Daniel 2026-12-21: "auto should of course use it".)
+  // Those answers don't move your level (game.js autoLevelAnswer), so the Auto rules stay as tuned.
+  const forms = autoFormsPool(avoidKey);
+  const choice = forms.length > 0 && Math.random() < AUTO_LEVEL.formsShare ? flashcardPick(forms) : flashcardPick(pool);
+  lastAskedKey = wordKey(choice);
+  return choice;
+}
+
+// The questions of the C part of the level Auto is playing now (or none: not on Auto, Auto still
+// finding your level, or that level has no C part).
+function autoFormsPool(avoidKey) {
+  if (typeof playingAuto !== "function" || !playingAuto()) return [];
+  const auto = autoState();
+  if (auto.placing || currentDeckId !== auto.deckId) return [];
+  const level = findDeck(currentDeckId);
+  if (!level || !level.formsDeck) return [];
+  return level.formsDeck.words.map(forMyGender).filter((w) => wordKey(w) !== lastAskedKey && wordKey(w) !== avoidKey);
+}
+
+// Which word of a list to ask, the flashcard way.
+function flashcardPick(pool) {
   // 1) Words you've seen that are due again. Weakest ones (lowest level) first.
   const due = pool.filter((w) => progress.words[wordKey(w)] && isDue(progress.words[wordKey(w)]));
   let choice = null;
@@ -180,9 +202,13 @@ function pickNextWord(avoid) {
     const lowest = Math.min(...pool.map((w) => progress.words[wordKey(w)].level));
     choice = randomItem(pool.filter((w) => progress.words[wordKey(w)].level === lowest));
   }
-
-  lastAskedKey = wordKey(choice);
   return choice;
+}
+
+// Is this question from a C part ("more forms")? Then it doesn't move the Auto level.
+function isFormsQuestion(entry) {
+  const home = entry && homeLevelOf.get(entry);
+  return Boolean(home && home.forms);
 }
 
 // While Auto is finding your level: a word from the level being tried that wasn't asked yet while

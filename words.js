@@ -1005,6 +1005,7 @@ LEVELS.forEach((level, index) => {
     };
     rememberHome(ownC, deckC);
     DECKS.push(deckC);
+    level.formsDeck = deckC; // (Auto mixes in its questions once it has found your level: progress.js pickNextWord)
   }
 
   const checkpointNumber = CHECKPOINTS.indexOf(level.id) + 1; // 0 = no checkpoint here

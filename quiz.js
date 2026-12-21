@@ -189,7 +189,7 @@ function choose(button) {
   // shown in green)? Then a right answer now does not count for my level, my word list or points.
   const retry = quiz.missed.includes(quiz.entry);
   // Playing on Auto? Your answer may move your level (game.js).
-  if (!retry) quizSafely("auto level", () => autoLevelAnswer(isRight));
+  if (!retry) quizSafely("auto level", () => autoLevelAnswer(isRight, quiz.entry));
 
   if (isRight) {
     const onCorrect = quiz.onCorrect; // (the reward: kept safe here before anything else runs)

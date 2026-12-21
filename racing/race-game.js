@@ -2036,7 +2036,7 @@ function checkGates(me) {
   // Only my FIRST try counts for my level and my word list (after that I already know one wrong answer).
   // (A wrong answer I couldn't really steer to, after being hit or with a speed boost on, doesn't count.)
   if (gateQuestion.tries === 0 && lane !== -1 && (right || gateWasFair())) {
-    autoLevelAnswer(right);
+    autoLevelAnswer(right, entry);
     recordAnswer(entry, right);
   }
   if (right) {
