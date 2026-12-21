@@ -3,15 +3,17 @@
 // How it plays (settings in tower-rules.js: TOWER):
 //   • The tower is a stone pole with round FLOORS stacked down it, TOWER.floorGap apart.
 //     Each floor is cut into TOWER.slices pie slices: "solid" (the ball bounces), "gap" (a hole:
-//     the ball drops through), or "danger" (red: costs a heart).
+//     the ball drops through), or "danger" (red: costs a heart; turned off since v 2026-12-21k:
+//     TOWER.dangerMost 0).
 //   • The ball only moves up and down. It always sits right in front of the pole, facing you.
 //     YOU spin the tower (drag left / right, or the arrow keys), so a hole comes under the ball.
 //   • Drop through TOWER.fireballAfter floors in a row without bouncing = FIREBALL: the next floor
 //     you hit breaks, even a red slice.
 //   • About every TOWER.questionEvery seconds a QUESTION floor appears a few floors down. It has
 //     3 holes, each with an answer floating over it (and the same 3 answers, in the same colors, in
-//     the panel at the top). Drop through the right one. A wrong hole turns red and closes, and the
-//     ball bounces: try another. Only the FIRST try counts for your level and your words
+//     the panel at the top). Drop through the right one. A wrong hole costs a heart (TOWER.wrongHeart),
+//     turns red and closes, and the ball bounces: try another. No hearts left = game over.
+//     Only the FIRST try counts for your level and your words
 //     (like the race's gates).
 //
 // It is a SOLO game: no rooms, no referee, no other phones. site.js lists it with solo: true, and the
@@ -557,7 +559,7 @@ function towerAnswer(k) {
   towerFlash("wrong");
   playSound("wrong");
   playSound("boing", 0.7);
-  if (TOWER.wrongHeart) towerLoseHeart();
+  if (TOWER.wrongHeart) towerLoseHeart(true);
   try { speakSteps([{ card: null, lines: [englishLine(q.entry)] }]); } catch (error) { reportProblem(error); }
   return false;
 }
@@ -593,8 +595,9 @@ function towerShowHud() {
   document.getElementById("tower-hearts").textContent = "❤️".repeat(Math.max(0, tower.hearts)) + "🤍".repeat(Math.max(0, TOWER.hearts - tower.hearts));
 }
 
-function towerLoseHeart() {
-  if (tower.time < tower.safeUntil) return;
+// always = true: costs a heart even in the safe moment after another hit (every wrong answer counts).
+function towerLoseHeart(always) {
+  if (!always && tower.time < tower.safeUntil) return;
   tower.hearts -= 1;
   tower.safeUntil = tower.time + TOWER.safeAfterHit;
   towerFlash("hurt");

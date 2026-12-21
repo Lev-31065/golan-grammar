@@ -25,25 +25,28 @@ const TOWER = {
   dragTurn: 0.011,       // how far the tower turns per pixel your finger moves
   keyTurn: 3.2,          // how fast the arrow keys turn it (turns per second... in radians)
 
-  // ----- Danger (red slices) -----
-  hearts: 3,             // how many red-slice hits before the game is over
-  safeAfterHit: 1.2,     // seconds after a hit when red can't hurt you again
+  // ----- Hearts -----
+  hearts: 5,             // how many hearts you start with (a wrong answer costs one: wrongHeart below). Daniel 2026-12-21: 5
+  safeAfterHit: 1.2,     // seconds after a red-slice hit when red can't hurt you again
+
+  // ----- Danger (red slices): OFF since v 2026-12-21k (Daniel: "instead of the red things make wrong
+  // answers cost a heart"). To bring them back, set dangerMost to 3. -----
   // How many red slices a normal floor has: starts at `dangerStart`, one more every `dangerEvery` floors,
   // never more than `dangerMost`.
   dangerStart: 0,
   dangerEvery: 12,
-  dangerMost: 3,
+  dangerMost: 0,
   safeFloors: 4,         // the first floors never have red
 
   // ----- Fireball: drop through this many floors in a row without bouncing, and the next floor you hit SMASHES -----
   fireballAfter: 3,
 
   // ----- Questions -----
-  questionEvery: 10,     // seconds between question floors (counted from the last one you got through)
+  questionEvery: 5,      // seconds between question floors (counted from the last one you got through). Daniel 2026-12-21: twice as often (was 10)
   questionBelow: 3,      // the question floor is put this many floors below the ball (so you see it coming)
   holeSlices: 2,         // how wide each answer hole is (in slices)
   rightPoints: 10,       // points for the right answer on the FIRST try
-  wrongHeart: false,     // true = a wrong answer also costs a heart (false = it just blocks that hole)
+  wrongHeart: true,      // true = a wrong answer costs a heart (and blocks that hole); false = it only blocks the hole
 
   // ----- Points -----
   floorPoints: 1,        // per floor you drop through (times the number of floors in a row)

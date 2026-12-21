@@ -1,6 +1,7 @@
 # State
 
-## Latest (2026-12-21j, live): NEW GAME: GAMLA TOWER (מִגְדַּל גַּמְלָא)
+## Latest (2026-12-21k, live): NEW GAME: GAMLA TOWER (מִגְדַּל גַּמְלָא)
+- **21k** (Daniel after playing 21j: "ooooooh its so cool"): questions twice as often (`questionEvery` 5), NO red slices (`dangerMost` 0; code kept), a wrong answer costs a heart (`wrongHeart` true; always, even right after another hit: `towerLoseHeart(true)`), 5 hearts. Tested headless: no reds, an exact bot got 10/10 in 60 s with 5 hearts left, a wrong-answer bot dies after 5 wrongs.
 Daniel 2026-12-21: "Do you know those 3d cylinder games with the ball bouncing and you get it down through the gaps on each platform ... by spinning the cylinder? Make that but where every about 10 seconds there is a question and you have to put the ball through one of 3 answer choices on the cylinder. ... If this does not work maybe we should do 2d." → done in 3D (three.js).
 - **A SOLO game** (no rooms, no referee, no other phones). `SITE_GAMES.tower` with `solo: true` (site.js); body gets class `site-solo` (hides 🔒 private room). ▶ on its page → `askLevelFirst` → `SOLO_GAMES.tower.start()` (game.js play button). game.js `render()` draws nothing on a solo page.
 - Files: `tower/tower-rules.js` (`TOWER` settings), `tower/tower-game.js` (everything), `tower/index.html` (link that forwards to `../?game=tower`). Markup `#tower` in index.html (before the word card), styles at the end of style.css, ui-text lines for es/de.

@@ -1,13 +1,14 @@
 # Next session
 
 ## Where we stopped (2026-12-21, late night)
-Live: **v 2026-12-21j**. Everything is uploaded. Details in STATE.md "Latest".
+Live: **v 2026-12-21k**. Everything is uploaded. Details in STATE.md "Latest".
+- 21k: Daniel loved Gamla Tower. Now: questions twice as often (every 5 s), no red slices, a wrong answer costs a heart, 5 hearts.
 - 21j: a NEW third game, **Gamla Tower** (מִגְדַּל גַּמְלָא), link https://lev-31065.github.io/golan-grammar/tower/ . A solo 3D game: a ball bounces down a tower, drag left/right to spin it so the ball drops through the holes. Red slices cost a heart (3). About every 10 s a white question floor with 3 answer holes; drop through the right one (wrong = that hole closes, try again).
 - 21i (earlier): penguin and eagle swapped jobs in the race (see below).
 
 ## Next steps
-1. Daniel plays Gamla Tower on his phone: is it fun? Too hard / easy? Is the ball too fast or slow, the spin too touchy (`dragTurn`), questions too often (`questionEvery`)? Can he read the answers? (All in tower/tower-rules.js.)
-2. Decide: name and icon OK (🗼 Gamla Tower)? Should a wrong answer also cost a heart (`wrongHeart`)? Should its right answers keep giving ⭐ farm points (they do now)?
+1. Daniel plays Gamla Tower 21k: are questions every 5 s too many? Is 5 hearts right? Too hard / easy? Is the ball too fast or slow, the spin too touchy (`dragTurn`), questions too often (`questionEvery`)? Can he read the answers? (All in tower/tower-rules.js.)
+2. Decide: name and icon OK (🗼 Gamla Tower)? Should its right answers keep giving ⭐ farm points (they do now)?
 3. To count Gamla Tower in Usage: add 'tower' to the mode check in supabase/usage.sql (run in Supabase), then call countUsage from tower-game.js.
 4. Still open from 21i: penguin knock too sure? eagle carry too far / lift too high?
 
