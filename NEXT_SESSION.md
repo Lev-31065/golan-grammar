@@ -1,6 +1,17 @@
 # Next session
 
-## Where we stopped (2026-12-21, session ended with /end)
+## Where we stopped (2026-12-21, later the same day)
+Live: **v 2026-12-21g**. Everything below is uploaded. Nothing has been tried on a real phone yet. Details in STATE.md "Latest".
+- **36 new top levels (A, B and C each):** Hebrew 32–40 (nif'al, hif'il, time words, connectors, relative -שֶׁ, reported speech, if/לוּ/אִלּוּ, possessive endings, real sentences about work), Spanish 48–55, German 48–55, English 48–55. Files `levels-more-he/es/de/en.js`. Auto climbs to the new tops. Nobody who speaks the languages has checked them.
+- **Race (21f):** steering pads with no seam; goats half size, a hit = spin-out + question, bots steer round them; gas 2–3%; banana gift = 1; eagles 60% for the last 2, more boosts for the last 4; new gifts WALL-NUT (bounces you back, moves out of gates), LLAMA (sweeps 30°, spits every 3 s; bots dodge), DATE (7 s gentle boost), SAVTA (rides in a basket on your sled, whacks nearby sleds with celery); animals with walking legs.
+
+## Next steps
+1. **Daniel tries a race:** the new gifts (too strong / too weak? `RACE.walnut*`, `llama*`, `spit*`, `savta*`, `date*` in race-rules.js), goat spin-outs (too many questions? goats are on the path a lot), gift chances, the steering pads, the animals.
+2. Daniel plays Hebrew Auto up into 32–40, and maybe a Spanish / German / English top level: are they the right difficulty? Wrong Hebrew?
+3. Ideas: a "you reached the top" message; a native speaker checks the new lists (writers' doubts are in STATE.md); a Hebrew level on the passive (פֻּעַל / הֻפְעַל) or smichut.
+
+
+## Earlier (2026-12-21e)
 Live: **v 2026-12-21e**. Everything below is uploaded. Nothing has been tried on a real phone yet, and nobody who speaks the languages has checked the new questions.
 - **Auto climbs every A, B and C level (21e).** Finding your level: unchanged (A levels only). Once found, each A, B and C level is a step (…6A, 6B, 6C, 7A…). A big jump counts in A levels and keeps counting in A levels until 3–6 of the next 7 answers are right (`AUTO_LEVEL.closeOf / closeMin / closeMax`). Ends stop at the top / bottom (Hebrew top is now 31C). Daniel: "we can adjust this later".
 - The 1-in-3 mixing of C questions into an A level (21b) is OFF now (`formsShare: 0`), since C levels are steps. Daniel had said "the C's are good" about the mix: ask if he misses it.
