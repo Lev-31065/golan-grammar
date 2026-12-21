@@ -149,10 +149,14 @@ function isDue(record) {
 let lastAskedKey = null; // so you never get the same word twice in a row
 
 // avoid = a word NOT to pick right now (optional).
-function pickNextWord(avoid) {
+// fits = (optional) a test a word should pass, like Gamla Tower's "answers not too long". It is SOFT:
+// if no word of the level passes it, any word can still be asked.
+function pickNextWord(avoid, fits) {
   const avoidKey = avoid ? wordKey(avoid) : null;
   const notLast = WORDS.filter((w) => wordKey(w) !== lastAskedKey && wordKey(w) !== avoidKey);
-  const pool = notLast.length > 0 ? notLast : WORDS;
+  const anyWord = notLast.length > 0 ? notLast : WORDS;
+  const fitting = fits ? anyWord.filter(fits) : anyWord;
+  const pool = fitting.length > 0 ? fitting : anyWord;
 
   // 0) Auto is still FINDING your level: no reviews (Daniel 2026-12-14). Every question is a
   //    word from the level being tried that you haven't been asked yet while trying it, so each

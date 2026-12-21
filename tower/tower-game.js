@@ -415,10 +415,25 @@ function towerChoices(entry) {
   return shuffle([entry.hebrew, others[0], others[1]].filter(Boolean));
 }
 
+// How many words in an answer ("אֲנִי רוֹצֶה לֶאֱכֹל" = 3).
+function towerWordCount(answer) {
+  return String(answer).trim().split(/\s+/).filter(Boolean).length;
+}
+
+// Is this question short enough for the tower (Daniel 2026-12-21: long answers don't fit)?
+// The MIDDLE ("median") word count of its answers (the right one + its tricky wrong ones) must be
+// at most TOWER.maxWords. Worked out on the spot for each question, so no list needs keeping up to date.
+// Soft: pickNextWord still asks a longer one if the level has nothing short enough.
+function towerShortEnough(entry) {
+  const counts = [entry.hebrew, ...(entry.wrong || [])].map(towerWordCount).sort((a, b) => a - b);
+  const middle = counts.length % 2 ? counts[(counts.length - 1) / 2] : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2;
+  return middle <= TOWER.maxWords;
+}
+
 // Time for a question: turn the floor a few below the ball into a question floor.
 function towerAskQuestion() {
   const index = tower.next + TOWER.questionBelow;
-  const entry = pickNextWord();
+  const entry = pickNextWord(null, towerShortEnough);
   const choices = towerChoices(entry);
   if (choices.length < 3) return; // (a deck that's too small: no question this time)
   const floor = towerMakeFloor(index, "question");

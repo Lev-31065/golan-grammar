@@ -12,7 +12,7 @@ const TOWER = {
   poleRadius: 1.1,       // the stone pole in the middle
   floorRadius: 3.4,      // how far a floor sticks out from the middle
   floorThick: 0.45,      // how thick a floor is
-  floorGap: 3.6,         // the height from one floor to the next
+  floorGap: 5.4,         // the height from one floor to the next (Daniel 2026-12-21: 1.5 × further apart; was 3.6)
   floorsAhead: 9,        // how many floors are built below the ball at any time
 
   // ----- The ball -----
@@ -44,7 +44,8 @@ const TOWER = {
   // ----- Questions -----
   questionEvery: 5,      // seconds between question floors (counted from the last one you got through). Daniel 2026-12-21: twice as often (was 10)
   questionBelow: 3,      // the question floor is put this many floors below the ball (so you see it coming)
-  holeSlices: 2,         // how wide each answer hole is (in slices)
+  holeSlices: 1,         // how wide each answer hole ("window") is, in slices (Daniel 2026-12-21: smaller; was 2)
+  maxWords: 8,           // tower questions: the middle word count of the answers should be at most this (soft: see towerShortEnough)
   rightPoints: 10,       // points for the right answer on the FIRST try
   wrongHeart: true,      // true = a wrong answer costs a heart (and blocks that hole); false = it only blocks the hole
 
