@@ -97,7 +97,8 @@ function siteWrite(element, english, hebrew) {
 // ---------- "Download the app" (📲: a tile in the ☰ menu and a button beside 🌐; Daniel 2026-12-21) ----------
 // The game can be downloaded as an app (its own icon, full screen: manifest.json). 📲 opens a small
 // window with one big Download button, which asks the browser to install it (Chrome and Edge can,
-// on Android and on computers). Daniel: just the button, no list of how-to steps.
+// on Android and on computers). Under it, the how-to steps for every phone, folded up (a dropdown
+// that opens by itself when the button can't work).
 // iPhones have no such button (Apple doesn't allow it), so there the window shows the one iPhone
 // step instead. A browser that can't do it (or the app is already there) gets one line after the tap.
 // Already playing in the app? Then both 📲 buttons are hidden.
@@ -127,13 +128,18 @@ function siteWrite(element, english, hebrew) {
   const open = () => {
     document.getElementById("farm-menu").hidden = true;
     otherLine.hidden = true;
+    document.getElementById("install-steps").open = false;
     help.hidden = false;
   };
   tile.addEventListener("click", open);
   if (quick) quick.addEventListener("click", open);
   document.getElementById("install-help-close").addEventListener("click", () => { help.hidden = true; });
   installNow.addEventListener("click", async () => {
-    if (!offer) { otherLine.hidden = false; return; } // (this browser can't, or it's already downloaded)
+    if (!offer) { // (this browser can't, or it's already downloaded: say so, and open the how-to steps)
+      otherLine.hidden = false;
+      document.getElementById("install-steps").open = true;
+      return;
+    }
     offer.prompt();
     try { await offer.userChoice; } catch (e) { /* (closed without choosing) */ }
     offer = null; // (a browser lets us ask only once)

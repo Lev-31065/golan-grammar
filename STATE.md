@@ -1,5 +1,8 @@
 # State
 
+## Latest (2026-12-21d, live): the how-to steps are back, as a DROPDOWN
+- Daniel: "maybe the instructions should stay ... for everyone but maybe it can be a dropdown". Under the Download button: `<details id="install-steps">` "How to add it yourself" (iPhone / Android / computer), closed at first. If Download can't work (no install offer), site.js shows the `#install-other` line AND opens the dropdown. Tested headless (he, es).
+
 ## Latest (2026-12-21c, live): "DOWNLOAD THE APP": JUST A BUTTON, AND 📲 BESIDE 🌐
 - Daniel 2026-12-21 (after installing it: "the download is so cool"): "just put the download button, dont do the website shortcut thing", and a button to it next to the language and deck buttons.
 - The window (`#install-help`) is now: title "📲 Download the app", one line ("Free. The game opens like an app, full screen."), and one big green ⬇ Download button (`#install-now`, always there). The Android / computer how-to lines are gone.

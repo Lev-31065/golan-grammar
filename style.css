@@ -1581,6 +1581,14 @@ body[data-site="ctf"] .toast { padding: 5px 11px; font-size: 13px; border-radius
 /* ---------- "Download the app" window (site.js: installHelp; Daniel 2026-12-21) ---------- */
 .install-panel p { margin: 10px 4px; font-size: 15px; line-height: 1.4; text-align: center; }
 .install-panel p[hidden] { display: none; }
+.install-steps { margin: 10px 0 2px; text-align: start; }
+.install-steps summary {
+  cursor: pointer; padding: 8px 10px; border-radius: 10px; background: #f3f4f6;
+  font-weight: 700; color: #374151; text-align: center;
+}
+.install-steps summary .he, .install-steps summary .en { display: inline; }
+.install-steps summary .en { margin-inline-start: 6px; font-size: 13px; color: #6b7280; font-weight: 600; }
+.install-steps p { text-align: start; }
 .install-icon { display: block; font-size: 28px; line-height: 1; margin-bottom: 4px; }
 .install-panel p .he, .install-panel p .en { display: block; }
 .install-panel p .en { font-size: 13px; color: #4b5563; }

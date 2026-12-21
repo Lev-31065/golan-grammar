@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-21c">
+  <link rel="stylesheet" href="style.css?v=2026-12-21d">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -231,6 +231,14 @@
         <p id="install-iphone" hidden><span class="he" lang="he" dir="rtl"><b>בְּאַיְפוֹן:</b> לוֹחֲצִים עַל <b>שִׁתּוּף</b> (רִבּוּעַ עִם חֵץ לְמַעְלָה), וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b>.</span><span class="en"><b>On iPhone:</b> tap <b>Share</b> (the square with an arrow pointing up), then <b>Add to Home Screen</b>.</span></p>
         <!-- Only after tapping Download in a browser that can't download it (site.js). -->
         <p id="install-other" hidden><span class="he" lang="he" dir="rtl">הַדְּפַדְּפָן הַזֶּה לֹא יָכוֹל לְהוֹרִיד אוֹתָהּ. פִּתְחוּ אֶת הַמִּשְׂחָק בְּ-Chrome אוֹ בְּ-Edge — אוֹ חַפְּשׂוּ בְּמָסַךְ הַבַּיִת: אוּלַי הִיא כְּבָר שָׁם.</span><span class="en">This browser can't download it. Open the game in Chrome or Edge, or look on your home screen: it may be there already.</span></p>
+        <!-- The how-to steps, folded up: tap to open (Daniel 2026-12-21: keep them for everyone, as a dropdown).
+             site.js opens it by itself when the Download button can't work. -->
+        <details id="install-steps" class="install-steps">
+          <summary><span class="he" lang="he" dir="rtl">אֵיךְ מוֹסִיפִים אוֹתָהּ בְּעַצְמְכֶם?</span><span class="en">How to add it yourself</span></summary>
+          <p><span class="he" lang="he" dir="rtl"><b>אַיְפוֹן / אַיְפֶּד</b> (Safari): לוֹחֲצִים עַל <b>שִׁתּוּף</b> (רִבּוּעַ עִם חֵץ לְמַעְלָה), וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b>.</span><span class="en"><b>iPhone / iPad</b> (Safari): tap <b>Share</b> (the square with an arrow pointing up), then <b>Add to Home Screen</b>.</span></p>
+          <p><span class="he" lang="he" dir="rtl"><b>אַנְדְּרוֹאִיד</b> (Chrome): לוֹחֲצִים עַל <b>⋮</b> לְמַעְלָה, וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b> אוֹ <b>הַתְקָנַת הָאַפְּלִיקַצְיָה</b>.</span><span class="en"><b>Android</b> (Chrome): tap <b>⋮</b> at the top, then <b>Add to Home screen</b> or <b>Install app</b>.</span></p>
+          <p><span class="he" lang="he" dir="rtl"><b>מַחְשֵׁב</b> (Chrome אוֹ Edge): לוֹחֲצִים עַל סִמַּן הַהַתְקָנָה בְּסוֹף שׁוּרַת הַכְּתֹבֶת.</span><span class="en"><b>Computer</b> (Chrome or Edge): click the install sign at the end of the address bar.</span></p>
+        </details>
       </div>
     </div>
 
@@ -643,42 +651,42 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-21c"></script>
-  <script src="rules.js?v=2026-12-21c"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-21c"></script>
-  <script src="racing/race-rules.js?v=2026-12-21c"></script>
-  <script src="site.js?v=2026-12-21c"></script>
-  <script src="ui-text.js?v=2026-12-21c"></script>
-  <script src="course.js?v=2026-12-21c"></script>
-  <script src="sound.js?v=2026-12-21c"></script>
-  <script src="speech.js?v=2026-12-21c"></script>
-  <script src="levels-b.js?v=2026-12-21c"></script>
-  <script src="levels-c.js?v=2026-12-21c"></script>
-  <script src="levels-es.js?v=2026-12-21c"></script>
-  <script src="levels-de.js?v=2026-12-21c"></script>
-  <script src="levels-c-es.js?v=2026-12-21c"></script>
-  <script src="levels-c-de.js?v=2026-12-21c"></script>
-  <script src="levels-en.js?v=2026-12-21c"></script>
-  <script src="words.js?v=2026-12-21c"></script>
-  <script src="progress.js?v=2026-12-21c"></script>
-  <script src="account.js?v=2026-12-21c"></script>
-  <script src="stats.js?v=2026-12-21c"></script>
-  <script src="decks.js?v=2026-12-21c"></script>
-  <script src="looks.js?v=2026-12-21c"></script>
-  <script src="quiz.js?v=2026-12-21c"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-21c"></script>
-  <script src="racing/race-track.js?v=2026-12-21c"></script>
-  <script src="racing/race-draw.js?v=2026-12-21c"></script>
-  <script src="three.min.js?v=2026-12-21c"></script>
-  <script src="racing/race-3d.js?v=2026-12-21c"></script>
-  <script src="network.js?v=2026-12-21c"></script>
-  <script src="server.js?v=2026-12-21c"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-21c"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-21c"></script>
-  <script src="racing/race-server.js?v=2026-12-21c"></script>
-  <script src="game.js?v=2026-12-21c"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-21c"></script>
-  <script src="racing/race-game.js?v=2026-12-21c"></script>
-  <script src="farm.js?v=2026-12-21c"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-21d"></script>
+  <script src="rules.js?v=2026-12-21d"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-21d"></script>
+  <script src="racing/race-rules.js?v=2026-12-21d"></script>
+  <script src="site.js?v=2026-12-21d"></script>
+  <script src="ui-text.js?v=2026-12-21d"></script>
+  <script src="course.js?v=2026-12-21d"></script>
+  <script src="sound.js?v=2026-12-21d"></script>
+  <script src="speech.js?v=2026-12-21d"></script>
+  <script src="levels-b.js?v=2026-12-21d"></script>
+  <script src="levels-c.js?v=2026-12-21d"></script>
+  <script src="levels-es.js?v=2026-12-21d"></script>
+  <script src="levels-de.js?v=2026-12-21d"></script>
+  <script src="levels-c-es.js?v=2026-12-21d"></script>
+  <script src="levels-c-de.js?v=2026-12-21d"></script>
+  <script src="levels-en.js?v=2026-12-21d"></script>
+  <script src="words.js?v=2026-12-21d"></script>
+  <script src="progress.js?v=2026-12-21d"></script>
+  <script src="account.js?v=2026-12-21d"></script>
+  <script src="stats.js?v=2026-12-21d"></script>
+  <script src="decks.js?v=2026-12-21d"></script>
+  <script src="looks.js?v=2026-12-21d"></script>
+  <script src="quiz.js?v=2026-12-21d"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-21d"></script>
+  <script src="racing/race-track.js?v=2026-12-21d"></script>
+  <script src="racing/race-draw.js?v=2026-12-21d"></script>
+  <script src="three.min.js?v=2026-12-21d"></script>
+  <script src="racing/race-3d.js?v=2026-12-21d"></script>
+  <script src="network.js?v=2026-12-21d"></script>
+  <script src="server.js?v=2026-12-21d"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-21d"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-21d"></script>
+  <script src="racing/race-server.js?v=2026-12-21d"></script>
+  <script src="game.js?v=2026-12-21d"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-21d"></script>
+  <script src="racing/race-game.js?v=2026-12-21d"></script>
+  <script src="farm.js?v=2026-12-21d"></script>
 </body>
 </html>

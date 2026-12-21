@@ -1,7 +1,7 @@
 # Next session
 
 ## Where we stopped (2026-12-21)
-- **v 2026-12-21c (live): "Download the app"**: the window is now just one big Download button (no how-to list; on iPhone one Share line instead), and a new 📲 round button beside 🌐 opens it. Not tried on a phone.
+- **v 2026-12-21d (live): "Download the app"**: one big Download button, and under it a closed dropdown "How to add it yourself" with the iPhone / Android / computer steps (opens by itself if Download can't work; on iPhone the Share line shows instead of the button), and a new 📲 round button beside 🌐 opens it. Not tried on a phone.
 - **v 2026-12-21b (live): Auto now mixes in the C questions** (Daniel: "of course"): once your level is found, about 1 question in 3 is from that level's C part; those answers don't move your level. All four courses. Setting: `AUTO_LEVEL.formsShare` (rules.js). Not tried on a phone.
 - **v 2026-12-21a (live):**
   - **C levels for Spanish (45 levels, 2,805 questions) and German (45 levels, 2,753 questions)**: new files levels-c-es.js and levels-c-de.js. Picked by hand in the level list (like "25C"); not in Auto, not in the checkpoints.
