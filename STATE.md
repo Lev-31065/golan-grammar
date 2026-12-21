@@ -1,5 +1,14 @@
 # State
 
+## Latest (2026-12-21e, live): AUTO USES EVERY A, B AND C LEVEL
+- Daniel 2026-12-21 (after hitting 31A, the top of the Hebrew A levels): "a b and c are each their own level and included in the jumping system… if someone earns a big jump, it should switch to jumping through A levels again (including the big jump) until they are closer to their level… once they get between 3 to 6 out of 7 right (including 3 and 6), they should be going back to considering a b's and c's, all as 1 level, until a big jump is triggered again."
+- FINDING a level: unchanged (A levels only, it works well).
+- Once found: the ladder is progress.js `autoLadder()` = every deck but checkpoints, in order (he: 83 steps …6A, 6B, 6C, 7A…; es/de/en: 121). The usual moves (1 up, 3 up, 2 down, follow-ups) count on it.
+- A BIG jump (9/10 → 5 up, ≤3/7 → 4 down) counts in A levels and sets `auto.coarse = true`, `auto.sinceJump = []`. While coarse, all moves count in A levels. Each answer goes into `sinceJump` (last 7); when it holds 7 with 3–6 right (`AUTO_LEVEL.closeOf / closeMin / closeMax`) → coarse off.
+- The mixing of C questions into an A level (v 21b) is now OFF (`formsShare: 0`), since C levels are steps now. `isFormsQuestion` only skips a C question mixed into another level; on a C level its answers count.
+- Ends: past the top or bottom = the top or bottom step (Hebrew 31A all right → 31C).
+- Tested headless in all 4 courses (t-ladder.js): ladders, moves, big jumps to A levels, back to every step after 4/7, stays A-only with 7/7, bottom stops at 1; t-courses.js OK. Not tried on a phone.
+
 ## Latest (2026-12-21d, live): the how-to steps are back, as a DROPDOWN
 - Daniel: "maybe the instructions should stay ... for everyone but maybe it can be a dropdown". Under the Download button: `<details id="install-steps">` "How to add it yourself" (iPhone / Android / computer), closed at first. If Download can't work (no install offer), site.js shows the `#install-other` line AND opens the dropdown. Tested headless (he, es).
 

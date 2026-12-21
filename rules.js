@@ -62,8 +62,11 @@ const MASTERY = {
 const SESSION_GAP_HOURS = 1;
 
 // ---------- Auto level (progress.js) ----------
-// When the host picks "Auto", each player gets their own level. Levels here = the main "A" levels
-// (and the reading basics below Nouns): B levels and checkpoints are only for picking by hand.
+// When the host picks "Auto", each player gets their own level. FINDING your level (1) uses the main
+// "A" levels only (it works well and fast). Once it's found (2), EVERY A, B and C level is its own step
+// (…6A, 6B, 6C, 7A…; Daniel 2026-12-21e), except right after a BIG jump: then moves count in A levels
+// only again, until you're close to your level (3 to 6 of your 7 answers since the big jump right).
+// Checkpoints are only for picking by hand.
 //   0) A new player (Hebrew course) is asked "How much Hebrew do you know?" first: "Letters and
 //      words" starts the search at Nouns, "Sentences" at sentencesStart (game.js askLevelFirst).
 //   1) FINDING your level, like guessing a number: pass a level → jump up bigJump levels (until
@@ -93,9 +96,14 @@ const AUTO_LEVEL = {
   downOf: 5, downRight: 2, downSteps: 2, // 2 or fewer of the last 5 right → 2 down
   bigUpOf: 10, bigUpRight: 9, bigUpSteps: 5, bigUpKeep: 6,     // 9 of the last 10 on any levels → 5 up; then keep the last 6
   bigDownOf: 7, bigDownRight: 3, bigDownSteps: 4, bigDownKeep: 3, // 3 or fewer of the last 7 on any levels → 4 down; then keep the last 3
-  // 3) The C parts ("more forms"): once your level is found, this share of the questions comes from
-  //    that level's C part (about 1 in 3). Those answers don't move your level. (Daniel 2026-12-21)
-  formsShare: 1 / 3,
+  // 3) After a big jump (up or down): steps count in A levels only, until you're "close" again:
+  //    of your last closeOf answers since that jump, between closeMin and closeMax right (both included).
+  //    Then every A, B and C level is a step again. (Daniel 2026-12-21e: "we can adjust this later")
+  closeOf: 7, closeMin: 3, closeMax: 6,
+  // 4) Mixing C questions into an A level (v 2026-12-21b): this share came from that level's C part,
+  //    and those answers didn't move your level. Now 0 (off): the C levels are steps of the ladder
+  //    themselves (2026-12-21e). Set it to 1 / 3 to mix them in again.
+  formsShare: 0,
 };
 
 // ---------- Teacher decks ("My decks", decks.js) ----------
@@ -301,7 +309,7 @@ const PUBLIC = {
 // Shown small on the home screen, so you can check that a phone has the NEWEST copy of
 // the game (phones keep old copies for a while). Change it with every upload, together
 // with the ?v=… after each script and style.css in index.html.
-const GAME_VERSION = "2026-12-21d";
+const GAME_VERSION = "2026-12-21e";
 
 // ---------- Helpers ----------
 

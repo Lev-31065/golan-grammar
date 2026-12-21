@@ -160,9 +160,9 @@ function pickNextWord(avoid) {
   const placing = placementPick(pool);
   if (placing) { lastAskedKey = wordKey(placing); return placing; }
 
-  // Auto has FOUND your level: about 1 question in 3 comes from that level's C part ("more forms":
-  // every person of each verb, plurals…). (Daniel 2026-12-21: "auto should of course use it".)
-  // Those answers don't move your level (game.js autoLevelAnswer), so the Auto rules stay as tuned.
+  // Auto has FOUND your level: AUTO_LEVEL.formsShare of the questions can come from that level's C part
+  // ("more forms"). Those answers don't move your level (game.js autoLevelAnswer).
+  // (Off since 2026-12-21e, formsShare 0: the C levels are now steps of Auto's own ladder.)
   const forms = autoFormsPool(avoidKey);
   const choice = forms.length > 0 && Math.random() < AUTO_LEVEL.formsShare ? flashcardPick(forms) : flashcardPick(pool);
   lastAskedKey = wordKey(choice);
@@ -205,10 +205,12 @@ function flashcardPick(pool) {
   return choice;
 }
 
-// Is this question from a C part ("more forms")? Then it doesn't move the Auto level.
+// Is this a C question ("more forms") MIXED INTO another level (autoFormsPool)? Then it doesn't move
+// the Auto level. (On a C level itself, its questions count like any level's: they ARE that level.)
 function isFormsQuestion(entry) {
   const home = entry && homeLevelOf.get(entry);
-  return Boolean(home && home.forms);
+  const playing = findDeck(currentDeckId);
+  return Boolean(home && home.forms && !(playing && playing.forms));
 }
 
 // While Auto is finding your level: a word from the level being tried that wasn't asked yet while
@@ -418,6 +420,12 @@ function mainLevels() {
   return DECKS.filter((deck) => !deck.review && !deck.forms && !deck.checkpoint && !deck.basics); // (forms = a C level: more forms, levels-c.js)
 }
 
+// Auto's whole ladder once your level is found (Daniel 2026-12-21e): the reading basics, then every
+// A, B and C level in order (6A, 6B, 6C, 7A…). Checkpoints are left out (only for playing by hand).
+function autoLadder() {
+  return DECKS.filter((deck) => !deck.checkpoint);
+}
+
 // Where a level sits among the main levels: -1 = the reading basics.
 // (A B level or a checkpoint, picked by hand before switching to Auto: the A level before it.)
 function mainSpot(main, deckId) {
@@ -473,6 +481,8 @@ function noteAutoAnswer(correct) {
       delete auto.lo;
       delete auto.hi;
       delete auto.retried;
+      delete auto.coarse;    // (found: every A, B and C level is a step)
+      delete auto.sinceJump;
       auto.deckId = found === -1 ? DECKS[0].id : main[found].id;
       auto.recent = [];
       move = "found";
@@ -485,10 +495,22 @@ function noteAutoAnswer(correct) {
     // 2) Level found (Daniel 2026-12-14, the rules in words are in rules.js AUTO_LEVEL).
     //    `recent` = answers at this level; `history` = the last 10 answers on ANY levels (after a big
     //    jump only the last few are kept); `lastMove` = "up" / "down" right after a move, for the follow-up step.
-    //    Moves count on the ladder: the reading basics, then the main levels (B levels and
+    //    Moves count on the ladder: the reading basics, then every A, B and C level (autoLadder;
     //    checkpoints are only for playing by hand).
-    auto.history = [...(auto.history || []), correct].slice(-AUTO_LEVEL.bigUpOf);
+    //    THE LADDER (Daniel 2026-12-21e): every A, B and C level is its own step (4, 5, 6A, 6B, 6C, 7A…).
+    //    But after a BIG jump, `auto.coarse` = true: moves count in A levels only (like before), until
+    //    the player is close to their level again: of the last 7 answers since the big jump, between
+    //    3 and 6 right (AUTO_LEVEL.closeOf / closeMin / closeMax). Then back to every step.
     const count = (list, size) => list.slice(-size).filter(Boolean).length;
+    if (auto.coarse) {
+      auto.sinceJump = [...(auto.sinceJump || []), correct].slice(-AUTO_LEVEL.closeOf);
+      const close = count(auto.sinceJump, AUTO_LEVEL.closeOf);
+      if (auto.sinceJump.length >= AUTO_LEVEL.closeOf && close >= AUTO_LEVEL.closeMin && close <= AUTO_LEVEL.closeMax) {
+        auto.coarse = false;
+        delete auto.sinceJump;
+      }
+    }
+    auto.history = [...(auto.history || []), correct].slice(-AUTO_LEVEL.bigUpOf);
     const n = auto.recent.length, hist = auto.history;
     let steps = 0, big = false;
     if (hist.length >= AUTO_LEVEL.bigUpOf && count(hist, AUTO_LEVEL.bigUpOf) >= AUTO_LEVEL.bigUpRight) { steps = AUTO_LEVEL.bigUpSteps; big = true; }
@@ -500,14 +522,26 @@ function noteAutoAnswer(correct) {
     else if (n >= AUTO_LEVEL.downOf && count(auto.recent, AUTO_LEVEL.downOf) <= AUTO_LEVEL.downRight) steps = -AUTO_LEVEL.downSteps;
     if (n >= 2 && !steps) auto.lastMove = null; // (the follow-up only looks at the first 2 answers)
     if (steps) {
-      const ladder = DECKS.filter((deck) => deck.basics || main.includes(deck));
-      const basicsCount = ladder.length - main.length;
-      const from = basicsCount + at; // (at = -1 in the basics: then where in them)
-      const here = at === -1 ? ladder.findIndex((deck) => deck.id === auto.deckId) : from;
-      const to = Math.max(0, Math.min(ladder.length - 1, here + steps));
+      // A big jump, and every move after it until the player is close again: A levels only.
+      const coarse = big || auto.coarse;
+      const ladder = coarse ? DECKS.filter((deck) => deck.basics || main.includes(deck)) : autoLadder();
+      let here;
+      if (coarse) {
+        const basicsCount = ladder.length - main.length;
+        // (at = where among the A levels; on a B or C level: its A level. -1 = in the reading basics.)
+        here = at === -1 ? ladder.findIndex((deck) => deck.id === auto.deckId) : basicsCount + at;
+      } else {
+        here = ladder.findIndex((deck) => deck.id === auto.deckId);
+        if (here === -1) here = ladder.indexOf(main[Math.max(0, at)]); // (a level not on the ladder, like a checkpoint: its A level)
+      }
+      const to = Math.max(0, Math.min(ladder.length - 1, here + steps)); // (past the top or bottom: the top or bottom level)
       // After a big jump the count goes on from the last few answers (up: the last 6, down: the last 3),
       // so another big jump can come soon (Daniel 2026-12-14).
-      if (big) auto.history = auto.history.slice(steps > 0 ? -AUTO_LEVEL.bigUpKeep : -AUTO_LEVEL.bigDownKeep);
+      if (big) {
+        auto.history = auto.history.slice(steps > 0 ? -AUTO_LEVEL.bigUpKeep : -AUTO_LEVEL.bigDownKeep);
+        auto.coarse = true;   // (A levels only until close again)
+        auto.sinceJump = [];  // (the "close to your level?" count starts now)
+      }
       if (to !== here) {
         auto.deckId = ladder[to].id;
         auto.recent = [];

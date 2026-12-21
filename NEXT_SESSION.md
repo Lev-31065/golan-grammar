@@ -1,6 +1,7 @@
 # Next session
 
 ## Where we stopped (2026-12-21)
+- **v 2026-12-21e (live): Auto uses every A, B and C level** once your level is found (…6A, 6B, 6C, 7A…). A big jump counts in A levels and keeps counting in A levels until 3–6 of your next 7 answers are right. Finding a level is unchanged. The 1-in-3 C mixing is off (C levels are steps now). Not tried on a phone; "we can adjust this later".
 - **v 2026-12-21d (live): "Download the app"**: one big Download button, and under it a closed dropdown "How to add it yourself" with the iPhone / Android / computer steps (opens by itself if Download can't work; on iPhone the Share line shows instead of the button), and a new 📲 round button beside 🌐 opens it. Not tried on a phone.
 - **v 2026-12-21b (live): Auto now mixes in the C questions** (Daniel: "of course"): once your level is found, about 1 question in 3 is from that level's C part; those answers don't move your level. All four courses. Setting: `AUTO_LEVEL.formsShare` (rules.js). Not tried on a phone.
 - **v 2026-12-21a (live):**
