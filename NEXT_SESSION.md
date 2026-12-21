@@ -2,19 +2,15 @@
 
 ## Where we stopped (2026-12-21, late night)
 Live: **v 2026-12-21n**. Everything is uploaded. Details in STATE.md "Latest".
-- 21n: a 📤 Share button beside ☰ on every home screen and the all-games page (+ a tile in the menu). It shares that game's short link (…/racing/, …/ctf/, …/tower/) or the main page.
-- 21m: Gamla Tower questions show up 7 floors ahead (was 3), so there is time to think (≥ 3 s even for a fast player).
-- 21l: Gamla Tower floors 1.5× further apart, answer holes half as wide, questions with answers over ~8 words (median) skipped (only 60 of 11,701 in Hebrew, so try a lower `maxWords` if they still feel long).
-- 21k: Daniel loved Gamla Tower. Now: questions twice as often (every 5 s), no red slices, a wrong answer costs a heart, 5 hearts.
-- 21j: a NEW third game, **Gamla Tower** (מִגְדַּל גַּמְלָא), link https://lev-31065.github.io/golan-grammar/tower/ . A solo 3D game: a ball bounces down a tower, drag left/right to spin it so the ball drops through the holes. Red slices cost a heart (3). About every 10 s a white question floor with 3 answer holes; drop through the right one (wrong = that hole closes, try again).
-- 21i (earlier): penguin and eagle swapped jobs in the race (see below).
+- This session: a NEW third game, **Gamla Tower** (מִגְדַּל גַּמְלָא), https://lev-31065.github.io/golan-grammar/tower/ . Solo 3D: a ball bounces down a tower, drag left/right to spin it so the ball drops through the holes. A question floor with 3 narrow answer holes shows up 7 floors ahead (about every 3 s after an answer); a wrong hole costs 1 of 5 hearts. No red slices. Answers over ~8 words skipped. Daniel's first reaction: "ooooooh its so cool".
+- Also: a 📤 Share button beside ☰ on every home screen and the all-games page (+ a tile in the menu); it shares that page's short link (…/racing/, …/ctf/, …/tower/ or the main page).
+- Versions this session: 21j (the game), 21k (no red, wrong = heart, 5 hearts, questions ×2), 21l (floors 1.5× apart, narrower holes, ≤ 8 words), 21m (questions show earlier), 21n (share).
 
 ## Next steps
-1. Daniel tries 📤 Share on his phone (does WhatsApp get the right link?).
-2. Daniel plays Gamla Tower 21m: enough time to think now? (`questionBelow`) are the answers still too long (lower `maxWords`, e.g. 5)? Holes too narrow? are questions every 5 s too many? Is 5 hearts right? Too hard / easy? Is the ball too fast or slow, the spin too touchy (`dragTurn`), questions too often (`questionEvery`)? Can he read the answers? (All in tower/tower-rules.js.)
-2. Decide: name and icon OK (🗼 Gamla Tower)? Should its right answers keep giving ⭐ farm points (they do now)?
-3. To count Gamla Tower in Usage: add 'tower' to the mode check in supabase/usage.sql (run in Supabase), then call countUsage from tower-game.js.
-4. Still open from 21i: penguin knock too sure? eagle carry too far / lift too high?
+1. Daniel tries 📤 Share on his phone: does WhatsApp get the right link and open the right game?
+2. Daniel plays Gamla Tower on his phone: enough time to think (`questionBelow`)? Answers still too long (lower `maxWords`, e.g. 5)? Holes too narrow (`holeSlices`)? 5 hearts right? Spin too touchy (`dragTurn`)? All in tower/tower-rules.js.
+3. Decide: name + icon OK (🗼 Gamla Tower)? Keep ⭐ farm points for its right answers (yes for now)? Count it in Usage (needs 'tower' added to the mode check in supabase/usage.sql, run in Supabase, then a countUsage call in tower-game.js)?
+4. Still open from the race (21i): penguin knock too sure? eagle carry too far / lift too high?
 
 ## Earlier (2026-12-21i)
 Live: **v 2026-12-21i**. Everything is uploaded. Details in STATE.md "Latest".
