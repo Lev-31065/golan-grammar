@@ -81,6 +81,7 @@ const RACE = {
   skidSlide: 0.7,         // in a skid the sled swings round a long way, but it only moves SIDEWAYS this much as fast as its nose says (0.7 = 70%). Lower = a skid holds a tight bend without diving off the inside of it
   skidGrip: 7,            // grip while skidding (see `grip`): higher = the skid bites sooner
   skidRecover: 3,         // after a skid, how fast the sled straightens back to a normal turn
+  steerHint: false,       // false = no box at the start of a race saying what the arrows do (Daniel 2026-12-21: "get rid of the popup")
   hintTime: 10,           // the "hold to turn, corner buttons to skid" words stay this many seconds after "Go!"
   // EASY MODE (for little kids): the sled follows the path by itself, and the two arrows change lanes
   // (left, middle, right). It is on by itself for players who are not logged in; the "Easy mode" button

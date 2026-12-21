@@ -2819,6 +2819,13 @@ function makeFlagPicture(course) {
     ["#000000", "#dd0000", "#ffce00"].forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * 22 - 1, 96, 23); });
     return new THREE.CanvasTexture(c);
   }
+  if (course === "en") { // (the English course: red and white stripes, a blue corner with white dots)
+    for (let k = 0; k < 7; k++) { g.fillStyle = k % 2 ? "#ffffff" : "#b22234"; g.fillRect(0, Math.round(k * 64 / 7), 96, 10); }
+    g.fillStyle = "#3c3b6e"; g.fillRect(0, 0, 40, 36);
+    g.fillStyle = "#ffffff";
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) g.fillRect(5 + i * 9, 5 + j * 10, 3, 3);
+    return new THREE.CanvasTexture(c);
+  }
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, 96, 64);
   g.fillStyle = "#1d4ed8"; g.fillRect(0, 7, 96, 9); g.fillRect(0, 48, 96, 9);
   g.strokeStyle = "#1d4ed8"; g.lineWidth = 3;

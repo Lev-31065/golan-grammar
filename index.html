@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-19b">
+  <link rel="stylesheet" href="style.css?v=2026-12-21a">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -184,6 +184,8 @@
           <a id="all-games-button" class="tile site-game-only" data-site-link=""><span class="tile-icon">🎮</span><span class="he" lang="he" dir="rtl">כָּל הַמִּשְׂחָקִים</span><span class="en">All games</span></a>
           <!-- Which language I learn (course.js). -->
           <button id="course-button" class="tile" type="button" hidden><span class="tile-icon">🌐</span><span class="he" lang="he" dir="rtl">אֵיזוֹ שָׂפָה לִלְמֹד</span><span class="en">Pick language to learn</span></button>
+          <!-- Keep the site on the phone's home screen, like an app (site.js: installHelp). -->
+          <button id="install-button" class="tile" type="button"><span class="tile-icon">📲</span><span class="he" lang="he" dir="rtl">לְמָסַךְ הַבַּיִת</span><span class="en">Add to home screen</span></button>
           <!-- Only for logged-in players (account.js shows it): -->
           <div id="account-box" class="account-box" hidden>
             <!-- The deck dashboard: make your own decks and host class games (decks.js). -->
@@ -214,12 +216,27 @@
     <!-- The LANGUAGE PICKER (course.js): which language I learn. Guests and new accounts see it
          first thing; after that it opens from the 🌐 tile in the menu. Each button is written for
          the people who would tap it. -->
+    <!-- HOW TO ADD THE SITE TO THE HOME SCREEN (site.js: installHelp). Opens from the 📲 tile in the ☰ menu. -->
+    <div id="install-help" class="course-picker" hidden>
+      <div class="panel course-panel install-panel">
+        <button id="install-help-close" class="farm-menu-close" type="button" aria-label="Close">✕</button>
+        <h2 class="course-title"><span class="he" lang="he" dir="rtl">📲 לְהוֹסִיף לְמָסַךְ הַבַּיִת</span><span class="en">📲 Add to home screen</span></h2>
+        <p><span class="he" lang="he" dir="rtl">הַמִּשְׂחָק נִפְתָּח מִמָּסַךְ הַבַּיִת כְּמוֹ אַפְּלִיקַצְיָה, עַל כָּל הַמָּסָךְ.</span><span class="en">The game then opens from your home screen like an app, full screen.</span></p>
+        <!-- (Only where the browser can install it by itself: site.js shows this button.) -->
+        <button id="install-now" class="install-now" type="button" hidden><span class="he" lang="he" dir="rtl">לְהַתְקִין עַכְשָׁו</span><span class="en">Install now</span></button>
+        <p><span class="he" lang="he" dir="rtl"><b>אַיְפוֹן / אַיְפֶּד</b> (Safari): לוֹחֲצִים עַל <b>שִׁתּוּף</b> (רִבּוּעַ עִם חֵץ לְמַעְלָה), וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b>.</span><span class="en"><b>iPhone / iPad</b> (Safari): tap <b>Share</b> (the square with an arrow pointing up), then <b>Add to Home Screen</b>.</span></p>
+        <p><span class="he" lang="he" dir="rtl"><b>אַנְדְּרוֹאִיד</b> (Chrome): לוֹחֲצִים עַל <b>⋮</b> לְמַעְלָה, וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b> אוֹ <b>הַתְקָנַת הָאַפְּלִיקַצְיָה</b>.</span><span class="en"><b>Android</b> (Chrome): tap <b>⋮</b> at the top, then <b>Add to Home screen</b> or <b>Install app</b>.</span></p>
+        <p><span class="he" lang="he" dir="rtl"><b>מַחְשֵׁב</b> (Chrome אוֹ Edge): לוֹחֲצִים עַל סִמַּן הַהַתְקָנָה בְּסוֹף שׁוּרַת הַכְּתֹבֶת.</span><span class="en"><b>Computer</b> (Chrome or Edge): click the install sign at the end of the address bar.</span></p>
+      </div>
+    </div>
+
     <div id="course-picker" class="course-picker" hidden>
       <div class="panel course-panel">
         <button id="course-picker-close" class="farm-menu-close" type="button" aria-label="Close">✕</button>
         <h2 class="course-title">🌐 Pick language to learn<br><span lang="es">Elige qué idioma aprender</span> · <span lang="he" dir="rtl">בַּחֲרוּ שָׂפָה לִלְמֹד</span></h2>
         <button class="course-choice" data-course="he" type="button"><span class="course-flag">🇮🇱</span><span class="course-words"><b>Learn Hebrew</b><small>Hebrew · עִבְרִית · from English</small></span></button>
         <button class="course-choice" data-course="es" type="button"><span class="course-flag">🇪🇸</span><span class="course-words"><b>Learn Spanish</b><small><span lang="es">Español latinoamericano</span> · from English</small></span></button>
+        <button class="course-choice" data-course="en" type="button"><span class="course-flag">🇺🇸</span><span class="course-words"><b lang="he" dir="rtl">לִלְמֹד אַנְגְּלִית</b><small><span lang="en">English</span> · <span lang="he" dir="rtl">מֵעִבְרִית</span></small></span></button>
         <button class="course-choice" data-course="de" type="button"><span class="course-flag">🇩🇪</span><span class="course-words"><b lang="he" dir="rtl">לִלְמֹד גֶּרְמָנִית</b><small><span lang="de">Deutsch</span> · <span lang="he" dir="rtl">מֵעִבְרִית</span></small></span></button>
       </div>
     </div>
@@ -622,39 +639,42 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-19b"></script>
-  <script src="rules.js?v=2026-12-19b"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-19b"></script>
-  <script src="racing/race-rules.js?v=2026-12-19b"></script>
-  <script src="site.js?v=2026-12-19b"></script>
-  <script src="ui-text.js?v=2026-12-19b"></script>
-  <script src="course.js?v=2026-12-19b"></script>
-  <script src="sound.js?v=2026-12-19b"></script>
-  <script src="speech.js?v=2026-12-19b"></script>
-  <script src="levels-b.js?v=2026-12-19b"></script>
-  <script src="levels-c.js?v=2026-12-19b"></script>
-  <script src="levels-es.js?v=2026-12-19b"></script>
-  <script src="levels-de.js?v=2026-12-19b"></script>
-  <script src="words.js?v=2026-12-19b"></script>
-  <script src="progress.js?v=2026-12-19b"></script>
-  <script src="account.js?v=2026-12-19b"></script>
-  <script src="stats.js?v=2026-12-19b"></script>
-  <script src="decks.js?v=2026-12-19b"></script>
-  <script src="looks.js?v=2026-12-19b"></script>
-  <script src="quiz.js?v=2026-12-19b"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-19b"></script>
-  <script src="racing/race-track.js?v=2026-12-19b"></script>
-  <script src="racing/race-draw.js?v=2026-12-19b"></script>
-  <script src="three.min.js?v=2026-12-19b"></script>
-  <script src="racing/race-3d.js?v=2026-12-19b"></script>
-  <script src="network.js?v=2026-12-19b"></script>
-  <script src="server.js?v=2026-12-19b"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-19b"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-19b"></script>
-  <script src="racing/race-server.js?v=2026-12-19b"></script>
-  <script src="game.js?v=2026-12-19b"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-19b"></script>
-  <script src="racing/race-game.js?v=2026-12-19b"></script>
-  <script src="farm.js?v=2026-12-19b"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-21a"></script>
+  <script src="rules.js?v=2026-12-21a"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-21a"></script>
+  <script src="racing/race-rules.js?v=2026-12-21a"></script>
+  <script src="site.js?v=2026-12-21a"></script>
+  <script src="ui-text.js?v=2026-12-21a"></script>
+  <script src="course.js?v=2026-12-21a"></script>
+  <script src="sound.js?v=2026-12-21a"></script>
+  <script src="speech.js?v=2026-12-21a"></script>
+  <script src="levels-b.js?v=2026-12-21a"></script>
+  <script src="levels-c.js?v=2026-12-21a"></script>
+  <script src="levels-es.js?v=2026-12-21a"></script>
+  <script src="levels-de.js?v=2026-12-21a"></script>
+  <script src="levels-c-es.js?v=2026-12-21a"></script>
+  <script src="levels-c-de.js?v=2026-12-21a"></script>
+  <script src="levels-en.js?v=2026-12-21a"></script>
+  <script src="words.js?v=2026-12-21a"></script>
+  <script src="progress.js?v=2026-12-21a"></script>
+  <script src="account.js?v=2026-12-21a"></script>
+  <script src="stats.js?v=2026-12-21a"></script>
+  <script src="decks.js?v=2026-12-21a"></script>
+  <script src="looks.js?v=2026-12-21a"></script>
+  <script src="quiz.js?v=2026-12-21a"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-21a"></script>
+  <script src="racing/race-track.js?v=2026-12-21a"></script>
+  <script src="racing/race-draw.js?v=2026-12-21a"></script>
+  <script src="three.min.js?v=2026-12-21a"></script>
+  <script src="racing/race-3d.js?v=2026-12-21a"></script>
+  <script src="network.js?v=2026-12-21a"></script>
+  <script src="server.js?v=2026-12-21a"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-21a"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-21a"></script>
+  <script src="racing/race-server.js?v=2026-12-21a"></script>
+  <script src="game.js?v=2026-12-21a"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-21a"></script>
+  <script src="racing/race-game.js?v=2026-12-21a"></script>
+  <script src="farm.js?v=2026-12-21a"></script>
 </body>
 </html>

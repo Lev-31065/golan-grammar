@@ -1,14 +1,17 @@
 // ===== COURSES: which language you learn, and in which language the game talks to you =====
-// (Daniel 2026-12-13.) Three courses:
+// (Daniel 2026-12-13; English added 2026-12-21.) Four courses:
 //   he = learn Hebrew from English  (the first course: the game was built for it)
 //   es = learn Spanish (Latin American) from English
 //   de = learn German from Hebrew   (for Hebrew speakers: NO English at all)
+//   en = learn English from Hebrew  (for Hebrew speakers: the game's own English goes on top, its Hebrew below)
 //
 // Every bilingual text in the game has two lines: the LEARNING language on top (bigger) and the
 // NATIVE language under it (smaller). The game's code writes every text in English + Hebrew, as
 // always. For the other courses, uiPair() below swaps the lines:
 //   es: top = the Spanish (from UI_TEXT in ui-text.js), bottom = the English
 //   de: top = the German  (from UI_TEXT),               bottom = the Hebrew (without nikud)
+//   en: top = the English the code wrote,               bottom = the Hebrew (without nikud). Nothing to
+//       translate: only the few texts that NAME a language have their own lines (xen= / xhe= in UI_TEXT).
 // A text that is missing from UI_TEXT shows only the native line, and goes on the UI_MISSING
 // list (type UI_MISSING in the browser console to see it).
 //
@@ -19,6 +22,7 @@ const COURSES = {
   he: { id: "he", learn: "he", native: "en", flag: "🇮🇱", learnName: "עִבְרִית", nativeName: "Hebrew" },
   es: { id: "es", learn: "es", native: "en", flag: "🇪🇸", learnName: "Español", nativeName: "Spanish" },
   de: { id: "de", learn: "de", native: "he", flag: "🇩🇪", learnName: "Deutsch", nativeName: "גרמנית" },
+  en: { id: "en", learn: "en", native: "he", flag: "🇺🇸", learnName: "English", nativeName: "אנגלית" },
 };
 
 // Can players pick a course yet? false = only testers (with ?courses in the address).
@@ -56,19 +60,26 @@ const UI_MISSING = new Set();
 
 // The column of UI_TEXT for this course (1 = Spanish, 2 = German).
 const UI_COLUMN = { es: 1, de: 2 }[COURSE.id];
+// true = this course shows its own two lines (every course but the first one, Hebrew from English).
+const UI_SWAP = COURSE.id !== "he";
+// The English course (English from Hebrew): the top line is the English the code wrote.
+const UI_ENGLISH = COURSE.id === "en";
 
 (function loadUiText() {
-  if (!UI_COLUMN || typeof UI_TEXT === "undefined") return;
+  if (!UI_SWAP || typeof UI_TEXT === "undefined") return;
   for (const line of UI_TEXT.split(/\r?\n/)) {
     if (!line.trim() || line.startsWith("#")) continue;
     const parts = line.split(" | ");
     const english = parts[0];
-    const row = { learn: parts[UI_COLUMN] };
+    const row = { learn: UI_ENGLISH ? "" : parts[UI_COLUMN] };
     // Extra parts: "en=…" (the English line for the Spanish course) and "he=…" (the Hebrew line for
     // the German course), for texts that name the language you learn.
     for (const extra of parts.slice(3)) {
       if (extra.startsWith("en=") && COURSE.native === "en") row.en = extra.slice(3);
-      if (extra.startsWith("he=") && COURSE.native === "he") row.he = extra.slice(3);
+      if (extra.startsWith("he=") && COURSE.id === "de") row.he = extra.slice(3);
+      // (The English course: its own top and bottom lines, for the texts that name the language you learn.)
+      if (extra.startsWith("xen=") && UI_ENGLISH) row.learn = extra.slice(4);
+      if (extra.startsWith("xhe=") && UI_ENGLISH) row.he = extra.slice(4);
     }
     if (!row.learn) continue;
     if (english.includes("{}")) {
@@ -142,7 +153,7 @@ function uiFind(english, depth = 0) {
 
 // The learning-language version of an English text (or the English, if there is none).
 function uiLearn(english) {
-  const hit = UI_COLUMN ? uiFind(english) : null;
+  const hit = UI_SWAP ? uiFind(english) : null;
   return hit ? hit.learn : english;
 }
 
@@ -156,9 +167,16 @@ function uiNative(english, hebrew) {
 function uiPair(english, hebrew) {
   english = english == null ? "" : String(english);
   hebrew = hebrew ? String(hebrew) : "";
-  if (!UI_COLUMN) return [hebrew, "he", english, "en"];
+  if (!UI_SWAP) return [hebrew, "he", english, "en"];
   const hit = uiFind(english);
   let top = hit ? hit.learn : "";
+  // (The English course: the English the code wrote IS the top line; the Hebrew goes below, without nikud.)
+  if (UI_ENGLISH) {
+    if (!hit) top = english;
+    let under = hit && hit.he != null ? hit.he : stripNikud(hebrew);
+    if (under === top) under = "";
+    return [top, "en", under, "he"];
+  }
   // (No translation, and the "Hebrew" isn't Hebrew at all, like a number or a name: show it.)
   if (!hit && hebrew && !UI_HEBREW_LETTERS.test(hebrew)) top = hebrew;
   if (!hit && /\p{L}/u.test(english) && UI_HEBREW_LETTERS.test(hebrew) && !UI_MISSING.has(english)) {
@@ -178,11 +196,11 @@ const RTL_LANGS = new Set(["he"]);
 // ---------- The answers (the language you learn) ----------
 // The answers of the questions are in the course's levels: Spanish in the Spanish course (levels-es.js),
 // German in the German course (levels-de.js).
-const ANSWER_LANG = { es: "es", de: "de" }[COURSE.id] || "he";
+const ANSWER_LANG = { es: "es", de: "de", en: "en" }[COURSE.id] || "he";
 const ANSWER_RTL = RTL_LANGS.has(ANSWER_LANG);
-// The language of the questions (the prompt): English, but Hebrew in the German course.
+// The language of the questions (the prompt): English, but Hebrew in the German and English courses.
 // (A question's text is still called "english" in the code: in the German course it is Hebrew.)
-const PROMPT_LANG = COURSE.id === "de" ? "he" : "en";
+const PROMPT_LANG = COURSE.native === "he" ? "he" : "en";
 const PROMPT_RTL = RTL_LANGS.has(PROMPT_LANG);
 // The phone voice for each language (speech.js). Spanish: Latin American (Mexico, then US Spanish).
 const VOICE_CODES = {
@@ -211,6 +229,15 @@ if (COURSE.id === "de") {
     ["🐎", "Pferd"], ["🦔", "Igel"],
   ];
 }
+if (COURSE.id === "en") {
+  RACE.botNames = ["🤖 Emma", "🤖 Jack", "🤖 Lily", "🤖 Noah", "🤖 Grace", "🤖 Ben", "🤖 Ruby", "🤖 Sam", "🤖 Chloe"];
+  CTF_BOTS.names = ["🤖 Max", "🤖 Ella", "🤖 Leo", "🤖 Zoe", "🤖 Adam", "🤖 Mia", "🤖 Owen", "🤖 Kate"];
+  PUBLIC.animals = [
+    ["🦊", "Fox"], ["🦅", "Eagle"], ["🦌", "Deer"], ["🐐", "Goat"], ["🐺", "Wolf"], ["🐻", "Bear"],
+    ["🦁", "Lion"], ["🐆", "Leopard"], ["🦉", "Owl"], ["🐬", "Dolphin"], ["🐢", "Turtle"], ["🐇", "Rabbit"],
+    ["🐎", "Horse"], ["🐪", "Camel"],
+  ];
+}
 
 // Write two lines into an element: the top one (class "he": big) and the bottom one (class "en").
 // (The class names are from the first course: "he" = the TOP line, whatever language it is.)
@@ -232,7 +259,7 @@ function langSpan(className, text, lang, html = false) {
 // The texts written in index.html (<span class="he">…</span><span class="en">…</span>): for the
 // other courses, swap them for this course's two lines. (Run once, when the page loads.)
 function translatePage() {
-  if (!UI_COLUMN) return;
+  if (!UI_SWAP) return;
   document.documentElement.lang = COURSE.learn;
   for (const he of document.querySelectorAll("span.he")) {
     const en = he.nextElementSibling;
@@ -244,12 +271,13 @@ function translatePage() {
   }
   // Texts typed into boxes, and other things that are one line.
   const lines = {
-    nickname: ["p. ej. Sofi · e.g. Dani", "z. B. Lea · לְמָשָׁל: דָּנִי"],
-    "room-code": ["CÓDIGO · CODE", "CODE · קוֹד"],
+    nickname: ["p. ej. Sofi · e.g. Dani", "z. B. Lea · לְמָשָׁל: דָּנִי", "e.g. Dani · לְמָשָׁל: דָּנִי"],
+    "room-code": ["CÓDIGO · CODE", "CODE · קוֹד", "CODE · קוֹד"],
   };
+  const which = { es: 0, de: 1, en: 2 }[COURSE.id]; // (Spanish, German, English course)
   for (const [id, both] of Object.entries(lines)) {
     const box = document.getElementById(id);
-    if (box) box.placeholder = stripNikud(both[UI_COLUMN - 1]);
+    if (box) box.placeholder = stripNikud(both[which]);
   }
 }
 

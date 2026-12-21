@@ -68,6 +68,7 @@ function mergeProgress(a, b) {
     auto: ((a.auto && a.auto.updated) || 0) >= ((b.auto && b.auto.updated) || 0) ? a.auto : b.auto,
     autoEs: ((a.autoEs && a.autoEs.updated) || 0) >= ((b.autoEs && b.autoEs.updated) || 0) ? a.autoEs : b.autoEs,
     autoDe: ((a.autoDe && a.autoDe.updated) || 0) >= ((b.autoDe && b.autoDe.updated) || 0) ? a.autoDe : b.autoDe,
+    autoEn: ((a.autoEn && a.autoEn.updated) || 0) >= ((b.autoEn && b.autoEn.updated) || 0) ? a.autoEn : b.autoEn,
   };
   for (const [key, record] of Object.entries(b.words || {})) {
     const other = merged.words[key];
@@ -124,7 +125,7 @@ function switchProgressOwner(userId, accountData) {
     merged = mergeProgress(merged, guest);
     // But the account's own Auto level wins over one played as a guest (Daniel 2026-12-14: playing
     // a low level logged out, then logging in, had replaced his level). A new account takes the guest's.
-    for (const slot of ["auto", "autoEs", "autoDe"]) if (mine[slot]) merged[slot] = mine[slot];
+    for (const slot of ["auto", "autoEs", "autoDe", "autoEn"]) if (mine[slot]) merged[slot] = mine[slot];
     try { localStorage.removeItem(GUEST_PROGRESS_KEY); } catch {}
   }
   progress = merged;
@@ -219,6 +220,7 @@ function knowsWell(record) {
 
 // For the home screen: how many words you've practiced, and how many you know well
 // (see knowsWell).
+let ownWordKeys = null; // (made the first time it is needed: every word of this course, as saved keys)
 function progressSummary() {
   // (Only this course's words. A word is saved as "question|answer": Hebrew answers = the Hebrew course;
   // a Hebrew question with a non-Hebrew answer = German; neither Hebrew = Spanish.)
@@ -228,9 +230,17 @@ function progressSummary() {
     if (hebrew.test(key.slice(bar + 1))) return "he";
     return hebrew.test(key.slice(0, bar)) ? "de" : "es";
   };
-  const mine = SPANISH_LEVELS ? "es" : GERMAN_LEVELS ? "de" : "he";
+  const mine = SPANISH_LEVELS ? "es" : HEBREW_SPEAKERS ? "de" : "he";
+  // (German and English both have Hebrew questions: there, count only the words of this course's own levels.)
+  if (HEBREW_SPEAKERS && !ownWordKeys) {
+    ownWordKeys = new Set();
+    for (const deck of DECKS) for (const word of deck.words) {
+      ownWordKeys.add(wordKey(word));
+      if (word.feminine) ownWordKeys.add(wordKey(word.feminine));
+    }
+  }
   const records = Object.entries(progress.words)
-    .filter(([key]) => course(key) === mine)
+    .filter(([key]) => course(key) === mine && (!ownWordKeys || ownWordKeys.has(key)))
     .map(([, record]) => record);
   return {
     practiced: records.length,
@@ -333,8 +343,9 @@ function recordAnswer(entry, correct) {
 //   history = (once found) the last 10 answers on any levels; lastMove = "up" / "down" just after a move
 //   asked   = the "How much Hebrew do you know?" question was answered (game.js askLevelFirst)
 
-// Each course keeps its own Auto level: "auto" = the Hebrew course, "autoEs" = Spanish, "autoDe" = German.
-const AUTO_SLOT = SPANISH_LEVELS ? "autoEs" : GERMAN_LEVELS ? "autoDe" : "auto";
+// Each course keeps its own Auto level: "auto" = the Hebrew course, "autoEs" = Spanish, "autoDe" = German,
+// "autoEn" = English.
+const AUTO_SLOT = SPANISH_LEVELS ? "autoEs" : GERMAN_LEVELS ? "autoDe" : ENGLISH_LEVELS ? "autoEn" : "auto";
 
 function autoState() {
   if (!progress[AUTO_SLOT] || !findDeck(progress[AUTO_SLOT].deckId)) {

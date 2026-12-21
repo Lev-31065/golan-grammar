@@ -93,3 +93,38 @@ function siteWrite(element, english, hebrew) {
     link.href = siteLink(link.dataset.siteLink || null);
   }
 })();
+
+// ---------- "Add to home screen" (the 📲 tile in the ☰ menu; Daniel 2026-12-21) ----------
+// A phone can keep this site on its home screen, and then it opens like an app (full screen, its
+// own icon: manifest.json). The tile opens a little window that says how. Where the browser can
+// do it by itself (Chrome and Edge, mostly on Android and computers), the window also has an
+// "Install now" button. Already opened from the home screen? Then the tile is hidden.
+(function installHelp() {
+  const tile = document.getElementById("install-button");
+  const help = document.getElementById("install-help");
+  if (!tile || !help) return;
+  const installNow = document.getElementById("install-now");
+  let offer = null; // the browser's own "install this?" question, if it gave us one
+  const asApp = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches))
+    || navigator.standalone === true; // (iPhones say it this way)
+  if (asApp) { tile.hidden = true; return; }
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault(); // (don't show the browser's little bar now: wait for our button)
+    offer = event;
+    installNow.hidden = false;
+  });
+  window.addEventListener("appinstalled", () => { tile.hidden = true; help.hidden = true; });
+  tile.addEventListener("click", () => {
+    document.getElementById("farm-menu").hidden = true;
+    help.hidden = false;
+  });
+  document.getElementById("install-help-close").addEventListener("click", () => { help.hidden = true; });
+  installNow.addEventListener("click", async () => {
+    if (!offer) return;
+    offer.prompt();
+    try { await offer.userChoice; } catch (e) { /* (closed without choosing) */ }
+    offer = null; // (a browser lets us ask only once)
+    installNow.hidden = true;
+    help.hidden = true;
+  });
+})();

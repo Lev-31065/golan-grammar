@@ -875,10 +875,15 @@ function drawSled(ctx, cx, bottom, size, color, turn, time, name) {
     for (let k = 6; k >= 0; k--) { const t = k / 6; ctx.lineTo(fx - t * fw, fy + y1 * fh + wave(t)); }
     ctx.fill();
   };
-  // (The flag of the language I learn, course.js: Spain or Germany. This flat drawing doesn't know
+  // (The flag of the language I learn, course.js: Spain, Germany or the USA. This flat drawing doesn't know
   // the other players' courses, so every sled flies mine. The 3D race shows each player's own.)
   if (COURSE.id === "es") { band(0, 1, "#c60b1e"); band(0.25, 0.75, "#ffc400"); }
   else if (COURSE.id === "de") { band(0, 0.34, "#000000"); band(0.33, 0.67, "#dd0000"); band(0.66, 1, "#ffce00"); }
+  else if (COURSE.id === "en") { // (the English course: red and white stripes, a blue corner)
+    for (let k = 0; k < 7; k++) band(k / 7, (k + 1) / 7 + 0.01, k % 2 ? "#ffffff" : "#b22234");
+    ctx.fillStyle = "#3c3b6e";
+    ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx - fw * 0.42, fy + wave(0.42)); ctx.lineTo(fx - fw * 0.42, fy + fh * 0.55 + wave(0.42)); ctx.lineTo(fx, fy + fh * 0.55); ctx.fill();
+  }
   else {
     band(0, 1, "#ffffff");
     band(0.1, 0.24, "#1d4ed8");
@@ -887,7 +892,7 @@ function drawSled(ctx, cx, bottom, size, color, turn, time, name) {
   // The Star of David in the middle: two triangles.
   const sx = fx - fw * 0.5, sy = fy + fh * 0.5 + wave(0.5), sr = fh * 0.2;
   ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = Math.max(0.6, r * 0.9);
-  for (const flip of COURSE.id === "es" || COURSE.id === "de" ? [] : [1, -1]) {
+  for (const flip of COURSE.id !== "he" ? [] : [1, -1]) {
     ctx.beginPath();
     for (let k = 0; k < 3; k++) {
       const angle = -Math.PI / 2 * flip + k * Math.PI * 2 / 3;

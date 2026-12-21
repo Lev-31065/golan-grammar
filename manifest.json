@@ -1,7 +1,7 @@
 {
   "name": "Golan Grammar",
   "short_name": "Golan Grammar",
-  "description": "Language games: Mt Hermon Racing, Capture the Flag and more. Learn Hebrew, Spanish or German.",
+  "description": "Language games: Mt Hermon Racing, Capture the Flag and more. Learn Hebrew, Spanish, German or English.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

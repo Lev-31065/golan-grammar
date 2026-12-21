@@ -890,11 +890,15 @@ const LEVELS_HE = [
   },
 ];
 
-// The levels of THIS course (course.js): Spanish (levels-es.js) and German (levels-de.js) have their own.
+// The levels of THIS course (course.js): Spanish (levels-es.js), German (levels-de.js) and English
+// (levels-en.js) have their own.
 const SPANISH_LEVELS = COURSE.id === "es" && typeof LEVELS_ES !== "undefined" && LEVELS_ES.length > 0;
 const GERMAN_LEVELS = COURSE.id === "de" && typeof LEVELS_DE !== "undefined" && LEVELS_DE.length > 0;
-const OWN_LEVELS = SPANISH_LEVELS || GERMAN_LEVELS; // (true = not the Hebrew levels)
-const LEVELS = SPANISH_LEVELS ? LEVELS_ES : GERMAN_LEVELS ? LEVELS_DE : LEVELS_HE;
+const ENGLISH_LEVELS = COURSE.id === "en" && typeof LEVELS_EN !== "undefined" && LEVELS_EN.length > 0;
+const OWN_LEVELS = SPANISH_LEVELS || GERMAN_LEVELS || ENGLISH_LEVELS; // (true = not the Hebrew levels)
+// true = the players speak Hebrew (the German and English courses): level names are Hebrew first.
+const HEBREW_SPEAKERS = GERMAN_LEVELS || ENGLISH_LEVELS;
+const LEVELS = SPANISH_LEVELS ? LEVELS_ES : GERMAN_LEVELS ? LEVELS_DE : ENGLISH_LEVELS ? LEVELS_EN : LEVELS_HE;
 
 // ---------- Level names: A and B ----------
 // Every level has an A part (its new words) and, from level 2 on, a B part.
@@ -944,12 +948,16 @@ LEVELS.forEach((level, index) => {
 });
 
 // The review checkpoints: each one comes right after the B part of this level.
-const CHECKPOINTS = SPANISH_LEVELS ? CHECKPOINTS_ES : GERMAN_LEVELS ? CHECKPOINTS_DE
+const CHECKPOINTS = SPANISH_LEVELS ? CHECKPOINTS_ES : GERMAN_LEVELS ? CHECKPOINTS_DE : ENGLISH_LEVELS ? CHECKPOINTS_EN
   : ["level-5", "level-10", "level-12", "level-participles", "level-real-plans", "level-real-health"];
 // The B lists of this course (levels-b.js for Hebrew, levels-es.js for Spanish).
-const COURSE_B = SPANISH_LEVELS ? LEVEL_B_ES : GERMAN_LEVELS ? LEVEL_B_DE : (typeof LEVEL_B !== "undefined" ? LEVEL_B : {});
-// The C lists of this course: more forms of each level's words (levels-c.js; Hebrew only for now).
-const COURSE_C = !OWN_LEVELS && typeof buildLevelC === "function" ? buildLevelC(LEVELS.map((level) => level.id)) : {};
+const COURSE_B = SPANISH_LEVELS ? LEVEL_B_ES : GERMAN_LEVELS ? LEVEL_B_DE : ENGLISH_LEVELS ? LEVEL_B_EN : (typeof LEVEL_B !== "undefined" ? LEVEL_B : {});
+// The C lists of this course: more forms of each level's words (levels-c.js for Hebrew, levels-c-es.js
+// for Spanish, levels-c-de.js for German, and the C parts inside levels-en.js for English).
+const COURSE_C = SPANISH_LEVELS ? (typeof LEVEL_C_ES !== "undefined" ? LEVEL_C_ES : {})
+  : GERMAN_LEVELS ? (typeof LEVEL_C_DE !== "undefined" ? LEVEL_C_DE : {})
+  : ENGLISH_LEVELS ? LEVEL_C_EN
+  : typeof buildLevelC === "function" ? buildLevelC(LEVELS.map((level) => level.id)) : {};
 
 // DECKS = every level in order: 1, 2A, 2B, 2C, 3A, 3B, 3C ... with the checkpoints in between.
 const DECKS = [];
@@ -967,8 +975,8 @@ LEVELS.forEach((level, index) => {
       id: level.id.replace("level-", "review-"),
       number: upTo + "B",
       numberHe: upTo + (OWN_LEVELS ? "B" : "ב"),
-      english: GERMAN_LEVELS ? `${level.english} + נושאים קודמים` : `${level.english} + earlier topics`,
-      hebrew: GERMAN_LEVELS ? `${level.hebrew} + frühere Themen` : SPANISH_LEVELS ? `${level.hebrew} + temas anteriores` : `${level.hebrew} + נוֹשְׂאִים קוֹדְמִים`,
+      english: HEBREW_SPEAKERS ? `${level.english} + נושאים קודמים` : `${level.english} + earlier topics`,
+      hebrew: GERMAN_LEVELS ? `${level.hebrew} + frühere Themen` : ENGLISH_LEVELS ? `${level.hebrew} + earlier topics` : SPANISH_LEVELS ? `${level.hebrew} + temas anteriores` : `${level.hebrew} + נוֹשְׂאִים קוֹדְמִים`,
       review: true,
       newLevel: level,                              // its A part (a few random A words get mixed in)
       earlier: wordsSoFar.flat(),                   // everything before it (a few get mixed in)
@@ -989,9 +997,9 @@ LEVELS.forEach((level, index) => {
     const deckC = {
       id: level.id.replace("level-", "forms-"),
       number: upTo + "C",
-      numberHe: upTo + "ג",
-      english: `${level.english}: more forms`,
-      hebrew: `${level.hebrew}: עוֹד צוּרוֹת`,
+      numberHe: upTo + (OWN_LEVELS ? "C" : "ג"),
+      english: HEBREW_SPEAKERS ? `${level.english}: עוד צורות` : `${level.english}: more forms`,
+      hebrew: GERMAN_LEVELS ? `${level.hebrew}: mehr Formen` : ENGLISH_LEVELS ? `${level.hebrew}: more forms` : SPANISH_LEVELS ? `${level.hebrew}: más formas` : `${level.hebrew}: עוֹד צוּרוֹת`,
       forms: true,
       words: ownC,
     };
@@ -1005,8 +1013,8 @@ LEVELS.forEach((level, index) => {
       id: "checkpoint-" + level.id.replace("level-", ""),
       number: "✅" + checkpointNumber,
       numberHe: "✅" + checkpointNumber,
-      english: GERMAN_LEVELS ? `נקודת חזרה: רמות ${FIRST_MAIN + 1}–${upTo}` : `Review checkpoint: levels ${FIRST_MAIN + 1}–${upTo}`,
-      hebrew: GERMAN_LEVELS ? `Wiederholung: Stufen ${FIRST_MAIN + 1}–${upTo}` : SPANISH_LEVELS ? `Repaso: niveles ${FIRST_MAIN + 1}–${upTo}` : `נְקֻדַּת חֲזָרָה: רָמוֹת ${FIRST_MAIN + 1}–${upTo}`,
+      english: HEBREW_SPEAKERS ? `נקודת חזרה: רמות ${FIRST_MAIN + 1}–${upTo}` : `Review checkpoint: levels ${FIRST_MAIN + 1}–${upTo}`,
+      hebrew: GERMAN_LEVELS ? `Wiederholung: Stufen ${FIRST_MAIN + 1}–${upTo}` : ENGLISH_LEVELS ? `Review checkpoint: levels ${FIRST_MAIN + 1}–${upTo}` : SPANISH_LEVELS ? `Repaso: niveles ${FIRST_MAIN + 1}–${upTo}` : `נְקֻדַּת חֲזָרָה: רָמוֹת ${FIRST_MAIN + 1}–${upTo}`,
       checkpoint: true,
       parts: wordsSoFar.map((part) => part),        // each earlier level's words, kept apart
       words: wordsSoFar.flat(),                     // all of them (for mastery)

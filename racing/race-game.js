@@ -1887,10 +1887,10 @@ function nextGate() {
   return null;
 }
 
-// The question on a gate's sign. The German course needs its hints there too (like "Sie" or "Präteritum":
+// The question on a gate's sign. The German and English courses need their hints there too (like "Sie" or "Präteritum":
 // without them, a Hebrew question can have two right German answers).
 function gatePrompt(entry) {
-  return COURSE.id === "de" && entry.hint ? `${entry.english} (${entry.hint})` : entry.english;
+  return COURSE.native === "he" && entry.hint ? `${entry.english} (${entry.hint})` : entry.english;
 }
 
 // Which lane a sideways spot is in at a gate: 0 = left, 1 = middle, 2 = right, -1 = not under the gate (off the path).
@@ -2272,7 +2272,7 @@ function raceRender() {
     countdown: !started ? Math.max(1, Math.ceil(raceInfo.startAt - gameTime)) : sinceStart < 0.8 ? "go" : null,
     finishedPlace: myFinishedPlace,
     deepSnow: inDeepSnow,
-    showHint: !started || sinceStart < RACE.hintTime, // the "hold to turn / corner buttons to skid" circles
+    showHint: RACE.steerHint && (!started || sinceStart < RACE.hintTime), // the "hold to turn / corner buttons to skid" circles
     skidding: mySkid,
     easy: easyMode,
     gate: gateQuestion ? {

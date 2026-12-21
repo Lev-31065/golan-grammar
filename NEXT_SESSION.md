@@ -1,6 +1,21 @@
 # Next session
 
-## Where we stopped (2026-12-19)
+## Where we stopped (2026-12-21)
+- **v 2026-12-21a (live):**
+  - **C levels for Spanish (45 levels, 2,805 questions) and German (45 levels, 2,753 questions)**: new files levels-c-es.js and levels-c-de.js. Picked by hand in the level list (like "25C"); not in Auto, not in the checkpoints.
+  - **New course: English from Hebrew** (levels-en.js): 47 levels (2 numbers, 15 word levels, 30 grammar levels), 5,209 questions with A, B and C parts. In the language picker as "לִלְמֹד אַנְגְּלִית". English on top, Hebrew under it, everywhere.
+  - **📲 "Add to home screen"** tile in the ☰ menu (steps for iPhone / Android / computer, "Install now" where the browser can).
+  - The box at the start of a race that explained the arrows is gone (`RACE.steerHint`).
+- Nobody has checked the new Spanish, German, English or Hebrew. Not tried on a phone. Details and the writers' own doubts: STATE.md "Latest".
+- Daniel: a real app-store app comes later, when most things are done (Claude agreed: the home-screen version already acts like an app).
+
+## Next steps
+1. **Daniel tries the English course** (🌐 → לִלְמֹד אַנְגְּלִית): a word level, 19A "I am", 37C irregular past, a whole race. Is the Hebrew natural? Are the tags clear ((עכשיו), (בקיצור), (must))? Hebrew speakers to test it with?
+2. **Daniel tries a Spanish or German C level** and the 📲 tile on his phone (does "Install now" show on Android? are the iPhone steps right?).
+3. **Still open: should AUTO use the C questions?** (All four courses now have them; today only someone who picks a C level sees them. Claude's suggestion below.)
+4. Ideas not done: an English alphabet / reading level for Hebrew speakers; English course text on the privacy page and README is only one line; unify the tag style between the English levels; someone who speaks each language checks the lists.
+
+## Earlier (2026-12-19)
 - **v 2026-12-19b (live):** 26 new **C levels** ("more forms", 3,388 questions: every person of 95 verbs in present / past / future, plurals, adjective forms, prepositions in every person, commands…) in the new file levels-c.js. Pick one by hand in the level list (like "12C"). Nikud not checked by anyone (Daniel's choice for now). Details in STATE.md "Latest".
 - **v 2026-12-19a (same day):** cave mouth wall glitch fixed, stalactites wider / higher / faster / more often, islands end well before gates, assisted steering uses the whole path with smooth lane changes and no auto-dodging.
 - Daniel has not tried either on a phone yet.
@@ -81,7 +96,8 @@
 - Never upload the `supabase` folder (Daniel's local `usage.sql` has his email in it). Never write his email into a project file.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
 - Game files now live in `ctf/` and `racing/` (moved and deleted files need `git rm` / `git add` in the clone). Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Before copying, compare the project folder with the clone (`diff -rq --strip-trailing-cr -x .git -x supabase`); check "Only in" for NEW files (copy and `git add` them by name). Then wait until the live rules.js shows the new version.
-- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (35 now). The test rig of 2026-12-19 (run.sh, t-*.js) is in that day's scratchpad `rig/`; copy it from the newest old scratchpad if it is gone.
+- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (38 now). The test rig of 2026-12-21 (run.sh with `C=<course>` and `SHOT=<png>`, t-courses.js, t-quiz.js, t-install.js) is in that day's scratchpad `rig/`; copy it from the newest old scratchpad if it is gone (the 2026-12-19 one has the race tests).
+- New question lists: have writers make plain text parts, then put them together with `cat` (see the top of levels-c-es.js / levels-en.js for the formats). Perl without `use utf8` passes Hebrew through fine; it only fails when the PATTERN has Hebrew.
 - New interface text? Add a line for it to `UI_TEXT` in ui-text.js (English | Spanish | German), or it shows only the native line in the other courses. Never declare a global that another file already has (course.js's `HEBREW_LETTERS` once broke all of decks.js: now `UI_HEBREW_LETTERS`).
 - Course tests: `run-c.sh <src> <test.js> <course|none|pick> [png]` sets the course before the page loads (t-course.js, t-course2.js, t-ctf-es.js).
 - No `node` and no `python` on this computer. Scripted edits: perl (use `s{…}{…}`, never `|` as delimiter with `||` in the pattern; braces in a replacement break `s{}{}`). Perl patterns with Hebrew fail silently: use the Edit tool for anything with Hebrew, and for anything with `{` `}` in the replacement. After a big Hebrew edit, grep for the replacement character (U+FFFD).

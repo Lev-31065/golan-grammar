@@ -72,6 +72,21 @@ function deLines(text, levelId) {
   return words;
 }
 
+// A long text with a heading line before each level's questions ("## level-de-sein") → one list of
+// questions per level id. (The C lists use it: levels-c-es.js and levels-c-de.js.)
+function linesBySection(text, fileName) {
+  const lists = {};
+  let id = "", lines = [];
+  const close = () => { if (id) lists[id] = (lists[id] || []).concat(deLines(lines.join("\n"), fileName + " " + id)); };
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const heading = raw.trim().match(/^##\s*(\S+)/);
+    if (heading) { close(); id = heading[1]; lines = []; }
+    else lines.push(raw);
+  }
+  close();
+  return lists;
+}
+
 // Add one level (in order). Its id gets "level-" in front, so its B part is "review-…".
 // basics: true = a very first step (the numbers): before everything, no B part, not in the checkpoints,
 // and Auto never STARTS there.
