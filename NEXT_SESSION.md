@@ -11,7 +11,10 @@
 - Nobody has checked the new Spanish, German, English or Hebrew. Not tried on a phone. Details and the writers' own doubts: STATE.md "Latest".
 - Daniel: a real app-store app comes later, when most things are done (Claude agreed: the home-screen version already acts like an app).
 
+- Daniel's Auto "stuck at 31A": not a bug. 31A is the TOP of the Hebrew Auto ladder (28 A levels, 4…31A; B/C are not on the ladder by design). Checked 2026-12-21 (headless): moves past either end already stop at the top / bottom level (`Math.min/Math.max` in noteAutoAnswer; placing uses `Math.min(at + bigJump, main.length - 1)`). C questions OK at 1 in 3 (Daniel: "the C's are good").
+
 ## Next steps
+0. **NEXT SESSION (Daniel's pick): more Hebrew grammar topics above 31A** (new A/B/C levels 32+), so Auto has somewhere to go. Ideas to choose from with Daniel: binyanim (nif'al, hitpa'el, hif'il…), the infinitive with prepositions, conditionals (אִם / לוּ), passive, relative clauses with -ש, reported speech, smichut, time expressions. Maybe also a "you reached the top" message.
 1. **Daniel tries the English course** (🌐 → לִלְמֹד אַנְגְּלִית): a word level, 19A "I am", 37C irregular past, a whole race. Is the Hebrew natural? Are the tags clear ((עכשיו), (בקיצור), (must))? Hebrew speakers to test it with?
 2. **Daniel tries a Spanish or German C level** and the 📲 tile on his phone (does "Install now" show on Android? are the iPhone steps right?).
 3. Daniel plays on Auto for a while: is 1 in 3 C questions too many / too few? Should C answers count for the level after all?
