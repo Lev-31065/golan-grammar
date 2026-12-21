@@ -4263,11 +4263,12 @@ function updateItems(view) {
       mesh.children[1].rotation.z = -flap * (eagle ? 0.55 : 0.75); // (the left wing…
       mesh.children[2].rotation.z = flap * (eagle ? 0.55 : 0.75);  // …and the right one, mirrored)
     } else if (thing.kind === "penguin") {
-      // Sliding on its belly down the path, wobbling from side to side. Once it has caught a
-      // sled it holds on beside it, turned sideways, pulling it off the path (flippers flapping).
+      // Sliding on its belly down the path, wobbling from side to side. While it slides its owner's
+      // sled it is right in front of it, pulling (flippers flapping); after that it shoots off at the
+      // nearest sled, facing back UP the path if that one is behind (thing.back).
       const wobble = Math.sin(view.time * (thing.dragging ? 22 : 9) + thing.id);
-      mesh.position.set(SPOT.x, SPOT.y + 0.05, SPOT.z);
-      mesh.rotation.set(0, -SPOT.heading - (thing.dragging ? thing.dir * Math.PI / 2 : 0), wobble * (thing.dragging ? 0.12 : 0.2));
+      mesh.position.set(SPOT.x, SPOT.y + 0.05 + (thing.air || 0) * U3, SPOT.z);
+      mesh.rotation.set(0, -SPOT.heading - (thing.dragging ? (thing.dir || 0) * Math.PI / 2 : 0) + (thing.back ? Math.PI : 0), wobble * (thing.dragging ? 0.12 : 0.2));
       paddleRig(mesh, view.time, thing.dragging ? 1 : 0.4); // (its flippers paddle and its feet kick)
     } else if (thing.kind === "stalactite") {
       // Hanging over the path and shaking (about to fall), falling, or standing stuck in the snow.

@@ -1,6 +1,16 @@
 # Next session
 
-## Where we stopped (2026-12-21, evening)
+## Where we stopped (2026-12-21, night)
+Live: **v 2026-12-21i**. Everything is uploaded. Details in STATE.md "Latest".
+- 21i: the PENGUIN and the EAGLE swapped jobs. Penguin (mostly the last 2 places) slides YOUR sled far down the path on the ground, then shoots off at the nearest sled and knocks it over (spin + question). Eagle (middle and rear) flies to first place, lifts it up over rocks and cliffs and carries it twice as far off the path as the penguin used to.
+- 21h (earlier the same evening): path llamas, goats stay gone, more attack gifts, spit ×2, Savta 15 s + boost, bots dodge wall-nuts, cliff jump ramp.
+
+## Next steps
+1. Daniel races 21i: is the penguin's knock too sure (it hit 3 of 3 in the bot race)? Is the eagle's carry too far / the lift over the big rock mountains too high? (`penguinHunt*`, `eaglePull`, `eagleFirstPull`, `eagleAway`, `eagleLift` in race-rules.js)
+2. Still open from 21h: are leaders still pulling away? Is the cliff jump what he meant? 6 llamas OK?
+3. Keep playing the new top levels; report any wrong Hebrew.
+
+## Earlier (2026-12-21h)
 Live: **v 2026-12-21h**. Everything is uploaded. Details in STATE.md "Latest".
 - Daniel liked 21g ("It's great, actually"; the new levels "are giving me a challenge"). 21h does his follow-up list: hit goats stay gone; more penguins and pigeons (less runaway leaders); spit twice as fast; llamas stand on the path like goats (6 of them) and vanish when hit, no llama gift; Savta 15 s and a small speed boost; bots dodge wall-nuts; a snow jump ramp at the cliff's edge.
 

@@ -69,14 +69,14 @@ function raceResetSled(p) {
   p.orangeUntil = LONG_AGO; // (bots) an orange: a huge burst of speed until then
   p.dateUntil = LONG_AGO;  // (bots) a date speeds it up until then
   p.savtaUntil = LONG_AGO; // Savta rides on the front of it, whacking, until then (every phone sees this)
-  p.dragCount = 0;          // goes up by 1 every time a penguin catches it (that is how the phone notices)…
-  p.dragDir = 1;            // …and which way the penguin drags it (-1 = left, 1 = right)…
+  p.dragCount = 0;          // goes up by 1 every time an eagle catches it (that is how the phone notices)…
+  p.dragDir = 1;            // …and which way the eagle carries it (-1 = left, 1 = right)…
   p.dragTurn = Math.PI / 2; // …and how far round from straight ahead (more than π/2 = back up the mountain too)
-  p.dragUntil = LONG_AGO;   // (bots) a penguin drags it until then
-  p.eagleCount = 0;         // goes up by 1 every time an eagle picks it up (that is how its phone notices)…
-  p.eagleEnd = LONG_AGO;    // …and the eagle carries it until then
-  p.eagleOn = false;        // (bots) an eagle is carrying it right now
-  p.dragEnd = LONG_AGO;    // a penguin is dragging it until then (other penguins go for someone else meanwhile)
+  p.dragUntil = LONG_AGO;   // (bots) an eagle carries it off until then
+  p.carryCount = 0;         // goes up by 1 every time a penguin grabs it (my own penguin gift) (that is how its phone notices)…
+  p.carryEnd = LONG_AGO;    // …and the penguin slides it down the path until then
+  p.carryOn = false;        // (bots) a penguin is sliding it right now
+  p.dragEnd = LONG_AGO;    // an eagle is carrying it off until then (other eagles go for someone else meanwhile)
 }
 
 // The host tapped Start: line everyone up behind the start line, RACE.gridRow sleds per row
@@ -187,8 +187,10 @@ function raceUpdate(dt) {
 //   a rimon (a pomegranate grenade): THROWN ahead, it flies in an arc and blows up where it lands;
 //     DROPPED behind, it waits on the path and blows up when a sled comes close. The explosion is
 //     wide, so it can catch several sleds at once.
-//   a penguin: slides on its belly down the path after the sled in FIRST place (however far ahead),
-//     catches it and drags it sideways off the path.
+//   an eagle: flies down the path after the sled in FIRST place (however far ahead), grabs it,
+//     lifts it up and carries it sideways off the path, over rocks and cliffs.
+//   a penguin: grabs MY sled and slides it fast down the path, then lets go and shoots off at the
+//     sled nearest to that spot: it spins out. (Daniel 2026-12-21: the penguin and the eagle swapped jobs.)
 // The phone says "I got gate 5 right" and "I'm using it"; the referee decides the rest:
 // which gift it is, where the peels lie, where the mangoes fly, and who gets hit.
 
@@ -209,8 +211,8 @@ function raceGiveGift(p, number) {
   p.lastGiftGate = number;
   // (Already holding a gift? The new one REPLACES it: Daniel 2026-12-09.)
   // Which gifts depends on my place (Daniel 2026-12-09): out in front, mostly banana peels and gas
-  // (nobody is ahead to throw at); in the MIDDLE, lots of pigeons and penguins to slow down first
-  // place; at the BACK, lots of eagles to catch up. (It keeps the sleds together.)
+  // (nobody is ahead to throw at); in the MIDDLE, lots of pigeons and eagles to slow down first
+  // place; at the BACK, lots of penguins to catch up. (It keeps the sleds together.)
   const racing = Object.values(server.players).filter((other) => !other.finished);
   const ahead = racing.filter((other) => other !== p && other.y > p.y).length;
   const behind = racing.length - 1 - ahead; // (how many sleds are behind me: 0 = last place)
@@ -257,28 +259,29 @@ function raceUseItem(p, how, heading) {
   } else if (kind === "pigeon") {
     // A pigeon: it flies off after the sled in first place (racePigeon).
     race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y + RACE.sledLength, speed: Math.max(p.speed, 2500) + RACE.pigeonSpeed, air: 300, owner: p.id, target: null, from: server.time, until: server.time + RACE.pigeonLife });
-  } else if (kind === "eagle") {
-    // An eagle picks up MY OWN sled and carries it down the path. (A player's phone moves its own
-    // sled when it sees eagleCount go up; the referee moves a bot: raceMoveBot.)
-    p.eagleCount = (p.eagleCount || 0) + 1;
-    p.eagleEnd = server.time + RACE.eagleTime;
-    p.safeUntil = Math.max(p.safeUntil, p.eagleEnd); // (nothing can hit it up there)
+  } else if (kind === "penguin") {
+    // A PENGUIN grabs MY OWN sled and slides it fast down the path, on the ground (the eagle's job until
+    // 2026-12-21). (A player's phone moves its own sled when it sees carryCount go up; the referee moves a
+    // bot: raceMoveBot.) When it lets go, it shoots off at the nearest sled: racePenguinRide.
+    p.carryCount = (p.carryCount || 0) + 1;
+    p.carryEnd = server.time + RACE.carryTime;
+    p.safeUntil = Math.max(p.safeUntil, p.carryEnd); // (nothing can hit it up there)
     if (p.bot) {
       const next = TRACK.gates[p.gatesDone];
-      p.eagleStopY = Math.max(p.y, Math.min(next ? next.z - RACE.eagleGateGap : TRACK.finishZ - 3000, p.y + RACE.maxSpeed * RACE.eagleSpeed * RACE.eagleTime));
-      p.eagleSpeed = (p.eagleStopY - p.y) / RACE.eagleTime; // (just fast enough to get there as the eagle lets go)
+      p.carryStopY = Math.max(p.y, Math.min(next ? next.z - RACE.carryGateGap : TRACK.finishZ - 3000, p.y + RACE.maxSpeed * RACE.carrySpeed * RACE.carryTime));
+      p.carrySpeed = (p.carryStopY - p.y) / RACE.carryTime; // (just fast enough to get there as the penguin lets go)
       p.ride = null;
-      p.eagleOn = true;
+      p.carryOn = true;
     }
-    race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y, speed: p.speed, air: 0, owner: p.id, target: p.id, until: p.eagleEnd });
-  } else if (kind === "penguin") {
-    // A penguin: it goes after the sled in FIRST place (the one furthest down the path that hasn't
+    race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y, speed: p.speed, air: 0, owner: p.id, target: p.id, drag: true, until: p.carryEnd });
+  } else if (kind === "eagle") {
+    // An EAGLE: it flies after the sled in FIRST place (the one furthest down the path that hasn't
     // finished), however far ahead it is. (Daniel 2026-12-08.) If I am in first place, nobody.
     let target = null;
     for (const q of Object.values(server.players)) {
       if (q !== p && !q.finished && q.y > p.y && (!target || q.y > target.y)) target = q;
     }
-    race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y + RACE.sledLength, speed: Math.max(p.speed, 2500) + RACE.penguinSpeed, owner: p.id, target: target ? target.id : null, from: server.time, until: server.time + RACE.penguinLife });
+    race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y + RACE.sledLength, speed: Math.max(p.speed, 2500) + RACE.eagleSpeed, air: 300, owner: p.id, target: target ? target.id : null, from: server.time, until: server.time + RACE.eagleLife });
   } else if (how === "drop") {
     // A rimon left lying behind the sled, waiting. (Its owner is safe from it for a moment.)
     race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y - 350, speed: 0, air: 0, owner: p.id, ownerSafeUntil: server.time + 1.5, until: server.time + RACE.rimonLife });
@@ -367,7 +370,7 @@ function raceSpit(thing, everyone, dt) {
   const low = Math.min(thing.y, oldY), high = Math.max(thing.y, oldY);
   for (const q of everyone) {
     if (q.id === thing.owner || q.finished || q.air > 450 || server.time < q.safeUntil) continue;
-    if (server.time < (q.eagleEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
+    if (server.time < (q.carryEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
     if (Math.abs(q.x - thing.x) > RACE.spitReach) continue;
     // (A player's spot can be a tenth of a second old, so we look a little way behind and ahead of the sled too.)
     const lag = q.bot ? 0 : Math.max(0, q.speed) * 0.12;
@@ -386,7 +389,7 @@ function raceSavta(everyone) {
     if (!(server.time < (p.savtaUntil || LONG_AGO)) || p.finished) continue;
     for (const q of everyone) {
       if (q === p || q.finished || q.air > 300 || server.time < q.safeUntil) continue;
-      if (server.time < (q.eagleEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
+      if (server.time < (q.carryEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
       if (Math.abs(q.y - p.y) > RACE.savtaReach || Math.abs(q.x - p.x) > RACE.savtaSide) continue;
       raceHit(q, { kind: "savta", owner: p.id });
     }
@@ -397,12 +400,12 @@ function raceUpdateThings(dt) {
   const everyone = Object.values(server.players);
   const race = server.race;
   race.booms = race.booms.filter((boom) => server.time - boom.at < 1.5);
-  raceAssignChasers(); // (who each penguin and pigeon goes after, right now)
+  raceAssignChasers(); // (who each eagle and pigeon goes after, right now)
   raceSavta(everyone);
   race.things = race.things.filter((thing) => {
-    if (thing.kind === "penguin") return racePenguin(thing, dt);
+    if (thing.kind === "eagle") return raceEagleChase(thing, dt);
     if (thing.kind === "pigeon") return racePigeon(thing, dt);
-    if (thing.kind === "eagle") return raceEagle(thing);
+    if (thing.kind === "penguin") return racePenguinRide(thing, dt);
     if (thing.kind === "llama") return raceLlama(thing, everyone);
     if (thing.kind === "spit") return raceSpit(thing, everyone, dt);
     if (thing.kind === "walnut") return server.time < thing.until; // (it just lies there: each sled checks whether it ran into it)
@@ -488,37 +491,37 @@ function raceThrownRimon(thing, everyone, dt) {
   return true;
 }
 
-// Who each penguin and pigeon goes after (Daniel 2026-12-09). Worked out every moment, for all
+// Who each eagle and pigeon goes after (Daniel 2026-12-09; the penguin did the eagle's job until 2026-12-21). Worked out every moment, for all
 // of them together, in the order they were sent: the first one sent picks first.
 // Each goes for the sled in FIRST place RIGHT NOW, ahead of it (never its owner or a finished
 // sled), unless that sled is already taken care of:
-//   a PENGUIN skips a sled that a penguin is already dragging (or has only just let go of), an
-//     eagle is carrying, or an earlier penguin is already sliding after. (A pigeon after it
-//     doesn't count: the penguin still goes for it.)
+//   an EAGLE skips a sled that an eagle is already carrying off (or has only just let go of), a
+//     penguin is sliding down the path, or an earlier eagle is already flying after. (A pigeon after it
+//     doesn't count: the eagle still goes for it.)
 //   a PIGEON skips all of those, and also a sled an earlier pigeon is already flying after.
 // So the second one goes for second place, the third for third, and so on. Only if every sled
 // ahead of it is taken does it go for the leader anyway.
 function raceAssignChasers() {
-  const busy = new Set(), byPenguin = new Set(), byPigeon = new Set();
+  const busy = new Set(), byEagle = new Set(), byPigeon = new Set();
   for (const q of Object.values(server.players)) {
-    if (server.time < Math.max(q.dragEnd || -Infinity, q.eagleEnd || -Infinity) + RACE.itemSafeTime) busy.add(q.id);
+    if (server.time < Math.max(q.dragEnd || -Infinity, q.carryEnd || -Infinity) + RACE.itemSafeTime) busy.add(q.id);
   }
   for (const thing of server.race.things) {
-    if (thing.kind === "penguin" && thing.drag) busy.add(thing.target);
+    if (thing.kind === "eagle" && thing.drag) busy.add(thing.target);
   }
   for (const thing of server.race.things) {
-    const penguin = thing.kind === "penguin";
-    if ((!penguin && thing.kind !== "pigeon") || thing.drag) continue;
+    const eagle = thing.kind === "eagle";
+    if ((!eagle && thing.kind !== "pigeon") || thing.drag) continue;
     let pick = null, fallback = null;
     for (const q of Object.values(server.players)) {
       if (q.id === thing.owner || q.finished || q.y <= thing.y - RACE.sledLength * 2) continue;
       if (!fallback || q.y > fallback.y) fallback = q;
-      const taken = busy.has(q.id) || byPenguin.has(q.id) || (!penguin && byPigeon.has(q.id));
+      const taken = busy.has(q.id) || byEagle.has(q.id) || (!eagle && byPigeon.has(q.id));
       if (!taken && (!pick || q.y > pick.y)) pick = q;
     }
     pick = pick || fallback;
     thing.target = pick ? pick.id : null;
-    if (pick) (penguin ? byPenguin : byPigeon).add(pick.id);
+    if (pick) (eagle ? byEagle : byPigeon).add(pick.id);
   }
 }
 
@@ -547,53 +550,98 @@ function racePigeon(thing, dt) {
   return true;
 }
 
-// An EAGLE holds on to the sled it is carrying (that sled's phone moves it; the referee moves a
-// bot), and lets go after RACE.eagleTime.
-function raceEagle(thing) {
-  const q = server.players[thing.target];
-  if (!q || server.time > thing.until) return false;
-  thing.x = q.x;
-  thing.y = q.y;
-  thing.speed = Math.max(0, q.speed || 0);
-  thing.air = q.air || 0;
+// A PENGUIN holds on to the sled it is sliding down the path (that sled's phone moves it; the referee
+// moves a bot), and lets go after RACE.carryTime. Then it shoots off on its belly at the sled NEAREST
+// to that spot, ahead or behind (never its owner), and knocks it: that sled spins out, with a
+// question (Daniel 2026-12-21: "hit whichever sled is closest to that distance, causing a spin out").
+function racePenguinRide(thing, dt) {
+  if (thing.drag) {
+    const q = server.players[thing.target];
+    if (!q) return false;
+    thing.x = q.x;
+    thing.y = q.y;
+    thing.speed = Math.max(0, q.speed || 0);
+    thing.air = q.air || 0;
+    if (server.time <= thing.until) return true;
+    // It lets go: which sled is nearest along the path?
+    let near = null;
+    for (const other of Object.values(server.players)) {
+      if (other.id === thing.owner || other.finished) continue;
+      if (!near || Math.abs(other.y - thing.y) < Math.abs(near.y - thing.y)) near = other;
+    }
+    if (!near) return false;
+    thing.drag = false;
+    thing.target = near.id;
+    thing.air = 0;
+    thing.y += RACE.sledLength * (near.y >= thing.y ? 1 : -0.2);
+    thing.from = server.time;
+    thing.until = server.time + RACE.penguinHuntLife;
+    return true;
+  }
+  const target = server.players[thing.target];
+  if (!target || target.finished || server.time > thing.until) {
+    // (Its sled finished or left, or it slid for too long: it slides on for a moment, then it's gone.)
+    if (!thing.lostAt) thing.lostAt = server.time;
+    thing.y += thing.speed * dt;
+    return server.time < thing.lostAt + 1.5 && thing.y < TRACK.waterZ;
+  }
+  const gap = target.y - thing.y;
+  if (gap >= 0) {
+    // (Ahead: faster than that sled. Never past it: if it is flying, or safe for a moment, the penguin waits right behind it.)
+    thing.speed = Math.max(target.speed || 0, 2500) + RACE.penguinHuntSpeed;
+    thing.y = Math.min(thing.y + thing.speed * dt, target.y);
+  } else {
+    // (Behind: it slides back UP the path to meet it.)
+    thing.speed = -RACE.penguinHuntSpeed;
+    thing.y = Math.max(thing.y + thing.speed * dt, target.y);
+  }
+  thing.x += Math.max(-RACE.penguinHuntHome * dt, Math.min(RACE.penguinHuntHome * dt, target.x - thing.x));
+  thing.x = Math.max(-RACE.maxSide, Math.min(RACE.maxSide, thing.x));
+  // (A player's spot can be a tenth of a second old, so "close" reaches a little way round the sled too.)
+  const close = Math.abs(target.y - thing.y) < 300 + Math.max(0, target.speed || 0) * 0.12 && Math.abs(target.x - thing.x) < RACE.penguinHuntReach;
+  if (close && (target.air || 0) < 150 && server.time >= target.safeUntil) { raceHit(target, thing); return false; }
   return true;
 }
 
-// A penguin, every moment: it slides down the path after its sled, steering toward it, and
-// when it catches it, it holds on and drags it sideways for RACE.penguinDrag seconds.
+// An EAGLE, every moment: it flies down the path after its sled, high up, steering toward it, and
+// swoops down; when it catches it, it lifts it up and carries it sideways for RACE.eagleDrag seconds.
 // Returns false when it is gone.
-function racePenguin(thing, dt) {
+function raceEagleChase(thing, dt) {
   // (Which sled it goes after, thing.target: raceAssignChasers, every moment, for all of them together.)
   const target = server.players[thing.target];
   if (thing.drag) {
-    // Dragging: it stays beside the sled it caught (the phones draw it there), then lets go and is gone.
+    // Carrying: it holds on above the sled it caught (the phones draw it there), then lets go and flies away.
     if (!target || server.time > thing.until) return false;
-    thing.x = target.x + thing.dir * 0.32;
-    thing.y = target.y + RACE.sledLength * 0.45;
+    thing.x = target.x;
+    thing.y = target.y + RACE.sledLength * 0.55;
     thing.speed = Math.max(0, target.speed || 0);
+    thing.air = (target.air || 0) + RACE.eagleRide;
     return true;
   }
   if (!target || target.finished) {
-    // Nobody to chase (nobody was ahead, or that sled finished or left): it slides on down the path for 3 seconds, then it's gone.
+    // Nobody to chase (nobody was ahead, or that sled finished or left): it flies on down the path, up and away, for 3 seconds, then it's gone.
     thing.y += thing.speed * dt;
+    thing.air = (thing.air || 0) + 600 * dt;
     return server.time < thing.from + 3 && thing.y < TRACK.waterZ;
   }
   if (server.time > thing.until) return false; // (sliding for too long: it gives up)
-  thing.speed = Math.max(target.speed || 0, 2500) + RACE.penguinSpeed;
-  // (Never past the sled: if it is flying over, or safe for a moment, the penguin waits right behind it.)
+  thing.speed = Math.max(target.speed || 0, 2500) + RACE.eagleSpeed;
+  // (Never past the sled: if it is flying over, or safe for a moment, the eagle waits right behind it.)
+  const gap = target.y - thing.y;
   thing.y = Math.min(thing.y + thing.speed * dt, target.y);
-  // It steers straight toward its sled. It slides right through bushes, trees and rocks: weaving
-  // round them made it jump about on the other phones' screens (Daniel 2026-12-09).
+  // High up while it is far away, swooping down onto the sled at the end. It flies straight toward
+  // its sled, over bushes, trees and rocks.
+  thing.air = (target.air || 0) + 120 + RACE.eagleHigh * Math.max(0, Math.min(1, gap / 7000));
   const aim = target.x;
-  thing.x += Math.max(-RACE.penguinHome * dt, Math.min(RACE.penguinHome * dt, aim - thing.x));
+  thing.x += Math.max(-RACE.eagleHome * dt, Math.min(RACE.eagleHome * dt, aim - thing.x));
   thing.x = Math.max(-RACE.maxSide, Math.min(RACE.maxSide, thing.x));
   // (A player's spot can be a tenth of a second old, so "close" reaches a little way behind the sled too.)
-  const close = target.y - thing.y < 300 + Math.max(0, target.speed || 0) * 0.12 && Math.abs(target.x - thing.x) < RACE.penguinReach;
+  const close = target.y - thing.y < 300 + Math.max(0, target.speed || 0) * 0.12 && Math.abs(target.x - thing.x) < RACE.eagleReach;
   if (close && (target.air || 0) < 150 && server.time >= target.safeUntil) raceDrag(target, thing);
   return true;
 }
 
-// Which way a penguin drags a sled (Daniel 2026-12-09): { dir: -1 = to the left of the path, 1 = to
+// Which way an eagle carries a sled (Daniel 2026-12-09): { dir: -1 = to the left of the path, 1 = to
 // the right; turn: the angle from straight ahead, in radians: π/2 = straight out sideways, more =
 // out AND back up the mountain }. It tries out-sideways, out-and-back and mostly-back, on both
 // sides, and picks one whose whole drag stays away from every OTHER stretch of path (a zigzag
@@ -604,7 +652,7 @@ const DRAG_TURNS = [Math.PI / 2, Math.PI * 2 / 3, Math.PI * 5 / 6, Math.PI * 11 
 function raceDragWay(q) {
   const nearer = q.x < 0 ? -1 : 1;
   const first = Object.values(server.players).every((other) => other === q || other.finished || other.y <= q.y);
-  const reach = first ? RACE.penguinFirstPull * RACE.penguinFirstDrag : RACE.penguinPull * RACE.penguinDrag; // (road widths)
+  const reach = first ? RACE.eagleFirstPull * RACE.eagleFirstDrag : RACE.eaglePull * RACE.eagleDrag; // (road widths)
   const hint = findSegment(q.y).index, unit = RACE.roadWidth * 0.01; // (one road width, in map units)
   trackToWorld(q.y, q.x, DRAG_SPOT);
   const sx = DRAG_SPOT.x, sz = DRAG_SPOT.z, h = DRAG_SPOT.heading;
@@ -633,40 +681,41 @@ function raceDragWay(q) {
 }
 
 
-// A penguin caught a sled: it drags it sideways off the path (toward the nearer edge) and slows it down.
+// An eagle caught a sled: it lifts it up and carries it sideways off the path (toward the nearer edge), over
+// rocks, rock walls and cliffs, and slows it down. (Daniel 2026-12-21: twice as far as the penguin used to drag it.)
 // (A player's phone does that itself when it sees dragCount go up; the referee does it for bots.)
 function raceDrag(q, thing) {
   const way = raceDragWay(q), dir = way.dir;
   q.dragTurn = way.turn; // (the phone drags its own sled this way: race-game.js)
   // (The sled in FIRST place gets it much worse: dragged longer, faster and further, and slowed more.)
   const first = Object.values(server.players).every((other) => other === q || other.finished || other.y <= q.y);
-  q.dragTime = first ? RACE.penguinFirstDrag : RACE.penguinDrag;
-  q.dragPull = first ? RACE.penguinFirstPull : RACE.penguinPull;
-  q.dragKeep = first ? RACE.penguinFirstKeep : RACE.penguinKeep;
+  q.dragTime = first ? RACE.eagleFirstDrag : RACE.eagleDrag;
+  q.dragPull = first ? RACE.eagleFirstPull : RACE.eaglePull;
+  q.dragKeep = first ? RACE.eagleFirstKeep : RACE.eagleKeep;
   thing.drag = true;
   thing.dir = dir;
   thing.until = server.time + q.dragTime;
   q.dragCount = (q.dragCount || 0) + 1;
   q.dragDir = dir;
-  q.dragEnd = server.time + q.dragTime; // (other penguins leave this sled alone till then: racePenguin)
+  q.dragEnd = server.time + q.dragTime; // (other eagles leave this sled alone till then: raceEagleChase)
   q.safeUntil = server.time + q.dragTime + RACE.itemSafeTime;
   if (q.bot) {
     q.dragUntil = server.time + q.dragTime;
     q.freeUntil = q.dragUntil + 1.5; // (nothing stops it while it is dragged, or just after, so it never ends up stuck in a tree)
     q.speed = Math.min(q.speed, RACE.maxSpeed * q.dragKeep);
-  } else toast(first ? "🐧 A penguin caught the leader! It's dragging you way off the path! Find your own way back!" : "🐧 A penguin caught you! It's dragging you off the path! Find your own way back!", "🐧 פִּינְגְּוִין תָּפַס אֶתְכֶם! תִּמְצְאוּ אֶת הַדֶּרֶךְ חֲזָרָה!", q.id);
+  } else toast(first ? "🦅 An eagle grabbed the leader! It's carrying you way off the path! Find your own way back!" : "🦅 An eagle grabbed you! It's carrying you off the path! Find your own way back!", "🦅 נֶשֶׁר תָּפַס אֶתְכֶם! תִּמְצְאוּ אֶת הַדֶּרֶךְ חֲזָרָה!", q.id);
   const owner = server.players[thing.owner];
   if (owner && !owner.bot && owner.id !== q.id) server.events.push({ kind: "hit", to: owner.id }); // (a 💥 pops up on their phone)
 }
 
 // A rimon blows up: EVERY sled close enough spins out, even one that was hit a moment ago
 // (Daniel 2026-12-09). (Not the sled that THREW it; one that DROPPED it can be caught, once its
-// first safe moment is over. Sleds flying high, carried by an eagle or dragged by a penguin are out of reach.)
+// first safe moment is over. Sleds flying high, carried by an eagle or slid by a penguin are out of reach.)
 function raceExplode(thing) {
   server.race.booms.push({ id: thing.id, x: thing.x, y: thing.y, at: server.time });
   for (const q of Object.values(server.players)) {
     if (q.id === thing.owner && (thing.thrown || server.time < thing.ownerSafeUntil)) continue;
-    if (q.finished || q.air > 300 || server.time < (q.eagleEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
+    if (q.finished || q.air > 300 || server.time < (q.carryEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
     if (Math.abs(q.x - thing.x) > RACE.rimonBlast) continue;
     if (Math.abs(q.y + RACE.sledLength / 2 - thing.y) > RACE.rimonBlastLong) continue;
     raceHit(q, thing);
@@ -889,16 +938,34 @@ function raceMoveBot(p, dt) {
     p.y += p.speed * dt;
     return;
   }
-  // Carried by an EAGLE: up high, straight down the path, fast, back to the middle of the path.
-  // (It is put down before the next gate: eagleStopY.)
-  if (p.eagleOn) {
-    const t = 1 - (p.eagleEnd - server.time) / RACE.eagleTime; // 0 → 1
+  // Slid by a PENGUIN: on the ground, straight down the path, fast, back to the middle of the path.
+  // (It lets go before the next gate: carryStopY. Ramps and the cliff still throw the sled into the air.)
+  if (p.carryOn) {
     p.steer = 0;
-    p.speed = Math.max(RACE.maxSpeed, p.eagleSpeed);
-    p.y = Math.min(p.eagleStopY, p.y + p.eagleSpeed * dt);
+    p.speed = Math.max(RACE.maxSpeed, p.carrySpeed);
+    p.y = Math.min(p.carryStopY, p.y + p.carrySpeed * dt);
     p.x += (0 - p.x) * Math.min(1, 2 * dt);
-    p.air = RACE.eagleHigh * Math.sin(Math.min(1, t) * Math.PI);
-    if (server.time >= p.eagleEnd) { p.eagleOn = false; p.air = 0; p.vy = 0; p.speed = RACE.maxSpeed; } // (down again, at top speed)
+    p.vy = p.vy || 0;
+    p.air = p.air || 0;
+    sledFlight(p, oldY, oldX, dt);
+    if (server.time >= p.carryEnd) { p.carryOn = false; p.speed = RACE.maxSpeed; } // (let go, at top speed: still in the air, it flies on)
+    return;
+  }
+  // Carried by an EAGLE: lifted up and carried sideways off the path, with no steering. (Before the
+  // flying below: the eagle holds it up.)
+  if (server.time < p.dragUntil) {
+    p.ride = null;
+    p.steer = 0;
+    // (Out to the side and back up the mountain, the way raceDragWay picked: the eagle's pull is
+    // all the sled moves, it doesn't slide on down the path as well.)
+    const pull = p.dragPull || RACE.eaglePull, turn = p.dragTurn || Math.PI / 2;
+    p.x += p.dragDir * pull * Math.sin(turn) * dt;
+    p.y += pull * RACE.roadWidth * Math.cos(turn) * dt;
+    p.speed = Math.min(p.speed, RACE.maxSpeed * (p.dragKeep || RACE.eagleKeep));
+    const t = 1 - (p.dragUntil - server.time) / (p.dragTime || RACE.eagleDrag); // 0 → 1
+    p.air = RACE.eagleLift * Math.sin(Math.max(0, Math.min(1, t)) * Math.PI);
+    p.vy = 0;
+    raceCheckFinish(p);
     return;
   }
   // Flying off a ramp: it just keeps going until it comes down.
@@ -914,21 +981,6 @@ function raceMoveBot(p, dt) {
   if (server.time < p.backUntil) {
     p.y -= (p.backSpeed || RACE.gateBounce / RACE.gateBounceTime) * dt; // (a gate, or a wall-nut: backSpeed)
     p.speed = 0;
-    return;
-  }
-
-  // A penguin has it: dragged sideways off the path, slowly, with no steering.
-  if (server.time < p.dragUntil) {
-    p.ride = null;
-    p.steer = 0;
-    // (Out to the side and back up the mountain, the way raceDragWay picked: the penguin's pull is
-    // all the sled moves, it doesn't slide on down the path as well.)
-    const pull = p.dragPull || RACE.penguinPull, turn = p.dragTurn || Math.PI / 2;
-    p.x += p.dragDir * pull * Math.sin(turn) * dt;
-    p.y += pull * RACE.roadWidth * Math.cos(turn) * dt;
-    p.speed = Math.min(p.speed, RACE.maxSpeed * (p.dragKeep || RACE.penguinKeep));
-    if ((p.air || 0) > 0) sledFlight(p, oldY, oldX, dt); // (no new jumps while a penguin carries it)
-    raceCheckFinish(p);
     return;
   }
 
@@ -1196,11 +1248,11 @@ function raceMoveBot(p, dt) {
         other.y > p.y + RACE.sledLength && other.y < p.y + RACE.mangoRange * 0.7 && Math.abs(other.x - p.x) < 0.4);
       // (Gas: when somebody is close behind, to blind them.)
       const chased = p.item === "gas" && others.some((other) => other.y < p.y && p.y - other.y < RACE.gasReach);
-      // (A penguin: as soon as there is anybody ahead to chase.)
-      const chase = (p.item === "penguin" || p.item === "pigeon") && others.some((other) => other.y > p.y);
-      // (An eagle: when the next gate is far enough away for a good long carry.)
+      // (An eagle or a pigeon: as soon as there is anybody ahead to chase.)
+      const chase = (p.item === "eagle" || p.item === "pigeon") && others.some((other) => other.y > p.y);
+      // (A penguin: when the next gate is far enough away for a good long slide.)
       const next = TRACK.gates[p.gatesDone];
-      const carry = p.item === "eagle" && p.air === 0 && (!next || next.z - p.y > RACE.eagleGateGap + RACE.maxSpeed * RACE.eagleSpeed * RACE.eagleTime * 0.7);
+      const carry = p.item === "penguin" && p.air === 0 && (!next || next.z - p.y > RACE.carryGateGap + RACE.maxSpeed * RACE.carrySpeed * RACE.carryTime * 0.7);
       // (A wall-nut: when somebody is coming down behind. Savta: when there is a sled close enough to whack.)
       const follower = p.item === "walnut" && others.some((other) => other.y < p.y && p.y - other.y < 6000);
       const whack = p.item === "savta" && others.some((other) => Math.abs(other.y - p.y) < RACE.savtaReach * 2.5 && Math.abs(other.x - p.x) < 1.2);
@@ -1215,8 +1267,8 @@ function raceSnapshot(snap) {
   const race = server.race;
   snap.race = {
     startAt: race.startAt, finishers: race.finishers,
-    // (A penguin that has caught a sled also says whose: drag = that sled's id, dir = which way it pulls.)
-    things: race.things.map((thing) => ({ id: thing.id, kind: thing.kind, x: thing.x, y: thing.y, speed: thing.speed, vx: thing.vx ? Math.round(thing.vx * 100) / 100 : undefined, air: Math.round(thing.air || 0), at: thing.at, owner: thing.kind === "walnut" || thing.kind === "llama" ? thing.owner : undefined, drag: thing.drag || thing.kind === "eagle" ? thing.target : undefined, dir: thing.dir })),
+    // (An eagle that has caught a sled, or a penguin sliding its owner, also says whose: drag = that sled's id, dir = which way it pulls.)
+    things: race.things.map((thing) => ({ id: thing.id, kind: thing.kind, x: thing.x, y: thing.y, speed: thing.speed, vx: thing.vx ? Math.round(thing.vx * 100) / 100 : undefined, air: Math.round(thing.air || 0), at: thing.at, owner: thing.kind === "walnut" || thing.kind === "llama" ? thing.owner : undefined, drag: thing.drag ? thing.target : undefined, dir: thing.dir })),
     booms: race.booms.map((boom) => ({ id: boom.id, x: boom.x, y: boom.y })), // rimonim that blew up in the last moment
     goats: Object.keys(race.goats).filter((id) => server.time - race.goats[id].at < RACE.goatAway).map((id) => ({ id: Number(id), at: race.goats[id].at, dir: race.goats[id].dir })), // goats that are away right now
   };

@@ -127,12 +127,13 @@ const RACE = {
   // Gifts: a RIGHT answer at a gate also puts a gift in your hands: a mango
   // (thrown ahead; it steers itself toward the sled in front), a rimon, a pomegranate grenade (thrown ahead OR
   // dropped behind), or GAS (a thick cloud pours out behind you: the sleds close behind can hardly see).
-  // …or a PENGUIN (it slides on its belly all the way to the sled in FIRST place and drags it off the path).
-  // …or a PIGEON (it flies fast to the sled in FIRST place and dives at it: it spins out), or an EAGLE (it picks
-  // up YOUR sled and carries it a long way down the path, stopping before the next gate).
+  // …or an EAGLE (it flies all the way to the sled in FIRST place, lifts it up and carries it off the path, over rocks and cliffs).
+  // …or a PIGEON (it flies fast to the sled in FIRST place and dives at it: it spins out), or a PENGUIN (it grabs
+  // YOUR sled and slides it a long way down the path, stopping before the next gate, then shoots off at the nearest sled: it spins out).
+  // (Daniel 2026-12-21, evening: "switch the roles of the penguin and the eagle". Until then the penguin did the eagle's job and the other way round.)
   // Which gifts you get depends on your place (Daniel 2026-12-09): first place gets nothing that chases first place;
-  // the MIDDLE of the race gets lots of pigeons and penguins (about 35% go after first place); only the LAST TWO
-  // places get eagles, and lots of them (Daniel 2026-12-09: 6th and 7th of 7). Everyone gets a bit of everything else.
+  // the MIDDLE of the race gets lots of pigeons and eagles (about 35% go after first place); only the LAST TWO
+  // places get penguins, and lots of them (Daniel 2026-12-09: 6th and 7th of 7). Everyone gets a bit of everything else.
   // BANANA PEELS are back (Daniel 2026-12-14): one gift = 1 peel (was 2 until 2026-12-21) to drop behind you, one tap each; slipping
   // on one = a spin and a question. (No anonas any more: Daniel 2026-12-09. The DATE took over its speed boost on 2026-12-21.)
   // (Daniel 2026-12-21: gas is RARE now (2–5%); eagles very common in the last 2 places; speed boosts (orange, date) a bit
@@ -141,21 +142,20 @@ const RACE = {
   // So the leader gets fewer speed boosts, and everyone behind gets many more penguins and pigeons, which go after the sleds in front.
   // The llama is no gift any more: llamas stand on the path, like the goats.)
   giftsInFront: { gas: 0.03, banana: 0.27, rimon: 0.25, mango: 0.05, orange: 0.06, date: 0.05, walnut: 0.29 }, // first place (nobody ahead to throw at: lots of things to leave BEHIND, few boosts)
-  giftsMiddle: { pigeon: 0.22, penguin: 0.22, gas: 0.03, banana: 0.06, rimon: 0.1, mango: 0.09, orange: 0.08, date: 0.06, walnut: 0.05, savta: 0.09 }, // (no eagles)
-  giftsRear: { pigeon: 0.19, penguin: 0.19, gas: 0.03, banana: 0.03, rimon: 0.07, mango: 0.07, orange: 0.14, date: 0.13, walnut: 0.03, savta: 0.12 }, // the last 4 places (but not the last 2): more speed boosts
-  giftsBack: { eagle: 0.6, pigeon: 0.09, penguin: 0.09, orange: 0.07, date: 0.06, gas: 0.02, rimon: 0.02, mango: 0.02, savta: 0.03 },
+  giftsMiddle: { pigeon: 0.22, eagle: 0.22, gas: 0.03, banana: 0.06, rimon: 0.1, mango: 0.09, orange: 0.08, date: 0.06, walnut: 0.05, savta: 0.09 }, // (no penguins)
+  giftsRear: { pigeon: 0.19, eagle: 0.19, gas: 0.03, banana: 0.03, rimon: 0.07, mango: 0.07, orange: 0.14, date: 0.13, walnut: 0.03, savta: 0.12 }, // the last 4 places (but not the last 2): more speed boosts
+  giftsBack: { penguin: 0.6, pigeon: 0.09, eagle: 0.09, orange: 0.07, date: 0.06, gas: 0.02, rimon: 0.02, mango: 0.02, savta: 0.03 },
   giftsBackPlaces: 2,     // the BACK = the last this many places (2: 6th and 7th of 7). (Never first place: in a race of 2, 2nd place is the back.)
   giftsRearPlaces: 4,     // the REAR = the last this many places, but not the back (4th and 5th of 7)
-  pigeonSpeed: 9000,      // a PIGEON flies this much faster than the sled it is after (a penguin: 3300)…
+  pigeonSpeed: 9000,      // a PIGEON flies this much faster than the sled it is after (an eagle: eagleSpeed)…
   pigeonHome: 6,          // …steers toward it this fast (road widths per second; it flies, so trees don't matter)…
   pigeonHigh: 700,        // …this high up, until it dives…
   pigeonLife: 25,         // …and gives up after this many seconds
-  eagleTime: 3,           // an EAGLE carries you for this many seconds…
-  eagleSpeed: 2.3,        // …this fast (2.3 = 230% of top speed)…
-  eagleHigh: 1100,        // …this high up…
-  eagleShortest: 9000,    // the eagle button waits until the next gate is at least this much further than eagleGateGap away (so it carries you a good way)
+  carryTime: 3,           // a PENGUIN slides you down the path for this many seconds (on the ground; it was the eagle's job, up high, until 2026-12-21)…
+  carrySpeed: 2.3,        // …this fast (2.3 = 230% of top speed)…
+  carryShortest: 9000,    // the penguin button waits until the next gate is at least this much further than carryGateGap away (so it carries you a good way)
   eagleRide: 380,        // (how far above the sled the eagle is drawn, holding on)
-  eagleGateGap: 2500,    // …and always puts you down at least this far before the next gate (you still answer every gate)
+  carryGateGap: 2500,    // …and always lets go at least this far before the next gate (you still answer every gate)
   draftReach: 3200,       // SLIPSTREAM: right behind another sled (up to this far behind it)…
   draftSide: 0.45,        // …and this close sideways (road widths)…
   draftAfter: 0.4,        // …for this many seconds…
@@ -190,26 +190,35 @@ const RACE = {
   itemSafeTime: 2.5,      // after being hit, nothing can hit you again for this many seconds
   mangoSpeed: 3000,       // a thrown mango flies this much faster than the sled that threw it
   mangoRange: 32000,      // …and this far before it lands and splats (was 18000). A mango that misses its sled keeps flying, so it can still hit one further on
-  // The PENGUIN: it slides on its belly down the path after the sled in FIRST place (not the one that let it go)
-  // (whoever that is, however far ahead), catches it, and drags it sideways off the path.
-  penguinSpeed: 3300,     // it slides this much faster than the sled it is chasing
-  penguinHome: 4,         // it steers toward that sled this fast (road widths per second): it hardly ever misses
-  penguinReach: 0.5,      // it catches the sled when it is this close sideways (road widths)
-  penguinLife: 25,        // it gives up after this many seconds (the sled finished, or kept flying over it)
-  penguinButtonWait: 15,  // after a penguin drags me off the path, the "back to the path" button comes back after this many seconds (Daniel 2026-12-13)
-  penguinDrag: 1.2,       // it drags the sled for this many seconds… (was 1.5 × 2.4: Daniel 2026-12-09, it went too far once it stopped sliding on down the path too)
-  penguinPull: 2.0,       // …sideways this fast (road widths per second: a normal path is about 2 wide, so it ends up in the deep snow)…
-  penguinKeep: 0.45,      // …and the sled is slowed to this much of top speed meanwhile
-  penguinGhost: 0.8,      // while dragged, and this many seconds after, the sled goes straight through trees, rocks and boulders (and anything it went through can't stop it for 3 s more), so it never ends up stuck
+  // When the penguin lets go of you, it shoots off on its belly at the sled NEAREST to that spot (ahead or behind;
+  // never you) and knocks it: it spins out, with a question (Daniel 2026-12-21).
+  penguinHuntSpeed: 4500, // it slides this much faster than that sled (or this fast up the path, to one behind)…
+  penguinHuntHome: 4,     // …steers toward it this fast (road widths per second)…
+  penguinHuntReach: 0.5,  // …hits it this close sideways (road widths)…
+  penguinHuntLife: 20,    // …and gives up after this many seconds
+  // The EAGLE: it flies down the path after the sled in FIRST place (not the one that let it go)
+  // (whoever that is, however far ahead), grabs it, lifts it up and carries it sideways off the path, right
+  // over rocks, rock walls and cliffs. (Until 2026-12-21 the penguin did this, dragging the sled on the ground.)
+  eagleSpeed: 6000,     // it flies this much faster than the sled it is chasing
+  eagleHome: 5,         // it steers toward that sled this fast (road widths per second): it hardly ever misses
+  eagleHigh: 900,       // (how high it flies until it swoops down)
+  eagleReach: 0.5,      // it catches the sled when it is this close sideways (road widths)
+  eagleLife: 25,        // it gives up after this many seconds (the sled finished, or kept flying over it)
+  eagleLift: 700,       // it lifts the sled this high while it carries it (higher still over rock)
+  eagleButtonWait: 15,  // after an eagle drops me off the path, the "back to the path" button comes back after this many seconds (Daniel 2026-12-13)
+  eagleDrag: 1.2,       // it drags the sled for this many seconds… (was 1.5 × 2.4: Daniel 2026-12-09, it went too far once it stopped sliding on down the path too)
+  eaglePull: 4.0,       // …sideways this fast (Daniel 2026-12-21: twice as far as the penguin used to: 2.0) (road widths per second: a normal path is about 2 wide, so it ends up in the deep snow)…
+  eagleKeep: 0.45,      // …and the sled is slowed to this much of top speed meanwhile
+  eagleGhost: 0.8,      // while dragged, and this many seconds after, the sled goes straight through trees, rocks and boulders (and anything it went through can't stop it for 3 s more), so it never ends up stuck
   // A sled in FIRST place gets it much worse (Daniel 2026-12-08: "much more annoying"):
-  penguinFirstDrag: 2.0,  // dragged for this many seconds…
-  penguinFirstPull: 1.9,  // …this fast (about 4 road widths in all; it was 11: Daniel 2026-12-09, 3 times too far)…
-  penguinFirstKeep: 0.3,  // …slowed to this much of top speed.
-  // Every catch: when the drag time is up, the penguin keeps pulling until the sled is at least this far
+  eagleFirstDrag: 2.0,  // dragged for this many seconds…
+  eagleFirstPull: 3.8,  // …this fast (about 8 road widths in all: twice the penguin's 1.9, Daniel 2026-12-21)…
+  eagleFirstKeep: 0.3,  // …slowed to this much of top speed.
+  // Every catch: when the drag time is up, the eagle keeps carrying until the sled is at least this far
   // past the edge of EVERY path (road widths; a normal path is about 2 wide) (Daniel 2026-12-13)…
-  penguinAway: 2,
-  penguinMoreTime: 3,     // …but never for more than this many seconds longer
-  // After a penguin drags you off, the ↩ "back to the path" button is gone: you have to ride back yourself.
+  eagleAway: 4,          // (the penguin's was 2)
+  eagleMoreTime: 3,     // …but never for more than this many seconds longer (and over rock it carries on until it can put you down)
+  // After an eagle drops you off, the ↩ "back to the path" button is gone: you have to ride back yourself.
   bananaLife: 60,         // a banana peel that nobody hits melts away after this many seconds
   bananaCount: 1,         // a banana gift is this many peels (Daniel 2026-12-21: just 1; was 2)
   // The WALL-NUT (Daniel 2026-12-21): a huge walnut, placed on the path behind you. Whoever runs into it is
@@ -393,7 +402,7 @@ const RACE = {
   // Mountain goats wander about on the path. Bump one and it is knocked flying (it comes back later), and you are slowed down.
   goatWide: 280,          // how big a goat is to bump into (a sled is 600 wide). (Daniel 2026-12-21: half the size; was 560)
   goatTall: 700,          // a sled flying higher than this goes right over it
-  goatHitSpeed: 0.5,      // (dragged by a penguin, you go through a goat at this much of your speed. Otherwise bumping one = you spin out, and a question: Daniel 2026-12-21)
+  goatHitSpeed: 0.5,      // (carried by an eagle, you go through a goat at this much of your speed. Otherwise bumping one = you spin out, and a question: Daniel 2026-12-21)
   goatAway: Infinity,     // a goat that was bumped stays away this many seconds. (Daniel 2026-12-21: "once the goats are hit there should be no more goat in that spot": gone for the rest of the race; was 12)
   sledBumps: false,       // false = sleds never bump: they overlap and cross through each other from any direction (Daniel, 2026-11-17: "for now"). true = the bump rules below
   bumpShove: 2.5,         // a sled that runs into the BACK of another slides out to the side this fast (road widths per second)

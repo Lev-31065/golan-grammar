@@ -76,7 +76,7 @@ let owedEntry = null; // the word of the owed gate question now up (askOwedGate)
 // Gates I rode through while a splat question was up (no bounce: Daniel 2026-12-10). Their questions
 // come right after the splat one, with the mess still on the screen; a right answer = that gate's boost and gift.
 const owedGates = [];
-const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon", "banana", "spit", "savta"]); // (a goat and a stalactite: this phone starts those splats itself)
+const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon", "banana", "spit", "savta", "penguin"]); // (a goat and a stalactite: this phone starts those splats itself)
 const bouldersDone = new Set(); // the boulders I already answered (their ids): they can not stop me again this race
 let rockSafeUntil = -Infinity;  // right after I answer a rock's question, NO rock can stop me until this time (RACE.rockSafeTime)
 const hardHits = new Map(); // the trees and rocks I hit lately, and when (for a moment they can not stop me again)
@@ -85,19 +85,19 @@ let steerLimit = 1;       // how far my sled may swing round right now (1 normal
 let pushPast = 0;        // how long I have held the arrow with my sled turned as far as the path allows (then it turns further: RACE.turnPast)
 let turnBlendAt = -Infinity, turnBlendBy = 0; // (just broke free to turn further, or came back onto the path: how the drawing of the sled is eased across, see raceRender)
 let turnBlendRoam = false, turnBlendWas = null; // (…roaming or not, and which way the sled was drawn, in the last frame drawn)
-let eagleAt = -Infinity, eagleFromX = 0, eagleStopY = 0, eagleSpeedNow = 0, myEagleCount = 0; // an EAGLE is carrying me: since when, from where sideways, where it puts me down, how fast (eagleStart)
+let carryAt = -Infinity, carryFromX = 0, carryStopY = 0, carrySpeedNow = 0, myCarryCount = 0; // a PENGUIN is sliding me down the path (my own gift): since when, from where sideways, where it lets go, how fast (carryStart)
 let fallAt = -Infinity, fallDir = 0; // I rode off the edge of the bridge in the cavern and am FALLING: since when, and to which side (startFall)
 let fallSafeUntil = -Infinity;       // …and I can't fall off it again before this time (just back on it, or still spinning)
 const dropHits = new Map();          // the falling stalactites that hit me: its id → when (it can't hit me again right away)
 const DROP = { stage: "gone", t: 0 }; // (scratch space for dropSpot)
 let draftFor = 0, drafting = false, draftId = null; // SLIPSTREAM: how long I have been right behind a sled, am I getting its speed now, which sled it is
-let dragHeading = 0; const DRAG_HERE = { x: 0, z: 0, heading: 0 }; // (which way the path ran where a penguin caught me: it drags me across that)
-let dragAt = -Infinity, dragDir = 0, myDragCount = 0; // a PENGUIN caught me: when, which way it drags me (-1 left, 1 right), and how many times it has happened (the referee counts)
+let dragHeading = 0; const DRAG_HERE = { x: 0, z: 0, heading: 0 }; // (which way the path ran where an eagle caught me: it carries me across that)
+let dragAt = -Infinity, dragDir = 0, myDragCount = 0; // an EAGLE caught me: when, which way it carries me (-1 left, 1 right), and how many times it has happened (the referee counts)
 let dragTime = 0, dragPull = 0, dragKeep = 1, dragTurn = Math.PI / 2; // (how long, how fast, how slowed, and which way round from straight ahead this drag is)
 let dragFull = 0, dragMore = false, dragAway = false, dragGapBest = -Infinity, dragGapAt = 0; // (the drag time the referee gave, and: is it still checking it got me far enough from every path?)
-let penguinStranded = false; // a penguin dragged me off the path: no "back to the path" button until I ride back onto it myself, or RACE.penguinButtonWait seconds go by
-let penguinAt = -Infinity;   // when that penguin caught me
-function penguinLocked() { return penguinStranded && gameTime - penguinAt < RACE.penguinButtonWait; } // (the button is still hidden)
+let eagleStranded = false; // an eagle dropped me off the path: no "back to the path" button until I ride back onto it myself, or RACE.eagleButtonWait seconds go by
+let eagleGrabAt = -Infinity;   // when that eagle caught me
+function eagleLocked() { return eagleStranded && gameTime - eagleGrabAt < RACE.eagleButtonWait; } // (the button is still hidden)
 let offPathAt = null;      // roaming: since when I have been off the path (null = on it: just turned further than it allows)
 const seenBooms = new Set(); // the rimon explosions this phone has already shown (their ids)
 const goatHits = new Map();  // the goats that were bumped lately: goat id → { at (when), dir (which way it flew: -1 left, 1 right) }
@@ -120,8 +120,8 @@ const ITEM_NAMES = {
   gas: { icon: "☁️", en: "Gas cloud", he: "עֲנַן גַּז", tipEn: "☁️ Gas! Tap the button: the sleds close behind you will hardly see a thing", tipHe: "☁️ עֲנַן גַּז!" },
   orange: { icon: "🍊", en: "Orange: super burst", he: "תַּפּוּז", tipEn: "🍊 An orange! Tap the button for a very fast, very short burst", tipHe: "🍊 תַּפּוּז! מְהִירוּת עֲנָקִית!" },
   pigeon: { icon: "🕊️", en: "Pigeon", he: "יוֹנָה", tipEn: "🕊️ A pigeon! Tap the button: it flies fast to the sled in FIRST place and makes it spin out", tipHe: "🕊️ יוֹנָה!" },
-  eagle: { icon: "🦅", en: "Eagle: fly!", he: "נֶשֶׁר", tipEn: "🦅 An eagle! Tap the button: it picks up your sled and carries it far down the path", tipHe: "🦅 נֶשֶׁר!" },
-  penguin: { icon: "🐧", en: "Penguin", he: "פִּינְגְּוִין", tipEn: "🐧 A penguin! Tap the button: it slides all the way to the sled in FIRST place and drags it off the path", tipHe: "🐧 פִּינְגְּוִין!" },
+  eagle: { icon: "🦅", en: "Eagle", he: "נֶשֶׁר", tipEn: "🦅 An eagle! Tap the button: it flies to the sled in FIRST place, lifts it up and carries it far off the path", tipHe: "🦅 נֶשֶׁר!" },
+  penguin: { icon: "🐧", en: "Penguin: slide!", he: "פִּינְגְּוִין", tipEn: "🐧 A penguin! Tap the button: it slides your sled far down the path, then knocks over the nearest sled", tipHe: "🐧 פִּינְגְּוִין!" },
   rimon: { icon: "💣", en: "Throw rimon", he: "לִזְרֹק רִמּוֹן", tipEn: "💣 A rimon! Big button = throw it ahead. Small button = drop it behind you", tipHe: "💣 רִמּוֹן!" },
 };
 const raceWinnerEl = document.getElementById("winner");
@@ -504,12 +504,12 @@ function useMyItem(how) {
   const me = myPlayer();
   if (!me || !me.item || client.mode !== "race" || client.phase !== "playing" || gameTime - itemUsedAt < 0.5) return;
   if (how === "drop" && me.item !== "rimon") return;
-  if (me.item === "eagle") {
-    // (An eagle always puts me down before the next gate. Right in front of one, it could hardly
+  if (me.item === "penguin") {
+    // (A penguin always lets go before the next gate. Right in front of one, it could hardly
     // carry me at all: keep it for after the gate.)
     const next = nextGate();
-    if (next && next.z - me.y < RACE.eagleGateGap + RACE.eagleShortest) {
-      showToast("🦅 Too close to a gate! Use the eagle after it", "🦅 קָרוֹב מִדַּי לַשַּׁעַר! הַשְׁתַּמְּשׁוּ בַּנֶּשֶׁר אַחֲרָיו");
+    if (next && next.z - me.y < RACE.carryGateGap + RACE.carryShortest) {
+      showToast("🐧 Too close to a gate! Use the penguin after it", "🐧 קָרוֹב מִדַּי לַשַּׁעַר! הַשְׁתַּמְּשׁוּ בַּפִּינְגְּוִין אַחֲרָיו");
       return;
     }
   }
@@ -638,8 +638,8 @@ function raceUpdate(dt) {
   }
   const splatted = Boolean(splat);
 
-  // Did a PENGUIN catch me? (The referee counts the catches, like the hits above, and says which
-  // way it drags me.) For a moment it drags me sideways, off the path, and slows me down.
+  // Did an EAGLE catch me? (The referee counts the catches, like the hits above, and says which
+  // way it carries me.) For a moment it lifts me up and carries me sideways, off the path, over rocks and cliffs.
   if ((me.dragCount || 0) !== myDragCount) {
     if ((me.dragCount || 0) > myDragCount && started) {
       dragAt = gameTime;
@@ -647,17 +647,17 @@ function raceUpdate(dt) {
       // (Which way "sideways" is on the map, fixed for the whole drag: across the path where it caught me.
       // Otherwise, out in the snow, the nearest stretch of path can change to another one, and the drag would turn round.)
       dragHeading = trackToWorld(me.y, 0, DRAG_HERE).heading;
-      dragTime = me.dragTime || RACE.penguinDrag; // (the leader gets dragged longer, faster and further: the referee says how much)
+      dragTime = me.dragTime || RACE.eagleDrag; // (the leader gets dragged longer, faster and further: the referee says how much)
       dragFull = dragTime;
       dragAway = false;
       dragGapBest = -Infinity;
       dragMore = !easyMode; // (easy mode: it only drags me to the edge of the path, on purpose)
-      dragPull = me.dragPull || RACE.penguinPull;
-      dragKeep = me.dragKeep || RACE.penguinKeep;
+      dragPull = me.dragPull || RACE.eaglePull;
+      dragKeep = me.dragKeep || RACE.eagleKeep;
       dragTurn = me.dragTurn || Math.PI / 2; // (out to the side, and maybe back up the mountain too: the referee picked a way clear of other paths)
-      penguinStranded = true; // (and the "back to the path" button is gone for RACE.penguinButtonWait seconds: ride back myself, or wait)
-      penguinAt = gameTime;
-      playSound("squawk");
+      eagleStranded = true; // (and the "back to the path" button is gone for RACE.eagleButtonWait seconds: ride back myself, or wait)
+      eagleGrabAt = gameTime;
+      playSound("screech");
       // (Off the path at once, so it can drag me that way across the snow. Not in easy mode: there it only drags me to the edge.)
       const here = findSegment(me.y);
       if (!roaming && !easyMode && race3dAvailable() && !inWater && here.sand < 0.3 && me.y > TRACK.startZ && me.y < TRACK.finishZ) startRoaming(me);
@@ -665,35 +665,37 @@ function raceUpdate(dt) {
     myDragCount = me.dragCount || 0;
   }
   // The drag time is up, but am I still close to a path (this one, or another stretch of it)? Then the
-  // penguin keeps pulling until I am at least RACE.penguinAway road widths past the edge of every path
-  // (at most RACE.penguinMoreTime seconds more), so every catch really puts me out in the snow (Daniel 2026-12-13).
+  // eagle keeps carrying until I am at least RACE.eagleAway road widths past the edge of every path
+  // (at most RACE.eagleMoreTime seconds more), so every catch really puts me out in the snow (Daniel 2026-12-13).
   if (dragMore && gameTime - dragAt >= dragTime - 0.05) {
-    const gap = penguinGap(me);
+    const gap = pathGap(me);
     // (Pulling on would only bring me closer to a path again, like inside a loop of it? Then this is as far as it gets.)
     // (Or it stopped getting me any further for a second, like between two stretches of path close together.)
     if (gap > dragGapBest + 0.05) dragGapAt = gameTime;
     const worse = (dragAway || !roaming) && dragGapBest > -Infinity && (gap < dragGapBest - 0.05 || gameTime - dragGapAt > 1);
     dragGapBest = Math.max(dragGapBest, gap);
-    if (dragTime < dragFull + RACE.penguinMoreTime && gap < RACE.penguinAway && !worse) {
+    if (dragTime < dragFull + RACE.eagleMoreTime && gap < RACE.eagleAway && !worse) {
       dragTime = gameTime - dragAt + 0.1;
       // (Out in the snow: the way that gets me clear of every path soonest, picked once. On the path: away from its middle.)
       if (roaming && !dragAway) {
         dragAway = true;
-        const way = penguinWayOut();
+        const way = eagleWayOut();
         if (way === null) { dragTime = gameTime - dragAt; dragMore = false; } // (no better spot near: the drag ends here)
         else { dragHeading = way; dragTurn = 0; dragDir = 1; }
       } else if (!roaming) dragDir = me.x < 0 ? -1 : 1;
     }
     else dragMore = false;
   }
+  // (An eagle never puts me down inside rock or on top of a crag: over them it carries on until it is past them.)
+  if (roaming && race3dAvailable() && gameTime - dragAt < dragTime + 0.2 && gameTime - dragAt >= dragTime - 0.05 && dragTime < dragFull + RACE.eagleMoreTime + 3 && (sledInRock(me, roamX, roamZ) || onCrag(me))) dragTime = gameTime - dragAt + 0.1;
   const dragged = gameTime - dragAt < dragTime;
-  // Did an EAGLE pick me up? (I used an eagle gift; the referee counts it, like the penguin above.)
-  if ((me.eagleCount || 0) !== myEagleCount) {
-    if ((me.eagleCount || 0) > myEagleCount && started) eagleStart(me);
-    myEagleCount = me.eagleCount || 0;
+  // Did a PENGUIN grab me? (I used a penguin gift; the referee counts it, like the eagle above.)
+  if ((me.carryCount || 0) !== myCarryCount) {
+    if ((me.carryCount || 0) > myCarryCount && started) carryStart(me);
+    myCarryCount = me.carryCount || 0;
   }
-  // (Dragged by a penguin but never left the path, like in easy mode: nothing to ride back from.)
-  if (penguinStranded && !dragged && !roaming) penguinStranded = false;
+  // (Carried by an eagle but never left the path, like in easy mode: nothing to ride back from.)
+  if (eagleStranded && !dragged && !roaming) eagleStranded = false;
 
   // A new gift in my hands? Say what it is (the first few times, also how to use it).
   if (me.item !== lastItem) {
@@ -750,8 +752,8 @@ function raceUpdate(dt) {
     else if (at >= easyPlan.at - 1 && !flying && !spinning) easyStartRide(me);
   }
 
-  if (started && eagleAt > -Infinity) {
-    eagleUpdate(me, dt); // (an eagle is carrying me: nothing else moves me, and nothing can stop me)
+  if (started && carryAt > -Infinity) {
+    carryUpdate(me, dt); // (a penguin is sliding me: nothing else moves me, and nothing can stop me)
     me.air = myAir;
   } else if (started && fallAt > -Infinity) {
     fallUpdate(me, dt); // (I rode off the bridge in the cavern: falling)
@@ -836,7 +838,7 @@ function raceUpdate(dt) {
     me.x += mySlide * dt;
     me.x -= segment.curve * RACE.curvePush * fraction * fraction * dt;
     if (dragged && !flying) {
-      // A penguin has me: it drags me sideways (off the path, into the deep snow) and slows me down.
+      // An eagle has me: it carries me sideways (off the path, into the deep snow) and slows me down.
       // (Easy mode: it drags me BACK up the path instead (see below), so I stay on it: Daniel 2026-12-10.)
       if (!easyMode) me.x += dragDir * dragPull * dt;
       mySlide = 0;
@@ -887,7 +889,7 @@ function raceUpdate(dt) {
     const brinkHere = segment.brink && !easyMode && race3dAvailable();
     const brink = brinkHere && gameTime > fallSafeUntil;
     if (brink && !flying && !bouncing && !splat && Math.abs(me.x) > segment.width + room + 0.02) { startFall(me); return; }
-    const walls = segment.walled && !brinkHere && !dragged; // (a penguin carries the sled right over a bridge's wall: Daniel 2026-12-09)
+    const walls = segment.walled && !brinkHere && !dragged; // (an eagle carries the sled right over a bridge's wall: Daniel 2026-12-09)
     const canRoam = !easyMode && race3dAvailable() && !walls && !brinkHere && segment.sand < 0.3 && !inWater && me.y > TRACK.startZ && me.y < TRACK.finishZ;
     const farthest = brink ? Infinity : brinkHere ? segment.width + room - 0.03 : walls ? segment.width - 0.17 : easyMode ? Math.max(0.1, segment.width - 0.1) : canRoam ? Infinity : segment.width + Math.min(room, RACE.shoulder * 0.8);
     me.x = Math.max(-farthest, Math.min(farthest, me.x));
@@ -984,9 +986,9 @@ function raceUpdate(dt) {
       playSound("thump");
       playSound("bleat");
       sendToServer({ type: "goat", id: goat.id, dir });
-      // (Daniel 2026-12-21: hitting a goat = I spin out, and a question. Dragged by a penguin, or just
+      // (Daniel 2026-12-21: hitting a goat = I spin out, and a question. Carried by an eagle, or just
       // spun out by something else: the goat still flies, but I only slow down.)
-      const ghost = gameTime - dragAt < dragTime + RACE.penguinGhost;
+      const ghost = gameTime - dragAt < dragTime + RACE.eagleGhost;
       if (ghost) continue;
       if (splat || spinning) { mySpeed *= RACE.goatHitSpeed; continue; }
       spinAt = gameTime;
@@ -1000,7 +1002,7 @@ function raceUpdate(dt) {
 
     // A WALL-NUT on the path (Daniel 2026-12-21): run into it and it bounces me back up the path, like a
     // gate after a wrong answer (no question). Somebody put it there; it stays until it rots away.
-    if (!flying && gameTime - dragAt >= dragTime + RACE.penguinGhost && eagleAt === -Infinity) {
+    if (!flying && gameTime - dragAt >= dragTime + RACE.eagleGhost && carryAt === -Infinity) {
       for (const nut of raceInfo.things || []) {
         if (nut.kind !== "walnut" || (nut.owner === client.myId && gameTime - (nut.at || 0) < 1.5)) continue;
         if (Math.abs(me.x - nut.x) > RACE.walnutSize + 0.15 || nut.y < me.y - 150 || nut.y > me.y + RACE.sledLength) continue;
@@ -1023,7 +1025,7 @@ function raceUpdate(dt) {
     // me, or I ride into one standing in the snow = I spin out, and there is a question to answer.
     for (const drop of TRACK.drops) {
       if (Math.abs(drop.z - me.y) > 3000 || gameTime - (dropHits.get(drop.id) || -Infinity) < RACE.cave.dropEvery * 0.6) continue;
-      if (splat || eagleAt > -Infinity || !sledHitsDrop(me, drop, gameTime)) continue;
+      if (splat || carryAt > -Infinity || !sledHitsDrop(me, drop, gameTime)) continue;
       dropHits.set(drop.id, gameTime);
       spinAt = gameTime;
       spinFor = RACE.spinTime;
@@ -1039,7 +1041,7 @@ function raceUpdate(dt) {
 
     // The mountains slide as the track turns.
     raceTurn += segment.curve * (mySpeed * dt / RACE.segmentLength) * 0.003;
-    // (Easy mode, while a penguin drags me: it pulls me BACK up the path, about as far as a
+    // (Easy mode, while an eagle has me: it pulls me BACK up the path, about as far as a
     // wrong answer at a gate, instead of off to the side. Gates I already went through stay done.)
     if (easyMode && dragged && !flying) me.y = Math.max(TRACK.startZ, me.y - dragPull * RACE.roadWidth * dt);
     else me.y += mySpeed * lane * dt;
@@ -1048,7 +1050,7 @@ function raceUpdate(dt) {
     // it back down (sledFlight in race-track.js). Landing on the path = a little boost.
     // The last ramp throws it into the Kinneret: splash!
     flight.y = me.y; flight.x = me.x; flight.speed = mySpeed; flight.air = myAir; flight.vy = myVy; flight.fall = vehicle.fall;
-    // (Being dragged by a penguin: no jumps. It carries the sled smoothly over everything.)
+    // (Carried by an eagle: no jumps. It carries the sled smoothly over everything.)
     const flew = dragged && myAir === 0 ? null : sledFlight(flight, oldY, oldX, dt);
     myAir = flight.air; myVy = flight.vy;
     if (flew === "launched") playSound("jump");
@@ -1143,14 +1145,14 @@ function deepSnowSpeed() {
 // (The sled is long: we look from its back to its NOSE. A sled flying high enough goes over it.
 // A bush slows me only once; a tree or a rock I hit a moment ago can not stop me again, so a
 // sled can never get stuck bouncing between two things.)
-// A penguin is dragging me (and for a moment after): I go straight THROUGH everything, and
+// An eagle is carrying me (and for a moment after): I go straight THROUGH everything, and
 // everything I touch meanwhile can't stop me for 3 seconds after I leave it either, so the
 // drag never ends with my sled stuck in a tree. (Daniel 2026-12-08)
 // A ROCK is passed freely only after a right answer (rockSafeUntil, bouldersDone): crashing into
 // a tree, or scraping along a cliff, gives no protection from rocks (Daniel 2026-12-16).
 function sledHits(wx, wz, heading) {
   const fx = Math.sin(heading), fz = -Math.cos(heading);
-  const ghost = gameTime - dragAt < dragTime + RACE.penguinGhost;
+  const ghost = gameTime - dragAt < dragTime + RACE.eagleGhost;
   let found = null;
   const me = myPlayer(), half = 2.7 * (me ? rideEffects(me.look).hit : 1); // (half my width: skis and a snowboard are slimmer than a sled, rules.js MOUNTS hit)
   const look = (thing) => {
@@ -1216,52 +1218,56 @@ function slipstream(me, dt) {
   return on;
 }
 
-// An EAGLE picked up my sled (I used an eagle gift: the referee counts it, eagleCount). It carries
-// me straight down the path, high up and fast, back over the middle of the path, and puts me down
+// A PENGUIN grabbed my sled (I used a penguin gift: the referee counts it, carryCount). It slides
+// me straight down the path, on the ground and fast, back over the middle of the path, and lets go
 // before the next gate (I still answer every gate). Off the path, it brings me back to it, too.
-// Could I steer to the gate properly? Not if I was hit (spun round, dragged by a penguin, carried
-// by an eagle, crashed) within RACE.unfairGateTime seconds, or a speed boost is on (Daniel 2026-12-14:
+// Ramps and the cliff still throw me into the air (sledFlight). (Until 2026-12-21 an eagle did this, up high.)
+// Could I steer to the gate properly? Not if I was hit (spun round, carried off by an eagle, slid
+// by a penguin, crashed) within RACE.unfairGateTime seconds, or a speed boost is on (Daniel 2026-12-14:
 // those mistakes kept his level too easy).
 function gateWasFair() {
   const lately = (endsAt) => gameTime - endsAt < RACE.unfairGateTime;
-  if (lately(spinAt + spinFor) || lately(dragAt + dragTime) || lately(eagleAt + RACE.eagleTime) || lately(crashAt)) return false;
+  if (lately(spinAt + spinFor) || lately(dragAt + dragTime) || lately(carryAt + RACE.carryTime) || lately(crashAt)) return false;
   return gameTime >= boostUntil && gameTime >= orangeUntil && gameTime >= dateUntil;
 }
 
-function eagleStart(me) {
+function carryStart(me) {
   if (roaming) stopRoaming();
   easyRide = null;
   boulderStop = null;
-  eagleAt = gameTime;
-  eagleFromX = me.x;
+  carryAt = gameTime;
+  carryFromX = me.x;
   const next = nextGate();
-  eagleStopY = Math.min(next ? next.z - RACE.eagleGateGap : TRACK.finishZ - 3000, me.y + RACE.maxSpeed * RACE.eagleSpeed * RACE.eagleTime);
-  eagleStopY = Math.max(me.y, eagleStopY);
-  eagleSpeedNow = (eagleStopY - me.y) / RACE.eagleTime; // (just fast enough to get there as the eagle lets go)
+  carryStopY = Math.min(next ? next.z - RACE.carryGateGap : TRACK.finishZ - 3000, me.y + RACE.maxSpeed * RACE.carrySpeed * RACE.carryTime);
+  carryStopY = Math.max(me.y, carryStopY);
+  carrySpeedNow = (carryStopY - me.y) / RACE.carryTime; // (just fast enough to get there as the penguin lets go)
   playSound("boost");
-  playSound("jump");
+  playSound("squawk");
 }
-function eagleCarrying() {
-  return gameTime - eagleAt < RACE.eagleTime;
+function carryingNow() {
+  return gameTime - carryAt < RACE.carryTime;
 }
-function eagleUpdate(me, dt) {
-  const t = (gameTime - eagleAt) / RACE.eagleTime; // 0 → 1
-  mySpeed = Math.max(RACE.maxSpeed, eagleSpeedNow);
-  me.y = Math.min(eagleStopY, me.y + eagleSpeedNow * dt);
-  me.x = eagleFromX * (1 - Math.min(1, t * 1.6)); // (gliding back over the middle of the path)
+function carryUpdate(me, dt) {
+  const t = (gameTime - carryAt) / RACE.carryTime; // 0 → 1
+  const oldY = me.y, oldX = me.x;
+  mySpeed = Math.max(RACE.maxSpeed, carrySpeedNow);
+  me.y = Math.min(carryStopY, me.y + carrySpeedNow * dt);
+  me.x = carryFromX * (1 - Math.min(1, t * 1.6)); // (gliding back over the middle of the path)
   mySteer = 0;
   mySlide = 0;
   myCarve = 0;
   myTwist = 0;
-  myAir = RACE.eagleHigh * Math.sin(Math.min(1, t) * Math.PI);
-  if (gameTime - eagleAt >= RACE.eagleTime) {
-    // Down again, on the path, at top speed.
-    eagleAt = -Infinity;
-    myAir = 0;
-    myVy = 0;
+  // (On the ground, but a ramp or the cliff still throws me into the air.)
+  flight.y = me.y; flight.x = me.x; flight.speed = mySpeed; flight.air = myAir; flight.vy = myVy; flight.fall = 1;
+  const flew = sledFlight(flight, oldY, oldX, dt);
+  myAir = flight.air; myVy = flight.vy;
+  if (flew === "launched") playSound("jump");
+  else if (flew === "landed") playSound("land");
+  if (gameTime - carryAt >= RACE.carryTime) {
+    // It lets go, at top speed (and shoots off at the nearest sled: the referee does that). Still in the air? I fly on.
+    carryAt = -Infinity;
     mySpeed = RACE.maxSpeed;
-    playSound("land");
-    if (race3dAvailable()) race3dSplash(me.y, me.x, false);
+    playSound("swish");
   }
 }
 
@@ -1358,16 +1364,16 @@ function reallyOffPath() {
 
 // How far I am past the edge of the NEAREST path, of all its stretches (road widths; minus = on it).
 const GAP_SPOT = {};
-function penguinGap(me) {
+function pathGap(me) {
   if (!roaming) return Math.abs(me.x) - findSegment(me.y).width;
   worldToTrack(roamX, roamZ, GAP_SPOT); // (no hint: really the nearest stretch, wherever it is)
   return GAP_SPOT.far / (RACE.roadWidth * 0.01) - findSegment(GAP_SPOT.y).width;
 }
 
-// The way out for the penguin's extra pull: of 16 directions on the map, the one that gets me
-// RACE.penguinAway past every path soonest, without crossing a path on the way (that could be a
+// The way out for the eagle's extra pull: of 16 directions on the map, the one that gets me
+// RACE.eagleAway past every path soonest, without crossing a path on the way (that could be a
 // shortcut). None does? The one that gets me furthest. (A drag heading: forward is (sin h, -cos h).)
-function penguinWayOut() {
+function eagleWayOut() {
   const unit = RACE.roadWidth * 0.01, x0 = roamX, z0 = roamZ, spot = {};
   worldToTrack(x0, z0, spot);
   const now = spot.far / unit - findSegment(spot.y).width;
@@ -1379,7 +1385,7 @@ function penguinWayOut() {
       worldToTrack(x0 + Math.sin(h) * d * unit, z0 - Math.cos(h) * d * unit, spot);
       const gap = spot.far / unit - findSegment(spot.y).width;
       if (gap < 0) break; // (a path in the way)
-      if (gap >= RACE.penguinAway) { score = 100 - d; break; }
+      if (gap >= RACE.eagleAway) { score = 100 - d; break; }
       score = Math.max(score, gap - now); // (how much further from every path it gets me)
     }
     if (score > bestScore) { bestScore = score; best = h; }
@@ -1387,10 +1393,33 @@ function penguinWayOut() {
   return bestScore > 0.05 ? best : null; // (null: every way only brings me closer to a path, like inside a loop of it: stay here)
 }
 
+// How high an eagle must carry me here: the highest of the ground, the top of any rock formation and the
+// top of any crag, under me and a little ahead the way it is carrying me (so it rises before it gets there).
+let eaglePullX = 0, eaglePullZ = 0;
+function eagleClearance(hint) {
+  let top = -Infinity;
+  for (const ahead of [0, 8, 16, 24, 32, 40]) { // (about half a second ahead: it climbs smoothly, not straight up)
+    const x = roamX + eaglePullX * ahead, z = roamZ + eaglePullZ * ahead;
+    top = Math.max(top, worldHeight(x, z, hint));
+    if (!race3dAvailable()) continue;
+    if (rockMassAt(x, z) > RACE.rock.edge * 0.5 || rimAt(x, z) > RACE.rock.edge * 0.5) top = Math.max(top, rockTopAt(x, z) + 2);
+    const grid = TRACK.crags, list = grid && grid.cells.get(Math.floor(x / grid.size) + "," + Math.floor(z / grid.size));
+    for (const crag of list || []) if (Math.hypot(x - crag.x, z - crag.z) < crag.hit + 4) top = Math.max(top, worldHeight(crag.x, crag.z, hint) + (crag.h || 0) + 2);
+  }
+  return top;
+}
+// Am I on (or in) a crag? (An eagle doesn't put me down there.)
+function onCrag(me) {
+  const grid = TRACK.crags, list = grid && grid.cells.get(Math.floor(roamX / grid.size) + "," + Math.floor(roamZ / grid.size));
+  const half = 2.7 * rideEffects(me.look).hit;
+  for (const crag of list || []) if (Math.hypot(roamX - crag.x, roamZ - crag.z) < crag.hit + half) return true;
+  return false;
+}
+
 function stopRoaming() {
   roaming = false;
   offPathAt = null;
-  penguinStranded = false; // (back on the path, however: the button works again next time)
+  eagleStranded = false; // (back on the path, however: the button works again next time)
   myAir = 0;
   myVy = 0;
 }
@@ -1434,7 +1463,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
 
   // Move, and then: am I on the ground, or in the air?
   const dragging = gameTime - dragAt < dragTime;
-  // (While a penguin drags me, its pull is all that moves me: I don't slide on down the mountain as well.)
+  // (While an eagle carries me, its pull is all that moves me: I don't slide on down the mountain as well.)
   const step = dragging ? 0 : Math.max(0, mySpeed) * U * dt;
   // (A ROCK WALL in front of me: I don't go into it, I scrape along it. See rockWall.)
   const wall = step > 0 && race3dAvailable() ? rockWall(me, hint, dt) : null;
@@ -1442,23 +1471,32 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   roamX += Math.sin(roamHeading) * go;
   roamZ += -Math.cos(roamHeading) * go;
   if (dragging) {
-    // A penguin has me (see raceUpdate): it drags me away from the path, and slows me down.
+    // An eagle has me (see raceUpdate): it carries me away from the path, and slows me down.
     // Which way: dragTurn round from the way the path ran where it caught me (dragHeading) toward
     // side dragDir. (Forward is (sin, -cos) of the heading on the map; its right-hand side is (cos, sin).)
     const pull = dragPull * RACE.roadWidth * U * dt, h = dragHeading;
     const px = (Math.sin(h) * Math.cos(dragTurn) + Math.cos(h) * dragDir * Math.sin(dragTurn)) * pull;
     const pz = (-Math.cos(h) * Math.cos(dragTurn) + Math.sin(h) * dragDir * Math.sin(dragTurn)) * pull;
-    // (Never up a rock wall or into a rock formation: there the penguin can't drag me any further.)
-    if (!race3dAvailable() || (!wallAhead(Math.atan2(px, -pz), hint) && !sledInRock(me, roamX + px, roamZ + pz))) { roamX += px; roamZ += pz; }
+    // (It flies me right OVER rock walls, rock formations, crags and cliffs: Daniel 2026-12-21.)
+    roamX += px;
+    roamZ += pz;
+    eaglePullX = px / Math.max(1e-6, Math.hypot(px, pz));
+    eaglePullZ = pz / Math.max(1e-6, Math.hypot(px, pz));
     mySpeed = Math.min(mySpeed, RACE.maxSpeed * dragKeep);
   }
   // SOLID ROCK: no part of my sled may be inside a rock formation (see rockHit).
-  if (race3dAvailable()) rockHit(me, dt, gameTime - dragAt < dragTime + RACE.penguinGhost);
+  if (race3dAvailable() && !dragging) rockHit(me, dt, gameTime - dragAt < dragTime + RACE.eagleGhost); // (up in an eagle's claws: over the rock)
   const under = worldHeight(roamX, roamZ, hint), gravity = RACE.gravity * U * vehicle.fall; // (light vehicles fall slower: rules.js VEHICLE_EFFECT.fall)
   let landed = false;
-  if (gameTime - dragAt < dragTime + RACE.penguinGhost) {
-    // Carried by a penguin (and a moment after): it glides smoothly along the ground, never flying
-    // or bumping, even off a bridge (it eases down to the ground instead of dropping).
+  if (dragging) {
+    // Carried by an eagle: lifted up, above the ground and over any rock in the way (it rises before the rock comes).
+    const want = eagleClearance(hint) + RACE.eagleLift * U * Math.min(1, (gameTime - dragAt) / 0.4);
+    roamAlt += (want - roamAlt) * Math.min(1, (want > roamAlt ? 9 : 4) * dt);
+    roamAlt = Math.max(roamAlt, under);
+    roamVy = 0;
+  } else if (gameTime - dragAt < dragTime + RACE.eagleGhost) {
+    // Just let go by an eagle: it sets me down gently, never dropping or bumping, even off a cliff
+    // or a bridge (it eases down to the ground instead of falling).
     roamAlt += (under - roamAlt) * Math.min(1, 10 * dt);
     roamVy = 0;
   } else if (inAir) {
@@ -1472,7 +1510,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
     else { roamVy = Math.min(follow, 12); roamAlt = under; }
   }
   const high = roamAlt - under;
-  const carried = gameTime - dragAt < dragTime + RACE.penguinGhost; // (carried by a penguin: gliding, not jumping)
+  const carried = gameTime - dragAt < dragTime + RACE.eagleGhost; // (carried by an eagle: gliding, not jumping)
   if (high > 1.2 && myAir === 0 && !carried) playSound("jump");
   myAir = high > 0.25 ? high / U : 0;
 
@@ -1486,7 +1524,7 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   if (landed) { playSound("land"); if (race3dAvailable()) race3dSplash(me.y, me.x, false); }
 
   // A CRAG (a huge tower of rock: race-track.js) is a wall: see cragHit.
-  if (mySpeed > 0 && race3dAvailable() && gameTime - dragAt >= dragTime + RACE.penguinGhost) cragHit(me, dt);
+  if (mySpeed > 0 && race3dAvailable() && gameTime - dragAt >= dragTime + RACE.eagleGhost) cragHit(me, dt);
 
   // Running into things: the rocks along a zigzag, trees, bushes…
   const hit = mySpeed > 0 ? sledHits(roamX, roamZ, roamHeading) : null;
@@ -1637,7 +1675,7 @@ function rockWall(me, hint, dt) {
 // should be stopped to answer a question"): rockTouch counts the seconds I am pressed against it
 // (running into it head on and fast counts for most of the limit at once; one light touch counts
 // as RACE.rock.touchHold), and runs back down while I am clear of it. Over RACE.rock.touchLimit I am stuck there until I answer: hitRockWall.
-// (ghost = a penguin is dragging me: it only keeps me out of the rock.)
+// (ghost = an eagle has just let go of me: it only keeps me out of the rock.)
 const ROCK_SPOTS = [[8.5, 0], [8.5, 1], [8.5, -1], [5, 1], [5, -1], [1.5, 1], [1.5, -1]]; // (spots on my sled: how far along it from its tail, and to which side)
 const ROCK_AT = { x: 0, z: 0 };
 // How deep in the rock the deepest of those spots is, with my tail at (x, z): 0 = none of them is in it. (ROCK_AT = that spot.)
@@ -1827,6 +1865,7 @@ function startSplat(kind) {
     goat:   ["🐐 You crashed into a goat! Answer to get going", "🐐 נִתְקַלְתֶּם בְּעֵז! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
     spit:   ["🦙 A llama spat on you! Answer to wipe it off", "🦙 לָאמָה יָרְקָה עֲלֵיכֶם! עֲנוּ כְּדֵי לְנַגֵּב"],
     savta:  ["👵 Savta whacked you with her celery! Answer to get going", "👵 סָבְתָא הִרְבִּיצָה לָכֶם בְּסֶלֶרִי! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
+    penguin: ["🐧 A penguin knocked you over! Answer to get going", "🐧 פִּינְגְּוִין הִפִּיל אֶתְכֶם! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
   }[kind];
   // (Never the same word as the gate just ahead: that one is asked at the gate.)
   openQuiz({ title: titles[0], titleHe: titles[1], closable: false, avoid: gateQuestion ? gateQuestion.entry : null, onCorrect: () => {} });
@@ -1835,7 +1874,7 @@ function startSplat(kind) {
 // The mess on the screen: big splashes (mango: orange juice; rimon: red juice with seeds;
 // pigeon: grey-white feathers), with drips running down.
 function drawSplat(ctx, w, h) {
-  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"], banana: ["#facc15", "#fde68a"], fall: ["#ea580c", "#facc15"], stalactite: ["#64748b", "#cbd5e1"], goat: ["#a0784a", "#e9dcc0"], spit: ["#e2e8f0", "#f8fafc"], savta: ["#4d9a2f", "#bef264"] }[splat.kind];
+  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"], banana: ["#facc15", "#fde68a"], fall: ["#ea580c", "#facc15"], stalactite: ["#64748b", "#cbd5e1"], goat: ["#a0784a", "#e9dcc0"], spit: ["#e2e8f0", "#f8fafc"], savta: ["#4d9a2f", "#bef264"], penguin: ["#1e293b", "#f8fafc"] }[splat.kind];
   ctx.save();
   ctx.globalAlpha = 0.88;
   for (const b of splat.blobs) {
@@ -1904,10 +1943,10 @@ function rejoinPathHere(me) {
 
 function returnToPath(me, auto) {
   if (!roaming) return;
-  // A penguin dragged me off: no button, I have to find my own way back. (Lost far away, the game
+  // An eagle dropped me off: no button, I have to find my own way back. (Lost far away, the game
   // still brings me back by itself: auto.)
   if (!auto && !reallyOffPath()) return; // (still on the path: nothing to go back to)
-  if (penguinLocked() && !auto) { showToast("🐧 No way back for you: ride back to the path yourself!", "🐧 תַּחְזְרוּ לַשְּׁבִיל לְבַד!"); return; }
+  if (eagleLocked() && !auto) { showToast("🦅 No way back for you: ride back to the path yourself!", "🦅 תַּחְזְרוּ לַשְּׁבִיל לְבַד!"); return; }
   worldToTrack(roamX, roamZ, ROAM, findSegment(me.y).index);
   // The nearest stretch of path. But if another stretch is nearly as close and further down
   // the race, that one: the button never sends you back up the mountain if it can help it.
@@ -2178,16 +2217,19 @@ function raceRender() {
   // The banana peels, mangoes and rimonim on the path.
   // (A mango or a thrown rimon flies fast, so between the referee's messages we move it along ourselves.)
   const things = (raceInfo.things || []).map((thing) => {
-    // (A penguin that is dragging a sled is drawn holding on to that sled's side, wherever this phone shows the sled.)
+    // (An eagle carrying a sled off is drawn holding on above it, and a penguin sliding its owner's sled in front of it, pulling: wherever this phone shows that sled.)
     const victim = thing.drag ? (thing.drag === client.myId ? { y: myY, x: myX } : players[thing.drag]) : null;
     if (victim && thing.kind === "eagle") {
       // (An eagle is drawn holding on to the sled it carries, high above the rider, wherever this phone shows that sled.)
       const up = thing.drag === client.myId ? myAir : (otherSleds.get(thing.drag) || { air: victim.air || 0 }).air;
       return { id: thing.id, kind: "eagle", x: victim.x, y: victim.y + RACE.sledLength * 0.55, air: up + RACE.eagleRide, carrying: true }; // (a little ahead of the rider, as if it pulls the sled along)
     }
-    if (victim) return { id: thing.id, kind: thing.kind, dir: thing.dir, dragging: true, air: 0, x: victim.x + thing.dir * 0.32, y: victim.y + RACE.sledLength * 0.45 };
+    if (victim) {
+      const up = thing.drag === client.myId ? myAir : (otherSleds.get(thing.drag) || { air: victim.air || 0 }).air;
+      return { id: thing.id, kind: thing.kind, dir: 0, dragging: true, air: up, x: victim.x, y: victim.y + RACE.sledLength * 1.05 };
+    }
     return {
-      id: thing.id, kind: thing.kind, air: thing.air || 0, at: thing.at, hit: nutHits.get(thing.id), // (a llama: when it was put down, so it turns its head in step with the referee. A wall-nut: when I ran into it)
+      id: thing.id, kind: thing.kind, air: thing.air || 0, at: thing.at, hit: nutHits.get(thing.id), back: (thing.speed || 0) < 0, // (back: a penguin sliding UP the path, at a sled behind it) // (a llama: when it was put down, so it turns its head in step with the referee. A wall-nut: when I ran into it)
       x: thing.x + (thing.vx || 0) * Math.max(0, Math.min(0.2, gameTime - raceInfo.thingsAt)), // (a thrown rimon also moves sideways: it flies straight, not along the path)
       y: thing.y + (thing.speed || 0) * Math.max(0, Math.min(0.2, gameTime - raceInfo.thingsAt)),
     };
@@ -2305,7 +2347,7 @@ function raceRender() {
   if (splat) drawSplat(ctx, w, h); // (a mango, rimon or pigeon hit me: its mess, until I answer)
   const boosting = gameTime < boostUntil || gameTime < dateUntil || gameTime < orangeUntil;
   if (boosting) drawBoostLines(ctx, w, h, gameTime);
-  else if (drafting || eagleCarrying()) { ctx.globalAlpha = 0.45; drawBoostLines(ctx, w, h, gameTime); ctx.globalAlpha = 1; } // (slipstream, or flying with an eagle: fainter speed lines)
+  else if (drafting || carryingNow()) { ctx.globalAlpha = 0.45; drawBoostLines(ctx, w, h, gameTime); ctx.globalAlpha = 1; } // (slipstream, or flying with an eagle: fainter speed lines)
 
   // My sled, in the middle, where the track is under the camera. It bumps along in deep snow.
   // (On a sideways phone the screen is wide but short, so the sled is kept from getting too big.)
@@ -2547,8 +2589,8 @@ function raceOnPhase(phase) {
     const me = myPlayer();
     mySpinCount = me ? me.spinCount || 0 : 0;
     myDragCount = me ? me.dragCount || 0 : 0;
-    myEagleCount = me ? me.eagleCount || 0 : 0;
-    eagleAt = -Infinity;
+    myCarryCount = me ? me.carryCount || 0 : 0;
+    carryAt = -Infinity;
     fallAt = -Infinity;
     dropHits.clear();
     fallSafeUntil = -Infinity;
@@ -2557,7 +2599,7 @@ function raceOnPhase(phase) {
     draftId = null;
     dragAt = -Infinity;
     dragMore = false;
-    penguinStranded = false;
+    eagleStranded = false;
     pushPast = 0;
     deepSnowFrom = -Infinity;
     deepSnowLast = -Infinity;
@@ -2589,7 +2631,7 @@ function raceUpdateHud(p, playing) {
   const names = playing && p.item && gameTime - itemUsedAt > 0.5 ? ITEM_NAMES[p.item] : null;
   itemButton.hidden = !names;
   dropButton.hidden = !names || p.item !== "rimon";
-  returnButton.hidden = !(playing && reallyOffPath() && !easyRide && !penguinLocked()); // "back to the path": only while I am really OFF it (not just turned further than the path allows, while still on it), and not on an easy-mode shortcut (that comes back by itself)
+  returnButton.hidden = !(playing && reallyOffPath() && !easyRide && !eagleLocked()); // "back to the path": only while I am really OFF it (not just turned further than the path allows, while still on it), and not on an easy-mode shortcut (that comes back by itself)
   // The two skid buttons, in the bottom corners. (The one being held lights up.)
   // (Easy mode has no skidding, so no skid buttons.)
   const skid = playing && !easyMode ? skidInput() : 0;
