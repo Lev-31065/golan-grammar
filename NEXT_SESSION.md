@@ -1,6 +1,15 @@
 # Next session
 
-## Where we stopped (2026-12-21, later the same day)
+## Where we stopped (2026-12-21, evening)
+Live: **v 2026-12-21h**. Everything is uploaded. Details in STATE.md "Latest".
+- Daniel liked 21g ("It's great, actually"; the new levels "are giving me a challenge"). 21h does his follow-up list: hit goats stay gone; more penguins and pigeons (less runaway leaders); spit twice as fast; llamas stand on the path like goats (6 of them) and vanish when hit, no llama gift; Savta 15 s and a small speed boost; bots dodge wall-nuts; a snow jump ramp at the cliff's edge.
+
+## Next steps
+1. Daniel races 21h: are leaders still pulling away? (tables `giftsMiddle/Rear/Back`); is the cliff jump what he meant?; 6 llamas too many / few? (`llamaCount`, `llamaWake`); spit too fast now?
+2. Keep playing the new top levels; report any wrong Hebrew.
+3. Ideas: a "you reached the top" message; native speakers check the new lists.
+
+## Earlier (2026-12-21g)
 Live: **v 2026-12-21g**. Everything below is uploaded. Nothing has been tried on a real phone yet. Details in STATE.md "Latest".
 - **36 new top levels (A, B and C each):** Hebrew 32–40 (nif'al, hif'il, time words, connectors, relative -שֶׁ, reported speech, if/לוּ/אִלּוּ, possessive endings, real sentences about work), Spanish 48–55, German 48–55, English 48–55. Files `levels-more-he/es/de/en.js`. Auto climbs to the new tops. Nobody who speaks the languages has checked them.
 - **Race (21f):** steering pads with no seam; goats half size, a hit = spin-out + question, bots steer round them; gas 2–3%; banana gift = 1; eagles 60% for the last 2, more boosts for the last 4; new gifts WALL-NUT (bounces you back, moves out of gates), LLAMA (sweeps 30°, spits every 3 s; bots dodge), DATE (7 s gentle boost), SAVTA (rides in a basket on your sled, whacks nearby sleds with celery); animals with walking legs.

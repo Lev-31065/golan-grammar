@@ -1,6 +1,17 @@
 # State
 
-## Latest (2026-12-21g, live): 36 NEW TOP LEVELS IN ALL 4 COURSES; NEW RACE GIFTS (21f)
+## Latest (2026-12-21h, live): PATH LLAMAS, GOATS STAY GONE, MORE PENGUINS/PIGEONS, CLIFF JUMP
+Daniel 2026-12-21 after trying 21g: "It's great, actually."
+- **Goats:** a goat you hit is gone for the rest of the race (`RACE.goatAway` = Infinity).
+- **Gift tables** (race-rules.js; Daniel: "some people get ahead further"): pigeon + penguin now 44% in the middle places, 38% in `giftsRear`, 18% in `giftsBack` (eagle still 60%), none for the leader. Fewer boosts in the middle. No llama in any table.
+- **Llamas are on the path, like goats** (no longer a gift): race-track.js puts `RACE.llamaCount` (asks 7, fits 6) in calm-free, fork-free, ramp-free straight-ish spots, at least 40 segments from a goat and 300 from each other (own dice, so the rest of the mountain is unchanged). The server adds them as things (kind llama, until Infinity) at the start of each race; one only spits when a sled is within `llamaWake` 14000 above it. Ride into one = spin + question, and it is GONE.
+- **Spit** twice as fast (`spitSpeed` 3000).
+- **Savta** lasts 15 s (`savtaTime`) and you go `savtaSpeed` 1.08× faster while she rides (phone + bots).
+- **Bots and wall-nuts:** they see wall-nuts / llamas from up to 7000 away and steer harder while dodging (`botDodgeSteer` 1.5); skilled bots (skill > 0.78) keep out of the line of a sled ahead holding a wall-nut. Test: a wall-nut dropped 2000+ ahead is dodged 6/6 (closer than ~1400 nobody can dodge); a sled riding 1500 behind a wall-nut holder bounced 1 of 8.
+- **Cliff jump:** "make the cliff with the jump on top" read as a snow ramp (`cliffRampLength` 14 segments, `cliffRampHeight` 600) right at the cliff's edge, so you fly off it (≈2.4 s in the air, lands about 50 segments on; `cliffLanding` 85 so even a boosted jump lands safely). If Daniel meant something else, ask.
+- Tested headless: t-round2.js (all of the above), t-tail.js, t-fullrace.js (5-min bot race, no errors), t-gifts3.js, cliff + llama screenshots. Not tried on a phone.
+
+## Earlier (2026-12-21g): 36 NEW TOP LEVELS IN ALL 4 COURSES; NEW RACE GIFTS (21f)
 **Levels (Daniel 2026-12-21: "lets write more levels. Do all the language learning tracks").** Each new level has A, B and C parts. Written by Claude's writers (9 agents), checked by script, not by a native speaker.
 - **Hebrew 32–40** (`levels-more-he.js`, 9 levels): nif'al, hif'il, time words (כְּבָר, עֲדַיִן, לִפְנֵי, מֵאָז), connectors, relative clauses with -שֶׁ, reported speech, if (אִם / לוּ / אִלּוּ), possessive endings (סִפְרִי…), real sentences: work, school, news. New ✅ checkpoints after 35 (he-connectors) and 40 (he-real-work); in es/de/en after 51 and 55.
 - **Spanish 48–55** (`levels-more-es.js`): more subjunctive, past subjunctive, pluperfect, would have, relative clauses, reported speech, se, connectors. "you" tags = (informal) / (formal) / (you all), as in the old levels.

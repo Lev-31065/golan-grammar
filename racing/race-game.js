@@ -114,8 +114,7 @@ const dropButton = document.getElementById("drop-button"); // (a rimon only: dro
 const ITEM_NAMES = {
   banana: { icon: "🍌", en: "Banana peel", he: "קְלִפַּת בָּנָנָה", tipEn: "🍌 A banana peel! Tap the button to drop it behind you", tipHe: "🍌 קְלִפַּת בָּנָנָה!" },
   walnut: { icon: "🌰", en: "Wall-nut", he: "אֱגוֹז עֲנָק", tipEn: "🌰 A wall-nut! Tap the button to put it on the path behind you: whoever hits it bounces back", tipHe: "🌰 אֱגוֹז עֲנָק! מִי שֶׁנִּתְקָע בּוֹ עָף אֲחוֹרָה" },
-  llama: { icon: "🦙", en: "Llama", he: "לָאמָה", tipEn: "🦙 A llama! Tap the button to put it on the path behind you: it spits at the sleds coming down", tipHe: "🦙 לָאמָה! הִיא יוֹרֶקֶת עַל מִי שֶׁמֵּאֲחוֹרֵיכֶם" },
-  savta: { icon: "👵", en: "Savta", he: "סָבְתָא", tipEn: "👵 Savta! Tap the button: she rides on your sled and whacks everyone close with her celery", tipHe: "👵 סָבְתָא! הִיא מַרְבִּיצָה בְּסֶלֶרִי לְכָל מִי שֶׁקָּרוֹב" },
+  savta: { icon: "👵", en: "Savta", he: "סָבְתָא", tipEn: "👵 Savta! Tap the button: she rides on your sled, whacks everyone close with her celery, and you go a little faster", tipHe: "👵 סָבְתָא! הִיא מַרְבִּיצָה בְּסֶלֶרִי לְכָל מִי שֶׁקָּרוֹב, וְאַתֶּם נוֹסְעִים קְצָת יוֹתֵר מַהֵר" },
   date: { icon: "🌴", en: "Date: long boost", he: "תָּמָר", tipEn: "🌴 A date! Tap the button for a long, gentle burst of speed", tipHe: "🌴 תָּמָר! מְהִירוּת אֲרֻכָּה!" },
   mango: { icon: "🥭", en: "Mango", he: "מַנְגּוֹ", tipEn: "🥭 A mango! Tap the button to throw it ahead", tipHe: "🥭 מַנְגּוֹ!" },
   gas: { icon: "☁️", en: "Gas cloud", he: "עֲנַן גַּז", tipEn: "☁️ Gas! Tap the button: the sleds close behind you will hardly see a thing", tipHe: "☁️ עֲנַן גַּז!" },
@@ -431,7 +430,7 @@ function easyRideUpdate(me, dt, spinning) {
   const orange = gameTime < orangeUntil, fading = gameTime - orangeUntil >= 0 && gameTime - orangeUntil < 2;
   const vehicle = rideEffects(me.look); // (what I ride: rules.js MOUNTS)
   const top = RACE.maxSpeed * vehicle.top * RACE.easySpeed * ride.speed * (gameTime < boostUntil ? RACE.boostSpeed : 1) * (gameTime < dateUntil ? RACE.dateSpeed : 1)
-    * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1);
+    * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1) * ((me.savtaUntil || -Infinity) > gameTime ? RACE.savtaSpeed : 1); // (Savta in the basket: a slight boost)
   if (mySpeed > top) mySpeed = Math.max(top, mySpeed - (spinning ? RACE.offTrackSlowdown : fading ? RACE.orangeFade : RACE.coast) * dt);
   else mySpeed = Math.min(top, mySpeed + RACE.accel * vehicle.start * (orange ? RACE.orangeKick : 1) * spinAccel(gameTime - spinAt, spinFor) * dt);
   ride.s += Math.max(0, mySpeed) * U * dt;

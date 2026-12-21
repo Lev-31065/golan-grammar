@@ -47,6 +47,7 @@ const TRACK = {
   ramps: [],  // snow jumps: { index (the segment it starts on), length (segments), z0, z1 (its top edge), offset + half (where it is across the path, and half its width), height, kind ("snow", "hill" or "pier") }
   forks: [],  // places where the path splits in two around an island: { from, to (segments), kind ("woods", "hill", "face" or "secret"), jumpSide (-1 / 1: the side with the jumps, 0 = none), fastSide (-1 / 1: the shortcut side, where sleds go faster; 0 = none), fastSpeed (how much faster), secretSide (-1 / 1: the side a SECRET shortcut is hidden on; 0 = not a secret one) }
   goats: [],  // mountain goats wandering about on the path: { id, z (where it lives), range (how far it walks to each side), speed, phase }
+  llamas: [], // llamas standing on the path (Daniel 2026-12-21): { id, z (where), x (sideways, road widths), phase (a few seconds: so they don't all turn their heads together) }
   drops: [],  // the falling stalactites in the cavern: { id, index, z, x (sideways, in road widths), phase } (see dropSpot)
   layout: null,   // where every piece of the path is on the map: { x, z, heading } (lists; in 3D units: one track unit = 0.01)
   crossings: [],  // the places where the path crosses over itself (one for each loop): { upper, lower (the two segments, one above the other), bridge: [from, to], tunnel: [from, to] (the pieces that run under the bridge), drop (how far below the bridge the path under it is) }. A segment on a bridge has `crossing` = its one
@@ -1016,6 +1017,9 @@ function trackProgress(z) {
       if (room > 0.45) addRamp(n, len, fork.jumpSide * (seg.island + room), room - 0.08, RACE.hillRampHeight, "hill");
     }
   }
+  // The CLIFF JUMP gets a jump on top (Daniel 2026-12-21: "make the cliff with the jump on top"): a snow ramp right
+  // across the path, its top at the very edge, so everyone flies up off the cliff before falling.
+  for (const c of TRACK.cliffs) addRamp(c.index - RACE.cliffRampLength, RACE.cliffRampLength, 0, segments[c.index].width + 0.15, RACE.cliffRampHeight, "snow");
   // The big wooden ramp at the very end, into the Kinneret.
   addRamp(waterIndex - RACE.lakeRampLength, RACE.lakeRampLength, 0, RACE.startWidth + 0.15, RACE.lakeRampHeight, "pier");
 
@@ -1076,6 +1080,31 @@ function trackProgress(z) {
     if (!fine) continue;
     nextGoat = n + 150 + Math.floor(random() * 130);
     TRACK.goats.push({ id: TRACK.goats.length, z: n * L, range: Math.max(0.3, segments[n].width - 0.3), speed: 0.35 + random() * 0.3, phase: random() * 6.28 });
+  }
+
+
+  // ----- Llamas (Daniel 2026-12-21: "llamas should be in the path like the goats and not a gift") -----
+  // RACE.llamaCount of them, spread down the mountain, each on a good spot (no gate, split, jump, sharp bend or bridge;
+  // not close to a goat or another llama), somewhere across the path. (With their own dice, so the rest of the
+  // mountain stays exactly as it was.)
+  const llamaDice = (k) => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const firstLlama = startIndex + 300, lastLlama = beachStart - 300;
+  // (Walking down the path: the first good spot after the last llama's share of the path gets the next one.)
+  const llamaGap = Math.floor((lastLlama - firstLlama) / RACE.llamaCount);
+  let nextLlama = firstLlama + Math.floor(llamaGap * 0.3);
+  for (let i = 0; i < RACE.llamaCount; i++) {
+    for (let n = nextLlama; n < lastLlama; n += 3) {
+      let fine = !TRACK.goats.some((g) => Math.abs(g.z - n * L) < 40 * L) && !TRACK.llamas.some((other) => Math.abs(other.z - n * L) < 300 * L); // (and well apart from each other)
+      for (let k = n - 12; fine && k <= n + 12; k++) {
+        const s = segments[k];
+        if (s.calm || s.fork || s.ramps || Math.abs(s.curve) > 9 || s.bridge) fine = false;
+      }
+      if (!fine) continue;
+      const room = Math.max(0, segments[n].width - 0.45);
+      TRACK.llamas.push({ id: TRACK.llamas.length, z: n * L, x: (llamaDice(i + 50) * 2 - 1) * room, phase: llamaDice(i + 90) * RACE.llamaSweepTime });
+      nextLlama = n + Math.floor(llamaGap * (0.5 + 0.3 * llamaDice(i + 20)));
+      break;
+    }
   }
 
   // ----- The secret trails -----

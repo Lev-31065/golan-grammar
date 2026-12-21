@@ -48,6 +48,7 @@ const RACE = {
   turnRate: 1.8,          // steering TURNS the sled, and it keeps going that way until you steer back. This is how fast it turns (1.8 = from straight to turned all the way in about half a second). Was 1.5
   steerReturn: 0,         // 0 = the sled keeps its direction when you stop steering. Higher = it slowly straightens out by itself (try 0.5 if it feels too slippery)
   turnSpeed: 4,           // how quickly a BOT's sled swings round (higher = snappier)
+  botDodgeSteer: 1.5,     // a bot dodging a wall-nut, a llama or saliva that is close slides sideways this much faster (Daniel 2026-12-21: "bots should also be good at dodging wall-nuts")
   maxTurn: 0.45,          // how far the sled turns round when you steer (in radians: 0.45 is about 25 degrees). Was 0.6
   // Turning further: on the path the sled only turns `maxTurn` (more in a skid). Keep holding the arrow once it is
   // turned all the way and it breaks free: it can turn round as far as you like (like off the path), and the view
@@ -136,10 +137,13 @@ const RACE = {
   // on one = a spin and a question. (No anonas any more: Daniel 2026-12-09. The DATE took over its speed boost on 2026-12-21.)
   // (Daniel 2026-12-21: gas is RARE now (2–5%); eagles very common in the last 2 places; speed boosts (orange, date) a bit
   // more common everywhere, and more in the last 4 places. New gifts: the WALL-NUT, the LLAMA, the DATE and SAVTA.)
-  giftsInFront: { gas: 0.03, banana: 0.2, rimon: 0.2, mango: 0.04, orange: 0.12, date: 0.1, walnut: 0.16, llama: 0.15 }, // first place (nobody ahead to throw at: lots of things to leave BEHIND)
-  giftsMiddle: { pigeon: 0.14, penguin: 0.14, gas: 0.03, banana: 0.08, rimon: 0.12, mango: 0.11, orange: 0.1, date: 0.08, walnut: 0.06, llama: 0.06, savta: 0.08 }, // (no eagles)
-  giftsRear: { pigeon: 0.12, penguin: 0.12, gas: 0.03, banana: 0.04, rimon: 0.09, mango: 0.09, orange: 0.16, date: 0.15, walnut: 0.04, llama: 0.05, savta: 0.11 }, // the last 4 places (but not the last 2): more speed boosts
-  giftsBack: { eagle: 0.6, orange: 0.1, date: 0.09, pigeon: 0.05, penguin: 0.04, gas: 0.02, rimon: 0.03, mango: 0.03, savta: 0.04 },
+  // (Daniel 2026-12-21, later: "some people get ahead further with the change in the gifts. Penguins and pigeons should be more common."
+  // So the leader gets fewer speed boosts, and everyone behind gets many more penguins and pigeons, which go after the sleds in front.
+  // The llama is no gift any more: llamas stand on the path, like the goats.)
+  giftsInFront: { gas: 0.03, banana: 0.27, rimon: 0.25, mango: 0.05, orange: 0.06, date: 0.05, walnut: 0.29 }, // first place (nobody ahead to throw at: lots of things to leave BEHIND, few boosts)
+  giftsMiddle: { pigeon: 0.22, penguin: 0.22, gas: 0.03, banana: 0.06, rimon: 0.1, mango: 0.09, orange: 0.08, date: 0.06, walnut: 0.05, savta: 0.09 }, // (no eagles)
+  giftsRear: { pigeon: 0.19, penguin: 0.19, gas: 0.03, banana: 0.03, rimon: 0.07, mango: 0.07, orange: 0.14, date: 0.13, walnut: 0.03, savta: 0.12 }, // the last 4 places (but not the last 2): more speed boosts
+  giftsBack: { eagle: 0.6, pigeon: 0.09, penguin: 0.09, orange: 0.07, date: 0.06, gas: 0.02, rimon: 0.02, mango: 0.02, savta: 0.03 },
   giftsBackPlaces: 2,     // the BACK = the last this many places (2: 6th and 7th of 7). (Never first place: in a race of 2, 2nd place is the back.)
   giftsRearPlaces: 4,     // the REAR = the last this many places, but not the back (4th and 5th of 7)
   pigeonSpeed: 9000,      // a PIGEON flies this much faster than the sled it is after (a penguin: 3300)…
@@ -215,22 +219,24 @@ const RACE = {
   walnutBounce: 3500,     // it bounces you back this far up the path… (a gate: 7000)
   walnutBounceTime: 0.7,  // …in this many seconds
   walnutGateRoom: 5000,   // placed in a gate (or just before one, or just after)? It rolls back up the path to this far before the gate, so there is room to steer round it and still pick an answer
-  // The LLAMA (Daniel 2026-12-21): placed on the path behind you, facing straight back UP the path. It turns
-  // its head from side to side and spits a ball of saliva every few seconds, the way it faces. The saliva
-  // flies slowly, straight over the map, until it is a few sled lengths past the edge of the path.
-  // Hit by it (or running into the llama) = you spin out, and a question.
-  llamaLife: 21,          // the llama stays this many seconds…
-  llamaSweep: 15,         // …turning this many degrees to each side of straight back (a window of 30 degrees)…
+  // LLAMAS (Daniel 2026-12-21): they stand on the path (like the goats: no gift any more, Daniel later that day), facing
+  // straight back UP the path. Each turns its head from side to side and spits a ball of saliva every few seconds, the
+  // way it faces. The saliva flies straight over the map until it is a few sled lengths past the edge of the path.
+  // Hit by it, or running into the llama = you spin out, and a question. A llama that was run into is gone for the race.
+  llamaCount: 7,          // how many llamas stand on the path, at most (race-track.js TRACK.llamas: as many as there are good spots for; now 6)
+  llamaWake: 14000,       // a llama only spits while some sled is less than this far up the path from it (track units)
+  llamaSweep: 15,         // it turns its head this many degrees to each side of straight back (a window of 30 degrees)…
   llamaSweepTime: 4,      // …once back and forth in this many seconds…
   llamaEvery: 3,          // …and spits every this many seconds
   llamaSize: 0.2,         // how big the llama is to run into (road widths)
-  spitSpeed: 1500,        // how fast the saliva flies (track units a second; a sled at top speed: 3700)
+  spitSpeed: 3000,        // how fast the saliva flies (track units a second; a sled at top speed: 3700). (Daniel 2026-12-21: twice as fast; was 1500)
   spitPast: 2700,         // it flies on this far past the edge of the path (3 sled lengths), then it is gone…
   spitLongest: 16,        // …but never longer than this many seconds
   spitReach: 0.28,        // it hits a sled whose middle is this close sideways (road widths)
   // SAVTA (Daniel 2026-12-21): Grandma rides in a basket on the front of your sled with a big stick of celery,
   // and whacks every sled that comes close (smack!): it spins out, and a question.
-  savtaTime: 9,           // she stays this many seconds
+  savtaTime: 15,          // she stays this many seconds (Daniel 2026-12-21: "maybe 15"; was 9)…
+  savtaSpeed: 1.08,       // …and while she is there, your sled goes this much faster (a slight boost: Daniel 2026-12-21)
   savtaReach: 1300,       // she reaches sleds this far ahead of or behind the middle of yours (track units; a sled is 900 long)…
   savtaSide: 0.75,        // …and this close sideways (road widths)
   // Running into things. SOFT things (a bush, a snowman): you plough through in a spray of snow, but slower.
@@ -377,7 +383,9 @@ const RACE = {
   // cliff and everyone flies down to the snow below (race-track.js; the jump itself: sledFlight).
   cliffDrop: 2200,        // how far down it is (track units; a sled is 600 wide)
   cliffApproach: 40,      // the straight before the edge (segments)…
-  cliffLanding: 60,       // …and the straight below it, where everyone lands (a boosted sled flies about 36 segments)
+  cliffLanding: 85,       // …and the straight below it, where everyone lands (with the jump on top a boosted sled flies about 67 segments; was 60)
+  cliffRampLength: 14,    // the snow jump on top of the cliff, right up to its edge (Daniel 2026-12-21): how long (segments)…
+  cliffRampHeight: 600,   // …and how high its top is
   boulderHop: 19,         // how hard a right answer throws you up and over it
   rockHopPath: 800,       // a right answer at a small rock ON the path: this little hop carries you over it (Daniel 2026-12-13)
   cragKeep: [0.2, 0.85],  // run into a CRAG (a huge tower of rock): you keep this much of your speed going straight into it … just brushing past it
@@ -386,7 +394,7 @@ const RACE = {
   goatWide: 280,          // how big a goat is to bump into (a sled is 600 wide). (Daniel 2026-12-21: half the size; was 560)
   goatTall: 700,          // a sled flying higher than this goes right over it
   goatHitSpeed: 0.5,      // (dragged by a penguin, you go through a goat at this much of your speed. Otherwise bumping one = you spin out, and a question: Daniel 2026-12-21)
-  goatAway: 12,           // a goat that was bumped stays away this many seconds, then wanders back
+  goatAway: Infinity,     // a goat that was bumped stays away this many seconds. (Daniel 2026-12-21: "once the goats are hit there should be no more goat in that spot": gone for the rest of the race; was 12)
   sledBumps: false,       // false = sleds never bump: they overlap and cross through each other from any direction (Daniel, 2026-11-17: "for now"). true = the bump rules below
   bumpShove: 2.5,         // a sled that runs into the BACK of another slides out to the side this fast (road widths per second)
   bumpLine: 0.5,          // …and that only counts when it is nearly straight behind: their middles less than this much of a sled's width apart (0.5 = half a sled). Further to the side, sleds overlap and cross over freely
