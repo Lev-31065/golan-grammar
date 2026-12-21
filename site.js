@@ -19,7 +19,13 @@ const SITE = { english: "Golan Grammar", hebrew: "דִּקְדּוּק הַגּ�
 const SITE_GAMES = {
   race: { icon: "🛷", english: "Mt Hermon Racing", hebrew: "מֵרוֹץ הַחֶרְמוֹן", farm: true },
   ctf: { icon: "🚩", english: "Capture the Flag", hebrew: "תְּפִיסַת הַדֶּגֶל" },
+  // solo: true = played alone, no rooms: ▶ starts it straight away (SOLO_GAMES below). Daniel 2026-12-21.
+  tower: { icon: "🗼", english: "Gamla Tower", hebrew: "מִגְדַּל גַּמְלָא", solo: true },
 };
+
+// The solo games' start buttons: each solo game's own file adds itself here (tower/tower-game.js:
+// SOLO_GAMES.tower = { start }), and game.js calls it when ▶ is tapped on that game's page.
+const SOLO_GAMES = {};
 
 // Which game this page is (null = the main page).
 const SITE_GAME = (() => {
@@ -65,6 +71,7 @@ function siteWrite(element, english, hebrew) {
 (function siteSetUp() {
   document.body.dataset.site = SITE_GAME || "hub"; // (style.css shows and hides things by it)
   const game = SITE_GAMES[SITE_GAME];
+  if (game && game.solo) document.body.classList.add("site-solo"); // (no private rooms on a solo game's page)
   // The browser tab's name.
   document.title = game ? `${game.english} · ${SITE.english}` : `${SITE.english} · ${SITE.hebrew}`;
   // ("Add to Home Screen" always makes ONE app for the whole site, "Golan Grammar": manifest.json.

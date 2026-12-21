@@ -1,6 +1,17 @@
 # Next session
 
-## Where we stopped (2026-12-21, night)
+## Where we stopped (2026-12-21, late night)
+Live: **v 2026-12-21j**. Everything is uploaded. Details in STATE.md "Latest".
+- 21j: a NEW third game, **Gamla Tower** (מִגְדַּל גַּמְלָא), link https://lev-31065.github.io/golan-grammar/tower/ . A solo 3D game: a ball bounces down a tower, drag left/right to spin it so the ball drops through the holes. Red slices cost a heart (3). About every 10 s a white question floor with 3 answer holes; drop through the right one (wrong = that hole closes, try again).
+- 21i (earlier): penguin and eagle swapped jobs in the race (see below).
+
+## Next steps
+1. Daniel plays Gamla Tower on his phone: is it fun? Too hard / easy? Is the ball too fast or slow, the spin too touchy (`dragTurn`), questions too often (`questionEvery`)? Can he read the answers? (All in tower/tower-rules.js.)
+2. Decide: name and icon OK (🗼 Gamla Tower)? Should a wrong answer also cost a heart (`wrongHeart`)? Should its right answers keep giving ⭐ farm points (they do now)?
+3. To count Gamla Tower in Usage: add 'tower' to the mode check in supabase/usage.sql (run in Supabase), then call countUsage from tower-game.js.
+4. Still open from 21i: penguin knock too sure? eagle carry too far / lift too high?
+
+## Earlier (2026-12-21i)
 Live: **v 2026-12-21i**. Everything is uploaded. Details in STATE.md "Latest".
 - 21i: the PENGUIN and the EAGLE swapped jobs. Penguin (mostly the last 2 places) slides YOUR sled far down the path on the ground, then shoots off at the nearest sled and knocks it over (spin + question). Eagle (middle and rear) flies to first place, lifts it up over rocks and cliffs and carries it twice as far off the path as the penguin used to.
 - 21h (earlier the same evening): path llamas, goats stay gone, more attack gifts, spit ×2, Savta 15 s + boost, bots dodge wall-nuts, cliff jump ramp.

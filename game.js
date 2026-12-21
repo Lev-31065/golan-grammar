@@ -370,6 +370,9 @@ function openPlayScreen(classGame) {
 // On a game's own page (site.js: SITE_GAME), the same screen asks "public game or private room?"
 // (with masculine / feminine on it too). Daniel 2026-12-13.
 document.getElementById("play-game-button").addEventListener("click", () => {
+  // A SOLO game's page (site.js: solo: true, like Gamla Tower): no rooms, it just starts.
+  // (First time? "How much Hebrew do you know?" first, like the other games.)
+  if (SITE_GAME && SOLO_GAMES[SITE_GAME]) { askLevelFirst(() => SOLO_GAMES[SITE_GAME].start()); return; }
   client.pickingPublic = true;
   setModesMessage("");
   setModeButtons(true);
@@ -1391,6 +1394,8 @@ function updateHud(p) {
 // (Not in a room yet, like on the Public / Private screen: a game's own page shows ITS picture behind
 // the box: on Mt Hermon Racing's page the track gliding by, not the Capture the Flag map. Daniel 2026-12-14)
 function render() {
+  // (A solo game, like Gamla Tower, draws on its own canvas: nothing to draw here, ever.)
+  if (typeof SITE_GAME !== "undefined" && SITE_GAME && SITE_GAMES[SITE_GAME].solo) return;
   const farmShowing = typeof farm !== "undefined" && farm.running && !homeEl.hidden;
   if (farmShowing) { updateHud(myPlayer()); return; } // (the farm covers the whole home screen: drawing the track under it too would only slow phones down)
   const backdrop = client.phase === "home" && typeof SITE_GAME !== "undefined" && PHONE_GAMES[SITE_GAME];

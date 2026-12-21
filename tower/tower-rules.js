@@ -1,0 +1,64 @@
+// tower-rules.js — every setting for GAMLA TOWER (the bouncing-ball tower game), in one place.
+//
+// The game in one breath: a tall stone tower with round floors stacked down it. A ball bounces
+// on the floor under it. Drag left / right to SPIN the tower, so a hole in the floor comes under
+// the ball, and it drops to the next floor. About every 10 seconds a QUESTION floor comes up:
+// it has 3 holes, each with an answer over it. Drop through the right one.
+// It is a SOLO game: no rooms, no other players. tower-game.js does everything.
+
+const TOWER = {
+  // ----- The tower -----
+  slices: 12,            // each floor is cut into this many pie slices (a hole = 1 or more missing slices)
+  poleRadius: 1.1,       // the stone pole in the middle
+  floorRadius: 3.4,      // how far a floor sticks out from the middle
+  floorThick: 0.45,      // how thick a floor is
+  floorGap: 3.6,         // the height from one floor to the next
+  floorsAhead: 9,        // how many floors are built below the ball at any time
+
+  // ----- The ball -----
+  ballRadius: 0.36,
+  gravity: 32,           // how fast the ball falls (units per second, per second)
+  bounce: 11.5,          // the upward speed of a bounce (higher = bounces higher)
+  maxFall: 26,           // the fastest the ball can fall
+
+  // ----- Spinning the tower -----
+  dragTurn: 0.011,       // how far the tower turns per pixel your finger moves
+  keyTurn: 3.2,          // how fast the arrow keys turn it (turns per second... in radians)
+
+  // ----- Danger (red slices) -----
+  hearts: 3,             // how many red-slice hits before the game is over
+  safeAfterHit: 1.2,     // seconds after a hit when red can't hurt you again
+  // How many red slices a normal floor has: starts at `dangerStart`, one more every `dangerEvery` floors,
+  // never more than `dangerMost`.
+  dangerStart: 0,
+  dangerEvery: 12,
+  dangerMost: 3,
+  safeFloors: 4,         // the first floors never have red
+
+  // ----- Fireball: drop through this many floors in a row without bouncing, and the next floor you hit SMASHES -----
+  fireballAfter: 3,
+
+  // ----- Questions -----
+  questionEvery: 10,     // seconds between question floors (counted from the last one you got through)
+  questionBelow: 3,      // the question floor is put this many floors below the ball (so you see it coming)
+  holeSlices: 2,         // how wide each answer hole is (in slices)
+  rightPoints: 10,       // points for the right answer on the FIRST try
+  wrongHeart: false,     // true = a wrong answer also costs a heart (false = it just blocks that hole)
+
+  // ----- Points -----
+  floorPoints: 1,        // per floor you drop through (times the number of floors in a row)
+
+  // ----- Colors -----
+  colors: {
+    sky: 0x9fd3f0,       // the background at the top
+    skyLow: 0xf3e2b8,    // and lower down (a warm Golan haze)
+    pole: 0xb9a27c,      // the basalt-and-limestone pole
+    floors: [0x6fae4f, 0x4f9a8a, 0xd8a24a, 0x8c6bb8, 0x4f86c6], // normal floors, a new color every 10 floors
+    danger: 0xe0433a,
+    ball: 0xff8a1f,
+    fire: 0xff4d00,
+    holes: ["#2f7de1", "#e2a80f", "#9b4fd6"], // the 3 answer holes (blue, yellow, purple)
+    right: 0x3ccf5a,
+    wrong: 0xe0433a,
+  },
+};

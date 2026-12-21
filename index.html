@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-21i">
+  <link rel="stylesheet" href="style.css?v=2026-12-21j">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -149,6 +149,7 @@
       <div class="hub-games">
         <a class="hub-game" data-site-link="race"><span class="hub-icon">🛷</span><b><span class="he" lang="he" dir="rtl">מֵרוֹץ הַחֶרְמוֹן</span><span class="en">Mt Hermon Racing</span></b></a>
         <a class="hub-game" data-site-link="ctf"><span class="hub-icon">🚩</span><b><span class="he" lang="he" dir="rtl">תְּפִיסַת הַדֶּגֶל</span><span class="en">Capture the Flag</span></b></a>
+        <a class="hub-game" data-site-link="tower"><span class="hub-icon">🗼</span><b><span class="he" lang="he" dir="rtl">מִגְדַּל גַּמְלָא</span><span class="en">Gamla Tower</span></b></a>
       </div>
     </div>
     <!-- A game's page without the farm (Capture the Flag): the game's name over ▶ (site.js writes it). -->
@@ -630,6 +631,39 @@
     </div>
   </div>
 
+  <!-- ===== GAMLA TOWER (tower/tower-game.js): a solo game, drawn in 3D on its own canvas. =====
+       A ball bounces down a tower: drag to spin it. Question floors have 3 answer holes. -->
+  <div id="tower" class="tower" hidden>
+    <canvas id="tower3d" class="tower-canvas"></canvas>
+    <div id="tower-flash" class="tower-flash"></div>
+    <div class="tower-top">
+      <button id="tower-exit" class="tower-round" type="button" aria-label="Leave · יְצִיאָה">✕</button>
+      <span id="tower-hearts" class="tower-hearts"></span>
+      <b id="tower-score" class="tower-score">0</b>
+      <span id="tower-best" class="tower-best"></span>
+      <button id="tower-voice" class="tower-round" type="button" aria-label="Voice on or off">🗣️</button>
+      <button id="tower-mute" class="tower-round" type="button" aria-label="Sound on or off">🔊</button>
+    </div>
+    <!-- The question: what to translate, and the 3 answers in the colors of their holes. -->
+    <div id="tower-question" class="tower-question" hidden>
+      <p id="tower-ask" class="tower-ask"></p>
+      <p id="tower-prompt" class="tower-prompt"></p>
+      <div id="tower-answers" class="tower-answers"></div>
+    </div>
+    <p id="tower-pop" class="tower-pop"></p>
+    <p id="tower-hint" class="tower-hint" hidden><span class="he" lang="he" dir="rtl">👆 גּוֹרְרִים יָמִינָה וּשְׂמֹאלָה כְּדֵי לְסוֹבֵב אֶת הַמִּגְדָּל</span><span class="en">👆 Drag left and right to spin the tower</span></p>
+    <!-- Game over -->
+    <div id="tower-over" class="overlay tower-over" hidden>
+      <div class="panel">
+        <h2 id="tower-over-title"></h2>
+        <p id="tower-over-score" class="panel-sub"></p>
+        <p id="tower-over-right" class="panel-sub"></p>
+        <button id="tower-again" class="big-button" type="button"><span class="he" lang="he" dir="rtl">עוֹד פַּעַם</span><span class="en">▶ Play again</span></button>
+        <button id="tower-home" class="secondary-button" type="button"><span class="he" lang="he" dir="rtl">לַמָּסָךְ הָרָאשִׁי</span><span class="en">🏠 Home</span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- The word card at the very top: English with the Hebrew underneath, shown while it's read out loud -->
   <div id="word-card" class="word-card" hidden>
     <span id="word-card-hebrew" class="word-card-hebrew" lang="he" dir="rtl"></span>
@@ -651,46 +685,48 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-21i"></script>
-  <script src="rules.js?v=2026-12-21i"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-21i"></script>
-  <script src="racing/race-rules.js?v=2026-12-21i"></script>
-  <script src="site.js?v=2026-12-21i"></script>
-  <script src="ui-text.js?v=2026-12-21i"></script>
-  <script src="course.js?v=2026-12-21i"></script>
-  <script src="sound.js?v=2026-12-21i"></script>
-  <script src="speech.js?v=2026-12-21i"></script>
-  <script src="levels-b.js?v=2026-12-21i"></script>
-  <script src="levels-c.js?v=2026-12-21i"></script>
-  <script src="levels-es.js?v=2026-12-21i"></script>
-  <script src="levels-de.js?v=2026-12-21i"></script>
-  <script src="levels-c-es.js?v=2026-12-21i"></script>
-  <script src="levels-c-de.js?v=2026-12-21i"></script>
-  <script src="levels-en.js?v=2026-12-21i"></script>
-  <script src="levels-more-he.js?v=2026-12-21i"></script>
-  <script src="levels-more-es.js?v=2026-12-21i"></script>
-  <script src="levels-more-de.js?v=2026-12-21i"></script>
-  <script src="levels-more-en.js?v=2026-12-21i"></script>
-  <script src="words.js?v=2026-12-21i"></script>
-  <script src="progress.js?v=2026-12-21i"></script>
-  <script src="account.js?v=2026-12-21i"></script>
-  <script src="stats.js?v=2026-12-21i"></script>
-  <script src="decks.js?v=2026-12-21i"></script>
-  <script src="looks.js?v=2026-12-21i"></script>
-  <script src="quiz.js?v=2026-12-21i"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-21i"></script>
-  <script src="racing/race-track.js?v=2026-12-21i"></script>
-  <script src="racing/race-draw.js?v=2026-12-21i"></script>
-  <script src="three.min.js?v=2026-12-21i"></script>
-  <script src="racing/race-3d.js?v=2026-12-21i"></script>
-  <script src="network.js?v=2026-12-21i"></script>
-  <script src="server.js?v=2026-12-21i"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-21i"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-21i"></script>
-  <script src="racing/race-server.js?v=2026-12-21i"></script>
-  <script src="game.js?v=2026-12-21i"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-21i"></script>
-  <script src="racing/race-game.js?v=2026-12-21i"></script>
-  <script src="farm.js?v=2026-12-21i"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-21j"></script>
+  <script src="rules.js?v=2026-12-21j"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-21j"></script>
+  <script src="racing/race-rules.js?v=2026-12-21j"></script>
+  <script src="tower/tower-rules.js?v=2026-12-21j"></script>
+  <script src="site.js?v=2026-12-21j"></script>
+  <script src="ui-text.js?v=2026-12-21j"></script>
+  <script src="course.js?v=2026-12-21j"></script>
+  <script src="sound.js?v=2026-12-21j"></script>
+  <script src="speech.js?v=2026-12-21j"></script>
+  <script src="levels-b.js?v=2026-12-21j"></script>
+  <script src="levels-c.js?v=2026-12-21j"></script>
+  <script src="levels-es.js?v=2026-12-21j"></script>
+  <script src="levels-de.js?v=2026-12-21j"></script>
+  <script src="levels-c-es.js?v=2026-12-21j"></script>
+  <script src="levels-c-de.js?v=2026-12-21j"></script>
+  <script src="levels-en.js?v=2026-12-21j"></script>
+  <script src="levels-more-he.js?v=2026-12-21j"></script>
+  <script src="levels-more-es.js?v=2026-12-21j"></script>
+  <script src="levels-more-de.js?v=2026-12-21j"></script>
+  <script src="levels-more-en.js?v=2026-12-21j"></script>
+  <script src="words.js?v=2026-12-21j"></script>
+  <script src="progress.js?v=2026-12-21j"></script>
+  <script src="account.js?v=2026-12-21j"></script>
+  <script src="stats.js?v=2026-12-21j"></script>
+  <script src="decks.js?v=2026-12-21j"></script>
+  <script src="looks.js?v=2026-12-21j"></script>
+  <script src="quiz.js?v=2026-12-21j"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-21j"></script>
+  <script src="racing/race-track.js?v=2026-12-21j"></script>
+  <script src="racing/race-draw.js?v=2026-12-21j"></script>
+  <script src="three.min.js?v=2026-12-21j"></script>
+  <script src="racing/race-3d.js?v=2026-12-21j"></script>
+  <script src="network.js?v=2026-12-21j"></script>
+  <script src="server.js?v=2026-12-21j"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-21j"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-21j"></script>
+  <script src="racing/race-server.js?v=2026-12-21j"></script>
+  <script src="game.js?v=2026-12-21j"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-21j"></script>
+  <script src="racing/race-game.js?v=2026-12-21j"></script>
+  <script src="tower/tower-game.js?v=2026-12-21j"></script>
+  <script src="farm.js?v=2026-12-21j"></script>
 </body>
 </html>

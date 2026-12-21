@@ -368,6 +368,16 @@ Skid buttons: only for a very sharp bend (sharper, but slower) | Botones de derr
 MT HERMON RACING | CARRERA DEL HERMÓN | HERMON-RENNEN
 KINNERET | KINÉRET | SEE GENEZARETH
 
+# ----- Gamla Tower (tower/tower-game.js) -----
+Gamla Tower | Torre de Gamla | Gamla-Turm
+👆 Drag left and right to spin the tower | 👆 Arrastra a la izquierda y a la derecha para girar la torre | 👆 Zieh nach links und rechts, um den Turm zu drehen
+Drop through the right answer! | ¡Cae por la respuesta correcta! | Fall durch die richtige Antwort!
+New best! | ¡Nuevo récord! | Neuer Rekord!
+Game over | Fin del juego | Spiel vorbei
+Points: {} · Floors: {} | Puntos: {} · Pisos: {} | Punkte: {} · Stockwerke: {}
+Right the first time: {} of {} | Bien a la primera: {} de {} | Beim ersten Mal richtig: {} von {}
+▶ Play again | ▶ Jugar otra vez | ▶ Nochmal spielen
+
 # ----- Capture the Flag -----
 🌊 In the river — slow, and the current pulls you! | 🌊 En el río: ¡lento, y la corriente te arrastra! | 🌊 Im Fluss – langsam, und die Strömung zieht dich mit!
 🪵 Hiding in a log — nobody can see you! | 🪵 Escondido en un tronco: ¡nadie te ve! | 🪵 Versteckt in einem Baumstamm – niemand sieht dich!
