@@ -94,37 +94,49 @@ function siteWrite(element, english, hebrew) {
   }
 })();
 
-// ---------- "Add to home screen" (the 📲 tile in the ☰ menu; Daniel 2026-12-21) ----------
-// A phone can keep this site on its home screen, and then it opens like an app (full screen, its
-// own icon: manifest.json). The tile opens a little window that says how. Where the browser can
-// do it by itself (Chrome and Edge, mostly on Android and computers), the window also has an
-// "Install now" button. Already opened from the home screen? Then the tile is hidden.
+// ---------- "Download the app" (📲: a tile in the ☰ menu and a button beside 🌐; Daniel 2026-12-21) ----------
+// The game can be downloaded as an app (its own icon, full screen: manifest.json). 📲 opens a small
+// window with one big Download button, which asks the browser to install it (Chrome and Edge can,
+// on Android and on computers). Daniel: just the button, no list of how-to steps.
+// iPhones have no such button (Apple doesn't allow it), so there the window shows the one iPhone
+// step instead. A browser that can't do it (or the app is already there) gets one line after the tap.
+// Already playing in the app? Then both 📲 buttons are hidden.
 (function installHelp() {
   const tile = document.getElementById("install-button");
+  const quick = document.getElementById("quick-install");
   const help = document.getElementById("install-help");
   if (!tile || !help) return;
   const installNow = document.getElementById("install-now");
+  const iphoneLine = document.getElementById("install-iphone");
+  const otherLine = document.getElementById("install-other");
   let offer = null; // the browser's own "install this?" question, if it gave us one
+  const hideButtons = () => { tile.hidden = true; if (quick) quick.hidden = true; };
   const asApp = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches))
     || navigator.standalone === true; // (iPhones say it this way)
-  if (asApp) { tile.hidden = true; return; }
+  if (asApp) { hideButtons(); return; }
+  // (iPads now call themselves Macs, but a Mac has no touch screen.)
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  installNow.hidden = iphone;
+  iphoneLine.hidden = !iphone;
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault(); // (don't show the browser's little bar now: wait for our button)
     offer = event;
-    installNow.hidden = false;
+    otherLine.hidden = true;
   });
-  window.addEventListener("appinstalled", () => { tile.hidden = true; help.hidden = true; });
-  tile.addEventListener("click", () => {
+  window.addEventListener("appinstalled", () => { hideButtons(); help.hidden = true; });
+  const open = () => {
     document.getElementById("farm-menu").hidden = true;
+    otherLine.hidden = true;
     help.hidden = false;
-  });
+  };
+  tile.addEventListener("click", open);
+  if (quick) quick.addEventListener("click", open);
   document.getElementById("install-help-close").addEventListener("click", () => { help.hidden = true; });
   installNow.addEventListener("click", async () => {
-    if (!offer) return;
+    if (!offer) { otherLine.hidden = false; return; } // (this browser can't, or it's already downloaded)
     offer.prompt();
     try { await offer.userChoice; } catch (e) { /* (closed without choosing) */ }
     offer = null; // (a browser lets us ask only once)
-    installNow.hidden = true;
     help.hidden = true;
   });
 })();

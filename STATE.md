@@ -1,5 +1,13 @@
 # State
 
+## Latest (2026-12-21c, live): "DOWNLOAD THE APP": JUST A BUTTON, AND 📲 BESIDE 🌐
+- Daniel 2026-12-21 (after installing it: "the download is so cool"): "just put the download button, dont do the website shortcut thing", and a button to it next to the language and deck buttons.
+- The window (`#install-help`) is now: title "📲 Download the app", one line ("Free. The game opens like an app, full screen."), and one big green ⬇ Download button (`#install-now`, always there). The Android / computer how-to lines are gone.
+- iPhone/iPad: Apple has no download button, so there the button is hidden and one line shows instead (`#install-iphone`: Share → Add to Home Screen). The only way on iPhone.
+- A browser that gives no install offer (Firefox, Safari on a Mac, or the app is already installed): tapping Download shows one line (`#install-other`: open in Chrome or Edge, or look on your home screen).
+- New round button `#quick-install` 📲 in the top row (after 🌐 🔒 🗂️). The ☰ tile is renamed "Download the app". Both hide when the game is already running as the app. site.js `installHelp`.
+- Tested headless (he, es): both buttons open the window; Download with no offer shows the line; screenshots OK. Not tried on a phone.
+
 ## Latest (2026-12-21b, live): AUTO MIXES IN THE C QUESTIONS
 - Daniel 2026-12-21: "Yes auto should of course use it" (Claude's suggestion from 12-19). Once Auto has FOUND your level, about 1 question in 3 comes from that level's C part (`AUTO_LEVEL.formsShare` 1/3 in rules.js). Answers to them do NOT move your level (game.js `autoLevelAnswer(correct, entry)` skips them; quiz.js and race-game.js pass the question). While Auto is still finding your level: no C questions. A level picked by hand: as before (A level = only A, C level = only C).
 - Code: progress.js `pickNextWord` → `autoFormsPool` (the C questions of the level Auto plays now; words.js gives every A level with a C part `level.formsDeck`) and `flashcardPick` (the old flashcard order, now used for either list); `isFormsQuestion(entry)` (by `homeLevelOf`: a girl's copy counts too).

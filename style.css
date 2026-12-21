@@ -1578,14 +1578,16 @@ body[data-site="ctf"] .toast { padding: 5px 11px; font-size: 13px; border-radius
 .steer-pad::after { bottom: 20%; width: 190%; height: 230px; background: radial-gradient(closest-side, rgba(15, 23, 42, 0.2), rgba(15, 23, 42, 0)); z-index: -1; }
 .steer-pad.held::before { background: linear-gradient(to top, rgba(250, 204, 21, 0.5), rgba(250, 204, 21, 0)); }
 
-/* ---------- "Add to home screen" window (site.js: installHelp; Daniel 2026-12-21) ---------- */
-.install-panel p { margin: 10px 4px; font-size: 15px; line-height: 1.4; text-align: start; }
+/* ---------- "Download the app" window (site.js: installHelp; Daniel 2026-12-21) ---------- */
+.install-panel p { margin: 10px 4px; font-size: 15px; line-height: 1.4; text-align: center; }
+.install-panel p[hidden] { display: none; }
+.install-icon { display: block; font-size: 28px; line-height: 1; margin-bottom: 4px; }
 .install-panel p .he, .install-panel p .en { display: block; }
 .install-panel p .en { font-size: 13px; color: #4b5563; }
 .install-now {
-  display: block; width: 100%; margin: 10px 0; padding: 12px;
+  display: block; width: 100%; margin: 14px 0 6px; padding: 16px 12px;
   border: 0; border-radius: 14px; background: #16a34a; color: #ffffff;
-  font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+  font: inherit; font-size: 22px; font-weight: 800; cursor: pointer;
 }
 .install-now[hidden] { display: none; }
 .install-now .he, .install-now .en { display: block; }

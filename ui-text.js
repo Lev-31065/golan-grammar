@@ -35,13 +35,12 @@ Close | Cerrar | Schließen
 Got it | Entendido | Verstanden
 Language | Idioma | Sprache
 Pick language to learn | Elige qué idioma aprender | Sprache zum Lernen wählen
-Add to home screen | Agregar a inicio | Zum Startbildschirm
-📲 Add to home screen | 📲 Agregar a la pantalla de inicio | 📲 Zum Startbildschirm hinzufügen
-The game then opens from your home screen like an app, full screen. | Así el juego se abre desde tu pantalla de inicio como una app, en pantalla completa. | Dann öffnet sich das Spiel vom Startbildschirm wie eine App, im Vollbild.
-Install now | Instalar ahora | Jetzt installieren
-<b>iPhone / iPad</b> (Safari): tap <b>Share</b> (the square with an arrow pointing up), then <b>Add to Home Screen</b>. | <b>iPhone / iPad</b> (Safari): toca <b>Compartir</b> (el cuadrado con una flecha hacia arriba) y luego <b>Agregar a inicio</b>. | <b>iPhone / iPad</b> (Safari): Tippe auf <b>Teilen</b> (das Quadrat mit dem Pfeil nach oben), dann auf <b>Zum Home-Bildschirm</b>.
-<b>Android</b> (Chrome): tap <b>⋮</b> at the top, then <b>Add to Home screen</b> or <b>Install app</b>. | <b>Android</b> (Chrome): toca <b>⋮</b> arriba y luego <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>. | <b>Android</b> (Chrome): Tippe oben auf <b>⋮</b>, dann auf <b>Zum Startbildschirm hinzufügen</b> oder <b>App installieren</b>.
-<b>Computer</b> (Chrome or Edge): click the install sign at the end of the address bar. | <b>Computadora</b> (Chrome o Edge): haz clic en el símbolo de instalar al final de la barra de direcciones. | <b>Computer</b> (Chrome oder Edge): Klick auf das Installieren-Symbol am Ende der Adressleiste.
+Download the app | Descargar la app | App herunterladen
+📲 Download the app | 📲 Descargar la app | 📲 App herunterladen
+Free. The game opens like an app, full screen. | Gratis. El juego se abre como una app, en pantalla completa. | Kostenlos. Das Spiel öffnet sich wie eine App, im Vollbild.
+Download | Descargar | Herunterladen
+<b>On iPhone:</b> tap <b>Share</b> (the square with an arrow pointing up), then <b>Add to Home Screen</b>. | <b>En iPhone:</b> toca <b>Compartir</b> (el cuadrado con una flecha hacia arriba) y luego <b>Agregar a inicio</b>. | <b>Auf dem iPhone:</b> Tippe auf <b>Teilen</b> (das Quadrat mit dem Pfeil nach oben), dann auf <b>Zum Home-Bildschirm</b>.
+This browser can't download it. Open the game in Chrome or Edge, or look on your home screen: it may be there already. | Este navegador no puede descargarla. Abre el juego en Chrome o Edge, o busca en tu pantalla de inicio: quizás ya está ahí. | Dieser Browser kann sie nicht herunterladen. Öffne das Spiel in Chrome oder Edge, oder schau auf deinen Startbildschirm: Vielleicht ist sie schon da.
 ⭐ {} mastery points to spend | ⭐ {} puntos de dominio para gastar | ⭐ {} Meisterpunkte zum Ausgeben
 Earned {} · spent {} | Ganaste {} · gastaste {} | Verdient {} · ausgegeben {}
 ⭐ {} mastery points are waiting: log in to keep them | ⭐ {} puntos de dominio te esperan: inicia sesión para guardarlos | ⭐ {} Meisterpunkte warten auf dich: melde dich an, um sie zu behalten

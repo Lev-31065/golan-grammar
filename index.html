@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-21b">
+  <link rel="stylesheet" href="style.css?v=2026-12-21c">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -130,6 +130,8 @@
         <button id="quick-course" class="farm-chip farm-round farm-quick-icon" type="button" aria-label="Pick language to learn">🌐</button>
         <button id="quick-private" class="farm-chip farm-round farm-quick-icon site-game-only" type="button" aria-label="Private room">🔒</button>
         <button id="quick-decks" class="farm-chip farm-round farm-quick-icon" type="button" aria-label="Decks" hidden>🗂️</button>
+        <!-- Download the app (opens the same window as the 📲 tile in the menu; site.js: installHelp). -->
+        <button id="quick-install" class="farm-chip farm-round farm-quick-icon" type="button" aria-label="Download the app">📲</button>
       </div>
       <!-- Logging in is optional (account.js). It saves your progress to your account. -->
       <button id="login-button" class="farm-chip farm-login" type="button"><span class="he" lang="he" dir="rtl">הִתְחַבְּרוּת</span><span class="en">🔑 Log in</span></button>
@@ -184,8 +186,8 @@
           <a id="all-games-button" class="tile site-game-only" data-site-link=""><span class="tile-icon">🎮</span><span class="he" lang="he" dir="rtl">כָּל הַמִּשְׂחָקִים</span><span class="en">All games</span></a>
           <!-- Which language I learn (course.js). -->
           <button id="course-button" class="tile" type="button" hidden><span class="tile-icon">🌐</span><span class="he" lang="he" dir="rtl">אֵיזוֹ שָׂפָה לִלְמֹד</span><span class="en">Pick language to learn</span></button>
-          <!-- Keep the site on the phone's home screen, like an app (site.js: installHelp). -->
-          <button id="install-button" class="tile" type="button"><span class="tile-icon">📲</span><span class="he" lang="he" dir="rtl">לְמָסַךְ הַבַּיִת</span><span class="en">Add to home screen</span></button>
+          <!-- Download the game as an app (site.js: installHelp). -->
+          <button id="install-button" class="tile" type="button"><span class="tile-icon">📲</span><span class="he" lang="he" dir="rtl">לְהוֹרָדַת הָאַפְּלִיקַצְיָה</span><span class="en">Download the app</span></button>
           <!-- Only for logged-in players (account.js shows it): -->
           <div id="account-box" class="account-box" hidden>
             <!-- The deck dashboard: make your own decks and host class games (decks.js). -->
@@ -216,17 +218,19 @@
     <!-- The LANGUAGE PICKER (course.js): which language I learn. Guests and new accounts see it
          first thing; after that it opens from the 🌐 tile in the menu. Each button is written for
          the people who would tap it. -->
-    <!-- HOW TO ADD THE SITE TO THE HOME SCREEN (site.js: installHelp). Opens from the 📲 tile in the ☰ menu. -->
+    <!-- DOWNLOAD THE APP (site.js: installHelp; Daniel 2026-12-21: just a download button, no how-to list).
+         Opens from the 📲 tile in the ☰ menu and the 📲 button beside 🌐. -->
     <div id="install-help" class="course-picker" hidden>
       <div class="panel course-panel install-panel">
         <button id="install-help-close" class="farm-menu-close" type="button" aria-label="Close">✕</button>
-        <h2 class="course-title"><span class="he" lang="he" dir="rtl">📲 לְהוֹסִיף לְמָסַךְ הַבַּיִת</span><span class="en">📲 Add to home screen</span></h2>
-        <p><span class="he" lang="he" dir="rtl">הַמִּשְׂחָק נִפְתָּח מִמָּסַךְ הַבַּיִת כְּמוֹ אַפְּלִיקַצְיָה, עַל כָּל הַמָּסָךְ.</span><span class="en">The game then opens from your home screen like an app, full screen.</span></p>
-        <!-- (Only where the browser can install it by itself: site.js shows this button.) -->
-        <button id="install-now" class="install-now" type="button" hidden><span class="he" lang="he" dir="rtl">לְהַתְקִין עַכְשָׁו</span><span class="en">Install now</span></button>
-        <p><span class="he" lang="he" dir="rtl"><b>אַיְפוֹן / אַיְפֶּד</b> (Safari): לוֹחֲצִים עַל <b>שִׁתּוּף</b> (רִבּוּעַ עִם חֵץ לְמַעְלָה), וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b>.</span><span class="en"><b>iPhone / iPad</b> (Safari): tap <b>Share</b> (the square with an arrow pointing up), then <b>Add to Home Screen</b>.</span></p>
-        <p><span class="he" lang="he" dir="rtl"><b>אַנְדְּרוֹאִיד</b> (Chrome): לוֹחֲצִים עַל <b>⋮</b> לְמַעְלָה, וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b> אוֹ <b>הַתְקָנַת הָאַפְּלִיקַצְיָה</b>.</span><span class="en"><b>Android</b> (Chrome): tap <b>⋮</b> at the top, then <b>Add to Home screen</b> or <b>Install app</b>.</span></p>
-        <p><span class="he" lang="he" dir="rtl"><b>מַחְשֵׁב</b> (Chrome אוֹ Edge): לוֹחֲצִים עַל סִמַּן הַהַתְקָנָה בְּסוֹף שׁוּרַת הַכְּתֹבֶת.</span><span class="en"><b>Computer</b> (Chrome or Edge): click the install sign at the end of the address bar.</span></p>
+        <h2 class="course-title"><span class="he" lang="he" dir="rtl">📲 לְהוֹרָדַת הָאַפְּלִיקַצְיָה</span><span class="en">📲 Download the app</span></h2>
+        <p><span class="he" lang="he" dir="rtl">חִנָּם. הַמִּשְׂחָק נִפְתָּח כְּמוֹ אַפְּלִיקַצְיָה, עַל כָּל הַמָּסָךְ.</span><span class="en">Free. The game opens like an app, full screen.</span></p>
+        <!-- The download button. (iPhones can't download from a button: site.js hides it there and shows the iPhone line.) -->
+        <button id="install-now" class="install-now" type="button"><span class="install-icon">⬇</span><span class="he" lang="he" dir="rtl">לְהוֹרָדָה</span><span class="en">Download</span></button>
+        <!-- Only on an iPhone or iPad (site.js): the one way Apple allows. -->
+        <p id="install-iphone" hidden><span class="he" lang="he" dir="rtl"><b>בְּאַיְפוֹן:</b> לוֹחֲצִים עַל <b>שִׁתּוּף</b> (רִבּוּעַ עִם חֵץ לְמַעְלָה), וְאָז עַל <b>הוֹסָפָה לְמָסַךְ הַבַּיִת</b>.</span><span class="en"><b>On iPhone:</b> tap <b>Share</b> (the square with an arrow pointing up), then <b>Add to Home Screen</b>.</span></p>
+        <!-- Only after tapping Download in a browser that can't download it (site.js). -->
+        <p id="install-other" hidden><span class="he" lang="he" dir="rtl">הַדְּפַדְּפָן הַזֶּה לֹא יָכוֹל לְהוֹרִיד אוֹתָהּ. פִּתְחוּ אֶת הַמִּשְׂחָק בְּ-Chrome אוֹ בְּ-Edge — אוֹ חַפְּשׂוּ בְּמָסַךְ הַבַּיִת: אוּלַי הִיא כְּבָר שָׁם.</span><span class="en">This browser can't download it. Open the game in Chrome or Edge, or look on your home screen: it may be there already.</span></p>
       </div>
     </div>
 
@@ -639,42 +643,42 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-21b"></script>
-  <script src="rules.js?v=2026-12-21b"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-21b"></script>
-  <script src="racing/race-rules.js?v=2026-12-21b"></script>
-  <script src="site.js?v=2026-12-21b"></script>
-  <script src="ui-text.js?v=2026-12-21b"></script>
-  <script src="course.js?v=2026-12-21b"></script>
-  <script src="sound.js?v=2026-12-21b"></script>
-  <script src="speech.js?v=2026-12-21b"></script>
-  <script src="levels-b.js?v=2026-12-21b"></script>
-  <script src="levels-c.js?v=2026-12-21b"></script>
-  <script src="levels-es.js?v=2026-12-21b"></script>
-  <script src="levels-de.js?v=2026-12-21b"></script>
-  <script src="levels-c-es.js?v=2026-12-21b"></script>
-  <script src="levels-c-de.js?v=2026-12-21b"></script>
-  <script src="levels-en.js?v=2026-12-21b"></script>
-  <script src="words.js?v=2026-12-21b"></script>
-  <script src="progress.js?v=2026-12-21b"></script>
-  <script src="account.js?v=2026-12-21b"></script>
-  <script src="stats.js?v=2026-12-21b"></script>
-  <script src="decks.js?v=2026-12-21b"></script>
-  <script src="looks.js?v=2026-12-21b"></script>
-  <script src="quiz.js?v=2026-12-21b"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-21b"></script>
-  <script src="racing/race-track.js?v=2026-12-21b"></script>
-  <script src="racing/race-draw.js?v=2026-12-21b"></script>
-  <script src="three.min.js?v=2026-12-21b"></script>
-  <script src="racing/race-3d.js?v=2026-12-21b"></script>
-  <script src="network.js?v=2026-12-21b"></script>
-  <script src="server.js?v=2026-12-21b"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-21b"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-21b"></script>
-  <script src="racing/race-server.js?v=2026-12-21b"></script>
-  <script src="game.js?v=2026-12-21b"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-21b"></script>
-  <script src="racing/race-game.js?v=2026-12-21b"></script>
-  <script src="farm.js?v=2026-12-21b"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-21c"></script>
+  <script src="rules.js?v=2026-12-21c"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-21c"></script>
+  <script src="racing/race-rules.js?v=2026-12-21c"></script>
+  <script src="site.js?v=2026-12-21c"></script>
+  <script src="ui-text.js?v=2026-12-21c"></script>
+  <script src="course.js?v=2026-12-21c"></script>
+  <script src="sound.js?v=2026-12-21c"></script>
+  <script src="speech.js?v=2026-12-21c"></script>
+  <script src="levels-b.js?v=2026-12-21c"></script>
+  <script src="levels-c.js?v=2026-12-21c"></script>
+  <script src="levels-es.js?v=2026-12-21c"></script>
+  <script src="levels-de.js?v=2026-12-21c"></script>
+  <script src="levels-c-es.js?v=2026-12-21c"></script>
+  <script src="levels-c-de.js?v=2026-12-21c"></script>
+  <script src="levels-en.js?v=2026-12-21c"></script>
+  <script src="words.js?v=2026-12-21c"></script>
+  <script src="progress.js?v=2026-12-21c"></script>
+  <script src="account.js?v=2026-12-21c"></script>
+  <script src="stats.js?v=2026-12-21c"></script>
+  <script src="decks.js?v=2026-12-21c"></script>
+  <script src="looks.js?v=2026-12-21c"></script>
+  <script src="quiz.js?v=2026-12-21c"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-21c"></script>
+  <script src="racing/race-track.js?v=2026-12-21c"></script>
+  <script src="racing/race-draw.js?v=2026-12-21c"></script>
+  <script src="three.min.js?v=2026-12-21c"></script>
+  <script src="racing/race-3d.js?v=2026-12-21c"></script>
+  <script src="network.js?v=2026-12-21c"></script>
+  <script src="server.js?v=2026-12-21c"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-21c"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-21c"></script>
+  <script src="racing/race-server.js?v=2026-12-21c"></script>
+  <script src="game.js?v=2026-12-21c"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-21c"></script>
+  <script src="racing/race-game.js?v=2026-12-21c"></script>
+  <script src="farm.js?v=2026-12-21c"></script>
 </body>
 </html>
