@@ -33,6 +33,7 @@ let boostUntil = -Infinity; // right answer: faster until this time
 let bounceAt = -Infinity;   // wrong answer: when the gate bounced me back up the path…
 let bounceFrom = 0;         // …from here…
 let bounceTo = 0;           // …to here (distances along the race)
+let bounceTime = RACE.gateBounceTime; // …and how long the hop takes (a wall-nut bounces me a shorter way, quicker: RACE.walnutBounceTime)
 const softHits = new Map(); // the bushes and snowmen I ploughed through lately, and when (so each one only slows me once)
 let softAt = -Infinity;     // …and when
 let mySlide = 0;          // how fast my sled is sliding sideways right now (road widths per second)
@@ -61,7 +62,7 @@ let leaveY = 0, leaveX = 0; // where I left the path (the "back to the path" but
 let camTurn = null;       // which way the camera looks right now (it swings round behind the sled smoothly)
 let moveHeading = 0, moveAt = -Infinity; // which way my sled is really moving over the map (radians), and when we last worked it out
 let lastMapX = null, lastMapZ = 0;       // where my sled was on the map a moment ago
-let anonaUntil = -Infinity; // I ate an anona (a speed boost): faster until this time
+let dateUntil = -Infinity; // I ate a date (a long, gentle speed boost): faster until this time
 let orangeUntil = -Infinity; // I ate an orange (a very fast, very short burst): until this time
 let crashPower = 1;       // how hard my last crash was: 0 (crawling) … 1 (fast)
 let mySpins = 0;          // spin-outs I started myself (hitting a tree fast) that the referee has not counted yet
@@ -75,7 +76,7 @@ let owedEntry = null; // the word of the owed gate question now up (askOwedGate)
 // Gates I rode through while a splat question was up (no bounce: Daniel 2026-12-10). Their questions
 // come right after the splat one, with the mess still on the screen; a right answer = that gate's boost and gift.
 const owedGates = [];
-const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon", "banana"]);
+const SPLAT_KINDS = new Set(["mango", "rimon", "pigeon", "banana", "spit", "savta"]); // (a goat and a stalactite: this phone starts those splats itself)
 const bouldersDone = new Set(); // the boulders I already answered (their ids): they can not stop me again this race
 let rockSafeUntil = -Infinity;  // right after I answer a rock's question, NO rock can stop me until this time (RACE.rockSafeTime)
 const hardHits = new Map(); // the trees and rocks I hit lately, and when (for a moment they can not stop me again)
@@ -100,6 +101,9 @@ function penguinLocked() { return penguinStranded && gameTime - penguinAt < RACE
 let offPathAt = null;      // roaming: since when I have been off the path (null = on it: just turned further than it allows)
 const seenBooms = new Set(); // the rimon explosions this phone has already shown (their ids)
 const goatHits = new Map();  // the goats that were bumped lately: goat id → { at (when), dir (which way it flew: -1 left, 1 right) }
+const nutHits = new Map();   // the wall-nuts I ran into lately: its id → when (it wobbles)
+const seenSpits = new Set(); // the balls of saliva this phone has already heard spat
+let savtaSwingAt = -Infinity; // (my Savta: when her celery last went whoosh)
 const GOAT = { x: 0, z: 0, facing: 1 }; // (a spare spot for goatSpot to fill in)
 const otherSleds = new Map(); // what this phone remembers about the other sleds: id → { air, spinCount, spinAt }
 const flight = { y: 0, x: 0, speed: 0, air: 0, vy: 0 }; // (my sled, the way sledFlight in race-track.js wants it)
@@ -108,10 +112,13 @@ const itemIcon = document.getElementById("item-icon");
 const itemLabel = document.getElementById("item-label");
 const dropButton = document.getElementById("drop-button"); // (a rimon only: drop it behind me instead of throwing it)
 const ITEM_NAMES = {
-  banana: { icon: "🍌", en: "Banana peel", he: "קְלִפַּת בָּנָנָה", tipEn: "🍌 2 banana peels! Tap the button to drop one behind you", tipHe: "🍌 2 קְלִפּוֹת בָּנָנָה!" },
+  banana: { icon: "🍌", en: "Banana peel", he: "קְלִפַּת בָּנָנָה", tipEn: "🍌 A banana peel! Tap the button to drop it behind you", tipHe: "🍌 קְלִפַּת בָּנָנָה!" },
+  walnut: { icon: "🌰", en: "Wall-nut", he: "אֱגוֹז עֲנָק", tipEn: "🌰 A wall-nut! Tap the button to put it on the path behind you: whoever hits it bounces back", tipHe: "🌰 אֱגוֹז עֲנָק! מִי שֶׁנִּתְקָע בּוֹ עָף אֲחוֹרָה" },
+  llama: { icon: "🦙", en: "Llama", he: "לָאמָה", tipEn: "🦙 A llama! Tap the button to put it on the path behind you: it spits at the sleds coming down", tipHe: "🦙 לָאמָה! הִיא יוֹרֶקֶת עַל מִי שֶׁמֵּאֲחוֹרֵיכֶם" },
+  savta: { icon: "👵", en: "Savta", he: "סָבְתָא", tipEn: "👵 Savta! Tap the button: she rides on your sled and whacks everyone close with her celery", tipHe: "👵 סָבְתָא! הִיא מַרְבִּיצָה בְּסֶלֶרִי לְכָל מִי שֶׁקָּרוֹב" },
+  date: { icon: "🌴", en: "Date: long boost", he: "תָּמָר", tipEn: "🌴 A date! Tap the button for a long, gentle burst of speed", tipHe: "🌴 תָּמָר! מְהִירוּת אֲרֻכָּה!" },
   mango: { icon: "🥭", en: "Mango", he: "מַנְגּוֹ", tipEn: "🥭 A mango! Tap the button to throw it ahead", tipHe: "🥭 מַנְגּוֹ!" },
   gas: { icon: "☁️", en: "Gas cloud", he: "עֲנַן גַּז", tipEn: "☁️ Gas! Tap the button: the sleds close behind you will hardly see a thing", tipHe: "☁️ עֲנַן גַּז!" },
-  anona: { icon: "🍈", en: "Anona: speed boost", he: "אֲנוֹנָה", tipEn: "🍈 An anona! Tap the button for a burst of speed", tipHe: "🍈 אֲנוֹנָה! מְהִירוּת!" },
   orange: { icon: "🍊", en: "Orange: super burst", he: "תַּפּוּז", tipEn: "🍊 An orange! Tap the button for a very fast, very short burst", tipHe: "🍊 תַּפּוּז! מְהִירוּת עֲנָקִית!" },
   pigeon: { icon: "🕊️", en: "Pigeon", he: "יוֹנָה", tipEn: "🕊️ A pigeon! Tap the button: it flies fast to the sled in FIRST place and makes it spin out", tipHe: "🕊️ יוֹנָה!" },
   eagle: { icon: "🦅", en: "Eagle: fly!", he: "נֶשֶׁר", tipEn: "🦅 An eagle! Tap the button: it picks up your sled and carries it far down the path", tipHe: "🦅 נֶשֶׁר!" },
@@ -423,7 +430,7 @@ function easyRideUpdate(me, dt, spinning) {
   const ride = easyRide, U = 0.01, around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const orange = gameTime < orangeUntil, fading = gameTime - orangeUntil >= 0 && gameTime - orangeUntil < 2;
   const vehicle = rideEffects(me.look); // (what I ride: rules.js MOUNTS)
-  const top = RACE.maxSpeed * vehicle.top * RACE.easySpeed * ride.speed * (gameTime < boostUntil ? RACE.boostSpeed : 1) * (gameTime < anonaUntil ? RACE.anonaSpeed : 1)
+  const top = RACE.maxSpeed * vehicle.top * RACE.easySpeed * ride.speed * (gameTime < boostUntil ? RACE.boostSpeed : 1) * (gameTime < dateUntil ? RACE.dateSpeed : 1)
     * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1);
   if (mySpeed > top) mySpeed = Math.max(top, mySpeed - (spinning ? RACE.offTrackSlowdown : fading ? RACE.orangeFade : RACE.coast) * dt);
   else mySpeed = Math.min(top, mySpeed + RACE.accel * vehicle.start * (orange ? RACE.orangeKick : 1) * spinAccel(gameTime - spinAt, spinFor) * dt);
@@ -511,9 +518,9 @@ function useMyItem(how) {
   // (heading = which way my sled is really going on the map: a thrown rimon flies straight that way. race-server.js)
   const heading = roaming ? roamHeading : gameTime - moveAt < 0.3 ? moveHeading : undefined;
   sendToServer({ type: "use", how: how || "", heading });
-  if (me.item === "anona") {
-    // An anona is eaten, not thrown: a burst of speed, starting now.
-    anonaUntil = gameTime + RACE.anonaTime;
+  if (me.item === "date") {
+    // A date is eaten, not thrown: a long, gentle burst of speed, starting now.
+    dateUntil = gameTime + RACE.dateTime;
     playSound("boost");
     return;
   }
@@ -589,7 +596,12 @@ function raceUpdate(dt) {
     seen.air += ((other.air || 0) - seen.air) * Math.min(1, dt * 12);
     // (A sled that drops from one stretch of path to another: show it there at once, do not glide it all the way round.)
     if (other.targetY !== undefined && Math.abs(other.targetY - other.y) > 4000) { other.y = other.targetY; other.x = other.targetX; }
-    if ((other.spinCount || 0) > seen.spinCount) { seen.spinAt = gameTime; seen.spinFor = spinLength(other.spinKind); }
+    if ((other.spinCount || 0) > seen.spinCount) {
+      seen.spinAt = gameTime;
+      seen.spinFor = spinLength(other.spinKind);
+      // (Savta whacked that sled with her celery: SMACK, if it is near me.)
+      if (other.spinKind === "savta") playSound("smack", 1 - Math.abs(other.y - me.y) / (RACE.soundReach * 0.6));
+    }
     seen.spinCount = other.spinCount || 0;
   }
 
@@ -602,9 +614,23 @@ function raceUpdate(dt) {
       mySpeed *= RACE.spinSpeed;
       carveTime = 0;
       playSound("spin");
+      if (me.spinKind === "savta") playSound("smack");
+      if (me.spinKind === "spit") playSound("splat");
       if (SPLAT_KINDS.has(me.spinKind)) startSplat(me.spinKind);
     }
     mySpinCount = me.spinCount || 0;
+  }
+  // A llama near me just spat: "ptoo!" (once for each ball of saliva).
+  for (const thing of raceInfo.things || []) {
+    if (thing.kind !== "spit" || seenSpits.has(thing.id)) continue;
+    seenSpits.add(thing.id);
+    if (seenSpits.size > 200) seenSpits.delete(seenSpits.values().next().value);
+    playSound("spit", 1 - Math.abs(thing.y - me.y) / (RACE.soundReach * 0.7));
+  }
+  // My Savta swings her celery: whoosh… whoosh…
+  if (started && (me.savtaUntil || -Infinity) > gameTime && gameTime - savtaSwingAt > 0.8) {
+    savtaSwingAt = gameTime;
+    playSound("swing", 0.45);
   }
   const spinning = gameTime - spinAt < spinFor;
   if (splat && !quiz.open) {
@@ -703,7 +729,7 @@ function raceUpdate(dt) {
   const steer = started && !spinning && !dragged && !inWater && !easyMode ? steerInput() : 0;
   // Skidding: while I hold a skid button, the sled skids to that side. It swings round faster
   // and much further, so it can take a sharp bend, but it loses speed. Only on the ground.
-  const bouncing = gameTime - bounceAt < RACE.gateBounceTime; // (a gate is bouncing me back)
+  const bouncing = gameTime - bounceAt < bounceTime; // (a gate is bouncing me back)
   const skidding = started && !easyMode && !spinning && !inWater && !flying && !bouncing && skidInput() !== 0;
   if (skidding && !mySkid) playSound("skid");
   mySkid = skidding;
@@ -738,7 +764,7 @@ function raceUpdate(dt) {
   } else if (started && bouncing) {
     // A wrong answer: the gate bounces me back up the path (fast at first, then slowing down),
     // and I start again from a standstill. I can already steer toward another lane on the way.
-    const t = Math.max(0, Math.min(1, (gameTime - bounceAt) / RACE.gateBounceTime));
+    const t = Math.max(0, Math.min(1, (gameTime - bounceAt) / bounceTime));
     me.y = bounceFrom + (bounceTo - bounceFrom) * (1 - (1 - t) * (1 - t));
     mySpeed = 0;
     mySlide = 0;
@@ -764,7 +790,7 @@ function raceUpdate(dt) {
     const segment = findSegment(me.y);
     const fraction = Math.max(0, mySpeed) / RACE.maxSpeed; // 0 = stopped, 1 = top speed
     const oldY = me.y, oldX = me.x;
-    const boosting = gameTime < boostUntil, anonaNow = gameTime < anonaUntil, orangeNow = gameTime < orangeUntil; // (speed boosts that are working right now)
+    const boosting = gameTime < boostUntil, tamarNow = gameTime < dateUntil, orangeNow = gameTime < orangeUntil; // (speed boosts that are working right now)
 
     // A sled keeps going STRAIGHT, so in a bend the path turns away under it and you have
     // to steer round, like in a kart. (RACE.curveSteer = how much of that is real.)
@@ -824,12 +850,12 @@ function raceUpdate(dt) {
     // Other sleds. Side by side, sleds pass through each other. Only running into the BACK of
     // one, nearly straight from behind, is a bump: my sled is held to its speed and slides out
     // to the side, and the sled in front gets a little push.
-    // No bump at all while I am boosting (a gate boost, an anona, an orange: I go straight
+    // No bump at all while I am boosting (a gate boost, a date, an orange: I go straight
     // through), while I am spinning out, or when the other sled is spinning out or has just hit
     // something (it is nearly standing still).
     me.air = myAir; // (a sled that is flying goes right over the others)
     // (RACE.sledBumps false = no bumps at all: sleds overlap and cross from any direction.)
-    const through = !RACE.sledBumps || boosting || anonaNow || orangeNow || spinning || dragged;
+    const through = !RACE.sledBumps || boosting || tamarNow || orangeNow || spinning || dragged;
     for (const other of Object.values(players)) {
       if (other.id === client.myId || through) continue;
       const seen = otherSleds.get(other.id);
@@ -889,13 +915,13 @@ function raceUpdate(dt) {
       // (No pop-up: the sound says it. Daniel 2026-12-14: fewer pop-ups.)
       playSound("item");
     }
-    const anona = gameTime < anonaUntil; // (I ate an anona: a burst of speed)
+    const tamar = gameTime < dateUntil; // (I ate a date: a long, gentle burst of speed)
     const orange = gameTime < orangeUntil; // (I ate an orange: a huge burst, for a moment)
     draftId = null;
     const drafting = !inDeepSnow && !flying && slipstream(me, dt); // (right behind another sled: faster)
     const vehicle = rideEffects(me.look); // (what I ride: its top speed, how fast it speeds up, how it does in deep snow)
     const top = RACE.maxSpeed * vehicle.top * (inDeepSnow ? deepSnowSpeed() : 1) * (drafting ? RACE.draftSpeed : 1)
-      * (boosting ? RACE.boostSpeed : 1) * (anona ? RACE.anonaSpeed : 1) * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1)
+      * (boosting ? RACE.boostSpeed : 1) * (tamar ? RACE.dateSpeed : 1) * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1)
       * (skidding ? RACE.skidSpeed : 1) * (onShortcut ? segment.fork.fastSpeed : 1) * (easyMode ? RACE.easySpeed : 1) * (splatted ? RACE.splatSpeed : 1)
       * slopeSpeed((segment.p2.world.y - segment.p1.world.y) / RACE.segmentLength); // (faster where the path is steep, slower where it is flat or uphill)
     // MOMENTUM: a sled that is going faster than this stretch allows (it just came off a steep
@@ -907,7 +933,7 @@ function raceUpdate(dt) {
     if (inWater) mySpeed = Math.max(0, mySpeed - RACE.waterDrag * dt); // the lake stops the sled
     else if (flying) { /* in the air it just keeps its speed */ }
     else if (mySpeed > top) mySpeed = Math.max(top, mySpeed - braking * dt);
-    else mySpeed = Math.min(top, mySpeed + RACE.accel * vehicle.start * (orange ? RACE.orangeKick : boosting || anona ? 3 : drafting ? 1.5 : 1) * spinAccel(gameTime - spinAt, spinFor) * dt);
+    else mySpeed = Math.min(top, mySpeed + RACE.accel * vehicle.start * (orange ? RACE.orangeKick : boosting || tamar ? 3 : drafting ? 1.5 : 1) * spinAccel(gameTime - spinAt, spinFor) * dt);
 
     // Running into things. (Trees and rocks stand beside the path, and a few right on it, so watch out!)
     //   SOFT things (a bush, a snowman): the sled ploughs right through in a big spray of
@@ -954,12 +980,44 @@ function raceUpdate(dt) {
       goatSpot(goat, gameTime, GOAT);
       const dir = me.x >= GOAT.x ? -1 : 1; // it flies off to the side away from me
       goatHits.set(goat.id, { at: gameTime, dir, mine: true });
-      if (gameTime - dragAt >= dragTime + RACE.penguinGhost) mySpeed *= RACE.goatHitSpeed; // (dragged by a penguin: the goat flies, but I don't slow down)
       carveTime = 0;
       softAt = gameTime;
       playSound("thump");
       playSound("bleat");
       sendToServer({ type: "goat", id: goat.id, dir });
+      // (Daniel 2026-12-21: hitting a goat = I spin out, and a question. Dragged by a penguin, or just
+      // spun out by something else: the goat still flies, but I only slow down.)
+      const ghost = gameTime - dragAt < dragTime + RACE.penguinGhost;
+      if (ghost) continue;
+      if (splat || spinning) { mySpeed *= RACE.goatHitSpeed; continue; }
+      spinAt = gameTime;
+      spinFor = RACE.spinTime;
+      mySpins += 1;
+      mySpeed *= RACE.spinSpeed;
+      playSound("spin");
+      sendToServer({ type: "spun" });
+      startSplat("goat");
+    }
+
+    // A WALL-NUT on the path (Daniel 2026-12-21): run into it and it bounces me back up the path, like a
+    // gate after a wrong answer (no question). Somebody put it there; it stays until it rots away.
+    if (!flying && gameTime - dragAt >= dragTime + RACE.penguinGhost && eagleAt === -Infinity) {
+      for (const nut of raceInfo.things || []) {
+        if (nut.kind !== "walnut" || (nut.owner === client.myId && gameTime - (nut.at || 0) < 1.5)) continue;
+        if (Math.abs(me.x - nut.x) > RACE.walnutSize + 0.15 || nut.y < me.y - 150 || nut.y > me.y + RACE.sledLength) continue;
+        bounceTime = RACE.walnutBounceTime;
+        bounceAt = gameTime;
+        bounceFrom = me.y;
+        bounceTo = Math.max(TRACK.startZ, me.y - RACE.walnutBounce);
+        mySpeed = 0;
+        boostUntil = -Infinity;
+        crashAt = gameTime;
+        crashPower = 0.5;
+        nutHits.set(nut.id, gameTime); // (it wobbles: race-3d.js)
+        playSound("bonk");
+        playSound("boing");
+        break;
+      }
     }
 
     // The FALLING STALACTITES in the cavern (race-track.js: TRACK.drops, dropSpot): one comes down on
@@ -1168,7 +1226,7 @@ function slipstream(me, dt) {
 function gateWasFair() {
   const lately = (endsAt) => gameTime - endsAt < RACE.unfairGateTime;
   if (lately(spinAt + spinFor) || lately(dragAt + dragTime) || lately(eagleAt + RACE.eagleTime) || lately(crashAt)) return false;
-  return gameTime >= boostUntil && gameTime >= orangeUntil && gameTime >= anonaUntil;
+  return gameTime >= boostUntil && gameTime >= orangeUntil && gameTime >= dateUntil;
 }
 
 function eagleStart(me) {
@@ -1355,11 +1413,11 @@ function roamUpdate(me, dt, steer, skidding, spinning) {
   noteDeepSnow(!onPath && !trail);
   const boosting = gameTime < boostUntil;
   const steep = 1 - (slope + RACE.slopeNormal) * RACE.slopeSpeed;
-  const anona = gameTime < anonaUntil;
+  const tamar = gameTime < dateUntil;
   const orange = gameTime < orangeUntil, fading = gameTime - orangeUntil >= 0 && gameTime - orangeUntil < 2;
   const vehicle = rideEffects(me.look);
   const top = RACE.maxSpeed * vehicle.top * (onPath ? 1 : trail ? trail.trail.speed : deepSnowSpeed())
-    * (boosting ? RACE.boostSpeed : 1) * (anona ? RACE.anonaSpeed : 1) * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1) * (skidding ? RACE.skidSpeed : 1) * (splat ? RACE.splatSpeed : 1)
+    * (boosting ? RACE.boostSpeed : 1) * (tamar ? RACE.dateSpeed : 1) * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1) * (skidding ? RACE.skidSpeed : 1) * (splat ? RACE.splatSpeed : 1)
     * Math.max(RACE.roamSlope[0], Math.min(RACE.roamSlope[1], steep));
   if (!inAir) {
     // (Momentum: speed I carried in is lost gently, not all at once. Spinning out still brakes hard.)
@@ -1752,6 +1810,7 @@ function startSplat(kind) {
     if (offThePath(seg, me.x)) me.x = seg.islandAt + (me.x >= seg.islandAt ? 1 : -1) * (seg.island + 0.35); // (not onto the island where the path splits)
     mySteer = 0;
     mySlide = 0;
+    bounceTime = RACE.gateBounceTime;
     bounceAt = gameTime; // (the same little hop as a gate's, on the spot)
     bounceFrom = y;
     bounceTo = y;
@@ -1766,6 +1825,9 @@ function startSplat(kind) {
     banana: ["🍌 You slipped on a banana peel! Answer to get going", "🍌 הַחְלַקְתֶּם עַל קְלִפַּת בָּנָנָה! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
     fall:   ["🌋 You fell off the bridge! Answer to climb back on", "🌋 נְפַלְתֶּם מֵהַגֶּשֶׁר! עֲנוּ כְּדֵי לְטַפֵּס חֲזָרָה"],
     stalactite: ["🪨 A stalactite fell on you! Answer to get going", "🪨 נָטִיף נָפַל עֲלֵיכֶם! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
+    goat:   ["🐐 You crashed into a goat! Answer to get going", "🐐 נִתְקַלְתֶּם בְּעֵז! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
+    spit:   ["🦙 A llama spat on you! Answer to wipe it off", "🦙 לָאמָה יָרְקָה עֲלֵיכֶם! עֲנוּ כְּדֵי לְנַגֵּב"],
+    savta:  ["👵 Savta whacked you with her celery! Answer to get going", "👵 סָבְתָא הִרְבִּיצָה לָכֶם בְּסֶלֶרִי! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
   }[kind];
   // (Never the same word as the gate just ahead: that one is asked at the gate.)
   openQuiz({ title: titles[0], titleHe: titles[1], closable: false, avoid: gateQuestion ? gateQuestion.entry : null, onCorrect: () => {} });
@@ -1774,14 +1836,14 @@ function startSplat(kind) {
 // The mess on the screen: big splashes (mango: orange juice; rimon: red juice with seeds;
 // pigeon: grey-white feathers), with drips running down.
 function drawSplat(ctx, w, h) {
-  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"], banana: ["#facc15", "#fde68a"], fall: ["#ea580c", "#facc15"], stalactite: ["#64748b", "#cbd5e1"] }[splat.kind];
+  const colors = { mango: ["#f59e0b", "#fbbf24"], rimon: ["#b91c1c", "#ef4444"], pigeon: ["#94a3b8", "#475569"], banana: ["#facc15", "#fde68a"], fall: ["#ea580c", "#facc15"], stalactite: ["#64748b", "#cbd5e1"], goat: ["#a0784a", "#e9dcc0"], spit: ["#e2e8f0", "#f8fafc"], savta: ["#4d9a2f", "#bef264"] }[splat.kind];
   ctx.save();
   ctx.globalAlpha = 0.88;
   for (const b of splat.blobs) {
     const x = b.x * w, y = b.y * h, r = b.size * Math.min(w, h) * 1.6;
     ctx.fillStyle = colors[0];
-    if (splat.kind === "pigeon") {
-      // A feather: a long leaf shape with a line down the middle.
+    if (splat.kind === "pigeon" || splat.kind === "savta") {
+      // A feather (or a celery leaf, from Savta): a long leaf shape with a line down the middle.
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(b.turn);
@@ -1863,6 +1925,7 @@ function returnToPath(me, auto) {
   mySteer = 0;
   mySlide = 0;
   mySpeed = 0;
+  bounceTime = RACE.gateBounceTime;
   bounceAt = gameTime; // (the same little hop as when a gate bounces me, but on the spot)
   bounceFrom = y;
   bounceTo = y;
@@ -2010,7 +2073,7 @@ function checkGates(me) {
   }
   // The lane I'm in. (Only a sled that is really AT the gate is in one of its lanes: one that got past it some other way is not.)
   const lane = me.y < gateQuestion.z + 1500 ? laneAt(me.x, gateQuestion.gate) : -1;
-  if (me.y < gateQuestion.z || gameTime - bounceAt < RACE.gateBounceTime) return;
+  if (me.y < gateQuestion.z || gameTime - bounceAt < bounceTime) return;
 
   // A splat question is up (a mango, rimon or pigeon hit me): no bounce. I ride on through the
   // gate, and its question comes after the splat one (askOwedGate).
@@ -2063,6 +2126,7 @@ function checkGates(me) {
   if (lane !== -1) gateQuestion.wrong[lane] = true;
   gateFeedback = { kind: lane === -1 ? "missed" : "wrong", entry, until: gameTime + 1.6 };
   if (roaming) { stopRoaming(); mySteer = Math.max(-1, Math.min(1, mySteer)); } // (wherever I was: back onto the path, in front of the gate)
+  bounceTime = RACE.gateBounceTime;
   bounceAt = gameTime;
   bounceFrom = Math.min(me.y, gate.z + 1500); // (off the path the nearest stretch can be further down: start the hop from the gate)
   bounceTo = Math.max(TRACK.startZ, gate.z - RACE.gateBounce);
@@ -2109,6 +2173,7 @@ function raceRender() {
         id: p.id, y: p.y, x: p.x, color: p.color, name: p.name, look: p.look, turn: (p.steer || 0) * RACE.maxTurn, speed: Math.max(0, p.speed || 0) / RACE.maxSpeed,
         air: seen.air, spin: spinAngle(gameTime - seen.spinAt, seen.spinFor), float: p.y >= TRACK.waterZ && seen.air < 20,
         gas: (p.gasUntil || -Infinity) > gameTime,
+        savta: (p.savtaUntil || -Infinity) > gameTime, // (Savta rides on the front of it, whacking)
       };
     });
   // The banana peels, mangoes and rimonim on the path.
@@ -2123,7 +2188,7 @@ function raceRender() {
     }
     if (victim) return { id: thing.id, kind: thing.kind, dir: thing.dir, dragging: true, air: 0, x: victim.x + thing.dir * 0.32, y: victim.y + RACE.sledLength * 0.45 };
     return {
-      id: thing.id, kind: thing.kind, air: thing.air || 0,
+      id: thing.id, kind: thing.kind, air: thing.air || 0, at: thing.at, hit: nutHits.get(thing.id), // (a llama: when it was put down, so it turns its head in step with the referee. A wall-nut: when I ran into it)
       x: thing.x + (thing.vx || 0) * Math.max(0, Math.min(0.2, gameTime - raceInfo.thingsAt)), // (a thrown rimon also moves sideways: it flies straight, not along the path)
       y: thing.y + (thing.speed || 0) * Math.max(0, Math.min(0.2, gameTime - raceInfo.thingsAt)),
     };
@@ -2162,7 +2227,7 @@ function raceRender() {
  { number: gateQuestion.gate.number, english: gatePrompt(gateQuestion.entry), choices: gateQuestion.choices, wrong: gateQuestion.wrong } : null;
   // (Bounced back by a gate: the sled hops through the air on the way.)
   const sinceBounce = gameTime - bounceAt;
-  const hop = racing && sinceBounce >= 0 && sinceBounce < RACE.gateBounceTime ? Math.sin(sinceBounce / RACE.gateBounceTime * Math.PI) * 380 : 0;
+  const hop = racing && sinceBounce >= 0 && sinceBounce < bounceTime ? Math.sin(sinceBounce / bounceTime * Math.PI) * 380 : 0;
   // The view turns (part of the way) with my sled, so the world swings round when I steer.
   // (In a skid the sled swings round a lot further than the view does.)
   // (Roaming off the path: the view simply looks the way the sled points.)
@@ -2218,6 +2283,7 @@ function raceRender() {
       air: racing ? myAir + hop : 0, spin: spinAngle(gameTime - spinAt, spinFor), float: racing && inWater, // flying, spinning out, floating in the lake
       charge: 0,
       gas: racing && (me.gasUntil || -Infinity) > gameTime, // (gas is pouring out behind my sled)
+      savta: racing && (me.savtaUntil || -Infinity) > gameTime, // (Savta rides on the front of my sled)
       bounce: myAir > 0 || inWater ? 0 : inDeepSnow ? Math.sin(gameTime * 30) * 0.12 : Math.sin(gameTime * 18) * 0.03 * fraction,
       wobble: (sinceCrash < 0.7 ? Math.exp(-5 * sinceCrash) * Math.sin(sinceCrash * 24) * 0.3 * crashDir : 0) // rocking after a crash…
         + (sinceBump < 0.5 ? Math.exp(-7 * sinceBump) * Math.sin(sinceBump * 26) * 0.14 * bumpDir : 0),      // …and a little after bumping a sled
@@ -2238,7 +2304,7 @@ function raceRender() {
   const gas = gasAround(me);
   if (gas > 0) drawGas(ctx, w, h, gas);
   if (splat) drawSplat(ctx, w, h); // (a mango, rimon or pigeon hit me: its mess, until I answer)
-  const boosting = gameTime < boostUntil || gameTime < anonaUntil || gameTime < orangeUntil;
+  const boosting = gameTime < boostUntil || gameTime < dateUntil || gameTime < orangeUntil;
   if (boosting) drawBoostLines(ctx, w, h, gameTime);
   else if (drafting || eagleCarrying()) { ctx.globalAlpha = 0.45; drawBoostLines(ctx, w, h, gameTime); ctx.globalAlpha = 1; } // (slipstream, or flying with an eagle: fainter speed lines)
 
@@ -2455,7 +2521,7 @@ function raceOnPhase(phase) {
     lastMapX = null;
     camLast = null;
     camTurn = null;
-    anonaUntil = -Infinity;
+    dateUntil = -Infinity;
     orangeUntil = -Infinity;
     easyAtGate = false;
     easyRide = null;
@@ -2476,6 +2542,7 @@ function raceOnPhase(phase) {
     softAt = -Infinity;
     seenBooms.clear();
     goatHits.clear();
+    nutHits.clear();
     for (const boom of raceInfo.booms || []) seenBooms.add(boom.id); // (not the bangs left over from the last race)
     otherSleds.clear();
     const me = myPlayer();

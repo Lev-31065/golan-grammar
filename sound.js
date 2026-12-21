@@ -121,6 +121,11 @@ const SOUNDS = {
   splash:  () => { tone(900, 0.5, { type: "sawtooth", slideTo: 90, volume: 0.12 }); tone(1400, 0.7, { type: "triangle", slideTo: 200, volume: 0.1, delay: 0.05 }); tone(70, 0.5, { type: "sine", slideTo: 40, volume: 0.3 }); }, // into the Kinneret!
   item:    () => melody([784, 988, 1175, 1568], 0.06, { type: "triangle", volume: 0.14 }), // driving through a gift box
   squawk:  () => { tone(780, 0.12, { type: "square", slideTo: 520, volume: 0.07 }); tone(820, 0.16, { type: "square", slideTo: 480, volume: 0.07, delay: 0.16 }); noise(0.9, { volume: 0.18, from: 900, to: 250, delay: 0.1 }); }, // a penguin grabs your sled: two honks, then dragging through the snow
+  // (Mt Hermon Racing's new gifts, Daniel 2026-12-21.)
+  smack:   () => { noise(0.06, { volume: 0.9, from: 7500, to: 3000 }); noise(0.16, { volume: 0.45, from: 2200, to: 500, delay: 0.015 }); tone(240, 0.09, { type: "square", slideTo: 95, volume: 0.13 }); }, // Savta's celery hits a sled: a leafy SMACK
+  spit:    () => { tone(1100, 0.06, { type: "square", slideTo: 420, volume: 0.05 }); noise(0.2, { volume: 0.35, from: 4200, to: 900, delay: 0.03 }); }, // a llama spits: "ptoo!"
+  splat:   () => { noise(0.25, { volume: 0.5, from: 1600, to: 200 }); tone(160, 0.2, { type: "sine", slideTo: 70, volume: 0.2 }); }, // …and the saliva lands on you: splat
+  bonk:    () => { tone(300, 0.16, { type: "triangle", slideTo: 130, volume: 0.35 }); noise(0.12, { volume: 0.45, from: 1500, to: 300 }); tone(90, 0.2, { type: "sine", slideTo: 50, volume: 0.35 }); }, // running into the wall-nut: a hollow BONK
   spin:    () => { noise(0.3, { volume: 0.4, from: 1200, to: 150 }); noise(0.7, { volume: 0.16, from: 2600, to: 400, delay: 0.1 }); tone(420, 0.6, { type: "sine", slideTo: 140, volume: 0.08 }); }, // hit by a banana peel, a mango or a rimon: a soft thud, then sliding round on the snow
 };
 

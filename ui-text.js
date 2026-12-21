@@ -307,6 +307,9 @@ Gate {} skipped: no gift | Saltaste la puerta {}: sin regalo | Tor {} übersprun
 🍌 You slipped on a banana peel! Answer to get going | 🍌 ¡Te resbalaste con una cáscara de plátano! Responde para seguir | 🍌 Du bist auf einer Bananenschale ausgerutscht! Antworte, um weiterzufahren
 🌋 You fell off the bridge! Answer to climb back on | 🌋 ¡Te caíste del puente! Responde para volver a subir | 🌋 Du bist von der Brücke gefallen! Antworte, um wieder hinaufzuklettern
 🪨 A stalactite fell on you! Answer to get going | 🪨 ¡Te cayó una estalactita! Responde para seguir | 🪨 Ein Stalaktit ist auf dich gefallen! Antworte, um weiterzufahren
+🐐 You crashed into a goat! Answer to get going | 🐐 ¡Chocaste con una cabra! Responde para seguir | 🐐 Du bist gegen eine Ziege gefahren! Antworte, um weiterzufahren
+🦙 A llama spat on you! Answer to wipe it off | 🦙 ¡Una llama te escupió! Responde para limpiarte | 🦙 Ein Lama hat dich angespuckt! Antworte, um es abzuwischen
+👵 Savta whacked you with her celery! Answer to get going | 👵 ¡La abuela te pegó con su apio! Responde para seguir | 👵 Oma hat dich mit ihrem Sellerie gehauen! Antworte, um weiterzufahren
 🕊️ {}'s pigeon dived at you! | 🕊️ ¡La paloma de {} se lanzó contra ti! | 🕊️ Die Taube von {} hat dich angegriffen!
 🕊️ A pigeon dived at you! | 🕊️ ¡Una paloma se lanzó contra ti! | 🕊️ Eine Taube hat dich angegriffen!
 💥 {}'s rimon blew up next to you! | 💥 ¡La granada de {} explotó junto a ti! | 💥 Der Granatapfel von {} ist neben dir explodiert!
@@ -323,7 +326,10 @@ Banana peel | Cáscara de plátano | Bananenschale
 Banana peel ×{} | Cáscara de plátano ×{} | Bananenschale ×{}
 Mango | Mango | Mango
 Gas cloud | Nube de gas | Gaswolke
-Anona: speed boost | Anona: turbo | Annone: Turbo
+Date: long boost | Dátil: turbo largo | Dattel: langer Turbo
+Wall-nut | Nuez gigante | Riesen-Walnuss
+Llama | Llama | Lama
+Savta | Abuela | Oma
 Orange: super burst | Naranja: súper turbo | Orange: Superschub
 Pigeon | Paloma | Taube
 Eagle: fly! | Águila: ¡a volar! | Adler: flieg!
@@ -331,7 +337,11 @@ Throw rimon | Lanzar granada | Granatapfel werfen
 🍌 2 banana peels! Tap the button to drop one behind you | 🍌 ¡2 cáscaras de plátano! Toca el botón para soltar una detrás de ti | 🍌 2 Bananenschalen! Tippe auf den Knopf, um eine hinter dir fallen zu lassen
 🥭 A mango! Tap the button to throw it ahead | 🥭 ¡Un mango! Toca el botón para lanzarlo hacia adelante | 🥭 Eine Mango! Tippe auf den Knopf, um sie nach vorne zu werfen
 ☁️ Gas! Tap the button: the sleds close behind you will hardly see a thing | ☁️ ¡Gas! Toca el botón: los trineos que vienen detrás casi no verán nada | ☁️ Gas! Tippe auf den Knopf: Die Schlitten direkt hinter dir sehen kaum noch etwas
-🍈 An anona! Tap the button for a burst of speed | 🍈 ¡Una anona! Toca el botón para un impulso de velocidad | 🍈 Eine Annone! Tippe auf den Knopf für einen Geschwindigkeitsschub
+🌴 A date! Tap the button for a long, gentle burst of speed | 🌴 ¡Un dátil! Toca el botón para un impulso de velocidad largo y suave | 🌴 Eine Dattel! Tippe auf den Knopf für einen langen, sanften Geschwindigkeitsschub
+🍌 A banana peel! Tap the button to drop it behind you | 🍌 ¡Una cáscara de plátano! Toca el botón para soltarla detrás de ti | 🍌 Eine Bananenschale! Tippe auf den Knopf, um sie hinter dir fallen zu lassen
+🌰 A wall-nut! Tap the button to put it on the path behind you: whoever hits it bounces back | 🌰 ¡Una nuez gigante! Toca el botón para ponerla en el camino detrás de ti: quien choque con ella rebota hacia atrás | 🌰 Eine Riesen-Walnuss! Tippe auf den Knopf, um sie hinter dir auf die Piste zu legen: Wer dagegen fährt, prallt zurück
+🦙 A llama! Tap the button to put it on the path behind you: it spits at the sleds coming down | 🦙 ¡Una llama! Toca el botón para ponerla en el camino detrás de ti: escupe a los trineos que vienen bajando | 🦙 Ein Lama! Tippe auf den Knopf, um es hinter dir auf die Piste zu stellen: Es spuckt auf die Schlitten, die herunterkommen
+👵 Savta! Tap the button: she rides on your sled and whacks everyone close with her celery | 👵 ¡La abuela! Toca el botón: viaja en tu trineo y le pega con su apio a todos los que estén cerca | 👵 Oma! Tippe auf den Knopf: Sie fährt auf deinem Schlitten mit und haut alle in der Nähe mit ihrem Sellerie
 🍊 An orange! Tap the button for a very fast, very short burst | 🍊 ¡Una naranja! Toca el botón para un impulso muy rápido y muy corto | 🍊 Eine Orange! Tippe auf den Knopf für einen sehr schnellen, sehr kurzen Schub
 🕊️ A pigeon! Tap the button: it flies fast to the sled in FIRST place and makes it spin out | 🕊️ ¡Una paloma! Toca el botón: vuela rápido al trineo en PRIMER lugar y lo hace girar | 🕊️ Eine Taube! Tippe auf den Knopf: Sie fliegt schnell zum Schlitten auf Platz EINS und bringt ihn ins Schleudern
 🦅 An eagle! Tap the button: it picks up your sled and carries it far down the path | 🦅 ¡Un águila! Toca el botón: levanta tu trineo y lo lleva lejos camino abajo | 🦅 Ein Adler! Tippe auf den Knopf: Er hebt deinen Schlitten hoch und trägt ihn weit die Piste hinunter

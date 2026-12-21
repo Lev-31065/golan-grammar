@@ -889,6 +889,11 @@ const LEVELS_HE = [
     ],
   },
 ];
+// The newest levels at the top of the course (levels-more-he.js, Daniel 2026-12-21): after all of the above.
+if (typeof MORE_HE !== "undefined") {
+  LEVELS_HE.push(...MORE_HE.levels);
+  if (typeof LEVEL_B !== "undefined") Object.assign(LEVEL_B, MORE_HE.B);
+}
 
 // The levels of THIS course (course.js): Spanish (levels-es.js), German (levels-de.js) and English
 // (levels-en.js) have their own.
@@ -949,7 +954,7 @@ LEVELS.forEach((level, index) => {
 
 // The review checkpoints: each one comes right after the B part of this level.
 const CHECKPOINTS = SPANISH_LEVELS ? CHECKPOINTS_ES : GERMAN_LEVELS ? CHECKPOINTS_DE : ENGLISH_LEVELS ? CHECKPOINTS_EN
-  : ["level-5", "level-10", "level-12", "level-participles", "level-real-plans", "level-real-health"];
+  : ["level-5", "level-10", "level-12", "level-participles", "level-real-plans", "level-real-health", ...(typeof MORE_HE !== "undefined" ? MORE_HE.checkpoints : [])];
 // The B lists of this course (levels-b.js for Hebrew, levels-es.js for Spanish).
 const COURSE_B = SPANISH_LEVELS ? LEVEL_B_ES : GERMAN_LEVELS ? LEVEL_B_DE : ENGLISH_LEVELS ? LEVEL_B_EN : (typeof LEVEL_B !== "undefined" ? LEVEL_B : {});
 // The C lists of this course: more forms of each level's words (levels-c.js for Hebrew, levels-c-es.js
@@ -957,7 +962,7 @@ const COURSE_B = SPANISH_LEVELS ? LEVEL_B_ES : GERMAN_LEVELS ? LEVEL_B_DE : ENGL
 const COURSE_C = SPANISH_LEVELS ? (typeof LEVEL_C_ES !== "undefined" ? LEVEL_C_ES : {})
   : GERMAN_LEVELS ? (typeof LEVEL_C_DE !== "undefined" ? LEVEL_C_DE : {})
   : ENGLISH_LEVELS ? LEVEL_C_EN
-  : typeof buildLevelC === "function" ? buildLevelC(LEVELS.map((level) => level.id)) : {};
+  : typeof buildLevelC === "function" ? Object.assign(buildLevelC(LEVELS.map((level) => level.id)), typeof MORE_HE !== "undefined" ? MORE_HE.C : {}) : {}; // (and the C parts of levels-more-he.js)
 
 // DECKS = every level in order: 1, 2A, 2B, 2C, 3A, 3B, 3C ... with the checkpoints in between.
 const DECKS = [];

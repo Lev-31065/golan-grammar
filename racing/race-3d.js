@@ -3437,10 +3437,8 @@ function makePet(id, sled, slot) {
     if (!w3.petShapes[id]) w3.petShapes[id] = P.dragon ? dragonShapes() : birdShapes(P.bird);
     mesh = makeBird(w3.petShapes[id]);
   } else {
-    if (P.goat || P.penguin) { if (!w3.goatShape) makeItems(); } // (the ibex and the penguin are the race's own goat and penguin, small)
-    else if (!w3.petShapes[id]) w3.petShapes[id] = quadShape(P);
-    const shape = P.goat ? w3.goatShape : P.penguin ? w3.penguinShape : w3.petShapes[id];
-    const inner = new THREE.Mesh(shape, w3.smoothPaint);
+    // (An animal with legs that walk, or a penguin that paddles: makeRig. The ibex and the penguin are the race's own goat and penguin, small.)
+    const inner = makeRig(P.goat ? "goat" : P.penguin ? "penguin" : id);
     inner.scale.setScalar(P.scale);
     if (!P.penguin) inner.rotation.y = Math.PI / 2; // (the runners are made facing +x: turn them to face forward, -z)
     mesh = new THREE.Group();
@@ -3449,7 +3447,7 @@ function makePet(id, sled, slot) {
   mesh.traverse((o) => { o.userData.shared = true; }); // (its shapes are shared: never thrown away with the sled)
   const fly = Boolean(P.bird || P.dragon);
   const S = PET_SLOTS[slot || 0] || PET_SLOTS[0];
-  const pet = { id, mesh, fly, slide: Boolean(P.penguin), x: fly ? S.fly[0] : S.run[0], y: fly ? S.fly[1] : 0, z: fly ? S.fly[2] : S.run[1], hop: (slot || 0) * 1.3 };
+  const pet = { id, mesh, fly, slide: Boolean(P.penguin), rig: fly ? null : mesh.children[0], x: fly ? S.fly[0] : S.run[0], y: fly ? S.fly[1] : 0, z: fly ? S.fly[2] : S.run[1], hop: (slot || 0) * 1.3 };
   mesh.position.set(pet.x, pet.y, pet.z);
   sled.add(mesh);
   return pet;
@@ -3464,54 +3462,412 @@ function animatePet(pet, time, speed, dt, air) {
     m.children[1].rotation.z = -flap * (dragon ? 0.6 : 0.75);
     m.children[2].rotation.z = flap * (dragon ? 0.6 : 0.75);
   } else if (pet.slide) {
-    m.rotation.z = Math.sin(time * 9) * 0.18; // (the penguin wobbles from side to side)
+    m.rotation.z = Math.sin(time * 9) * 0.18; // (the penguin wobbles from side to side…
+    paddleRig(pet.rig, time, Math.min(1, speed)); // …paddling with its flippers and kicking its feet)
   } else {
-    // Bounding along: a hop with every stride, quicker the faster the sled goes. In a jump it jumps too.
-    const pace = Math.min(1, speed * 1.5);
-    pet.hop += dt * (pace > 0.02 ? 4 + 9 * pace : 0);
-    const up = Math.abs(Math.sin(pet.hop)) * 0.7 * Math.min(1, pace * 3);
-    m.position.y = up;
-    m.rotation.x = Math.cos(pet.hop) * 0.12 * Math.min(1, pace * 3); // (rocking nose up, nose down)
+    // Running along: its legs trot, and gallop when the sled goes fast (walkRig). Standing still: it stands.
+    walkRig(pet.rig, dt, Math.max(0, speed) * 1.6, time, 0);
   }
 }
 
-// A four-legged animal, nose toward +x (like the race's goat): a dog, a fox or a unicorn.
-// c = its colors (PET_LOOK); c.tall = longer legs (the unicorn).
-function quadShape(c) {
-  const G = new MeshBuilder();
-  G.smooth = true;
-  const t = c.tall || 0, body = rgb3(c.body), belly = rgb3(c.belly), leg = rgb3(c.leg), ear = rgb3(c.ear), dark = [0.05, 0.05, 0.05];
-  G.ball(0, 4.2 + t, 0, 3.3, 1.9, 1.7, body);                  // its body
-  G.ball(0.2, 3.6 + t, 0, 2.7, 1.2, 1.3, belly);               // a pale belly
-  G.pipe([2.3, 4.8 + t, 0], 1.2, [3.6, 6.6 + t, 0], 0.95, body); // its neck
-  G.ball(4.2, 7.1 + t, 0, 1.45, 1.3, 1.25, body);              // its head
-  G.ball(5.5, 6.7 + t, 0, 1.0, 0.7, 0.75, rgb3(c.snout));      // its snout
-  G.ball(6.45, 6.85 + t, 0, 0.3, 0.26, 0.3, dark);             // its nose
+// ---------- Animals with legs that really walk (Daniel 2026-12-21: "give all animals better graphics and walking animations") ----------
+// An animal is a RIG: its body, plus separate parts that move on their own: four legs (each swings from its
+// hip), a head (it nods, grazes, turns), a tail (it wags), and the penguin's flippers and feet. Every rig is
+// built facing +x (like the old goat), standing on y = 0 (the penguin: beak toward -z, lying on its belly).
+// Each kind is made once, and every animal of that kind shares its shapes (rigShapes).
+// makeRig puts one together; walkRig moves its legs; paddleRig moves a penguin.
+
+// One part of a rig: built round its own joint (a hip, the bottom of the neck, a shoulder) at (0, 0, 0).
+function rigPart(build) {
+  const B = new MeshBuilder();
+  B.smooth = true;
+  build(B);
+  return B.smoothGeometry();
+}
+
+// The shapes of one kind of animal, made once: "goat", "llama", "penguin", or a pet (dog, fox, unicorn).
+function rigShapes(kind) {
+  const w3 = world3d;
+  if (!w3.rigShapes) w3.rigShapes = {};
+  if (!w3.rigShapes[kind]) {
+    w3.rigShapes[kind] = kind === "goat" ? goatShapes() : kind === "llama" ? llamaShapes() : kind === "penguin" ? penguinShapes() : quadShapes(PET_LOOK[kind]);
+  }
+  return w3.rigShapes[kind];
+}
+
+// A rig to put in the world: a group holding the body and its moving parts (all sharing their shapes).
+function makeRig(kind) {
+  const w3 = world3d, shapes = rigShapes(kind), group = new THREE.Group();
+  sledPaints();
+  const holder = new THREE.Group(); // (the body and everything on it bob up and down together as it walks)
+  group.add(holder);
+  holder.add(new THREE.Mesh(shapes.body, w3.smoothPaint));
+  const put = (part) => {
+    const mesh = new THREE.Mesh(part.geo, w3.smoothPaint);
+    mesh.position.set(part.at[0], part.at[1], part.at[2]);
+    holder.add(mesh);
+    return mesh;
+  };
+  const rig = { kind, holder, legs: [], flippers: [], feet: [], gait: Math.random() * 6, nod: 0, wag: shapes.wag || 0 };
+  if (shapes.head) rig.head = put(shapes.head);
+  if (shapes.tail) rig.tail = put(shapes.tail);
+  for (const leg of shapes.legs || []) rig.legs.push({ mesh: put(leg), front: leg.front, side: leg.side });
+  for (const part of shapes.flippers || []) rig.flippers.push({ mesh: put(part), side: part.side });
+  for (const part of shapes.feet || []) rig.feet.push({ mesh: put(part), side: part.side });
+  group.traverse((o) => { o.userData.shared = true; }); // (its shapes are shared: never thrown away with a sled)
+  group.userData.rig = rig;
+  return group;
+}
+
+// Walking: pace = 0 (standing still) … 1 (trotting fast) … more (galloping beside a fast sled).
+// A trot: the front leg on one side swings with the back leg on the other side. A gallop (pace over 1.1):
+// the two front legs together, then the two back legs, and the whole body bounds.
+// nod: the head tips down (minus: grazing, spitting) or up (plus).
+function walkRig(group, dt, pace, time, nod) {
+  const rig = group.userData.rig;
+  if (!rig) return;
+  const stride = Math.min(1, pace * 2.5), gallop = smooth3(1.0, 1.4, pace);
+  rig.gait += dt * (pace > 0.02 ? Math.PI * 2 * (0.9 + 1.9 * Math.min(pace, 1.6)) : 0);
+  const g = rig.gait;
+  for (const leg of rig.legs) {
+    const trot = (leg.front ? 0 : Math.PI) + (leg.side > 0 ? 0 : Math.PI);
+    const run = (leg.front ? 0 : Math.PI * 0.85) + (leg.side > 0 ? 0 : 0.35);
+    const phase = trot + (run - trot) * gallop;
+    leg.mesh.rotation.z = Math.sin(g + phase) * (0.5 + 0.25 * gallop) * stride;
+  }
+  rig.holder.position.y = Math.abs(Math.sin(g)) * (0.22 + 0.5 * gallop) * stride;
+  rig.holder.rotation.z = Math.cos(g) * 0.1 * gallop * stride; // (rocking nose up, nose down in a gallop)
+  rig.nod += ((nod || 0) - rig.nod) * Math.min(1, dt * 6);
+  if (rig.head) rig.head.rotation.z = Math.sin(g * 2) * 0.05 * stride + rig.nod;
+  if (rig.tail) rig.tail.rotation.y = Math.sin(time * (rig.wag ? 14 : 3)) * (rig.wag ? 0.55 : 0.18);
+}
+
+// A PENGUIN sliding on its belly: its flippers paddle and its feet kick. fast = 0 … 1 (dragging a sled: 1).
+function paddleRig(group, time, fast) {
+  const rig = group.userData.rig;
+  if (!rig) return;
+  const beat = time * (8 + 10 * fast);
+  for (const f of rig.flippers) { f.mesh.rotation.z = f.side * (Math.sin(beat) * (0.35 + 0.3 * fast)); f.mesh.rotation.y = f.side * Math.cos(beat) * 0.25; }
+  for (const f of rig.feet) f.mesh.rotation.x = Math.sin(beat * 1.3 + (f.side > 0 ? 0 : Math.PI)) * 0.45;
+  if (rig.head) rig.head.rotation.x = Math.sin(beat * 0.5) * 0.08;
+}
+
+// A MOUNTAIN GOAT (an ibex), nose toward +x: a sturdy tan body with a darker stripe along its back, a pale
+// belly and rump, a dark chest, thin dark legs with split hooves, a beard, golden eyes, and two big ridged
+// horns sweeping back over its shoulders.
+function goatShapes() {
+  const tan = rgb3("#b08a5a"), dark = rgb3("#7a5a3a"), cream = rgb3("#ece1c8"), chest = rgb3("#5b4636"), hoof = rgb3("#1f1a16"), horn = rgb3("#5a524a"), hornHi = rgb3("#8a8076");
+  const body = rigPart((B) => {
+    B.ball(0, 4.8, 0, 3.6, 2.05, 1.85, tan);                 // its body
+    B.ball(-0.1, 6.15, 0, 3.0, 0.75, 0.95, dark);            // the dark stripe along its back
+    B.ball(0.2, 3.95, 0, 2.9, 1.2, 1.5, cream);              // its pale belly
+    B.ball(-3.05, 5.0, 0, 0.95, 1.35, 1.25, cream);          // its pale rump
+    B.ball(2.75, 4.55, 0, 1.25, 1.55, 1.45, chest);          // its dark chest
+    B.pipe([2.4, 5.3, 0], 1.3, [3.55, 7.1, 0], 0.98, tan);   // its neck (up to where the head sits)
+    B.pipe([2.6, 5.0, 0], 0.9, [3.45, 6.8, 0], 0.7, chest);  // (the dark front of its neck)
+  });
+  // The head, round the top of its neck.
+  const head = rigPart((B) => {
+    B.ball(0.95, 0.85, 0, 1.45, 1.0, 0.95, tan);
+    B.ball(2.15, 0.45, 0, 0.85, 0.6, 0.62, cream);            // its muzzle
+    B.ball(2.8, 0.52, 0, 0.2, 0.18, 0.32, hoof);              // its nose
+    B.pipe([1.85, -0.05, 0], 0.32, [1.5, -1.35, 0], 0.04, chest); // its beard
+    for (const z of [-1, 1]) {
+      B.ball(1.6, 1.3, z * 0.74, 0.22, 0.22, 0.14, rgb3("#d9a440")); // a golden eye…
+      B.ball(1.66, 1.3, z * 0.83, 0.14, 0.05, 0.05, hoof);            // …with its long goat's pupil
+      B.ball(0.35, 1.05, z * 1.1, 0.62, 0.22, 0.32, tan);             // an ear
+      B.ball(0.42, 1.06, z * 1.18, 0.4, 0.12, 0.18, cream);           // (its pale inside)
+      // A horn: up, back and down again over the shoulders, getting thinner, with ridges across its front.
+      const path = [[0.75, 1.65], [0.55, 2.8], [-0.15, 3.75], [-1.3, 4.1], [-2.3, 3.6], [-2.7, 2.7]];
+      for (let k = 0; k < path.length - 1; k++) {
+        const r0 = 0.44 - k * 0.075, r1 = 0.44 - (k + 1) * 0.075, z0 = 0.45 + k * 0.13, z1 = 0.45 + (k + 1) * 0.13;
+        B.pipe([path[k][0], path[k][1], z * z0], r0, [path[k + 1][0], path[k + 1][1], z * z1], Math.max(0.05, r1), horn);
+        for (let t = 0.25; t < 1; t += 0.33) { // (the ridges)
+          const x = path[k][0] + (path[k + 1][0] - path[k][0]) * t, y = path[k][1] + (path[k + 1][1] - path[k][1]) * t;
+          const r = (r0 + (r1 - r0) * t) * 1.12;
+          B.ball(x, y, z * (z0 + (z1 - z0) * t), r, r * 0.45, r, hornHi, 4, 8);
+        }
+      }
+    }
+  });
+  const tail = rigPart((B) => { B.pipe([0, 0, 0], 0.35, [-0.75, 0.75, 0], 0.12, dark); B.ball(-0.75, 0.8, 0, 0.3, 0.32, 0.25, dark); });
+  // A leg, hanging from its hip: the thigh, a knee, the thin lower leg, a split hoof.
+  const leg = (front) => rigPart((B) => {
+    const knee = front ? [0.15, -1.6, 0] : [-0.35, -1.5, 0];
+    B.pipe([0, 0, 0], 0.62, knee, 0.42, front ? tan : tan);
+    B.ball(knee[0], knee[1], 0, 0.42, 0.42, 0.42, dark, 5, 8);
+    B.pipe(knee, 0.36, [0.08, -3.55, 0], 0.27, dark);
+    for (const z of [-1, 1]) B.ball(0.2, -3.78, z * 0.14, 0.28, 0.24, 0.18, hoof, 5, 8);
+  });
+  const front = leg(true), back = leg(false), legs = [];
   for (const z of [-1, 1]) {
-    G.ball(5.0, 7.6 + t, z * 0.75, 0.2, 0.22, 0.14, dark);     // an eye
-    if (c.ears === "flop") G.ball(3.8, 7.2 + t, z * 1.25, 0.55, 1.15, 0.3, ear); // a floppy ear
-    else G.pipe([3.9, 8.0 + t, z * 0.7], 0.55, [3.7, 9.7 + t, z * 0.85], 0.06, ear); // a pointed ear
-    // Legs and paws (or hooves).
-    for (const x of [2.1, -2.2]) {
-      G.pipe([x, 3.5 + t, z * 0.9], 0.6, [x + 0.15, 0.5, z * 0.95], 0.42, leg);
-      G.ball(x + 0.3, 0.35, z * 0.95, 0.55, 0.35, 0.45, c.horn ? rgb3("#e9d5ff") : leg);
+    legs.push({ geo: front, at: [2.3, 4.0, z * 0.95], front: true, side: z });
+    legs.push({ geo: back, at: [-2.5, 4.1, z * 0.95], front: false, side: z });
+  }
+  return { body, head: { geo: head, at: [3.6, 7.2, 0] }, tail: { geo: tail, at: [-3.55, 5.85, 0] }, legs };
+}
+
+// A LLAMA, nose toward +x: thick cream wool in fluffy tufts, a bright woven blanket with tassels on its back,
+// a long woolly neck, a soft face with big dark eyes, a split lip, and tall curved "banana" ears.
+function llamaShapes() {
+  const wool = rgb3("#f1e7d6"), wool2 = rgb3("#e3d3bb"), brown = rgb3("#9a6b43"), face = rgb3("#f7efe3"), dark = rgb3("#2a1d14");
+  const red = rgb3("#dc2626"), yellow = rgb3("#facc15"), teal = rgb3("#0d9488"), pink = rgb3("#ec4899"), blue = rgb3("#2563eb");
+  const body = rigPart((B) => {
+    B.ball(0, 6.2, 0, 3.6, 2.25, 2.05, wool);                           // its woolly body
+    for (let k = 0; k < 9; k++) {                                       // (tufts of wool all over it)
+      const a = k * 2.4, x = -3 + (k % 5) * 1.5, y = 6.2 + Math.sin(a) * 1.4, z = Math.cos(a) * 1.7;
+      B.ball(x, y, z, 1.0, 0.9, 0.85, k % 2 ? wool : wool2, 5, 8);
+    }
+    B.ball(-3.7, 6.9, 0, 0.95, 1.1, 0.85, wool2);                       // its fluffy tail
+    // The blanket over its back, in woven stripes, with a fringe of tassels down each side.
+    const stripes = [red, yellow, teal, red, pink, blue, red];
+    stripes.forEach((col, k) => {
+      const x = -1.8 + k * 0.6;
+      B.ball(x, 7.55, 0, 0.36, 0.95, 2.25, col, 5, 10);
+    });
+    for (const z of [-1, 1]) for (let k = 0; k < 5; k++) {
+      const x = -1.6 + k * 0.8, col = [yellow, pink, teal, yellow, pink][k];
+      B.pipe([x, 7.0, z * 2.05], 0.08, [x, 5.7, z * 2.25], 0.07, col, false, 5);
+      B.ball(x, 5.55, z * 2.27, 0.22, 0.28, 0.22, col, 4, 8);
+    }
+  });
+  // The neck and head, round the bottom of its neck (so it can stretch forward and spit).
+  const head = rigPart((B) => {
+    B.pipe([0, 0, 0], 1.25, [0.85, 3.2, 0], 0.88, wool);                // its long woolly neck
+    for (let k = 0; k < 4; k++) B.ball(0.25 + k * 0.2, 0.6 + k * 0.75, (k % 2 ? 0.55 : -0.55), 0.75, 0.7, 0.6, wool2, 5, 8);
+    B.ball(1.25, 3.75, 0, 1.15, 0.95, 0.88, face);                      // its head
+    B.ball(0.95, 4.55, 0, 0.75, 0.45, 0.7, wool);                       // a tuft of wool on top
+    B.ball(2.3, 3.4, 0, 0.82, 0.62, 0.62, face);                        // its long soft muzzle
+    B.ball(2.95, 3.5, 0.2, 0.1, 0.1, 0.1, dark, 4, 6);                  // nostrils
+    B.ball(2.95, 3.5, -0.2, 0.1, 0.1, 0.1, dark, 4, 6);
+    B.pipe([2.98, 3.2, 0], 0.05, [2.85, 2.9, 0], 0.05, dark, false, 5); // its split lip
+    B.pipe([2.85, 2.95, -0.32], 0.04, [2.85, 2.95, 0.32], 0.04, dark, false, 5);
+    for (const z of [-1, 1]) {
+      B.ball(1.75, 4.0, z * 0.7, 0.3, 0.32, 0.18, dark);               // a big dark eye…
+      B.ball(1.86, 4.1, z * 0.82, 0.08, 0.08, 0.05, [1, 1, 1], 4, 6);  // …with a shine
+      B.pipe([1.6, 4.35, z * 0.78], 0.04, [1.75, 4.55, z * 0.92], 0.02, dark, false, 4); // eyelashes
+      // A tall curved "banana" ear.
+      B.pipe([0.85, 4.4, z * 0.45], 0.28, [0.6, 5.3, z * 0.62], 0.25, wool2);
+      B.pipe([0.6, 5.3, z * 0.62], 0.25, [0.78, 6.0, z * 0.55], 0.06, brown);
+    }
+  });
+  const leg = (front) => rigPart((B) => {
+    const knee = front ? [0.12, -2.3, 0] : [-0.35, -2.2, 0];
+    B.pipe([0, 0, 0], 0.8, knee, 0.5, wool2);                            // a woolly thigh
+    B.pipe(knee, 0.42, [0.05, -4.75, 0], 0.34, wool);                   // the lower leg
+    B.ball(0.25, -4.95, 0, 0.5, 0.25, 0.42, dark, 5, 8);                // its soft padded foot
+  });
+  const front = leg(true), back = leg(false), legs = [];
+  for (const z of [-1, 1]) {
+    legs.push({ geo: front, at: [2.2, 5.0, z * 1.05], front: true, side: z });
+    legs.push({ geo: back, at: [-2.4, 5.1, z * 1.05], front: false, side: z });
+  }
+  return { body, head: { geo: head, at: [2.55, 7.2, 0] }, legs };
+}
+
+// A PENGUIN lying on its belly, sliding head first (its beak points toward -z, the way it goes): a glossy
+// black back, a white front, a golden patch on its neck, an orange beak, flippers that paddle and feet that kick.
+function penguinShapes() {
+  const black = rgb3("#1f2937"), gloss = rgb3("#374151"), white = rgb3("#f8fafc"), beak = rgb3("#f59e0b"), gold = rgb3("#fbbf24");
+  const body = rigPart((B) => {
+    B.ball(0, 1.15, 0, 1.45, 1.05, 2.6, black);                 // its body, long and low
+    B.ball(0, 1.75, 0.2, 0.9, 0.35, 1.8, gloss);                // (a shine along its back)
+    B.ball(0, 0.75, -0.2, 1.2, 0.7, 2.3, white);                // its white belly underneath
+    B.ball(0, 1.5, -2.35, 0.95, 0.75, 0.6, gold);               // a golden patch at its throat
+    B.pipe([0, 1.0, 2.4], 0.6, [0, 1.15, 3.1], 0.1, black);     // its little tail
+  });
+  const head = rigPart((B) => {
+    B.ball(0, 0, 0, 1.05, 0.95, 1.0, black);                    // its head, lifted to look ahead
+    B.ball(0, -0.15, -0.4, 0.8, 0.62, 0.6, white);              // its white face
+    B.pipe([0, -0.1, -0.75], 0.32, [0, -0.25, -1.55], 0.04, beak); // its beak…
+    B.pipe([0, -0.25, -0.75], 0.25, [0, -0.32, -1.35], 0.03, rgb3("#ea580c")); // …and its lower half
+    for (const s of [-1, 1]) {
+      B.ball(s * 0.45, 0.3, -0.6, 0.2, 0.2, 0.14, white, 5, 8);           // the white ring round an eye…
+      B.ball(s * 0.47, 0.3, -0.68, 0.11, 0.11, 0.08, [0.03, 0.03, 0.03], 4, 8); // …and the eye
+    }
+  });
+  const flipper = (s) => rigPart((B) => { B.pipe([0, 0, 0], 0.42, [s * 1.5, -0.45, 1.1], 0.14, black); B.ball(s * 0.8, -0.15, 0.5, 0.75, 0.12, 0.5, black, 5, 8); });
+  const foot = (s) => rigPart((B) => { B.pipe([0, 0, 0], 0.3, [s * 0.25, -0.15, 0.9], 0.16, beak); B.ball(s * 0.3, -0.2, 1.05, 0.32, 0.08, 0.3, beak, 4, 8); });
+  return {
+    body, head: { geo: head, at: [0, 1.45, -2.65] },
+    flippers: [-1, 1].map((s) => ({ geo: flipper(s), at: [s * 1.2, 1.2, -0.8], side: s })),
+    feet: [-1, 1].map((s) => ({ geo: foot(s), at: [s * 0.5, 0.9, 2.3], side: s })),
+  };
+}
+
+// A four-legged PET, nose toward +x: a dog, a fox or a unicorn. c = its colors (PET_LOOK); c.tall = longer
+// legs (the unicorn). The dog wears a red collar with a gold tag and wags its tail; the fox has black socks
+// and a big white-tipped tail; the unicorn has golden hooves, a rainbow mane and tail and a golden horn.
+function quadShapes(c) {
+  const t = c.tall || 0, body = rgb3(c.body), belly = rgb3(c.belly), leg = rgb3(c.leg), ear = rgb3(c.ear), dark = [0.05, 0.05, 0.05];
+  const sock = c.tail === "bushy" ? rgb3("#1c1917") : leg;
+  const rainbow = ["#f472b6", "#fb923c", "#facc15", "#4ade80", "#60a5fa", "#a78bfa"].map(rgb3);
+  const bodyGeo = rigPart((B) => {
+    B.ball(0, 4.2 + t, 0, 3.3, 1.9, 1.7, body);                    // its body
+    B.ball(0.2, 3.6 + t, 0, 2.7, 1.2, 1.3, belly);                 // a pale belly
+    B.ball(2.4, 4.4 + t, 0, 1.2, 1.4, 1.35, belly);                // a pale chest
+    B.pipe([2.3, 4.8 + t, 0], 1.2, [3.4, 6.4 + t, 0], 0.98, body);  // its neck
+    if (c.ears === "flop") { // (the dog: a red collar with a little gold tag)
+      B.pipe([2.6, 5.15 + t, 0], 1.2, [2.95, 5.75 + t, 0], 1.12, rgb3("#dc2626"));
+      B.ball(3.55, 5.1 + t, 0, 0.3, 0.36, 0.12, rgb3("#facc15"), 5, 8);
+    }
+    if (c.tail === "mane") rainbow.forEach((color, k) => B.ball(3.2 - k * 0.42, 7.2 + t - k * 0.5, 0, 0.55, 0.5, 0.5, color, 5, 8)); // a rainbow mane down its neck
+  });
+  const head = rigPart((B) => {
+    B.ball(0.75, 0.7, 0, 1.45, 1.3, 1.25, body);                    // its head
+    B.ball(2.05, 0.3, 0, 1.0, 0.7, 0.75, rgb3(c.snout));            // its snout
+    B.ball(3.0, 0.45, 0, 0.3, 0.26, 0.3, dark);                     // its nose
+    if (c.ears === "flop") B.pipe([2.3, -0.2, 0.1], 0.18, [2.5, -0.55, 0.15], 0.15, rgb3("#f472b6"), false, 6); // (the dog's tongue)
+    for (const z of [-1, 1]) {
+      B.ball(1.55, 1.2, z * 0.75, 0.22, 0.24, 0.15, dark);         // an eye…
+      B.ball(1.62, 1.28, z * 0.86, 0.07, 0.07, 0.05, [1, 1, 1], 4, 6); // …with a shine
+      if (c.ears === "flop") B.ball(0.35, 0.8, z * 1.25, 0.55, 1.15, 0.3, ear); // a floppy ear
+      else {
+        B.pipe([0.45, 1.6, z * 0.7], 0.55, [0.25, 3.3, z * 0.85], 0.06, ear); // a pointed ear…
+        B.pipe([0.5, 1.7, z * 0.78], 0.3, [0.35, 2.9, z * 0.9], 0.04, belly); // …pale inside
+      }
+    }
+    if (c.horn) B.pipe([1.15, 1.9, 0], 0.38, [2.25, 4.6, 0], 0.03, rgb3("#facc15")); // the golden horn
+  });
+  const tail = rigPart((B) => {
+    if (c.tail === "wag") { B.pipe([0, 0, 0], 0.45, [-1.4, 1.7, 0], 0.22, body); B.ball(-1.45, 1.8, 0, 0.3, 0.3, 0.3, belly, 4, 8); }
+    if (c.tail === "bushy") {
+      B.ball(-1.2, -0.4, 0, 2.0, 0.95, 0.95, body);                 // a big bushy tail…
+      B.ball(-2.9, -0.5, 0, 0.8, 0.7, 0.7, belly);                  // …with a white tip
+    }
+    if (c.tail === "mane") rainbow.forEach((color, k) => B.ball(-0.3 - k * 0.3, -0.2 - k * 0.6, 0, 0.6, 0.55, 0.55, color, 5, 8)); // a rainbow tail
+  });
+  const legGeo = (front) => rigPart((B) => {
+    const knee = front ? [0.15, -1.5 - t * 0.5, 0] : [-0.3, -1.45 - t * 0.5, 0], foot = [0.15, -3.0 - t, 0];
+    B.pipe([0, 0, 0], 0.6, knee, 0.45, leg);
+    B.ball(knee[0], knee[1], 0, 0.45, 0.45, 0.45, leg, 5, 8);
+    B.pipe(knee, 0.43, foot, 0.4, c.tail === "bushy" ? sock : leg);
+    B.ball(foot[0] + 0.2, foot[1] - 0.15, 0, 0.55, 0.35, 0.45, c.horn ? rgb3("#facc15") : sock); // a paw (the unicorn: a golden hoof)
+  });
+  const front = legGeo(true), back = legGeo(false), legs = [];
+  for (const z of [-1, 1]) {
+    legs.push({ geo: front, at: [2.1, 3.5 + t, z * 0.9], front: true, side: z });
+    legs.push({ geo: back, at: [-2.2, 3.5 + t, z * 0.9], front: false, side: z });
+  }
+  return { body: bodyGeo, head: { geo: head, at: [3.45, 6.4 + t, 0] }, tail: { geo: tail, at: [-3.1, 4.8 + t, 0] }, legs, wag: c.tail === "wag" ? 1 : 0 };
+}
+
+// A big WALNUT (the wall-nut gift, Daniel 2026-12-21): a wrinkly brown shell, a ridge all round where its two
+// halves meet, and a little point on top. Sitting on the snow, about as tall as a sled is long.
+function walnutShape() {
+  const B = new MeshBuilder();
+  B.smooth = true;
+  const deep = rgb3("#6b4423"), shell = rgb3("#b8875a"), light = rgb3("#dcb27e");
+  const R = 5, rings = 34, around = 52, mid = 4.6;
+  const at = (i, j) => {
+    const v = i / rings * Math.PI, u = j / around * Math.PI * 2;
+    const sx = Math.sin(v) * Math.cos(u), sy = Math.cos(v), sz = Math.sin(v) * Math.sin(u);
+    // Grooves winding over the shell (w: -1 = deep in a groove … 1 = on a bump), a ridge where the halves meet
+    // (all round, where z = 0), and a little point on top.
+    const w = Math.sin(u * 7 + Math.sin(v * 5) * 2.2) * Math.sin(v * 9 + Math.cos(u * 4) * 1.6);
+    const seam = Math.exp(-(sz * sz) / 0.006);
+    const tip = sy > 0.9 ? (sy - 0.9) * 2.2 : 0;
+    const k = 1 + 0.075 * w * (1 - seam) + 0.11 * seam + tip;
+    const col = seam > 0.5 ? light : w < 0 ? mix3(deep, shell, w + 1) : mix3(shell, light, w * 0.6);
+    return [sx * R * k, mid + sy * R * 1.04 * k, sz * R * 0.94 * k, sx, sy, sz, col];
+  };
+  const corner = (q) => B.vert(q[0], q[1], q[2], q[6], q[3], q[4], q[5]);
+  for (let i = 0; i < rings; i++) {
+    for (let j = 0; j < around; j++) {
+      const a = at(i, j), b = at(i, j + 1), c = at(i + 1, j + 1), d = at(i + 1, j);
+      if (i > 0) { corner(a); corner(b); corner(c); }
+      if (i < rings - 1) { corner(a); corner(c); corner(d); }
     }
   }
-  if (c.tail === "wag") G.pipe([-3.1, 4.8 + t, 0], 0.45, [-4.6, 6.6 + t, 0], 0.22, body);
-  if (c.tail === "bushy") {
-    G.ball(-4.3, 4.4 + t, 0, 2.0, 0.95, 0.95, body);           // a big bushy tail…
-    G.ball(-6.0, 4.3 + t, 0, 0.8, 0.7, 0.7, belly);             // …with a white tip
+  return B.smoothGeometry();
+}
+
+// A ball of llama SALIVA: a frothy pale blob with a few drops around it.
+function spitShape() {
+  const B = new MeshBuilder();
+  B.smooth = true;
+  const pale = rgb3("#dbeafe"), white = rgb3("#ffffff"), wet = rgb3("#bfdbfe");
+  B.ball(0, 0, 0, 1.0, 0.85, 1.05, pale);
+  for (let k = 0; k < 6; k++) {
+    const a = k * 1.1, r = 0.75;
+    B.ball(Math.cos(a) * r, Math.sin(a * 1.7) * 0.4 + 0.2, Math.sin(a) * r, 0.42, 0.38, 0.42, k % 2 ? white : wet, 4, 8);
   }
-  if (c.tail === "mane") {
-    // A rainbow mane down its neck, and a rainbow tail.
-    const rainbow = ["#f472b6", "#fb923c", "#facc15", "#4ade80", "#60a5fa", "#a78bfa"].map(rgb3);
-    rainbow.forEach((color, k) => {
-      G.ball(3.9 - k * 0.45, 8.3 + t - k * 0.55, 0, 0.55, 0.5, 0.5, color);
-      G.ball(-3.4 - k * 0.3, 4.6 + t - k * 0.6, 0, 0.6, 0.55, 0.55, color);
-    });
-  }
-  if (c.horn) G.pipe([4.6, 8.3 + t, 0], 0.38, [5.7, 11 + t, 0], 0.03, rgb3("#facc15")); // the golden horn
-  return G.smoothGeometry();
+  for (let k = 0; k < 4; k++) B.ball(Math.cos(k * 1.6) * 1.6, -0.3 + k * 0.15, 1.2 + k * 0.5, 0.22, 0.22, 0.22, wet, 4, 6); // (drops flying behind it)
+  return B.smoothGeometry();
+}
+
+// SAVTA (Daniel 2026-12-21): Grandma in a wicker basket on the front of a sled, with a big stick of celery.
+// Built facing forward (-z), the bottom of the basket at (0, 0, 0). Two shapes: the basket with Savta in it,
+// and her right arm holding the celery (it swings: animateSavta), round her shoulder.
+function savtaShapes() {
+  const wicker = rgb3("#b7833f"), wicker2 = rgb3("#8f6230"), dress = rgb3("#7c3aed"), dot = rgb3("#f5d0fe"), cardigan = rgb3("#be185d");
+  const skin = rgb3("#f1c7a3"), grey = rgb3("#d1d5db"), frame = rgb3("#374151"), lens = rgb3("#e0f2fe"), cheek = rgb3("#f9a8a8");
+  const celery = rgb3("#86c35a"), celery2 = rgb3("#a7d97a"), leaf = rgb3("#4d9a2f");
+  const body = rigPart((B) => {
+    // The basket: woven rings of wicker, a bottom, and a thick rim.
+    B.pipe([0, 0, 0], 1.45, [0, 0.15, 0], 1.5, wicker2, true, 14);
+    for (let k = 0; k < 5; k++) B.pipe([0, 0.15 + k * 0.36, 0], 1.5 + k * 0.05, [0, 0.51 + k * 0.36, 0], 1.55 + k * 0.05, k % 2 ? wicker : wicker2, false, 14);
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; B.ball(Math.cos(a) * 1.75, 2.0, Math.sin(a) * 1.75, 0.3, 0.22, 0.3, wicker, 4, 6); }
+    // Savta: her dress with little dots, a pink cardigan, her head with grey hair in a bun, round glasses.
+    B.ball(0, 2.3, 0, 1.15, 1.25, 1.0, dress);
+    for (let k = 0; k < 8; k++) { const a = k * 0.8; B.ball(Math.cos(a) * 0.95, 2.1 + (k % 3) * 0.35, -Math.abs(Math.sin(a)) * 0.75 - 0.15, 0.09, 0.09, 0.05, dot, 3, 6); }
+    B.ball(0, 3.15, 0.1, 1.0, 0.65, 0.85, cardigan);
+    B.pipe([0, 3.4, 0.05], 0.38, [0, 3.75, 0.05], 0.32, skin, false, 8);     // her neck
+    B.ball(0, 4.25, 0, 0.75, 0.8, 0.75, skin);                              // her face
+    B.ball(0, 4.5, 0.13, 0.8, 0.68, 0.74, grey);                            // her grey hair…
+    B.ball(0, 4.95, 0.5, 0.4, 0.38, 0.38, grey);                            // …in a bun
+    B.ball(0, 4.12, -0.78, 0.13, 0.16, 0.13, skin, 4, 8);                   // her nose
+    B.pipe([-0.25, 3.82, -0.68], 0.05, [0.25, 3.82, -0.68], 0.05, rgb3("#9f1239"), false, 5); // a smile
+    for (const s of [-1, 1]) {
+      B.ball(s * 0.3, 4.3, -0.66, 0.22, 0.18, 0.05, frame, 4, 8);          // round glasses…
+      B.ball(s * 0.3, 4.3, -0.7, 0.16, 0.13, 0.03, lens, 4, 8);
+      B.ball(s * 0.45, 3.98, -0.58, 0.15, 0.1, 0.06, cheek, 4, 6);         // rosy cheeks
+    }
+    B.pipe([-0.1, 4.3, -0.7], 0.03, [0.1, 4.3, -0.7], 0.03, frame, false, 4); // (the bridge of her glasses)
+    // Her left arm, holding on to the rim of the basket.
+    B.pipe([-0.95, 3.25, 0], 0.32, [-1.3, 2.55, -0.55], 0.26, cardigan, false, 8);
+    B.pipe([-1.3, 2.55, -0.55], 0.26, [-1.55, 2.1, -0.95], 0.22, cardigan, false, 8);
+    B.ball(-1.58, 2.05, -1.05, 0.25, 0.22, 0.25, skin, 4, 8);
+  });
+  // Her right arm, round her shoulder, raised up with a bunch of celery in her hand.
+  const arm = rigPart((B) => {
+    B.pipe([0, 0, 0], 0.32, [0.5, 0.75, -0.25], 0.27, cardigan, false, 8);
+    B.pipe([0.5, 0.75, -0.25], 0.27, [0.75, 1.45, -0.45], 0.22, cardigan, false, 8);
+    B.ball(0.78, 1.55, -0.48, 0.27, 0.25, 0.27, skin, 4, 8);               // her hand
+    for (const [dx, dz, col] of [[-0.12, 0, celery], [0.12, 0.08, celery2], [0, -0.12, celery]]) {
+      B.pipe([0.78 + dx, 1.35, -0.48 + dz], 0.16, [1.0 + dx * 3, 4.3, -0.7 + dz * 3], 0.12, col, true, 7); // the stalks…
+      for (let k = 0; k < 3; k++) B.ball(1.0 + dx * 3 + Math.cos(k * 2.1) * 0.3, 4.45 + k * 0.12, -0.7 + dz * 3 + Math.sin(k * 2.1) * 0.3, 0.38, 0.22, 0.34, leaf, 4, 8); // …and leaves on top
+    }
+  });
+  return { body, arm, shoulder: [0.95, 3.25, 0] };
+}
+
+// Savta, put on a sled: in front of its nose (where that is: worked out from the shape of the sled or vehicle).
+function makeSavta(sled) {
+  const w3 = world3d, u = sled.userData;
+  if (!w3.savtaShapes) w3.savtaShapes = savtaShapes();
+  const S = w3.savtaShapes, group = new THREE.Group();
+  group.add(new THREE.Mesh(S.body, w3.smoothPaint));
+  const arm = new THREE.Mesh(S.arm, w3.smoothPaint);
+  arm.position.set(S.shoulder[0], S.shoulder[1], S.shoulder[2]);
+  group.add(arm);
+  if (!u.body.geometry.boundingBox) u.body.geometry.computeBoundingBox();
+  const front = u.body.geometry.boundingBox.min.z; // (the nose points toward -z)
+  const horse = u.ride === "horse";
+  group.position.set(0, horse ? 2.6 : u.ride === "tractor" ? 1.1 : 0.45, front + (horse ? 1.2 : -1.0));
+  group.scale.setScalar(0.72);
+  group.traverse((o) => { o.userData.shared = true; });
+  group.userData.arm = arm;
+  sled.add(group);
+  return group;
+}
+
+// Savta whacking: her arm swings the celery from one side right across to the other, again and again, and she bobs.
+function animateSavta(group, time) {
+  const swing = Math.sin(time * 7.8);
+  group.userData.arm.rotation.z = 0.35 + swing * 1.15;   // (across, side to side)
+  group.userData.arm.rotation.x = -0.35 - Math.abs(swing) * 0.35; // (and forward, down onto the sleds)
+  group.children[0].rotation.y = swing * 0.15;
 }
 
 // A little green DRAGON, flying head first (toward -z) like the race's birds: a body, and two
@@ -3735,33 +4091,10 @@ function makeItems() {
     R.pipe([Math.cos(an) * 0.55, 1.95, Math.sin(an) * 0.55], 0.2, [Math.cos(an) * 0.85, 2.5, Math.sin(an) * 0.85], 0.03, rgb3("#881337"));
   }
   w3.rimonShape = R.smoothGeometry();
-  // A mountain goat (an ibex), nose toward +x: a sturdy tan body, a pale belly, dark legs,
-  // a little beard and two big horns curving back.
-  const G = new MeshBuilder();
-  G.smooth = true;
-  const tan = rgb3("#b08a5a"), cream = rgb3("#e9dcc0"), brown = rgb3("#5b4636"), horn = rgb3("#4a443e");
-  G.ball(0, 4.7, 0, 3.7, 2.2, 1.9, tan);
-  G.ball(0.2, 3.7, 0, 3.0, 1.3, 1.5, cream);
-  G.pipe([2.3, 5.2, 0], 1.35, [4.1, 7.7, 0], 0.95, tan);
-  G.ball(4.7, 8.2, 0, 1.5, 1.05, 0.95, tan);
-  G.ball(5.9, 7.7, 0, 0.85, 0.62, 0.62, cream);
-  G.ball(6.55, 7.75, 0, 0.22, 0.2, 0.3, brown);                 // its nose
-  G.pipe([5.5, 7.1, 0], 0.32, [5.2, 5.9, 0], 0.04, brown);       // its beard
-  G.ball(-3.75, 5.7, 0, 0.55, 0.5, 0.42, cream);                // its little tail
-  for (const z of [-1, 1]) {
-    G.ball(5.3, 8.55, z * 0.72, 0.16, 0.16, 0.12, [0.05, 0.05, 0.05]); // an eye
-    G.ball(4.1, 8.7, z * 1.05, 0.55, 0.26, 0.3, tan);                  // an ear
-    // A horn: up, back and down again, getting thinner.
-    G.pipe([4.5, 9.0, z * 0.5], 0.36, [3.6, 10.8, z * 0.8], 0.3, horn);
-    G.pipe([3.6, 10.8, z * 0.8], 0.3, [2.3, 11.4, z * 1.0], 0.2, horn);
-    G.pipe([2.3, 11.4, z * 1.0], 0.2, [1.3, 10.6, z * 1.15], 0.03, horn);
-    // Legs and hooves.
-    for (const x of [2.3, -2.5]) {
-      G.pipe([x, 3.6, z * 1.0], 0.55, [x + 0.15, 0.5, z * 1.05], 0.33, brown);
-      G.ball(x + 0.2, 0.3, z * 1.05, 0.45, 0.32, 0.4, [0.12, 0.1, 0.09]);
-    }
-  }
-  w3.goatShape = G.smoothGeometry();
+  // (The mountain goat, the llama and the penguin are RIGS now, with legs, flippers and heads that move: makeRig.)
+  // The WALL-NUT and the llama's SALIVA (Daniel 2026-12-21).
+  w3.walnutShape = walnutShape();
+  w3.spitShape = spitShape();
   // A banana peel: four flaps lying open on the snow, and the stalk standing up.
   const P = new MeshBuilder(), yellow = rgb3("#facc15"), pale = rgb3("#fef3c7");
   for (let k = 0; k < 4; k++) {
@@ -3797,22 +4130,6 @@ function makeItems() {
     for (let k = 0; k < 10; k++) DS.tri([0, 0, 0], [Math.cos(k * 0.6283) * wide, 0, Math.sin(k * 0.6283) * wide], [Math.cos((k + 1) * 0.6283) * wide, 0, Math.sin((k + 1) * 0.6283) * wide], rgb3("#141722"));
     w3.dropShadowShape = DS.geometry();
   }
-  // A penguin lying on its belly, sliding head first (its beak points toward -z, the way it goes):
-  // a black back, a white front, an orange beak and feet, and its flippers held out like wings.
-  const N = new MeshBuilder();
-  N.smooth = true;
-  const black = rgb3("#1f2937"), white = rgb3("#f8fafc"), beak = rgb3("#f59e0b");
-  N.ball(0, 1.15, 0, 1.45, 1.05, 2.6, black);                 // its body, long and low
-  N.ball(0, 0.75, -0.2, 1.2, 0.7, 2.3, white);                // its white belly underneath
-  N.ball(0, 1.45, -2.65, 1.05, 0.95, 1.0, black);             // its head, lifted to look ahead
-  N.ball(0, 1.3, -3.05, 0.8, 0.62, 0.6, white);               // its white face
-  N.pipe([0, 1.3, -3.4], 0.32, [0, 1.15, -4.25], 0.04, beak); // its beak
-  for (const s of [-1, 1]) {
-    N.ball(s * 0.45, 1.75, -3.25, 0.17, 0.17, 0.12, [0.03, 0.03, 0.03]); // an eye
-    N.pipe([s * 1.2, 1.2, -0.8], 0.42, [s * 2.7, 0.75, 0.3], 0.14, black);  // a flipper, held out
-    N.pipe([s * 0.5, 0.9, 2.3], 0.3, [s * 0.75, 0.75, 3.2], 0.16, beak);    // a foot, trailing behind
-  }
-  w3.penguinShape = N.smoothGeometry();
   // Two BIRDS, flying head first (beak toward -z): a body, and two wings that flap (separate
   // shapes, so they can move: makeBird). A grey city PIGEON with a shiny green-and-purple neck,
   // and a big brown EAGLE with a white head, a yellow beak and yellow feet held out to grab a sled.
@@ -3839,14 +4156,17 @@ function birdShapes(c) {
     if (c.talons) B.pipe([s * 0.45 * k, -0.5 * k, 0.2 * k], 0.22 * k, [s * 0.55 * k, -1.7 * k, 0.35 * k], 0.14 * k, rgb3(c.feet)); // legs held down, to grab a sled
     else B.pipe([s * 0.3 * k, -0.6 * k, 0.9 * k], 0.12 * k, [s * 0.32 * k, -0.7 * k, 1.6 * k], 0.06 * k, rgb3(c.feet)); // little feet tucked back
   }
-  B.ball(0, 0.05 * k, 2.35 * k, 0.85 * k, 0.16 * k, 1.05 * k, rgb3(c.tip)); // its tail fan
+  for (let f = -2; f <= 2; f++) B.ball(f * 0.32 * k, 0.05 * k, (2.3 + (2 - Math.abs(f)) * 0.12) * k, 0.3 * k, 0.12 * k, 1.05 * k, rgb3(Math.abs(f) % 2 ? c.wing : c.tip)); // its tail, a fan of feathers
   const body = B.smoothGeometry();
   // A wing, from the shoulder (at 0, 0, 0) out to one side (side = 1: +x), with a darker tip.
   const wing = (side) => {
     const W = new MeshBuilder();
     W.smooth = true;
-    W.ball(side * 1.9 * k, 0, 0.1 * k, 1.9 * k, 0.13 * k, 1.05 * k, rgb3(c.wing));
-    W.ball(side * 3.7 * k, 0, 0.35 * k, 1.0 * k, 0.1 * k, 0.75 * k, rgb3(c.tip));
+    W.ball(side * 1.6 * k, 0.03 * k, 0.05 * k, 1.7 * k, 0.15 * k, 1.0 * k, rgb3(c.wing));             // the inner wing
+    W.ball(side * 1.35 * k, 0.1 * k, -0.35 * k, 1.2 * k, 0.11 * k, 0.5 * k, rgb3(c.belly));        // (paler little feathers along its front edge)
+    for (let f = 0; f < 5; f++) {                                                                 // the long flight feathers, fanned out to the tip
+      W.ball(side * (3.0 + f * 0.14) * k, -0.02 * k, (0.05 + f * 0.24) * k, 1.2 * k, 0.07 * k, 0.3 * k, rgb3(f % 2 ? c.wing : c.tip));
+    }
     return W.smoothGeometry();
   };
   return { body, left: wing(-1), right: wing(1), size: k };
@@ -3868,32 +4188,66 @@ function makeBird(shapes) {
 // Every frame: put each peel, mango and rimon where it is.
 function updateItems(view) {
   const w3 = world3d;
+  const dt = w3.itemsAt === undefined ? 0 : Math.max(0, Math.min(0.1, view.time - w3.itemsAt)); // (how long since the last frame: the animals walk by it)
+  w3.itemsAt = view.time;
   const live = new Set();
   for (const thing of view.things || []) {
     let mesh = w3.things.get(thing.id);
     if (!mesh) {
       mesh = thing.kind === "pigeon" ? makeBird(w3.pigeonShapes)
         : thing.kind === "eagle" ? makeBird(w3.eagleShapes)
-        : thing.kind === "goat" ? new THREE.Mesh(w3.goatShape, w3.smoothPaint)
+        : thing.kind === "goat" || thing.kind === "llama" || thing.kind === "penguin" ? makeRig(thing.kind) // (with legs that walk, a head that turns, flippers that paddle)
         : thing.kind === "rimon" ? new THREE.Mesh(w3.rimonShape, w3.smoothPaint)
-        : thing.kind === "penguin" ? new THREE.Mesh(w3.penguinShape, w3.smoothPaint)
+        : thing.kind === "walnut" ? new THREE.Mesh(w3.walnutShape, w3.smoothPaint)
+        : thing.kind === "spit" ? new THREE.Mesh(w3.spitShape, w3.smoothPaint)
         : thing.kind === "corn" ? new THREE.Mesh(cornShape(), w3.smoothPaint)
         : thing.kind === "stalactite" ? new THREE.Mesh(w3.dropShape, w3.cavePaint)
         : thing.kind === "dropShadow" ? new THREE.Mesh(w3.dropShadowShape, w3.cavePaint)
         : thing.kind === "dropRoot" ? new THREE.Mesh(w3.dropRootShape, w3.cavePaint)
         : new THREE.Mesh(thing.kind === "banana" ? w3.bananaShape : w3.mangoShape, w3.paint);
-      mesh.scale.setScalar(thing.kind === "goat" ? 1.15 : thing.kind === "corn" ? 1.9 : thing.kind === "stalactite" || thing.kind === "dropShadow" || thing.kind === "dropRoot" ? 1 : 1.4); // (a bit bigger than life, so you can see it coming)
+      // (Daniel 2026-12-21: goats half the size they were: 1.15 → 0.575.)
+      mesh.scale.setScalar(thing.kind === "goat" ? 0.575 : thing.kind === "llama" ? 0.75 : thing.kind === "corn" ? 1.9 : thing.kind === "stalactite" || thing.kind === "dropShadow" || thing.kind === "dropRoot" || thing.kind === "walnut" || thing.kind === "spit" ? 1 : 1.4); // (a bit bigger than life, so you can see it coming)
       w3.scene.add(mesh);
       w3.things.set(thing.id, mesh);
     }
     pathSpot(thing.y, thing.x, SPOT);
     if (thing.kind === "goat") {
-      // Walking: it faces the way it is going, and bobs a little with every step.
-      // Bumped by a sled: it flies through the air, tumbling over and over.
-      const step = view.time * 7 + thing.phase;
-      mesh.position.set(SPOT.x, SPOT.y + (thing.air || 0) * U3 + (thing.tumble ? 0 : Math.abs(Math.sin(step)) * 0.3), SPOT.z);
-      if (thing.tumble) mesh.rotation.set(thing.tumble * 6, -SPOT.heading, thing.tumble * 8);
-      else mesh.rotation.set(0, -SPOT.heading + (thing.facing > 0 ? 0 : Math.PI), Math.sin(step) * 0.05);
+      // Walking: it faces the way it is going, and its legs walk (only while it really moves: standing still,
+      // it lowers its head to nibble at the grass). Bumped by a sled: it flies through the air, tumbling, legs kicking.
+      const u = mesh.userData, moved = u.lastX === undefined ? 0 : Math.hypot(SPOT.x - u.lastX, SPOT.z - u.lastZ);
+      u.lastX = SPOT.x; u.lastZ = SPOT.z;
+      u.pace = (u.pace || 0) + ((dt > 0 && moved < 5 ? Math.min(1, moved / dt / 9) : u.pace || 0) - (u.pace || 0)) * Math.min(1, dt * 5);
+      mesh.position.set(SPOT.x, SPOT.y + (thing.air || 0) * U3, SPOT.z);
+      if (thing.tumble) {
+        mesh.rotation.set(thing.tumble * 6, -SPOT.heading, thing.tumble * 8);
+        walkRig(mesh, dt, 1.4, view.time, 0.3);
+      } else {
+        mesh.rotation.set(0, -SPOT.heading + (thing.facing > 0 ? 0 : Math.PI), 0);
+        walkRig(mesh, dt, u.pace, view.time, u.pace < 0.1 ? -0.7 + Math.sin(view.time * 3 + thing.phase) * 0.12 : 0);
+      }
+    } else if (thing.kind === "llama") {
+      // The LLAMA stands on the path facing back up it, turning slowly from side to side (llamaAim, the same
+      // clock as the referee's), shuffling its feet as it turns. Just before it spits it pulls its head back;
+      // then it stretches it forward: ptoo! (It spits every RACE.llamaEvery seconds, the first one after 1 s.)
+      const at = thing.at || 0, age = view.time - at;
+      mesh.position.set(SPOT.x, SPOT.y, SPOT.z);
+      mesh.rotation.set(0, -SPOT.heading - Math.PI / 2 - llamaAim({ at }, view.time), 0);
+      const pop = Math.min(1, Math.max(0, age) / 0.35); // (it pops up when it is put down)
+      mesh.scale.setScalar(0.75 * (0.3 + 0.7 * pop * (2 - pop)));
+      const since = ((age - 1) % RACE.llamaEvery + RACE.llamaEvery) % RACE.llamaEvery; // (seconds since its last spit)
+      const nod = age < 1 ? 0 : since < 0.35 ? -0.45 * Math.sin(since / 0.35 * Math.PI) : since > RACE.llamaEvery - 0.45 ? 0.3 : 0;
+      const turning = Math.abs(Math.cos((view.time - at) / RACE.llamaSweepTime * Math.PI * 2));
+      walkRig(mesh, dt, 0.12 * turning, view.time, nod);
+    } else if (thing.kind === "walnut") {
+      // The WALL-NUT sits on the snow. Run into it and it wobbles.
+      const since = thing.hit === undefined ? 9 : view.time - thing.hit;
+      mesh.position.set(SPOT.x, SPOT.y - 0.3, SPOT.z);
+      mesh.rotation.set(Math.sin(since * 19) * Math.exp(-since * 3) * 0.12, thing.id * 1.3, Math.sin(since * 23) * Math.exp(-since * 3) * 0.22);
+    } else if (thing.kind === "spit") {
+      // A ball of SALIVA flying along, wobbling as it goes.
+      mesh.position.set(SPOT.x, SPOT.y + (thing.air || 0) * U3, SPOT.z);
+      mesh.rotation.set(view.time * 5 + thing.id, view.time * 3, 0);
+      mesh.scale.set(1 + Math.sin(view.time * 17 + thing.id) * 0.12, 1 - Math.sin(view.time * 17 + thing.id) * 0.1, 1);
     } else if (thing.kind === "banana") {
 
       mesh.position.set(SPOT.x, SPOT.y + 0.05, SPOT.z);
@@ -3914,6 +4268,7 @@ function updateItems(view) {
       const wobble = Math.sin(view.time * (thing.dragging ? 22 : 9) + thing.id);
       mesh.position.set(SPOT.x, SPOT.y + 0.05, SPOT.z);
       mesh.rotation.set(0, -SPOT.heading - (thing.dragging ? thing.dir * Math.PI / 2 : 0), wobble * (thing.dragging ? 0.12 : 0.2));
+      paddleRig(mesh, view.time, thing.dragging ? 1 : 0.4); // (its flippers paddle and its feet kick)
     } else if (thing.kind === "stalactite") {
       // Hanging over the path and shaking (about to fall), falling, or standing stuck in the snow.
       mesh.position.set(SPOT.x + Math.sin(view.time * 47 + thing.x * 9) * 0.3 * (thing.shake || 0), SPOT.y + (thing.air || 0) * U3, SPOT.z);
@@ -4396,6 +4751,13 @@ function drawRace3d(view, w, h) {
     sledTrail(id, sled, SPOT.y, SPOT.heading + o.turn, SPOT.index, off, tint);
     if (!off) sledSpray(sled, SPOT.heading + o.turn, o.speed, carve, deep, SPOT.index, dt, amount * Math.max(0.5, w3.quality), charge);
     if (o.gas) gasPuffs(sled, SPOT.heading + o.turn, dt); // (the gas gift: a thick cloud pours out behind it)
+    // SAVTA in her basket on the front, whacking with her celery (the Savta gift, Daniel 2026-12-21).
+    const u = sled.userData;
+    if (o.savta) {
+      if (!u.savta) u.savta = makeSavta(sled);
+      u.savta.visible = true;
+      animateSavta(u.savta, view.time + (id === "me" ? 0 : id.length));
+    } else if (u.savta) u.savta.visible = false;
     sled.position.y += o.bounce || 0;
     seen.add(id);
     if (name) {
@@ -4408,7 +4770,7 @@ function drawRace3d(view, w, h) {
   if (view.racing) {
     place("me", view.color, {
       along: view.along, side: view.side, turn: view.turn, wobble: view.wobble, bounce: view.bounce,
-      air: view.air || 0, spin: view.spin || 0, float: view.float, speed: view.speed || 0, gas: view.gas, look: view.look, twist: view.twist,
+      air: view.air || 0, spin: view.spin || 0, float: view.float, speed: view.speed || 0, gas: view.gas, savta: view.savta, look: view.look, twist: view.twist,
     }, null, view.carve || 0, view.deep, 1, view.charge || 0);
     for (const other of view.sleds) {
       // (Nobody tells us how hard another sled is steering, so we work it out from how fast it's turning.)
@@ -4418,7 +4780,7 @@ function drawRace3d(view, w, h) {
       const deep = offThePath(findSegment(other.y), other.x);
       place(other.id, other.color, {
         along: other.y, side: other.x, turn: other.turn, wobble: 0, bounce: 0,
-        air: other.air || 0, spin: other.spin || 0, float: other.float, speed: other.speed || 0, gas: other.gas, look: other.look,
+        air: other.air || 0, spin: other.spin || 0, float: other.float, speed: other.speed || 0, gas: other.gas, savta: other.savta, look: other.look,
       }, other.name, carve, deep, 0.6, 0, view.draft && view.draft.id === other.id ? (view.draft.on ? DRAFT_GREEN : DRAFT_ORANGE) : null);
       const now = w3.sleds.get(other.id).userData;
       now.lastTurn = other.turn; now.carve = carve;

@@ -67,7 +67,8 @@ function raceResetSled(p) {
   p.safeUntil = LONG_AGO;   // nothing can hit it until then
   p.gasUntil = LONG_AGO;    // gas pours out behind it until then (every phone sees this)
   p.orangeUntil = LONG_AGO; // (bots) an orange: a huge burst of speed until then
-  p.anonaUntil = LONG_AGO;  // (bots) an anona speeds it up until then
+  p.dateUntil = LONG_AGO;  // (bots) a date speeds it up until then
+  p.savtaUntil = LONG_AGO; // Savta rides on the front of it, whacking, until then (every phone sees this)
   p.dragCount = 0;          // goes up by 1 every time a penguin catches it (that is how the phone notices)…
   p.dragDir = 1;            // …and which way the penguin drags it (-1 = left, 1 = right)…
   p.dragTurn = Math.PI / 2; // …and how far round from straight ahead (more than π/2 = back up the mountain too)
@@ -207,8 +208,9 @@ function raceGiveGift(p, number) {
   const racing = Object.values(server.players).filter((other) => !other.finished);
   const ahead = racing.filter((other) => other !== p && other.y > p.y).length;
   const behind = racing.length - 1 - ahead; // (how many sleds are behind me: 0 = last place)
-  p.item = racePickGift(ahead === 0 ? RACE.giftsInFront : behind < RACE.giftsBackPlaces ? RACE.giftsBack : RACE.giftsMiddle);
-  p.itemLeft = p.item === "banana" ? RACE.bananaCount : 1; // (a banana gift = 2 peels: Daniel 2026-12-14)
+  // (Daniel 2026-12-21: the last 4 places (but not the last 2) get more speed boosts: giftsRear.)
+  p.item = racePickGift(ahead === 0 ? RACE.giftsInFront : behind < RACE.giftsBackPlaces ? RACE.giftsBack : behind < RACE.giftsRearPlaces ? RACE.giftsRear : RACE.giftsMiddle);
+  p.itemLeft = p.item === "banana" ? RACE.bananaCount : 1; // (a banana gift = 1 peel since 2026-12-21; it was 2)
   p.useAt = server.time + 1 + Math.random() * 3; // (bots: when to use it)
 }
 
@@ -218,9 +220,9 @@ function raceUseItem(p, how, heading) {
   if (!kind) return;
   p.item = null;
   const race = server.race;
-  if (kind === "anona") {
-    // An anona (a cherimoya) is a burst of speed. A player's phone speeds its own sled up; the referee does it for a bot.
-    if (p.bot) p.anonaUntil = server.time + RACE.anonaTime;
+  if (kind === "date") {
+    // A date (tamar) is a long, gentle burst of speed. A player's phone speeds its own sled up; the referee does it for a bot.
+    if (p.bot) p.dateUntil = server.time + RACE.dateTime;
   } else if (kind === "orange") {
     // An orange: a much bigger burst, over in a moment. (The same: the phone does it for a player, the referee for a bot.)
     if (p.bot) p.orangeUntil = server.time + RACE.orangeTime;
@@ -231,8 +233,22 @@ function raceUseItem(p, how, heading) {
   } else if (kind === "banana") {
     // Behind the sled. (Its owner can't slip on it for the first second.)
     race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y - 350, speed: 0, owner: p.id, ownerSafeUntil: server.time + 1, until: server.time + RACE.bananaLife });
-    // (2 peels: the first one dropped, the second is still in my hands.)
+    // (More than 1 peel in a gift: the first one dropped, the next is still in my hands.)
     if ((p.itemLeft || 1) > 1) { p.itemLeft -= 1; p.item = "banana"; p.useAt = server.time + 1 + Math.random() * 3; }
+  } else if (kind === "walnut" || kind === "llama") {
+    // A WALL-NUT or a LLAMA: put on the path behind the sled (Daniel 2026-12-21). Never in a gate: there it
+    // moves back up the path, so everybody can still get round it and pick an answer (raceClearOfGates).
+    const y = raceClearOfGates(p.y - 650);
+    const seg = findSegment(y), room = Math.max(0.1, seg.width - (kind === "walnut" ? RACE.walnutSize : RACE.llamaSize) - 0.05);
+    let x = Math.max(-room, Math.min(room, p.x));
+    if (offThePath(seg, x)) x = seg.islandAt + (x >= seg.islandAt ? 1 : -1) * (seg.island + 0.4); // (not on the island where the path splits)
+    const thing = { id: race.nextThing++, kind, x, y, speed: 0, owner: p.id, at: server.time, ownerSafeUntil: server.time + 1.5 };
+    if (kind === "walnut") thing.until = server.time + RACE.walnutLife;
+    else { thing.until = server.time + RACE.llamaLife; thing.nextSpit = server.time + 1; }
+    race.things.push(thing);
+  } else if (kind === "savta") {
+    // SAVTA: Grandma climbs into the basket on the front of the sled and whacks everyone close (raceSavta).
+    p.savtaUntil = server.time + RACE.savtaTime;
   } else if (kind === "mango") {
     race.things.push({ id: race.nextThing++, kind, x: p.x, y: p.y + RACE.sledLength + 100, speed: Math.max(p.speed, 2500) + RACE.mangoSpeed, owner: p.id, endY: p.y + RACE.mangoRange });
   } else if (kind === "pigeon") {
@@ -278,7 +294,97 @@ function raceUseItem(p, how, heading) {
       seg: Math.floor(from / RACE.segmentLength),
     });
   }
-  if (race.things.length > 40) race.things.shift(); // (never too many lying around)
+  if (race.things.length > 60) race.things.splice(Math.max(0, race.things.findIndex((t) => t.kind !== "walnut" && t.kind !== "llama")), 1); // (never too many lying around)
+}
+
+// A spot for a WALL-NUT or a LLAMA that is clear of the gates (Daniel 2026-12-21: "if someone tries to place
+// the wall-nut in the question gate, it should be displaced backwards so people can still get around it to
+// answer the question"): from RACE.walnutGateRoom before a gate to a little after it, it moves back up the
+// path to RACE.walnutGateRoom before the gate.
+function raceClearOfGates(y) {
+  for (const gate of TRACK.gates) {
+    if (y > gate.z - RACE.walnutGateRoom && y < gate.z + 1500) y = gate.z - RACE.walnutGateRoom;
+  }
+  return Math.max(TRACK.startZ, y);
+}
+
+// Which way a LLAMA looks right now, compared with straight back up the path (radians): it turns its head
+// slowly from side to side, RACE.llamaSweep degrees each way. Phones work it out from the same clock.
+function llamaAim(thing, time) {
+  return RACE.llamaSweep * Math.PI / 180 * Math.sin((time - thing.at) / RACE.llamaSweepTime * Math.PI * 2);
+}
+
+// A LLAMA, every moment: it stands on the path facing back up it, and every RACE.llamaEvery seconds it spits
+// a ball of saliva the way it is looking. Running into the llama itself = like being spat at.
+// Returns false when it is gone.
+const LLAMA_AT = { x: 0, z: 0, heading: 0 }, SPAT = [];
+function raceLlama(thing, everyone) {
+  if (server.time > thing.until) return false;
+  if (server.time >= thing.nextSpit) {
+    thing.nextSpit += RACE.llamaEvery;
+    trackToWorld(thing.y, thing.x, LLAMA_AT);
+    const way = LLAMA_AT.heading + Math.PI + llamaAim(thing, server.time); // (straight back up the path, turned by its aim)
+    const fx = Math.sin(way), fz = -Math.cos(way);
+    SPAT.push({ // (added to the list after this round of updates: raceUpdateThings)
+      id: server.race.nextThing++, kind: "spit", owner: thing.owner, x: thing.x, y: thing.y, speed: 0, vx: 0, air: 330,
+      wx: LLAMA_AT.x + fx * 3.5, wz: LLAMA_AT.z + fz * 3.5, fx, fz, seg: findSegment(thing.y).index, out: 0, until: server.time + RACE.spitLongest,
+    });
+  }
+  for (const q of everyone) {
+    if ((q.id === thing.owner && server.time < thing.ownerSafeUntil) || q.finished || q.air > 300 || server.time < q.safeUntil) continue;
+    if (Math.abs(q.x - thing.x) > RACE.llamaSize + 0.15) continue;
+    const back = q.y - 150 - (q.bot ? 0 : Math.max(0, q.speed) * 0.12), front = q.y + RACE.sledLength;
+    if (thing.y < back || thing.y > front) continue;
+    raceHit(q, { kind: "spit", owner: thing.owner });
+  }
+  return true;
+}
+
+// A ball of SALIVA, every moment: it flies slowly and straight over the map (not along the path's bends),
+// until it is RACE.spitPast past the edge of the path. It hits the first sled it meets: that sled spins out,
+// with a question. (Like a thrown rimon, its spot on the path is worked out from its spot on the map.)
+const SPIT_SPOT = {};
+const BOT_GOAT = { x: 0, z: 0, facing: 1 }; // (raceMoveBot: where a goat will be when a bot gets to it)
+function raceSpit(thing, everyone, dt) {
+  const oldY = thing.y, oldX = thing.x;
+  const step = RACE.spitSpeed * dt;
+  thing.wx += thing.fx * step * 0.01; // (map units = track units × 0.01)
+  thing.wz += thing.fz * step * 0.01;
+  const spot = worldToTrack(thing.wx, thing.wz, SPIT_SPOT, thing.seg);
+  thing.seg = spot.index; thing.y = spot.y; thing.x = spot.x;
+  const jumped = Math.abs(thing.y - oldY) > 3000; // (now over another stretch of path)
+  thing.speed = dt > 0 && !jumped ? (thing.y - oldY) / dt : 0;
+  thing.vx = dt > 0 && !jumped ? (thing.x - oldX) / dt : 0;
+  // (Past the edge of the path: it only flies on a few sled lengths more.)
+  if (offThePath(findSegment(thing.y), thing.x) || Math.abs(thing.x) > findSegment(thing.y).width) thing.out += step;
+  if (thing.out > RACE.spitPast || server.time > thing.until || jumped || thing.y < TRACK.startZ) return false;
+  const low = Math.min(thing.y, oldY), high = Math.max(thing.y, oldY);
+  for (const q of everyone) {
+    if (q.id === thing.owner || q.finished || q.air > 450 || server.time < q.safeUntil) continue;
+    if (server.time < (q.eagleEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
+    if (Math.abs(q.x - thing.x) > RACE.spitReach) continue;
+    // (A player's spot can be a tenth of a second old, so we look a little way behind and ahead of the sled too.)
+    const lag = q.bot ? 0 : Math.max(0, q.speed) * 0.12;
+    const back = q.y - 150 - lag, front = q.y + RACE.sledLength + lag * 0.5;
+    if (high < back || low > front) continue;
+    raceHit(q, thing);
+    return false;
+  }
+  return true;
+}
+
+// SAVTA, every moment: Grandma in the basket on the front of a sled whacks every sled close to it with her
+// celery. Each one she hits spins out, with a question (and can't be hit again for RACE.itemSafeTime).
+function raceSavta(everyone) {
+  for (const p of everyone) {
+    if (!(server.time < (p.savtaUntil || LONG_AGO)) || p.finished) continue;
+    for (const q of everyone) {
+      if (q === p || q.finished || q.air > 300 || server.time < q.safeUntil) continue;
+      if (server.time < (q.eagleEnd || LONG_AGO) || server.time < (q.dragEnd || LONG_AGO)) continue;
+      if (Math.abs(q.y - p.y) > RACE.savtaReach || Math.abs(q.x - p.x) > RACE.savtaSide) continue;
+      raceHit(q, { kind: "savta", owner: p.id });
+    }
+  }
 }
 
 function raceUpdateThings(dt) {
@@ -286,10 +392,14 @@ function raceUpdateThings(dt) {
   const race = server.race;
   race.booms = race.booms.filter((boom) => server.time - boom.at < 1.5);
   raceAssignChasers(); // (who each penguin and pigeon goes after, right now)
+  raceSavta(everyone);
   race.things = race.things.filter((thing) => {
     if (thing.kind === "penguin") return racePenguin(thing, dt);
     if (thing.kind === "pigeon") return racePigeon(thing, dt);
     if (thing.kind === "eagle") return raceEagle(thing);
+    if (thing.kind === "llama") return raceLlama(thing, everyone);
+    if (thing.kind === "spit") return raceSpit(thing, everyone, dt);
+    if (thing.kind === "walnut") return server.time < thing.until; // (it just lies there: each sled checks whether it ran into it)
     if (thing.thrown) return raceThrownRimon(thing, everyone, dt);
     const from = thing.y;
     if (thing.kind === "mango") {
@@ -328,6 +438,7 @@ function raceUpdateThings(dt) {
     }
     return true;
   });
+  if (SPAT.length) { race.things.push(...SPAT); SPAT.length = 0; } // (saliva the llamas just spat)
 }
 
 // A THROWN rimon (Daniel 2026-12-13): it flies straight over the map in an arc (not along the path),
@@ -722,7 +833,7 @@ function raceBotRide(p, dt, spinning) {
   const sinceOrange = server.time - (p.orangeUntil || LONG_AGO), orange = sinceOrange < 0;
   const vehicle = rideEffects(p.look);
   const top = RACE.maxSpeed * vehicle.top * p.skill * raceBotCatchUp(p) * ride.speed
-    * (server.time < p.boostUntil ? RACE.boostSpeed : 1) * (server.time < (p.anonaUntil || LONG_AGO) ? RACE.anonaSpeed : 1)
+    * (server.time < p.boostUntil ? RACE.boostSpeed : 1) * (server.time < (p.dateUntil || LONG_AGO) ? RACE.dateSpeed : 1)
     * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1);
   if (p.speed > top) p.speed = Math.max(top, p.speed - (spinning ? RACE.offTrackSlowdown : sinceOrange >= 0 && sinceOrange < 2 ? RACE.orangeFade : RACE.coast) * dt);
   else p.speed = Math.min(top, p.speed + RACE.accel * vehicle.start * (orange ? RACE.orangeKick : 1) * spinAccel(raceBotSinceSpin(p), raceBotSpinFor(p)) * dt);
@@ -795,7 +906,7 @@ function raceMoveBot(p, dt) {
 
   // A wrong answer: the gate is bouncing it back up the path. Then it starts again from a standstill.
   if (server.time < p.backUntil) {
-    p.y -= RACE.gateBounce / RACE.gateBounceTime * dt;
+    p.y -= (p.backSpeed || RACE.gateBounce / RACE.gateBounceTime) * dt; // (a gate, or a wall-nut: backSpeed)
     p.speed = 0;
     return;
   }
@@ -873,6 +984,62 @@ function raceMoveBot(p, dt) {
     }
   }
 
+  // Wall-nuts and llamas on the path ahead: go round them, like round a tree. And SALIVA flying at it from a
+  // llama: it works out where the ball will be when they meet, and gets out of the way (Daniel 2026-12-21:
+  // "bots should be decent at dodging the saliva"). It doesn't always notice one in time: the better the
+  // bot, the more often it does.
+  for (const thing of server.race.things) {
+    const gap = thing.y - p.y;
+    if (thing.kind === "walnut" || thing.kind === "llama") {
+      if (gap < -RACE.sledLength || gap > lookAhead * RACE.segmentLength + 1500) continue;
+      const reach = (thing.kind === "walnut" ? RACE.walnutSize : RACE.llamaSize) + 0.15 + 0.12;
+      if (Math.abs(target - thing.x) >= reach && Math.abs(p.x - thing.x) >= reach) continue;
+      const mySide = p.x >= thing.x ? 1 : -1;
+      let spot = thing.x + mySide * reach;
+      if (Math.abs(spot) > room) spot = thing.x - mySide * reach;
+      target = Math.max(-room, Math.min(room, spot));
+    } else if (thing.kind === "spit" && gap > -200 && gap < 4200) {
+      if (!p.spitSeen) p.spitSeen = new Map();
+      if (!p.spitSeen.has(thing.id)) {
+        p.spitSeen.set(thing.id, Math.random() < 0.55 + 0.4 * Math.max(0, Math.min(1, (p.skill - 0.73) / 0.27)));
+        if (p.spitSeen.size > 30) p.spitSeen.delete(p.spitSeen.keys().next().value);
+      }
+      if (!p.spitSeen.get(thing.id)) continue;
+      const meet = Math.max(0, gap) / Math.max(800, Math.max(0, p.speed) - (thing.speed || 0)); // (seconds until they meet)
+      const there = thing.x + (thing.vx || 0) * meet;
+      const reach = RACE.spitReach + 0.22;
+      if (Math.abs(target - there) >= reach) continue;
+      const side = p.x >= there ? 1 : -1;
+      let spot = there + side * reach;
+      if (Math.abs(spot) > room) spot = there - side * reach;
+      target = Math.max(-room, Math.min(room, spot));
+    }
+  }
+
+  // MOUNTAIN GOATS ahead (Daniel 2026-12-21: bumping one is a spin-out now, so bots try to miss them too): it
+  // works out where the goat will have walked to when it gets there, and steers round that spot. Like the
+  // saliva, it doesn't always notice a goat in time: the better the bot, the more often it does.
+  for (const goat of TRACK.goats) {
+    const gap = goat.z - p.y;
+    if (gap < -600 || gap > 4000) continue;
+    const last = server.race.goats[goat.id];
+    if (last && server.time - last.at < RACE.goatAway) continue; // (knocked away: not there)
+    if (!p.goatSeen) p.goatSeen = new Map();
+    if (!p.goatSeen.has(goat.id)) {
+      p.goatSeen.set(goat.id, Math.random() < 0.6 + 0.35 * Math.max(0, Math.min(1, (p.skill - 0.73) / 0.27)));
+      if (p.goatSeen.size > 20) p.goatSeen.delete(p.goatSeen.keys().next().value);
+    }
+    if (!p.goatSeen.get(goat.id)) continue;
+    const meet = Math.max(0, gap) / Math.max(800, p.speed);
+    const there = goatSpot(goat, server.time + meet, BOT_GOAT).x;
+    const reach = (SLED_WIDTH / 2 + RACE.goatWide / 2) / RACE.roadWidth + 0.15;
+    if (Math.abs(target - there) >= reach) continue;
+    const side = p.x >= there ? 1 : -1;
+    let spot = there + side * reach;
+    if (Math.abs(spot) > room) spot = there - side * reach;
+    target = Math.max(-room, Math.min(room, spot));
+  }
+
   // Steer toward the target (the sled swings round, like a player's).
   const steer = spinning ? 0 : Math.max(-1, Math.min(1, (target - p.x) * 4));
   p.steer += (steer - p.steer) * Math.min(1, dt * RACE.turnSpeed);
@@ -890,6 +1057,7 @@ function raceMoveBot(p, dt) {
     } else {
       p.gateTries += 1;
       p.backUntil = server.time + RACE.gateBounceTime;
+      p.backSpeed = RACE.gateBounce / RACE.gateBounceTime;
       p.boostUntil = LONG_AGO;
       p.speed = 0;
       return;
@@ -911,7 +1079,7 @@ function raceMoveBot(p, dt) {
   const vehicle = rideEffects(p.look); // (what it rides: rules.js MOUNTS)
   const top = RACE.maxSpeed * vehicle.top * p.skill * catchUp
     * (offPath ? 1 - (1 - RACE.offTrackSpeed) * vehicle.snow : 1)
-    * (boosting ? RACE.boostSpeed : 1) * (server.time < (p.anonaUntil || LONG_AGO) ? RACE.anonaSpeed : 1) * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1)
+    * (boosting ? RACE.boostSpeed : 1) * (server.time < (p.dateUntil || LONG_AGO) ? RACE.dateSpeed : 1) * (orange ? RACE.orangeSpeed : 1) * (spinning ? RACE.spinSpeed : 1)
     * (skidding ? RACE.skidSpeed : 1) * (onShortcut ? segment.fork.fastSpeed : 1) * (gassed ? RACE.gasBotSpeed : 1)
     * slopeSpeed((segment.p2.world.y - segment.p1.world.y) / RACE.segmentLength)
     * raceBotDraft(p, dt); // (faster where the path is steep, like a player) (And in another sled's slipstream.)
@@ -945,19 +1113,32 @@ function raceMoveBot(p, dt) {
   }
   if (server.time - p.crashAt < RACE.crashShoveTime) p.x += p.crashDir * RACE.crashShove * dt;
 
-  // Bumping into a mountain goat: the goat is knocked flying, the bot is slowed down.
+  // Bumping into a mountain goat: the goat is knocked flying, the bot spins out.
   for (const goat of TRACK.goats) {
     if (Math.abs(goat.z - p.y) > 3000) continue;
     const last = server.race.goats[goat.id];
     if ((last && server.time - last.at < RACE.goatAway) || !sledHitsGoat(p, goat, server.time)) continue;
     raceGoatHit(goat.id, p.x >= GOAT_SPOT.x ? -1 : 1);
-    p.speed *= RACE.goatHitSpeed;
+    // (Daniel 2026-12-21: bumping a goat = a spin-out, like for a player. Just hit by something else: only slowed.)
+    if (server.time >= p.safeUntil) raceHit(p, { kind: "goat" }); else p.speed *= RACE.goatHitSpeed;
+  }
+
+  // A WALL-NUT: running into it bounces the bot back up the path, like a gate after a wrong answer.
+  for (const thing of server.race.things) {
+    if (thing.kind !== "walnut" || (thing.owner === p.id && server.time < thing.ownerSafeUntil)) continue;
+    if (Math.abs(p.x - thing.x) > RACE.walnutSize + 0.15 || thing.y < p.y - 150 || thing.y > p.y + RACE.sledLength) continue;
+    p.backUntil = server.time + RACE.walnutBounceTime;
+    p.backSpeed = RACE.walnutBounce / RACE.walnutBounceTime;
+    p.speed = 0;
+    p.ride = null;
+    p.plan = null;
+    return;
   }
 
   // Other sleds, the same rules as for a player: only running into the BACK of a sled is a
   // bump. Not while this bot is boosting or spinning, and not into a sled that is spinning out
   // or has just hit something.
-  const through = !RACE.sledBumps || boosting || orange || spinning || server.time < (p.anonaUntil || LONG_AGO); // (RACE.sledBumps false = sleds never bump)
+  const through = !RACE.sledBumps || boosting || orange || spinning || server.time < (p.dateUntil || LONG_AGO); // (RACE.sledBumps false = sleds never bump)
   for (const other of Object.values(server.players)) {
     if (other === p || through || raceSledDown(other)) continue;
     const touch = sledsTouch(p, other);
@@ -994,7 +1175,11 @@ function raceMoveBot(p, dt) {
       // (An eagle: when the next gate is far enough away for a good long carry.)
       const next = TRACK.gates[p.gatesDone];
       const carry = p.item === "eagle" && p.air === 0 && (!next || next.z - p.y > RACE.eagleGateGap + RACE.maxSpeed * RACE.eagleSpeed * RACE.eagleTime * 0.7);
-      if (chase || carry || p.item === "banana" || p.item === "anona" || p.item === "orange" || target || chased || server.time > p.useAt + 5) raceUseItem(p);
+      // (A wall-nut or a llama: when somebody is coming down behind. Savta: when there is a sled close enough to whack.)
+      const follower = (p.item === "walnut" || p.item === "llama") && others.some((other) => other.y < p.y && p.y - other.y < 6000);
+      const whack = p.item === "savta" && others.some((other) => Math.abs(other.y - p.y) < RACE.savtaReach * 2.5 && Math.abs(other.x - p.x) < 1.2);
+      const waited = server.time > p.useAt + (p.item === "savta" ? 10 : 5);
+      if (chase || carry || follower || whack || p.item === "banana" || p.item === "date" || p.item === "orange" || target || chased || waited) raceUseItem(p);
     }
   }
   raceCheckFinish(p);
@@ -1005,7 +1190,7 @@ function raceSnapshot(snap) {
   snap.race = {
     startAt: race.startAt, finishers: race.finishers,
     // (A penguin that has caught a sled also says whose: drag = that sled's id, dir = which way it pulls.)
-    things: race.things.map((thing) => ({ id: thing.id, kind: thing.kind, x: thing.x, y: thing.y, speed: thing.speed, vx: thing.vx ? Math.round(thing.vx * 100) / 100 : undefined, air: Math.round(thing.air || 0), drag: thing.drag || thing.kind === "eagle" ? thing.target : undefined, dir: thing.dir })),
+    things: race.things.map((thing) => ({ id: thing.id, kind: thing.kind, x: thing.x, y: thing.y, speed: thing.speed, vx: thing.vx ? Math.round(thing.vx * 100) / 100 : undefined, air: Math.round(thing.air || 0), at: thing.at, owner: thing.kind === "walnut" || thing.kind === "llama" ? thing.owner : undefined, drag: thing.drag || thing.kind === "eagle" ? thing.target : undefined, dir: thing.dir })),
     booms: race.booms.map((boom) => ({ id: boom.id, x: boom.x, y: boom.y })), // rimonim that blew up in the last moment
     goats: Object.keys(race.goats).filter((id) => server.time - race.goats[id].at < RACE.goatAway).map((id) => ({ id: Number(id), at: race.goats[id].at, dir: race.goats[id].dir })), // goats that are away right now
   };
