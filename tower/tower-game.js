@@ -758,7 +758,7 @@ function towerStart() {
     on: true, over: false, time: 0, angle: 0, ballV: 0, squash: 0, next: 0, combo: 0, score: 0,
     hearts: TOWER.hearts, safeUntil: 0, question: null, rightCount: 0, askedCount: 0, dragX: null,
     // (The first question comes a bit sooner than the rest.)
-    lastQuestionAt: -(TOWER.questionEvery - 6),
+    lastQuestionAt: -(TOWER.questionEvery - 2),
   });
   tower.ballY = 2.4;
   tower.camY = tower.ballY;

@@ -42,8 +42,9 @@ const TOWER = {
   fireballAfter: 3,
 
   // ----- Questions -----
-  questionEvery: 5,      // seconds between question floors (counted from the last one you got through). Daniel 2026-12-21: twice as often (was 10)
-  questionBelow: 3,      // the question floor is put this many floors below the ball (so you see it coming)
+  questionEvery: 3,      // seconds from answering one question until the next one shows up (was 10, then 5; 3 since the question shows earlier: questionBelow)
+  questionBelow: 7,      // the question floor is put this many floors below the ball, so the question and answers show up
+                         // long before you get there and you can think (Daniel 2026-12-21: earlier; was 3). Keep under floorsAhead.
   holeSlices: 1,         // how wide each answer hole ("window") is, in slices (Daniel 2026-12-21: smaller; was 2)
   maxWords: 8,           // tower questions: the middle word count of the answers should be at most this (soft: see towerShortEnough)
   rightPoints: 10,       // points for the right answer on the FIRST try
