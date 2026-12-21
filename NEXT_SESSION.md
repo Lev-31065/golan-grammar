@@ -1,26 +1,19 @@
 # Next session
 
-## Where we stopped (2026-12-21)
-- **v 2026-12-21e (live): Auto uses every A, B and C level** once your level is found (…6A, 6B, 6C, 7A…). A big jump counts in A levels and keeps counting in A levels until 3–6 of your next 7 answers are right. Finding a level is unchanged. The 1-in-3 C mixing is off (C levels are steps now). Not tried on a phone; "we can adjust this later".
-- **v 2026-12-21d (live): "Download the app"**: one big Download button, and under it a closed dropdown "How to add it yourself" with the iPhone / Android / computer steps (opens by itself if Download can't work; on iPhone the Share line shows instead of the button), and a new 📲 round button beside 🌐 opens it. Not tried on a phone.
-- **v 2026-12-21b (live): Auto now mixes in the C questions** (Daniel: "of course"): once your level is found, about 1 question in 3 is from that level's C part; those answers don't move your level. All four courses. Setting: `AUTO_LEVEL.formsShare` (rules.js). Not tried on a phone.
-- **v 2026-12-21a (live):**
-  - **C levels for Spanish (45 levels, 2,805 questions) and German (45 levels, 2,753 questions)**: new files levels-c-es.js and levels-c-de.js. Picked by hand in the level list (like "25C"); not in Auto, not in the checkpoints.
-  - **New course: English from Hebrew** (levels-en.js): 47 levels (2 numbers, 15 word levels, 30 grammar levels), 5,209 questions with A, B and C parts. In the language picker as "לִלְמֹד אַנְגְּלִית". English on top, Hebrew under it, everywhere.
-  - **📲 "Add to home screen"** tile in the ☰ menu (steps for iPhone / Android / computer, "Install now" where the browser can).
-  - The box at the start of a race that explained the arrows is gone (`RACE.steerHint`).
-- Nobody has checked the new Spanish, German, English or Hebrew. Not tried on a phone. Details and the writers' own doubts: STATE.md "Latest".
-- Daniel: a real app-store app comes later, when most things are done (Claude agreed: the home-screen version already acts like an app).
-
-- Daniel's Auto "stuck at 31A": not a bug. 31A is the TOP of the Hebrew Auto ladder (28 A levels, 4…31A; B/C are not on the ladder by design). Checked 2026-12-21 (headless): moves past either end already stop at the top / bottom level (`Math.min/Math.max` in noteAutoAnswer; placing uses `Math.min(at + bigJump, main.length - 1)`). C questions OK at 1 in 3 (Daniel: "the C's are good").
+## Where we stopped (2026-12-21, session ended with /end)
+Live: **v 2026-12-21e**. Everything below is uploaded. Nothing has been tried on a real phone yet, and nobody who speaks the languages has checked the new questions.
+- **Auto climbs every A, B and C level (21e).** Finding your level: unchanged (A levels only). Once found, each A, B and C level is a step (…6A, 6B, 6C, 7A…). A big jump counts in A levels and keeps counting in A levels until 3–6 of the next 7 answers are right (`AUTO_LEVEL.closeOf / closeMin / closeMax`). Ends stop at the top / bottom (Hebrew top is now 31C). Daniel: "we can adjust this later".
+- The 1-in-3 mixing of C questions into an A level (21b) is OFF now (`formsShare: 0`), since C levels are steps. Daniel had said "the C's are good" about the mix: ask if he misses it.
+- **"Download the app" (21c, 21d):** a 📲 round button beside 🌐 and a ☰ tile open a window with one big Download button, and under it a closed dropdown "How to add it yourself" (iPhone / Android / computer; opens by itself if Download can't work). On iPhone the Share line shows instead of the button. Daniel installed it and loved it.
+- **21a:** C levels for Spanish (2,805 questions) and German (2,753); a new course English from Hebrew (47 levels, 5,209 questions); the arrows box at the start of a race is gone.
+- Daniel: a real app-store app comes later, when most things are done.
 
 ## Next steps
-0. **NEXT SESSION (Daniel's pick): more Hebrew grammar topics above 31A** (new A/B/C levels 32+), so Auto has somewhere to go. Ideas to choose from with Daniel: binyanim (nif'al, hitpa'el, hif'il…), the infinitive with prepositions, conditionals (אִם / לוּ), passive, relative clauses with -ש, reported speech, smichut, time expressions. Maybe also a "you reached the top" message.
-1. **Daniel tries the English course** (🌐 → לִלְמֹד אַנְגְּלִית): a word level, 19A "I am", 37C irregular past, a whole race. Is the Hebrew natural? Are the tags clear ((עכשיו), (בקיצור), (must))? Hebrew speakers to test it with?
-2. **Daniel tries a Spanish or German C level** and the 📲 tile on his phone (does "Install now" show on Android? are the iPhone steps right?).
-3. Daniel plays on Auto for a while: is 1 in 3 C questions too many / too few? Should C answers count for the level after all?
-4. Ideas not done: an English alphabet / reading level for Hebrew speakers; English course text on the privacy page and README is only one line; unify the tag style between the English levels; someone who speaks each language checks the lists.
-
+1. **NEXT SESSION (Daniel's pick): more Hebrew grammar topics above 31** (new A/B/C levels 32+), so Auto has room to climb. Ideas to choose from with Daniel: binyanim (nif'al, hitpa'el, hif'il…), the infinitive with prepositions, conditionals (אִם / לוּ), the passive, relative clauses with -ש, reported speech, smichut, time expressions. Maybe a "you reached the top" message.
+2. Daniel plays on Auto: does the climb through A/B/C feel too slow or fast? Is 3–6 of 7 the right "close" test?
+3. Daniel tries the English course (🌐 → לִלְמֹד אַנְגְּלִית), a Spanish or German C level, and the 📲 window on his phone.
+4. Small: the Hebrew "this browser can't download it" line shows Chrome / Edge in an odd order (mixed directions): reword if Daniel minds.
+5. Ideas not done: an English alphabet / reading level for Hebrew speakers; the English course is only one line on the privacy page and README; someone who speaks each language checks the lists.
 ## Earlier (2026-12-19)
 - **v 2026-12-19b (live):** 26 new **C levels** ("more forms", 3,388 questions: every person of 95 verbs in present / past / future, plurals, adjective forms, prepositions in every person, commands…) in the new file levels-c.js. Pick one by hand in the level list (like "12C"). Nikud not checked by anyone (Daniel's choice for now). Details in STATE.md "Latest".
 - **v 2026-12-19a (same day):** cave mouth wall glitch fixed, stalactites wider / higher / faster / more often, islands end well before gates, assisted steering uses the whole path with smooth lane changes and no auto-dodging.
