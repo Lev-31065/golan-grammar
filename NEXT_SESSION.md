@@ -1,7 +1,8 @@
 # Next session
 
 ## Where we stopped (2026-12-21, late night)
-Live: **v 2026-12-21m**. Everything is uploaded. Details in STATE.md "Latest".
+Live: **v 2026-12-21n**. Everything is uploaded. Details in STATE.md "Latest".
+- 21n: a 📤 Share button beside ☰ on every home screen and the all-games page (+ a tile in the menu). It shares that game's short link (…/racing/, …/ctf/, …/tower/) or the main page.
 - 21m: Gamla Tower questions show up 7 floors ahead (was 3), so there is time to think (≥ 3 s even for a fast player).
 - 21l: Gamla Tower floors 1.5× further apart, answer holes half as wide, questions with answers over ~8 words (median) skipped (only 60 of 11,701 in Hebrew, so try a lower `maxWords` if they still feel long).
 - 21k: Daniel loved Gamla Tower. Now: questions twice as often (every 5 s), no red slices, a wrong answer costs a heart, 5 hearts.
@@ -9,7 +10,8 @@ Live: **v 2026-12-21m**. Everything is uploaded. Details in STATE.md "Latest".
 - 21i (earlier): penguin and eagle swapped jobs in the race (see below).
 
 ## Next steps
-1. Daniel plays Gamla Tower 21m: enough time to think now? (`questionBelow`) are the answers still too long (lower `maxWords`, e.g. 5)? Holes too narrow? are questions every 5 s too many? Is 5 hearts right? Too hard / easy? Is the ball too fast or slow, the spin too touchy (`dragTurn`), questions too often (`questionEvery`)? Can he read the answers? (All in tower/tower-rules.js.)
+1. Daniel tries 📤 Share on his phone (does WhatsApp get the right link?).
+2. Daniel plays Gamla Tower 21m: enough time to think now? (`questionBelow`) are the answers still too long (lower `maxWords`, e.g. 5)? Holes too narrow? are questions every 5 s too many? Is 5 hearts right? Too hard / easy? Is the ball too fast or slow, the spin too touchy (`dragTurn`), questions too often (`questionEvery`)? Can he read the answers? (All in tower/tower-rules.js.)
 2. Decide: name and icon OK (🗼 Gamla Tower)? Should its right answers keep giving ⭐ farm points (they do now)?
 3. To count Gamla Tower in Usage: add 'tower' to the mode check in supabase/usage.sql (run in Supabase), then call countUsage from tower-game.js.
 4. Still open from 21i: penguin knock too sure? eagle carry too far / lift too high?

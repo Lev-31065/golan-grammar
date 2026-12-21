@@ -16,11 +16,12 @@ const SITE = { english: "Golan Grammar", hebrew: "דִּקְדּוּק הַגּ�
 
 // The games. The id is the name the referee uses for the game (server.js: "race", "ctf").
 //   farm: true = its home screen is the 3D farm (farm.js)
+//   folder = its short link (.../racing/): a tiny page there forwards to ?game=its-id. Used by 📤 Share.
 const SITE_GAMES = {
-  race: { icon: "🛷", english: "Mt Hermon Racing", hebrew: "מֵרוֹץ הַחֶרְמוֹן", farm: true },
-  ctf: { icon: "🚩", english: "Capture the Flag", hebrew: "תְּפִיסַת הַדֶּגֶל" },
+  race: { icon: "🛷", english: "Mt Hermon Racing", hebrew: "מֵרוֹץ הַחֶרְמוֹן", farm: true, folder: "racing" },
+  ctf: { icon: "🚩", english: "Capture the Flag", hebrew: "תְּפִיסַת הַדֶּגֶל", folder: "ctf" },
   // solo: true = played alone, no rooms: ▶ starts it straight away (SOLO_GAMES below). Daniel 2026-12-21.
-  tower: { icon: "🗼", english: "Gamla Tower", hebrew: "מִגְדַּל גַּמְלָא", solo: true },
+  tower: { icon: "🗼", english: "Gamla Tower", hebrew: "מִגְדַּל גַּמְלָא", solo: true, folder: "tower" },
 };
 
 // The solo games' start buttons: each solo game's own file adds itself here (tower/tower-game.js:
@@ -153,3 +154,37 @@ function siteWrite(element, english, hebrew) {
     help.hidden = true;
   });
 })();
+
+// ---------- 📤 Share the game (Daniel 2026-12-21) ----------
+// A round 📤 button beside ☰ on every home screen (each game's and the main page's), and a tile in the
+// ☰ menu. It shares THIS page's short link: a game's own folder (.../golan-grammar/tower/) or the
+// main page. Phones open their own share list (WhatsApp, messages…: navigator.share); a browser
+// without one (most computers) copies the link instead and says so.
+function siteShareLink() {
+  const folder = location.pathname.replace(/[^/]*$/, ""); // (the page's folder: ".../golan-grammar/")
+  const game = SITE_GAMES[SITE_GAME];
+  return location.origin + folder + (game && game.folder ? game.folder + "/" : "");
+}
+async function shareSite() {
+  const game = SITE_GAMES[SITE_GAME];
+  const link = siteShareLink();
+  const name = game ? `${game.english} · ${game.hebrew}` : `${SITE.english} · ${SITE.hebrew}`;
+  const say = (english, hebrew) => { if (typeof showToast === "function") showToast(english, hebrew); };
+  document.getElementById("farm-menu").hidden = true;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: name, text: `${name}\nCome play! · בּוֹאוּ לְשַׂחֵק!`, url: link });
+    } catch (error) { /* (closed the share list without sharing: nothing to do) */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(link);
+    say("📋 Link copied! Paste it to your friends.", "📋 הַקִּשּׁוּר הוּעֲתַק! שׁוֹלְחִים אוֹתוֹ לַחֲבֵרִים.");
+  } catch (error) {
+    say("Share this link: " + link, "שַׁתְּפוּ אֶת הַקִּשּׁוּר: " + link); // (copying isn't allowed here: show it)
+  }
+}
+for (const id of ["quick-share", "share-button"]) {
+  const button = document.getElementById(id);
+  if (button) button.addEventListener("click", shareSite);
+}

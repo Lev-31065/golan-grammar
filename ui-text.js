@@ -36,6 +36,9 @@ Got it | Entendido | Verstanden
 Language | Idioma | Sprache
 Pick language to learn | Elige qué idioma aprender | Sprache zum Lernen wählen
 Download the app | Descargar la app | App herunterladen
+Share the game | Compartir el juego | Spiel teilen
+📋 Link copied! Paste it to your friends. | 📋 ¡Enlace copiado! Pégalo para tus amigos. | 📋 Link kopiert! Schick ihn deinen Freunden.
+Share this link: {} | Comparte este enlace: {} | Teile diesen Link: {}
 📲 Download the app | 📲 Descargar la app | 📲 App herunterladen
 Free. The game opens like an app, full screen. | Gratis. El juego se abre como una app, en pantalla completa. | Kostenlos. Das Spiel öffnet sich wie eine App, im Vollbild.
 Download | Descargar | Herunterladen
