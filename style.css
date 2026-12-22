@@ -1368,6 +1368,14 @@ body.course-de .gender-picker, body.course-mh .gender-picker, body.course-me .ge
 .farm-quick { display: flex; gap: 6px; flex-wrap: wrap; max-width: 62%; }
 .farm-quick-icon { font-size: 20px; }
 .farm-quick-icon[hidden] { display: none; }
+/* 📲 Download the app and 📤 Share the game: an icon + two lines of words, on their own row (Daniel 2026-12-22) */
+.farm-quick-break { flex-basis: 100%; height: 0; }
+.farm-quick-text { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 8px; line-height: 1.15; text-align: start; }
+.farm-quick-text[hidden] { display: none; }
+.farm-qt-icon { font-size: 20px; }
+.farm-qt-words { display: flex; flex-direction: column; }
+.farm-qt-words .he { font-size: 13px; }
+.farm-qt-words .en { font-size: 11px; font-weight: 500; }
 .farm-pin {
   position: absolute; left: 0; top: 0; z-index: 2;
   padding: 6px 12px; font-size: 16px;

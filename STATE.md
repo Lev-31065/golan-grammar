@@ -1,6 +1,9 @@
 # State
 
-## Latest (2026-12-22n): NEW GAME: MARKET TRADERS (סוֹחֲרֵי הַשּׁוּק) + Word by Word iPhone keyboard fix
+## Latest (2026-12-22o): 📲 AND 📤 GET WORDS
+- Daniel: "make the download and share link buttons accompanied by text, on all of the home screens, except not the download one if they are playing on the app". The 📲 and 📤 beside ☰ are now pills with words ("Download the app" / "Share the game", two lines per course like Log in) on their own row under ☰ (`.farm-quick-break`, `.farm-quick-text`). One home screen serves every game, so this is everywhere. In the app 📲 stays hidden (site.js installHelp, as before).
+
+## Before (2026-12-22n): NEW GAME: MARKET TRADERS (סוֹחֲרֵי הַשּׁוּק) + Word by Word iPhone keyboard fix
 - Daniel's sister loves trading rocks and shells. Daniel asked for the shuk + an RPG: walk a 2D map, find things, trade at stalls (the view changes to the trader's face), as real as possible: lots of items, trader personalities, overpricing, real prices in the learned country's money. A solo game in the Arcade: `?game=market`, folder `market/` (also https://lev-31065.github.io/golan-grammar/market/).
 - One country per course: he/mh → Jerusalem (₪150 to start), es → Mexico City (600 pesos), en/me → Seattle ($40), de → Berlin (35 €). 4 zones each: the market (your own stall ⭐ + 8 traders), the town (2 shops + a cart), nature (Dead Sea / Teotihuacán / Discovery Park / Grunewald) and the beach. Travel costs real fares (🚌 panel).
 - Files: market-rules.js (MK settings, countries, number words with nikud, MK_SAY phrases per language), market-draw.js (stones, shells, faces, walkers drawn in code), market-map.js (zone layouts, MK_ROSTER, drawing), market-game.js (the game), market-items-{il,mx,us,de}.js (~140 items each with real prices), market-people-{il,mx,us,de}.js (14 traders, 12 customers, 8 street people each; AI-written).

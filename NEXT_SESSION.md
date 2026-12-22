@@ -7,7 +7,9 @@ Live: **v 2026-12-22m** (22m: a ⏭ Skip button in Word by Word) at https://lev-
   - 22k: final letters are their own keys. 22l: the keyboard matches Daniel's phone (Gboard), Try is a bar above it, questions follow your Auto level, answers up to 3 words (short sentences: each word judged on its own, wrong letters under each word).
   - 540 new short questions in `levels-short-he.js` for the 53 Hebrew levels that had under 12 (every game asks them). AI-written, checked by an AI reviewer (7 fixes).
 
-## Newest (2026-12-22n): Market Traders + the iPhone keyboard fix
+## Newest (2026-12-22o): 📲 Download the app and 📤 Share the game now have words, on their own row under ☰.
+
+## Before (2026-12-22n): Market Traders + the iPhone keyboard fix
 - New Arcade game **Market Traders** (`market/`, see STATE.md 22n). Tested in headless Edge in all 4 language courses (map, zones, trader, pay, stall, album, bag, finds): no errors. Not yet played by Daniel or his sister.
 - Word by Word iPhone fix (22n): Daniel checks on his iPhone that the boxes are squares and the keyboard is normal.
 
