@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- market/index.html — the link to send for Market Traders. It only forwards to the shared page
+     with ?game=market (site.js), keeping anything after the ? (like ?room=KZTP). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Traders · Golan Grammar</title>
+  <script>
+    location.replace("../?game=market" + location.search.replace(/^\?/, "&") + location.hash);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=../?game=market"></noscript>
+</head>
+<body>
+  <p><a href="../?game=market">Market Traders</a></p>
+</body>
+</html>

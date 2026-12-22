@@ -24,6 +24,8 @@ const SITE_GAMES = {
   tower: { icon: "🗼", english: "Gamla Tower", hebrew: "מִגְדַּל גַּמְלָא", solo: true, folder: "tower" },
   // Golan Times (the grown-up section)'s first game (Daniel 2026-12-22): guess the word, letter by letter.
   word: { icon: "🧩", english: "Word by Word", hebrew: "מִלָּה בְּמִלָּה", solo: true, folder: "word" },
+  // The Arcade's trading game (Daniel 2026-12-22): a market stall, haggling and collecting rocks and shells.
+  market: { icon: "🐚", english: "Market Traders", hebrew: "סוֹחֲרֵי הַשּׁוּק", solo: true, folder: "market" },
 };
 
 // The solo games' start buttons: each solo game's own file adds itself here (tower/tower-game.js:

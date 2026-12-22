@@ -407,6 +407,64 @@ Found {} of them. Tap a word to hear it. | Encontraste {} de ellas. Toca una pal
 Play to fill your bank: every word you meet goes in. | Juega para llenar tu banco: cada palabra que encuentres entra. | Spiel, um deine Bank zu füllen: Jedes Wort, das dir begegnet, kommt hinein.
 Word by Word is for the language courses. Pick one with 🌐. | Palabra por palabra es para los cursos de idiomas. Elige uno con 🌐. | Wort für Wort ist für die Sprachkurse. Wähl einen mit 🌐.
 
+# ----- Market Traders (market/market-game.js) -----
+Market Traders | Comerciantes del mercado | Markthändler
+Welcome to the market! | ¡Bienvenido al mercado! | Willkommen auf dem Markt!
+You have a little stall here (⭐). Find things, buy them cheap, and sell them for more! | Aquí tienes un puestito (⭐). ¡Encuentra cosas, cómpralas baratas y véndelas más caras! | Du hast hier einen kleinen Stand (⭐). Finde Sachen, kauf sie billig und verkauf sie teurer!
+Haggle! Every trader is different. Real prices, real money. | ¡Regatea! Cada comerciante es diferente. Precios reales, dinero real. | Handle! Jeder Händler ist anders. Echte Preise, echtes Geld.
+Tap a stall to talk to the trader. Everyone speaks the language you're learning: tap a speech bubble to see it in yours. | Toca un puesto para hablar con el comerciante. Todos hablan el idioma que estás aprendiendo: toca un globo de diálogo para verlo en el tuyo. | Tippe auf einen Stand, um mit dem Händler zu sprechen. Alle sprechen die Sprache, die du lernst: Tippe auf eine Sprechblase, um sie in deiner Sprache zu sehen.
+✨ = something to find. Answer a question to pick it up. | ✨ = algo para encontrar. Responde una pregunta para recogerlo. | ✨ = etwas zum Finden. Beantworte eine Frage, um es aufzuheben.
+You start with {}. | Empiezas con {}. | Du startest mit {}.
+This market is still being set up. Try another language with 🌐. | Este mercado todavía se está armando. Prueba otro idioma con 🌐. | Dieser Markt wird noch aufgebaut. Probier eine andere Sprache mit 🌐.
+You found something! | ¡Encontraste algo! | Du hast etwas gefunden!
+📖 New in your album! | 📖 ¡Nuevo en tu álbum! | 📖 Neu in deinem Album!
+Worth about {} | Vale unos {} | Etwa {} wert
+My things: {} | Mis cosas: {} | Meine Sachen: {}
+Money: {} · Things worth about {} | Dinero: {} · Cosas que valen unos {} | Geld: {} · Sachen im Wert von etwa {}
+Nothing yet. Find things (✨) or buy some! | Todavía nada. ¡Encuentra cosas (✨) o compra algunas! | Noch nichts. Finde Sachen (✨) oder kauf welche!
+My album: {} of {} | Mi álbum: {} de {} | Mein Album: {} von {}
+Stones | Piedras | Steine
+Crystals | Cristales | Kristalle
+Fossils | Fósiles | Fossilien
+Shells | Conchas | Muscheln
+Coins and old things | Monedas y cosas antiguas | Münzen und alte Sachen
+Beach and nature | Playa y naturaleza | Strand und Natur
+More treasures | Más tesoros | Mehr Schätze
+Where to? | ¿A dónde? | Wohin?
+Not enough money: the trip costs {}. | No te alcanza: el viaje cuesta {}. | Nicht genug Geld: Die Fahrt kostet {}.
+Not enough money. | No te alcanza el dinero. | Nicht genug Geld.
+You only have {}. | Solo tienes {}. | Du hast nur {}.
+🛍️ Buy | 🛍️ Comprar | 🛍️ Kaufen
+💰 Sell | 💰 Vender | 💰 Verkaufen
+🔁 Swap | 🔁 Cambiar | 🔁 Tauschen
+👋 Bye | 👋 Adiós | 👋 Tschüss
+💵 Pay | 💵 Pagar | 💵 Bezahlen
+💬 Say it | 💬 Decirlo | 💬 Sag es
+💬 More | 💬 Más | 💬 Mehr
+💬 Another price… | 💬 Otro precio… | 💬 Ein anderer Preis …
+💬 Ask for more… | 💬 Pedir más… | 💬 Mehr verlangen …
+🚪 Close the stall | 🚪 Cerrar el puesto | 🚪 Stand schließen
+🤑 Great deal! | 🤑 ¡Qué buen trato! | 🤑 Super Geschäft!
+Sold cheap… it's worth more. | Lo vendiste barato… vale más. | Billig verkauft … es ist mehr wert.
+Tap something to ask its price. | Toca algo para preguntar su precio. | Tippe auf etwas, um nach dem Preis zu fragen.
+What do you say? (Ask the price.) | ¿Qué dices? (Pregunta el precio.) | Was sagst du? (Frag nach dem Preis.)
+What now? (Tap the bubble to see it in your language.) | ¿Y ahora? (Toca el globo para verlo en tu idioma.) | Und jetzt? (Tippe auf die Blase, um sie in deiner Sprache zu sehen.)
+Tap the bubble to see it in your language. | Toca el globo para verlo en tu idioma. | Tippe auf die Blase, um sie in deiner Sprache zu sehen.
+Your price: | Tu precio: | Dein Preis:
+Your offer: | Tu oferta: | Dein Angebot:
+You want: | Quieres: | Du willst:
+Name your price. (It's worth about {}.) | Di tu precio. (Vale unos {}.) | Nenn deinen Preis. (Es ist etwa {} wert.)
+Pay {}: put money on the counter. | Paga {}: pon dinero en el mostrador. | Bezahl {}: Leg Geld auf die Theke.
+In your wallet: {} | En tu cartera: {} | In deinem Geldbeutel: {}
+Tap one of your things to offer it. | Toca una de tus cosas para ofrecerla. | Tippe auf eine deiner Sachen, um sie anzubieten.
+Tap one of yours: they'll offer something for it. | Toca una de las tuyas: te ofrecerán algo a cambio. | Tippe auf eine deiner Sachen: Sie bieten dir etwas dafür an.
+You have nothing they buy. | No tienes nada que compren. | Du hast nichts, was sie kaufen.
+Find things to swap first (✨). | Primero encuentra cosas para cambiar (✨). | Finde zuerst Sachen zum Tauschen (✨).
+Wait for a customer… | Espera a un cliente… | Warte auf einen Kunden …
+What do they want? Tap it on your counter. | ¿Qué quieren? Tócalo en tu mostrador. | Was wollen sie? Tippe es auf deiner Theke an.
+Your stall is empty! Find things (✨) or buy some to sell. | ¡Tu puesto está vacío! Encuentra cosas (✨) o compra algunas para vender. | Dein Stand ist leer! Finde Sachen (✨) oder kauf welche zum Verkaufen.
+Next customer coming… | Ya viene el siguiente cliente… | Der nächste Kunde kommt …
+
 # ----- Capture the Flag -----
 🌊 In the river — slow, and the current pulls you! | 🌊 En el río: ¡lento, y la corriente te arrastra! | 🌊 Im Fluss – langsam, und die Strömung zieht dich mit!
 🪵 Hiding in a log — nobody can see you! | 🪵 Escondido en un tronco: ¡nadie te ve! | 🪵 Versteckt in einem Baumstamm – niemand sieht dich!

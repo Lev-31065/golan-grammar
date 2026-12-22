@@ -99,7 +99,22 @@ function mergeProgress(a, b) {
   merged.assist = a.assist !== undefined ? a.assist : b.assist; // assisted steering on or off (game.js setAssist)
   merged.tower = mergeTowerTimes(a.tower, b.tower); // Gamla Tower's time records (tower-game.js towerRecords)
   merged.wb = mergeWordBank(a.wb, b.wb); // Word by Word's word bank (word/word-game.js wbBank)
+  merged.mk = mergeMarket(a.mk, b.mk); // Market Traders (market/market-game.js mkSave)
   return merged;
+}
+
+// Two copies of my Market Traders saves: for each country, the one played most recently (its money, things and
+// album go together, so they're never mixed); the album keeps everything ever found on either.
+function mergeMarket(a, b) {
+  if (!a || !a.c) return b;
+  if (!b || !b.c) return a;
+  const newer = (a.at || 0) >= (b.at || 0) ? a : b, older = newer === a ? b : a;
+  const c = { ...older.c, ...newer.c };
+  for (const id of Object.keys(c)) {
+    const album = { ...((older.c[id] && older.c[id].album) || {}), ...((newer.c[id] && newer.c[id].album) || {}) };
+    c[id] = { ...c[id], album };
+  }
+  return { at: Math.max(a.at || 0, b.at || 0), c };
 }
 
 // Two copies of my Gamla Tower records: the fastest times from both (each game once), and the later day's best.

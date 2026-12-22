@@ -262,6 +262,9 @@ function wbMakeKeyboard() {
   for (const row of board.rows) {
     const line = document.createElement("div");
     line.className = "wb-krow";
+    // (The columns are set right here, not with var() inside repeat() in style.css: iPhones' Safari threw
+    // that away, so every key got its own full-width row: a keyboard far too tall, and tiny round boxes. Daniel 2026-12-22.)
+    line.style.gridTemplateColumns = `repeat(${board.halves}, minmax(0, 1fr))`;
     for (const token of row) {
       const [key, wide] = token.split(":");
       if (key.startsWith("_")) {
