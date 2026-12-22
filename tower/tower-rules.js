@@ -44,16 +44,24 @@ const TOWER = {
   // ----- Questions -----
   questionsPerGame: 10,  // the game ENDS when this many questions are answered right, and shows your time (Daniel 2026-12-22)
   bestTimesKept: 5,      // how many of your fastest times are kept (and shown at the end)
-  questionEvery: 3,      // seconds from answering one question until the next one shows up (was 10, then 5; 3 since the question shows earlier: questionBelow)
+  questionGap: 2,        // a question floor every this many floors: normal, question, normal, question… The next question
+                         // shows up as soon as the last one is answered. (Daniel 2026-12-22: "the goal is not the points but
+                         // to learn, so no need to just fall a lot". This replaces questionEvery / questionBelow below.)
+  firstQuestionAt: 1,    // seconds into the game before the first question shows
+  // (questionEvery and questionBelow are no longer used since v 2026-12-22b: questionGap above.)
+  questionEvery: 3,     // seconds from answering one question until the next one shows up (was 10, then 5; 3 since the question shows earlier: questionBelow)
   questionBelow: 7,      // the question floor is put this many floors below the ball, so the question and answers show up
                          // long before you get there and you can think (Daniel 2026-12-21: earlier; was 3). Keep under floorsAhead.
   holeSlices: 1,         // how wide each answer hole ("window") is, in slices (Daniel 2026-12-21: smaller; was 2)
   maxWords: 8,           // tower questions: the middle word count of the answers should be at most this (soft: see towerShortEnough)
-  rightPoints: 10,       // points for the right answer on the FIRST try
+  // POINTS (since v 2026-12-22b, Daniel: "a point for each question you pass, not for each floor", with a STREAK):
+  // right on the first try = as many points as your streak (1, then 2, 3…); passed after a wrong try = 1 point,
+  // and the streak starts again from 0. The streak carries on into the next game; the longest is a record.
+  rightPoints: 10,       // (not used since v 2026-12-22b)
   wrongHeart: true,      // true = a wrong answer costs a heart (and blocks that hole); false = it only blocks the hole
 
   // ----- Points -----
-  floorPoints: 1,        // per floor you drop through (times the number of floors in a row)
+  floorPoints: 0,        // per floor you drop through (times the number of floors in a row). 0 since v 2026-12-22b: points only for questions
 
   // ----- Colors -----
   colors: {

@@ -1,13 +1,26 @@
 # Next session
 
-## Where we stopped (2026-12-22)
-Live: **v 2026-12-22a**. Everything is uploaded. Details in STATE.md "Latest".
-- Daniel loved Gamla Tower ("It looks great. I love the new game"). 22a: the tower ends after 10 questions and shows the time + today's best + all-time best (personal); race: more eagles, penguins and Savta; and THE LAG FIX (too-big snapshots were silently dropped; the clock went backwards; a clock jump made the race forget passed gates = the repeated bounce-backs).
+## Where we stopped (2026-12-22, later)
+Live: **v 2026-12-22b**. Everything is uploaded. Details in STATE.md "Latest".
+- 22a: THE LAG FIX (too-big snapshots were silently dropped; the clock went backwards; a clock jump made the race forget passed gates = the repeated bounce-backs); tower ends after 10 questions with time records; more eagles / penguins / Savta.
+- 22b: tower = a question every 2 floors, points only for questions = the streak (carries over between games, longest streak saved); German course: der/die/das note under the word card (a tester didn't know the difference).
+- Daniel: hold off on a worldwide leaderboard. He will test the lag fix on phones.
 
 ## Next steps
-1. Daniel plays a PUBLIC race and a Capture the Flag game with someone else hosting (2+ phones): is the lag gone? Any bounce-back at a gate that shouldn't happen? Any "Lost connection"? If it still lags on one wifi only, it may be PeerJS's relay server (see AGENTS.md "Network rules").
-2. Gamla Tower: are 10 questions the right length? Should there be a WORLDWIDE leaderboard (needs a Supabase table + Daniel running SQL; names = made-up animal names like public rooms?), or are personal records enough?
-3. Then: the MATH COURSE Daniel asked for (basic arithmetic, lots of multiplication, then algebra and beyond). Plan it first: as a 5th course (course.js `COURSES`) with generated questions (numbers made by code, not typed lists)? Answers are numbers, so wrong answers can be near misses (7×8 = 56 | 54 | 48 | 63).
+1. Daniel's lag test: public race + Capture the Flag with someone else hosting. Still lag / bounce-backs / "Lost connection"?
+2. Daniel plays the new tower (question every 2 floors, streak). Ask the German tester whether the der/die/das note helps.
+3. Build the MATH COURSE once Daniel answers the open questions below.
+
+## The math course: the plan (2026-12-22, waiting for Daniel's answers)
+- A 5th course in course.js `COURSES` (`math`), so all 3 games, Auto (placement + ladder), spaced repetition, checkpoints and farm points work unchanged. A question = { english: "7 × 8", hebrew: "56", wrong: [...] } like any other.
+- Questions made BY CODE (levels-math.js), not typed lists: each level = a small generator; finite facts (all of 0–12 × 0–12, addition / subtraction within 20) are listed fully; bigger ones (2-digit × 1-digit, equations) = a FIXED seeded set of ~40 per level, so spaced repetition can follow each question. Wrong answers = believable mistakes, made by rules: neighbour table facts (7×8 → 49, 63, 48), off by one / ten, + instead of ×, digit swap, sign mistake (algebra), forgetting to carry.
+- Read out loud as words ("7 times 8" / "7 כפול 8"), not symbols.
+- Ladder (about 40 levels; checkpoints after each part):
+  - Part 1, arithmetic: + within 10, + within 20, − within 10, − within 20, 2-digit + / − without carrying, with carrying, missing number (__ + 7 = 12).
+  - Part 2, multiplication (the biggest part): ×2 ×5 ×10; ×3 ×4; ×6; ×7; ×8; ×9; mixed 0–10; ×11 ×12; division facts (56 ÷ 8); missing factor (__ × 6 = 42); ×10 / ×100; 2-digit × 1-digit; 2-digit × 2-digit; long division with remainders.
+  - Part 3, numbers: order of operations; negative numbers (+ − × ÷); fractions (half of, equivalent, + / − same bottom, × ÷); decimals; percent (10%, 25%, 50% of); powers and square roots; ratios.
+  - Part 4, algebra: substitution (x = 3: 2x + 1); like terms (3x + 2x); one-step equations; two-step equations (2x + 3 = 11); brackets (2(x + 3)); x on both sides; inequalities; linear functions (slope / y-intercept); systems of 2 equations; exponent rules; factoring (x² + 5x + 6); quadratic equations.
+- Open questions for Daniel: (1) interface language: Hebrew, English, or both (2 courses: math-he, math-en)? (2) word problems too (in Hebrew: math + language practice)? (3) how far: stop at algebra 1 (equations, factoring), or further (quadratics, functions, geometry)? (4) any age group in mind (where Auto should start new players)?
 
 ## Earlier (2026-12-21, late night)
 Live: **v 2026-12-21n**. Everything is uploaded. Details in STATE.md "Latest".

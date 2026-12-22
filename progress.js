@@ -111,7 +111,12 @@ function mergeTowerTimes(a, b) {
   }
   const day = (a.day || "") >= (b.day || "") ? a.day : b.day;
   const dayBests = [a, b].filter((copy) => copy.day === day && copy.dayBest).map((copy) => copy.dayBest);
-  return { list: list.slice(0, TOWER_TIMES_KEPT), day, dayBest: dayBests.length ? Math.min(...dayBests) : 0 };
+  // The streak: the longest ever = the bigger one; the one going on now = the copy that changed it last.
+  const later = (a.streakAt || 0) >= (b.streakAt || 0) ? a : b;
+  return {
+    list: list.slice(0, TOWER_TIMES_KEPT), day, dayBest: dayBests.length ? Math.min(...dayBests) : 0,
+    bestStreak: Math.max(a.bestStreak || 0, b.bestStreak || 0), streak: later.streak || 0, streakAt: later.streakAt || 0,
+  };
 }
 const TOWER_TIMES_KEPT = 5; // (= TOWER.bestTimesKept: progress.js loads before tower-rules.js)
 

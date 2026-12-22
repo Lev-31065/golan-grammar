@@ -77,7 +77,32 @@ function showWordCard(entry) {
   wordCardHebrew.lang = ANSWER_LANG;
   wordCardHebrew.dir = ANSWER_RTL ? "rtl" : "ltr";
   wordCardHebrew.textContent = entry.hebrew;
+  showArticleNote(entry);
   wordCardEl.hidden = false;
+}
+
+// ---------- der / die / das (the German course) ----------
+// A German course tester (Hebrew speaker, 2026-12-22): "I don't really know the differences between das, die,
+// der: in English it's all 'the'". So when the card shows a German answer that starts with der / die / das
+// (after a miss), a small line under it says what that article means; and the very first time, a short note
+// explains the idea. (Hebrew without nikud, like the rest of the German course.)
+const ARTICLE_NOTES = {
+  der: "der = זכר",
+  die: "die = נקבה, וגם כל מילה ברבים",
+  das: "das = ניטרלי: לא זכר ולא נקבה",
+};
+const wordCardNote = document.getElementById("word-card-note");
+function showArticleNote(entry) {
+  const match = COURSE.id === "de" && /^(der|die|das)\s/i.exec(String(entry.hebrew || ""));
+  wordCardNote.hidden = !match;
+  if (!match) return;
+  wordCardNote.textContent = ARTICLE_NOTES[match[1].toLowerCase()];
+  let seen = false;
+  try { seen = localStorage.getItem("golan-de-articles-tip") === "1"; localStorage.setItem("golan-de-articles-tip", "1"); } catch {}
+  if (!seen && typeof showToast === "function") {
+    showToast("In German every noun is masculine (der), feminine (die) or neuter (das), and plural is always die. It often isn't the same as in Hebrew, so learn each word with its der / die / das.",
+      "בגרמנית לכל שם עצם יש מין: der = זכר, die = נקבה, das = ניטרלי (לא זכר ולא נקבה). ברבים תמיד die. המין לא תמיד כמו בעברית, אז לומדים כל מילה יחד עם ה-der / die / das שלה.");
+  }
 }
 function hideWordCard() {
   wordCardEl.hidden = true;

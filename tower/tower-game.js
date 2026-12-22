@@ -9,7 +9,8 @@
 //     YOU spin the tower (drag left / right, or the arrow keys), so a hole comes under the ball.
 //   • Drop through TOWER.fireballAfter floors in a row without bouncing = FIREBALL: the next floor
 //     you hit breaks, even a red slice.
-//   • About every TOWER.questionEvery seconds a QUESTION floor appears a few floors down. It has
+//   • Every TOWER.questionGap floors (2: normal, question, normal…) there is a QUESTION floor; each shows up
+//     as soon as the last one is answered. Points only for questions: the STREAK (TOWER "POINTS"). It has
 //     3 holes, each with an answer floating over it (and the same 3 answers, in the same colors, in
 //     the panel at the top). Drop through the right one. A wrong hole costs a heart (TOWER.wrongHeart),
 //     turns red and closes, and the ball bounces: try another. No hearts left = game over.
@@ -52,6 +53,8 @@ const tower = {
   rightCount: 0,      // questions right on the first try (for the end screen)
   askedCount: 0,      // questions asked
   doneCount: 0,       // questions answered (right, on any try): TOWER.questionsPerGame of them = finished
+  lastQuestionFloor: 0, // the floor number of the last question floor (the next one is TOWER.questionGap below it)
+  streak: 0,          // right answers in a row, on the first try (carries on into the next game: progress.tower.streak)
   dragX: null,       // where the finger was last frame (null = no finger down)
   lastFrame: 0,
   frame: null,        // the requestAnimationFrame number
@@ -434,9 +437,11 @@ function towerShortEnough(entry) {
   return middle <= TOWER.maxWords;
 }
 
-// Time for a question: turn the floor a few below the ball into a question floor.
+// Time for a question: turn the floor TOWER.questionGap below the last question floor into a question floor
+// (the very first one: floor questionGap - 1). So it goes normal, question, normal, question… (v 2026-12-22b)
 function towerAskQuestion() {
-  const index = tower.next + TOWER.questionBelow;
+  const index = Math.max(tower.next, tower.lastQuestionFloor + TOWER.questionGap);
+  tower.lastQuestionFloor = index;
   const entry = pickNextWord(null, towerShortEnough);
   const choices = towerChoices(entry);
   if (choices.length < 3) return; // (a deck that's too small: no question this time)
@@ -554,10 +559,18 @@ function towerAnswer(k) {
     const missedIt = q.tries > 0;
     hole.paneMat.color.set(TOWER.colors.right);
     hole.paneMat.opacity = 0.7;
+    // Points: right the first time = the streak (1, 2, 3…); after a wrong try = 1 (and the streak starts again).
+    const records = towerRecords();
     if (!missedIt) {
       tower.rightCount += 1;
-      towerAddPoints(TOWER.rightPoints, "✅ +" + TOWER.rightPoints);
-    } else towerPop("✅");
+      tower.streak += 1;
+      const newRecord = tower.streak > (records.bestStreak || 0) && tower.streak > 1;
+      records.bestStreak = Math.max(records.bestStreak || 0, tower.streak);
+      towerAddPoints(tower.streak, `✅ +${tower.streak}` + (tower.streak > 1 ? `  🔥${tower.streak}` : "") + (newRecord ? "  🏆" : ""));
+    } else towerAddPoints(1, "✅ +1");
+    records.streak = tower.streak; // (saved: the streak carries on into the next game)
+    records.streakAt = Date.now();
+    saveProgress();
     playSound("correct");
     playSound("score", 0.6);
     // Read the right answer out loud (got it wrong first? the word card shows it while it's read again).
@@ -571,7 +584,12 @@ function towerAnswer(k) {
     return true;
   }
   // Wrong: that hole closes (red glass, a ✗ on its sign) and the ball bounces. Try another.
+  // (And the streak of right answers is over.)
   q.tries += 1;
+  tower.streak = 0;
+  towerRecords().streak = 0;
+  towerRecords().streakAt = Date.now();
+  saveProgress();
   hole.state = "blocked";
   hole.paneMat.color.set(TOWER.colors.wrong);
   hole.paneMat.opacity = 0.85;
@@ -623,7 +641,7 @@ function towerClock(seconds) {
 function towerShowHud() {
   towerShowClock();
   const best = towerRecords().list[0];
-  document.getElementById("tower-best").textContent = `❓ ${Math.min(tower.doneCount, TOWER.questionsPerGame)}/${TOWER.questionsPerGame}` + (best ? "\n🏆 " + towerClock(best.t) : "");
+  document.getElementById("tower-best").textContent = `❓ ${Math.min(tower.doneCount, TOWER.questionsPerGame)}/${TOWER.questionsPerGame}` + (tower.streak > 0 ? ` 🔥${tower.streak}` : "") + (best ? "\n🏆 " + towerClock(best.t) : "");
   document.getElementById("tower-hearts").textContent = "❤️".repeat(Math.max(0, tower.hearts)) + "🤍".repeat(Math.max(0, TOWER.hearts - tower.hearts));
 }
 
@@ -699,7 +717,7 @@ function towerDropThrough(floor) {
 function towerPassed(floor) {
   tower.next = floor.index + 1;
   tower.combo += 1;
-  if (floor.kind !== "question") towerAddPoints(TOWER.floorPoints * tower.combo, tower.combo > 1 ? `+${TOWER.floorPoints * tower.combo} 🔥` : null);
+  if (floor.kind !== "question" && TOWER.floorPoints > 0) towerAddPoints(TOWER.floorPoints * tower.combo, tower.combo > 1 ? `+${TOWER.floorPoints * tower.combo} 🔥` : null);
   if (tower.combo === TOWER.fireballAfter) playSound("boost", 0.6);
   towerKeepFloors();
 }
@@ -732,8 +750,8 @@ function towerUpdate(dt) {
   if (!tower.on || tower.over) return;
   towerUpdateBreaking(dt);
   towerShowClock();
-  // Question time? (Only until the last one of the game has been asked.)
-  if (!tower.question && tower.askedCount < TOWER.questionsPerGame && tower.time - tower.lastQuestionAt >= TOWER.questionEvery) towerAskQuestion();
+  // Question time? Right away after the last one was answered (the first one after a second), until the game's last one.
+  if (!tower.question && tower.askedCount < TOWER.questionsPerGame && tower.time >= TOWER.firstQuestionAt) towerAskQuestion();
   tower.squash = Math.max(0, tower.squash - dt * 6);
   // The camera only goes DOWN, following the ball (it stays put while the ball bounces).
   const want = Math.min(tower.camY, tower.ballY);
@@ -781,8 +799,9 @@ function towerStart() {
   Object.assign(tower, {
     on: true, over: false, time: 0, angle: 0, ballV: 0, squash: 0, next: 0, combo: 0, score: 0,
     hearts: TOWER.hearts, safeUntil: 0, question: null, rightCount: 0, askedCount: 0, doneCount: 0, dragX: null,
-    // (The first question comes a bit sooner than the rest.)
-    lastQuestionAt: -(TOWER.questionEvery - 2),
+    lastQuestionFloor: TOWER.questionGap - 1 - TOWER.questionGap, // (so the first question floor is floor questionGap - 1)
+    streak: towerRecords().streak || 0, // (the streak carries on from the last game)
+    lastQuestionAt: 0,
   });
   tower.ballY = 2.4;
   tower.camY = tower.ballY;
@@ -862,7 +881,9 @@ function towerFinish() {
     allTime ? "🏆 New all-time record!" : todayBest ? "⭐ Best time today!" : "🏁 Finished!",
     allTime ? "🏆 שִׂיא חָדָשׁ שֶׁל כָּל הַזְּמַנִּים!" : todayBest ? "⭐ הַזְּמַן הֲכִי טוֹב הַיּוֹם!" : "🏁 סִיַּמְתֶּם!");
   setBilingual(document.getElementById("tower-over-score"), `⏱ Time: ${towerClock(time)}`, `⏱ זְמַן: ${towerClock(time)}`);
-  setBilingual(document.getElementById("tower-over-right"), `Right the first time: ${tower.rightCount} of ${tower.askedCount} · Points: ${tower.score}`, `נָכוֹן בַּפַּעַם הָרִאשׁוֹנָה: ${tower.rightCount} מִתּוֹךְ ${tower.askedCount} · נְקֻדּוֹת: ${tower.score}`);
+  setBilingual(document.getElementById("tower-over-right"),
+    `Right the first time: ${tower.rightCount} of ${tower.askedCount} · Points: ${tower.score} · 🔥 Streak: ${tower.streak}`,
+    `נָכוֹן בַּפַּעַם הָרִאשׁוֹנָה: ${tower.rightCount} מִתּוֹךְ ${tower.askedCount} · נְקֻדּוֹת: ${tower.score} · 🔥 רֶצֶף: ${tower.streak}`);
   towerShowRecords(mine);
   document.getElementById("tower-over").hidden = false;
   towerShowHud();
@@ -872,8 +893,15 @@ function towerFinish() {
 function towerShowRecords(mine) {
   const records = towerRecords(), box = document.getElementById("tower-over-records");
   box.replaceChildren();
-  if (!records.list.length) { box.hidden = true; return; }
+  if (!records.list.length && !records.bestStreak) { box.hidden = true; return; }
   box.hidden = false;
+  if (records.bestStreak) {
+    const streakLine = document.createElement("p");
+    streakLine.className = "panel-sub";
+    setBilingual(streakLine, `🔥 Longest streak: ${records.bestStreak} right in a row`, `🔥 הָרֶצֶף הֲכִי אָרֹךְ: ${records.bestStreak} נְכוֹנוֹת בִּרְצִיפוּת`);
+    box.append(streakLine);
+  }
+  if (!records.list.length) return;
   const line = document.createElement("p");
   line.className = "panel-sub";
   const dayText = records.day === towerToday() && records.dayBest ? towerClock(records.dayBest) : "–";

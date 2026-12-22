@@ -550,6 +550,8 @@ button, select, input { touch-action: manipulation; }
 }
 .word-card-english { font-size: 15px; font-weight: 600; color: #1f2937; }
 .word-card-hebrew { font-size: 23px; font-weight: 800; color: #1e3a8a; }
+.word-card-note { font-size: 13px; font-weight: 700; color: #7c2d12; } /* (German course: what der / die / das means, speech.js) */
+.word-card-note[hidden] { display: none; }
 
 /* The row, from right to left: sound, voice, leave, full screen.
    Full screen is last, so phones without it (iPhones) don't get a gap. */
