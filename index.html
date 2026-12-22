@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-22i">
+  <link rel="stylesheet" href="style.css?v=2026-12-22j">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -163,7 +163,7 @@
         <section class="hub-section hub-times">
           <h2 class="hub-section-title"><span class="hub-section-icon">📰</span><span class="hub-section-name"><span class="he" lang="he" dir="rtl">גּוֹלָן טַיְימְס</span><span class="en">Golan Times</span></span></h2>
           <div class="hub-games">
-            <div class="hub-game hub-soon"><span class="hub-icon">🔜</span><b><span class="he" lang="he" dir="rtl">בְּקָרוֹב</span><span class="en">Coming soon</span></b></div>
+            <a class="hub-game" data-site-link="word"><span class="hub-icon">🧩</span><b><span class="he" lang="he" dir="rtl">מִלָּה בְּמִלָּה</span><span class="en">Word by Word</span></b></a>
           </div>
         </section>
       </div>
@@ -172,6 +172,8 @@
     <div id="game-card" class="game-card site-plain-only">
       <span id="game-card-icon" class="hub-icon"></span>
       <b id="game-card-name"></b>
+      <!-- Word by Word's word bank (word/word-game.js wbOpenBank): every word you met. -->
+      <button id="wb-bank-button" class="farm-chip wb-bank-chip site-word-only" type="button">🏦 <span class="wb-bank-words"><span class="he" lang="he" dir="rtl">בַּנְק הַמִּלִּים</span><span class="en">Word bank</span></span> <b id="wb-bank-count">0</b></button>
     </div>
 
     <div class="farm-bottom site-game-only">
@@ -687,6 +689,48 @@
     </div>
   </div>
 
+  <!-- ===== WORD BY WORD (word/word-game.js): a solo word-guessing game, Golan Times. =====
+       One English word; type it in Hebrew; 6 tries; green / yellow / gray letters. -->
+  <div id="wb" class="wb" hidden>
+    <div class="wb-top">
+      <button id="wb-exit" class="tower-round" type="button" aria-label="Leave · יְצִיאָה">✕</button>
+      <b id="wb-bank-top" class="wb-bank-top"></b>
+      <button id="wb-voice" class="tower-round" type="button" aria-label="Voice on or off">🗣️</button>
+      <button id="wb-mute" class="tower-round" type="button" aria-label="Sound on or off">🔊</button>
+    </div>
+    <div class="wb-main">
+      <div id="wb-stage" class="wb-stage">
+        <div class="wb-clue">
+          <p id="wb-prompt" class="wb-prompt"></p>
+          <p id="wb-hint" class="wb-hint" hidden></p>
+          <p id="wb-ask" class="wb-ask"></p>
+        </div>
+        <div id="wb-board-area" class="wb-board-area">
+          <div id="wb-board" class="wb-board"></div>
+          <!-- The word is over: the English, the Hebrew with nikud (read out loud), then the next word. -->
+          <div id="wb-card" class="wb-card" hidden>
+            <p id="wb-card-line" class="wb-card-line"></p>
+            <p id="wb-card-english" class="wb-card-english"></p>
+            <p id="wb-card-hebrew" class="wb-card-hebrew"></p>
+            <p id="wb-card-plain" class="wb-card-plain" hidden></p>
+            <p class="wb-card-next"><span class="he" lang="he" dir="rtl">לוֹחֲצִים לַמִּלָּה הַבָּאָה</span><span class="en">Tap for the next word ›</span></p>
+          </div>
+        </div>
+      </div>
+      <div id="wb-keys" class="wb-keys"></div>
+    </div>
+  </div>
+
+  <!-- Word by Word's word bank (🏦 on the game's home screen). -->
+  <div id="wb-bank" class="overlay wb-bank" hidden>
+    <div class="panel">
+      <h2 id="wb-bank-title"></h2>
+      <p id="wb-bank-sub" class="panel-sub"></p>
+      <div id="wb-bank-list" class="wb-bank-list"></div>
+      <button id="wb-bank-close" class="secondary-button" type="button"><span class="he" lang="he" dir="rtl">סְגִירָה</span><span class="en">Close</span></button>
+    </div>
+  </div>
+
   <!-- The word card at the very top: English with the Hebrew underneath, shown while it's read out loud -->
   <div id="word-card" class="word-card" hidden>
     <span id="word-card-hebrew" class="word-card-hebrew" lang="he" dir="rtl"></span>
@@ -709,50 +753,53 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-22i"></script>
-  <script src="rules.js?v=2026-12-22i"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-22i"></script>
-  <script src="racing/race-rules.js?v=2026-12-22i"></script>
-  <script src="tower/tower-rules.js?v=2026-12-22i"></script>
-  <script src="site.js?v=2026-12-22i"></script>
-  <script src="ui-text.js?v=2026-12-22i"></script>
-  <script src="course.js?v=2026-12-22i"></script>
-  <script src="sound.js?v=2026-12-22i"></script>
-  <script src="speech.js?v=2026-12-22i"></script>
-  <script src="levels-b.js?v=2026-12-22i"></script>
-  <script src="levels-c.js?v=2026-12-22i"></script>
-  <script src="levels-es.js?v=2026-12-22i"></script>
-  <script src="levels-de.js?v=2026-12-22i"></script>
-  <script src="levels-c-es.js?v=2026-12-22i"></script>
-  <script src="levels-c-de.js?v=2026-12-22i"></script>
-  <script src="levels-en.js?v=2026-12-22i"></script>
-  <script src="levels-more-he.js?v=2026-12-22i"></script>
-  <script src="levels-more-es.js?v=2026-12-22i"></script>
-  <script src="levels-more-de.js?v=2026-12-22i"></script>
-  <script src="levels-more-en.js?v=2026-12-22i"></script>
-  <script src="levels-math.js?v=2026-12-22i"></script>
-  <script src="words.js?v=2026-12-22i"></script>
-  <script src="progress.js?v=2026-12-22i"></script>
-  <script src="account.js?v=2026-12-22i"></script>
-  <script src="stats.js?v=2026-12-22i"></script>
-  <script src="decks.js?v=2026-12-22i"></script>
-  <script src="looks.js?v=2026-12-22i"></script>
-  <script src="math-pic.js?v=2026-12-22i"></script>
-  <script src="quiz.js?v=2026-12-22i"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-22i"></script>
-  <script src="racing/race-track.js?v=2026-12-22i"></script>
-  <script src="racing/race-draw.js?v=2026-12-22i"></script>
-  <script src="three.min.js?v=2026-12-22i"></script>
-  <script src="racing/race-3d.js?v=2026-12-22i"></script>
-  <script src="network.js?v=2026-12-22i"></script>
-  <script src="server.js?v=2026-12-22i"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-22i"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-22i"></script>
-  <script src="racing/race-server.js?v=2026-12-22i"></script>
-  <script src="game.js?v=2026-12-22i"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-22i"></script>
-  <script src="racing/race-game.js?v=2026-12-22i"></script>
-  <script src="tower/tower-game.js?v=2026-12-22i"></script>
-  <script src="farm.js?v=2026-12-22i"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-22j"></script>
+  <script src="rules.js?v=2026-12-22j"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-22j"></script>
+  <script src="racing/race-rules.js?v=2026-12-22j"></script>
+  <script src="tower/tower-rules.js?v=2026-12-22j"></script>
+  <script src="word/word-rules.js?v=2026-12-22j"></script>
+  <script src="site.js?v=2026-12-22j"></script>
+  <script src="ui-text.js?v=2026-12-22j"></script>
+  <script src="course.js?v=2026-12-22j"></script>
+  <script src="sound.js?v=2026-12-22j"></script>
+  <script src="speech.js?v=2026-12-22j"></script>
+  <script src="levels-b.js?v=2026-12-22j"></script>
+  <script src="levels-c.js?v=2026-12-22j"></script>
+  <script src="levels-es.js?v=2026-12-22j"></script>
+  <script src="levels-de.js?v=2026-12-22j"></script>
+  <script src="levels-c-es.js?v=2026-12-22j"></script>
+  <script src="levels-c-de.js?v=2026-12-22j"></script>
+  <script src="levels-en.js?v=2026-12-22j"></script>
+  <script src="levels-more-he.js?v=2026-12-22j"></script>
+  <script src="levels-more-es.js?v=2026-12-22j"></script>
+  <script src="levels-more-de.js?v=2026-12-22j"></script>
+  <script src="levels-more-en.js?v=2026-12-22j"></script>
+  <script src="levels-math.js?v=2026-12-22j"></script>
+  <script src="words.js?v=2026-12-22j"></script>
+  <script src="progress.js?v=2026-12-22j"></script>
+  <script src="account.js?v=2026-12-22j"></script>
+  <script src="stats.js?v=2026-12-22j"></script>
+  <script src="decks.js?v=2026-12-22j"></script>
+  <script src="looks.js?v=2026-12-22j"></script>
+  <script src="math-pic.js?v=2026-12-22j"></script>
+  <script src="quiz.js?v=2026-12-22j"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-22j"></script>
+  <script src="racing/race-track.js?v=2026-12-22j"></script>
+  <script src="racing/race-draw.js?v=2026-12-22j"></script>
+  <script src="three.min.js?v=2026-12-22j"></script>
+  <script src="racing/race-3d.js?v=2026-12-22j"></script>
+  <script src="network.js?v=2026-12-22j"></script>
+  <script src="server.js?v=2026-12-22j"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-22j"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-22j"></script>
+  <script src="racing/race-server.js?v=2026-12-22j"></script>
+  <script src="game.js?v=2026-12-22j"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-22j"></script>
+  <script src="racing/race-game.js?v=2026-12-22j"></script>
+  <script src="tower/tower-game.js?v=2026-12-22j"></script>
+  <script src="word/word-extra-he.js?v=2026-12-22j"></script>
+  <script src="word/word-game.js?v=2026-12-22j"></script>
+  <script src="farm.js?v=2026-12-22j"></script>
 </body>
 </html>

@@ -98,6 +98,7 @@ function mergeProgress(a, b) {
   merged.paidV = Math.max(a.paidV || 0, b.paidV || 0) || undefined;
   merged.assist = a.assist !== undefined ? a.assist : b.assist; // assisted steering on or off (game.js setAssist)
   merged.tower = mergeTowerTimes(a.tower, b.tower); // Gamla Tower's time records (tower-game.js towerRecords)
+  merged.wb = mergeWordBank(a.wb, b.wb); // Word by Word's word bank (word/word-game.js wbBank)
   return merged;
 }
 
@@ -119,6 +120,21 @@ function mergeTowerTimes(a, b) {
     list: list.slice(0, TOWER_TIMES_KEPT), day, dayBest: dayBests.length ? Math.min(...dayBests) : 0,
     bestStreak: Math.max(a.bestStreak || 0, b.bestStreak || 0), streak: later.streak || 0, streakAt: later.streakAt || 0,
   };
+}
+// Two copies of my Word by Word bank: every word from both; for a word in both, the later "last" and
+// "at", the bigger count, and the best result (fewest tries; 0 = never got it).
+function mergeWordBank(a, b) {
+  if (!a || !a.words) return b;
+  if (!b || !b.words) return a;
+  const words = { ...a.words };
+  for (const [key, word] of Object.entries(b.words)) {
+    const other = words[key];
+    if (!other) { words[key] = word; continue; }
+    const later = (word.at || 0) >= (other.at || 0) ? word : other;
+    const bests = [word.best, other.best].filter(Boolean);
+    words[key] = { ...later, n: Math.max(word.n || 0, other.n || 0), best: bests.length ? Math.min(...bests) : 0 };
+  }
+  return { words };
 }
 const TOWER_TIMES_KEPT = 5; // (= TOWER.bestTimesKept: progress.js loads before tower-rules.js)
 

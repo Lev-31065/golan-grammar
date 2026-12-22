@@ -345,6 +345,7 @@ function accountChecked(force) {
   if (account.loading && !force) return; // (still loading the account's progress: wait for it)
   account.checked = true;
   if (typeof updateMasteryLine === "function") updateMasteryLine();
+  if (typeof wbShowBankCount === "function") wbShowBankCount(); // (Word by Word: the account's word bank)
   if (typeof farmShowFood === "function") farmShowFood();
   if (typeof courseCheck === "function") courseCheck(); // (course.js: pick a language, or switch to my account's)
 }

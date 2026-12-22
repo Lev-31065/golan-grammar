@@ -1,5 +1,15 @@
 # Next session
 
+## Where we stopped (2026-12-22, latest of all)
+Live: **v 2026-12-22j** = **Word by Word (מִלָּה בְּמִלָּה)**, the first Golan Times game: https://lev-31065.github.io/golan-grammar/word/ . Daniel's idea (a word-guessing game that goes through many words, green / yellow / gray, the voice, a word bank). Details in STATE.md "Latest" and AGENTS.md "Word by Word".
+- Hebrew ~950 words (the course's single words + 300 new everyday words in word/word-extra-he.js). The boxes use the everyday spelling (שולחן, not שלחן); the card shows both.
+
+## Next steps
+1. Daniel plays Word by Word on his phone: are 6 tries right? Is the timing OK (flip speed, how long the card stays: `WB.flipGap`, `afterVoice` in word/word-rules.js)? Should the voice also read the English clue at the start? Any word whose spelling he'd type differently (add it to `WB_SPELLING`)?
+2. Word order: today everyone starts at "dog, cat, house" (the course's order). Should players who know more start further in, or pick a topic?
+3. Have a Hebrew speaker look over word/word-extra-he.js (300 words, nobody checked them).
+4. More Golan Times ideas from Daniel.
+
 ## Where we stopped (2026-12-22, latest)
 Live: **v 2026-12-22i**. 22f = OUR OWN RELAY SERVER (Metered, Daniel's free account, 20 GB a month). Daniel's 22e test said "Found the room, but the two phones can't reach each other" = exactly what a relay fixes. Tested in headless Edge (relay-only line opens in ~1 s); not yet on 2 real phones.
 

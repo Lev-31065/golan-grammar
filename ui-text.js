@@ -386,6 +386,22 @@ Points: {} · Floors: {} | Puntos: {} · Pisos: {} | Punkte: {} · Stockwerke: {
 Right the first time: {} of {} | Bien a la primera: {} de {} | Beim ersten Mal richtig: {} von {}
 ▶ Play again | ▶ Jugar otra vez | ▶ Nochmal spielen
 
+# ----- Word by Word (word/word-game.js) -----
+Word by Word | Palabra por palabra | Wort für Wort
+Word bank | Banco de palabras | Wortbank
+Try | Probar | Prüfen
+🏦 {} words | 🏦 {} palabras | 🏦 {} Wörter
+Type the word, letter by letter · {} letters | Escribe la palabra, letra por letra · {} letras | Schreib das Wort, Buchstabe für Buchstabe · {} Buchstaben
+Fill all {} boxes first | Primero llena las {} casillas | Füll zuerst alle {} Kästchen
+Not this time. Here it is: | Esta vez no. Aquí está: | Diesmal nicht. Hier ist es:
+🎯 First try! | 🎯 ¡Al primer intento! | 🎯 Beim ersten Versuch!
+✅ Got it in {} tries | ✅ Lo lograste en {} intentos | ✅ Geschafft in {} Versuchen
+Tap for the next word › | Toca para la siguiente palabra › | Tippe für das nächste Wort ›
+🏦 My word bank: {} words | 🏦 Mi banco de palabras: {} palabras | 🏦 Meine Wortbank: {} Wörter
+Found {} of them. Tap a word to hear it. | Encontraste {} de ellas. Toca una palabra para escucharla. | {} davon gefunden. Tippe auf ein Wort, um es zu hören.
+Play to fill your bank: every word you meet goes in. | Juega para llenar tu banco: cada palabra que encuentres entra. | Spiel, um deine Bank zu füllen: Jedes Wort, das dir begegnet, kommt hinein.
+Word by Word is for the language courses. Pick one with 🌐. | Palabra por palabra es para los cursos de idiomas. Elige uno con 🌐. | Wort für Wort ist für die Sprachkurse. Wähl einen mit 🌐.
+
 # ----- Capture the Flag -----
 🌊 In the river — slow, and the current pulls you! | 🌊 En el río: ¡lento, y la corriente te arrastra! | 🌊 Im Fluss – langsam, und die Strömung zieht dich mit!
 🪵 Hiding in a log — nobody can see you! | 🪵 Escondido en un tronco: ¡nadie te ve! | 🪵 Versteckt in einem Baumstamm – niemand sieht dich!

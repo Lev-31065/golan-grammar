@@ -372,7 +372,12 @@ function openPlayScreen(classGame) {
 document.getElementById("play-game-button").addEventListener("click", () => {
   // A SOLO game's page (site.js: solo: true, like Gamla Tower): no rooms, it just starts.
   // (First time? "How much Hebrew do you know?" first, like the other games.)
-  if (SITE_GAME && SOLO_GAMES[SITE_GAME]) { askLevelFirst(() => SOLO_GAMES[SITE_GAME].start()); return; }
+  if (SITE_GAME && SOLO_GAMES[SITE_GAME]) {
+    const solo = SOLO_GAMES[SITE_GAME];
+    if (solo.noLevelAsk) solo.start(); // (Word by Word doesn't use the Auto level)
+    else askLevelFirst(() => solo.start());
+    return;
+  }
   client.pickingPublic = true;
   setModesMessage("");
   setModeButtons(true);

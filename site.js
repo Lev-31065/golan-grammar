@@ -22,6 +22,8 @@ const SITE_GAMES = {
   ctf: { icon: "🚩", english: "Capture the Flag", hebrew: "תְּפִיסַת הַדֶּגֶל", folder: "ctf" },
   // solo: true = played alone, no rooms: ▶ starts it straight away (SOLO_GAMES below). Daniel 2026-12-21.
   tower: { icon: "🗼", english: "Gamla Tower", hebrew: "מִגְדַּל גַּמְלָא", solo: true, folder: "tower" },
+  // Golan Times (the grown-up section)'s first game (Daniel 2026-12-22): guess the word, letter by letter.
+  word: { icon: "🧩", english: "Word by Word", hebrew: "מִלָּה בְּמִלָּה", solo: true, folder: "word" },
 };
 
 // The solo games' start buttons: each solo game's own file adds itself here (tower/tower-game.js:

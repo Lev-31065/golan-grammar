@@ -128,6 +128,11 @@ const SOUNDS = {
   splat:   () => { noise(0.25, { volume: 0.5, from: 1600, to: 200 }); tone(160, 0.2, { type: "sine", slideTo: 70, volume: 0.2 }); }, // …and the saliva lands on you: splat
   bonk:    () => { tone(300, 0.16, { type: "triangle", slideTo: 130, volume: 0.35 }); noise(0.12, { volume: 0.45, from: 1500, to: 300 }); tone(90, 0.2, { type: "sine", slideTo: 50, volume: 0.35 }); }, // running into the wall-nut: a hollow BONK
   spin:    () => { noise(0.3, { volume: 0.4, from: 1200, to: 150 }); noise(0.7, { volume: 0.16, from: 2600, to: 400, delay: 0.1 }); tone(420, 0.6, { type: "sine", slideTo: 140, volume: 0.08 }); }, // hit by a banana peel, a mango or a rimon: a soft thud, then sliding round on the snow
+  // (Word by Word, word/word-game.js: a key tap, and the click of each letter as it is checked.)
+  key:       () => tone(1400, 0.03, { type: "square", volume: 0.035 }),
+  tileRight: () => { tone(880, 0.09, { type: "triangle", volume: 0.2 }); noise(0.04, { volume: 0.25, from: 5000, to: 2500 }); },
+  tileNear:  () => { tone(620, 0.09, { type: "triangle", volume: 0.18 }); noise(0.04, { volume: 0.25, from: 4200, to: 2000 }); },
+  tileMiss:  () => { tone(240, 0.07, { type: "sine", volume: 0.16 }); noise(0.04, { volume: 0.22, from: 2400, to: 900 }); },
 };
 
 // loud: 1 = normal (the usual), less = quieter (something far away).

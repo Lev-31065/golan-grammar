@@ -1,0 +1,131 @@
+// word-rules.js — every setting for WORD BY WORD (מִלָּה בְּמִלָּה), the word-guessing game in Golan Times.
+//
+// The game in one breath (Daniel 2026-12-22): you see ONE word in English. Under it, 6 rows of boxes,
+// one box per letter of the answer. Type the answer in Hebrew on the keyboard on the screen and tap Try.
+// Each letter turns: GREEN = right letter in the right place, YELLOW = in the word but somewhere else,
+// GRAY = not in the word (and its key on the keyboard turns gray too). Got it, or out of rows? The wrong
+// rows dissolve, the English and the Hebrew (with nikud) show, the voice reads them, and the next word
+// slides in. Every word you meet goes into your WORD BANK (on the game's home screen).
+// It is a SOLO game: no rooms. word-game.js does everything.
+
+const WB = {
+  rows: 6,               // how many tries a word gets
+  shortest: 2,           // answers with fewer letters than this are skipped
+  longest: 8,            // …and with more than this (8 boxes still fit on an upright phone)
+
+  // ----- Which word comes next (word-game.js wbPickNext) -----
+  // New words come in the course's own order (easy first), so you go through MANY words.
+  // A word you already met comes back when the flashcard review says it is due (progress.js isDue).
+  reviewShare: 0.3,      // when a met word is due: the chance it comes now instead of a new word
+  knewIt: 3,             // got it in this many tries or fewer = it counts as RIGHT for the flashcard review
+                         // (and farm points); more tries, or not at all = it comes back soon
+
+  // ----- Timing (seconds) -----
+  flipGap: 0.17,         // the letters of a try are checked one after another, this far apart
+  flipTime: 0.32,        // how long one letter takes to flip over
+  winPause: 0.7,         // after the last letter of a RIGHT try: the row bounces, then the wrong rows go
+  dissolveTime: 0.8,     // the wrong rows dissolve
+  cardPause: 0.45,       // then the board fades and the card with the English and the Hebrew shows
+  afterVoice: 0.9,       // once the voice is done: wait this long, then the next word slides in
+  longestWait: 14,       // never wait longer than this for the voice (a phone that forgets to say "done")
+  slideTime: 0.45,       // the slide to the next word
+
+  // Read the Hebrew and then the English once if you got it in this many tries or fewer, else twice
+  // (Daniel 2026-12-22: "once if it took 1 or 2 tries, and repeat twice if it took more tries").
+  sayOnceUpTo: 2,
+
+  // ----- Colors (also in style.css: .wb-…) -----
+  colors: { right: "#3f9b5a", near: "#d4a72c", miss: "#6b7280" },
+};
+
+// The keyboards on the screen, one row per line. "enter" = the Try button, "back" = delete.
+// Hebrew: the Israeli layout (ק ר א ט ו … like a real keyboard) without the final letters:
+// ך ם ן ף ץ are typed as כ מ נ פ צ, and a box at the END of the word shows the final form by itself.
+const WB_KEYBOARDS = {
+  he: [["ק", "ר", "א", "ט", "ו", "פ"], ["ש", "ד", "ג", "כ", "ע", "י", "ח", "ל"], ["enter", "ז", "ס", "ב", "ה", "נ", "מ", "צ", "ת", "back"]],
+  en: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"], ["a", "s", "d", "f", "g", "h", "j", "k", "l"], ["enter", "z", "x", "c", "v", "b", "n", "m", "back"]],
+  es: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"], ["enter", "z", "x", "c", "v", "b", "n", "m", "back"]],
+  de: [["q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"], ["enter", "y", "x", "c", "v", "b", "n", "m", "ß", "back"]],
+};
+
+// A computer keyboard set to English can still type Hebrew: each key gives the Hebrew letter that
+// sits in the same place on an Israeli keyboard (e → ק, r → ר, t → א…).
+const WB_QWERTY_HEBREW = {
+  e: "ק", r: "ר", t: "א", y: "ט", u: "ו", i: "נ", o: "מ", p: "פ",
+  a: "ש", s: "ד", d: "ג", f: "כ", g: "ע", h: "י", j: "ח", k: "ל", l: "כ", ";": "פ",
+  z: "ז", x: "ס", c: "ב", v: "ה", b: "נ", n: "מ", m: "צ", ",": "ת", ".": "צ",
+};
+
+// The everyday spelling (what people type without nikud) is made from the nikud by rules (word-game.js
+// wbEveryday). These words don't follow the rules: nikud spelling → everyday spelling.
+const WB_SPELLING = {
+  "אִמָּא": "אמא",
+  "אִמָּהּ": "אמה",
+  "שְׁנַיִם": "שניים",
+  "כֹּל": "כל",
+  "טֵלֵוִיזְיָה": "טלוויזיה",
+};
+
+// Checked by a second reviewer (2026-12-22): forms the rules get wrong, or where the everyday spelling wins.
+Object.assign(WB_SPELLING, {
+  "לַיְלָה": "לילה",
+  "שֵׁרוּתִים": "שירותים",
+  "שְׁתַּיִם": "שתיים",
+  "כִּסְאוֹת": "כיסאות",
+  "הַיְלָדִים": "הילדים",
+  "הַיְלָדוֹת": "הילדות",
+  "בַּיָּם": "בים",
+  "בַּלַּיְלָה": "בלילה",
+  "לַיָּם": "לים",
+  "מֵהַיָּם": "מהים",
+  "לַיְלָדִים": "לילדים",
+  "מֵהַיְלָדִים": "מהילדים",
+  "לַיַּלְדָּה": "לילדה",
+  "לַיְלָדוֹת": "לילדות",
+  "לִמְצֹא": "למצוא",
+  "לְאִמָּא": "לאמא",
+  "בְּעָיָה": "בעיה",
+  "לִקְרֹא": "לקרוא",
+  "חַיָּה": "חיה",
+  "שָׁמַיִם": "שמיים",
+  "מִכְנָסַיִם": "מכנסיים",
+  "צָהֳרַיִם": "צהריים",
+  "מִשְׁקָפַיִם": "משקפיים",
+  "אוֹפַנַּיִם": "אופניים",
+  "לְהֵרָדֵם": "להירדם",
+  "לֵהָנוֹת": "ליהנות",
+  "עֲדַיִן": "עדיין",
+  "בֵּינְתַיִם": "בינתיים",
+  "מִיָּד": "מיד",
+  "מָחֳרָתַיִם": "מחרתיים",
+  "בִּתּוֹ": "בתו",
+  "אִמִּי": "אמי",
+  "אִמְּךָ": "אמך",
+  "אִמּוֹ": "אמו",
+  "אִמֵּנוּ": "אמנו",
+  "אִמְּכֶם": "אמכם",
+  "אִמָּם": "אמם",
+  "לְיָדִי": "לידי",
+  "לְיָדְךָ": "לידך",
+  "לְיָדוֹ": "לידו",
+  "לְיָדָהּ": "לידה",
+  "לְיָדֵנוּ": "לידנו",
+  "לְיַדְכֶם": "לידכם",
+  "לְיַדְכֶן": "לידכן",
+  "לְיָדָם": "לידם",
+  "לְיָדָן": "לידן",
+});
+
+// Clearer clues for this game, where the course's English would make you think of another word (the object
+// pronouns: a bare "him" makes people type הוא, not אותו). Hebrew → the English shown.
+const WB_PROMPTS = {
+  "אוֹתִי": "me (object: he saw me)",
+  "אוֹתְךָ": "you (m., object: I saw you)",
+  "אוֹתוֹ": "him (object: I saw him)",
+  "אוֹתָהּ": "her (object: I saw her)",
+  "אוֹתָנוּ": "us (object: he saw us)",
+  "אֶתְכֶם": "you all (m., object: I saw you)",
+  "אֶתְכֶן": "you all (f., object: I saw you)",
+  "אוֹתָם": "them (m., object: I saw them)",
+  "אוֹתָן": "them (f., object: I saw them)",
+};

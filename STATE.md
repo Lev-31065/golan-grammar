@@ -1,6 +1,14 @@
 # State
 
-## Latest (2026-12-22i, live): PRIVATE ROOM SCREEN STAYS ABOVE THE KEYBOARD
+## Latest (2026-12-22j, live): WORD BY WORD, the first Golan Times game
+- Daniel: "do wordle but it goes through many words": an English word, 6 rows of boxes (one per letter), type the Hebrew on a keyboard on the screen; after Try each letter is checked with a click, green = right place, yellow = in the word elsewhere, gray = not in the word (gray keys too). Got it / out of tries: the wrong tries dissolve, only the English + the Hebrew with vowels show, the voice reads Hebrew then English once (1–2 tries) or twice (more), then it slides to the next word. A "bank" of words on its home screen. "If you need to update the question decks with more single words, do that."
+- Built as **Word by Word / מִלָּה בְּמִלָּה** (🧩, id `word`, link .../golan-grammar/word/), the button in 📰 Golan Times (the "Coming soon" card is gone). Own name and look (navy newspaper, cream tiles), not a copy of any existing game. Details in AGENTS.md "Word by Word".
+- Words: all single-word answers of the course (Hebrew 655) + **300 new everyday words** (word/word-extra-he.js: nouns, adjectives, infinitives, adverbs; written by a Claude agent; not checked by a Hebrew speaker) = ~950. The new words are only in this game (not in the levels).
+- **Spelling:** the course's Hebrew is pointed (שֻׁלְחָן); people type the everyday spelling (שולחן). The boxes use the everyday spelling, made by Academy rules (`wbEveryday`) and checked line by line by a second agent: 46 fixes went into `WB_SPELLING` (e.g. אמא, שמיים, להירדם, לידי, בתו). The card shows "בְּלִי נִקּוּד: שולחן" when it differs.
+- Clearer clues for the object pronouns (`WB_PROMPTS`: "him (object: I saw him)").
+- Tested in headless Edge: Hebrew game through (short row shakes, colors incl. double letters, keys colored, win, miss, bank, next word, keyboard typing, merge), Spanish course (Latin keyboard, 1,291 words), Gamla Tower unchanged. Screenshots upright + sideways. Not tried on a real phone yet.
+
+## Before (2026-12-22i): PRIVATE ROOM SCREEN STAYS ABOVE THE KEYBOARD
 - Daniel: "with the private game join room screen make sure the window is brought to the top of the screen all the time because the keyboard gets in the way". style.css `#play { align-items: flex-start }` (the box sits at the top). game.js `fitPlayToKeyboard`: while #play shows, its top / height follow `visualViewport` (the part above the keyboard; resize + scroll events), so the panel scrolls inside it; focusing the nickname or code box scrolls it into view (0, 350, 700 ms) and `scrollTo(0, 0)`. Hidden = the inline sizes are cleared.
 
 ## Before (2026-12-22h): MAIN PAGE IN SECTIONS (Arcade + Golan Times) + no points popup after a race

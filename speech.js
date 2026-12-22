@@ -134,7 +134,8 @@ function stopSpeech() {
 // steps: a list of { card, lines }.
 //   card  = a word to show at the top while its lines are read (or null for no card)
 //   lines = what to say, in order: { text, lang: "en" or "he", file (optional recording) }
-function speakSteps(steps) {
+// onDone (optional) = called once everything was said (not if something newer took over: word/word-game.js).
+function speakSteps(steps, onDone) {
   const wasTalking = stopSpeech();
   const token = speechToken;
   let stepIndex = 0;
@@ -145,6 +146,7 @@ function speakSteps(steps) {
     if (stepIndex >= steps.length) {
       // All done. Leave the last card up for a moment, then hide it.
       setTimeout(() => { if (token === speechToken) hideWordCard(); }, VOICE.cardLingerTime * 1000);
+      if (onDone) onDone();
       return;
     }
     const step = steps[stepIndex];
