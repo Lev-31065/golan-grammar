@@ -7,7 +7,12 @@ Live: **v 2026-12-22m** (22m: a ⏭ Skip button in Word by Word) at https://lev-
   - 22k: final letters are their own keys. 22l: the keyboard matches Daniel's phone (Gboard), Try is a bar above it, questions follow your Auto level, answers up to 3 words (short sentences: each word judged on its own, wrong letters under each word).
   - 540 new short questions in `levels-short-he.js` for the 53 Hebrew levels that had under 12 (every game asks them). AI-written, checked by an AI reviewer (7 fixes).
 
+## Newest (2026-12-22n): Market Traders + the iPhone keyboard fix
+- New Arcade game **Market Traders** (`market/`, see STATE.md 22n). Tested in headless Edge in all 4 language courses (map, zones, trader, pay, stall, album, bag, finds): no errors. Not yet played by Daniel or his sister.
+- Word by Word iPhone fix (22n): Daniel checks on his iPhone that the boxes are squares and the keyboard is normal.
+
 ## Next steps
+0. Daniel + his sister play Market Traders: prices fair? Traders too stubborn / too easy (each trader's markup, floor, give, patience in market-people-*.js)? Want more items or places? A Hebrew speaker checks market-people-il.js (the writer's doubts: STATE.md / its report).
 1. Daniel plays Word by Word more: sentences too long? Timing OK? Any spelling he'd type differently (add it to `WB_SPELLING` in word/word-rules.js)?
 2. More Golan Times ideas from Daniel (Word by Word is the first).
 3. A Hebrew speaker checks `levels-short-he.js` (540) and word/word-extra-he.js (300 everyday words).

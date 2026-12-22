@@ -1,6 +1,15 @@
 # State
 
-## Latest (2026-12-22m): WORD BY WORD SKIP BUTTON
+## Latest (2026-12-22n): NEW GAME: MARKET TRADERS (סוֹחֲרֵי הַשּׁוּק) + Word by Word iPhone keyboard fix
+- Daniel's sister loves trading rocks and shells. Daniel asked for the shuk + an RPG: walk a 2D map, find things, trade at stalls (the view changes to the trader's face), as real as possible: lots of items, trader personalities, overpricing, real prices in the learned country's money. A solo game in the Arcade: `?game=market`, folder `market/` (also https://lev-31065.github.io/golan-grammar/market/).
+- One country per course: he/mh → Jerusalem (₪150 to start), es → Mexico City (600 pesos), en/me → Seattle ($40), de → Berlin (35 €). 4 zones each: the market (your own stall ⭐ + 8 traders), the town (2 shops + a cart), nature (Dead Sea / Teotihuacán / Discovery Park / Grunewald) and the beach. Travel costs real fares (🚌 panel).
+- Files: market-rules.js (MK settings, countries, number words with nikud, MK_SAY phrases per language), market-draw.js (stones, shells, faces, walkers drawn in code), market-map.js (zone layouts, MK_ROSTER, drawing), market-game.js (the game), market-items-{il,mx,us,de}.js (~140 items each with real prices), market-people-{il,mx,us,de}.js (14 traders, 12 customers, 8 street people each; AI-written).
+- Buying: ask the price (pick the right phrase), haggle with a number picker (each trader has markup / floor / give / patience / touchy; "fixed" traders won't haggle), pay by putting coins and notes on the counter (change comes back), or by card. Sell and swap at some traders. Your stall: customers ask for an item, a color or a kind; you pick it and name a price. ✨ = a find: answer quiz questions (rarer = more questions). 📖 album, 🎒 bag. Saved as `progress.mk`, merged in progress.js (`mergeMarket`).
+- UI lines are in ui-text.js (Market Traders section). The traders' lines: tap the bubble to see them in your language.
+- Word by Word on iPhone: Daniel saw tiny round boxes and a keyboard way too tall. Likely cause: Safari dropping `var()` inside `repeat()` in `.wb-krow` (each key got a full row). Fix: word-game.js sets each row's `gridTemplateColumns` in JS; `.wb-key` gets `appearance: none`. Not testable here (no Safari): Daniel checks.
+- Word by Word: 4 tries instead of 6 (`WB.rows`; Daniel: "just 4 rows in word by word is good"), and no "Type the sentence · 3 words" line for a sentence (a single word still shows "Type the word, letter by letter · 5 letters").
+
+## Before (2026-12-22m): WORD BY WORD SKIP BUTTON
 - Daniel: "add a skip button for the word/sentence on word by word". A small gray ⏭ Skip (דַּלֵּג) left of the Try bar (`wbSkip`): shows the answer card + the voice like running out of tries ("⏭ Skipped. Here it is:"), counts as NOT known (bank best stays 0, review brings it back soon, a wrong answer for the Auto level, so skipping hard ones doesn't push your level up). On the card, Skip = the next one now (only once the card shows, so a double tap still shows the answer).
 
 ## Before (2026-12-22l): WORD BY WORD FOLLOWS YOUR LEVEL, SHORT SENTENCES, A PHONE KEYBOARD
