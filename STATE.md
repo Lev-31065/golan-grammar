@@ -1,6 +1,9 @@
 # State
 
-## Latest (2026-12-22o): 📲 AND 📤 GET WORDS
+## Latest (2026-12-22p): WORD BY WORD: 60% SINGLE WORDS
+- Daniel: "in word by word we want 60 percent of questions to be a single word answer". `WB.singleShare: 0.6`: wbPickNext first rolls one word (60%) or a sentence, then picks from that kind as before. wbLevelPool borrows the kind a level is short of (under WB.enough) from the levels before it, so it holds on sentence levels too (tested: 57–63% over 500 picks in he / es / de / en). The very first levels have no sentences at all: all single words there.
+
+## Before (2026-12-22o): 📲 AND 📤 GET WORDS
 - Daniel: "make the download and share link buttons accompanied by text, on all of the home screens, except not the download one if they are playing on the app". The 📲 and 📤 beside ☰ are now pills with words ("Download the app" / "Share the game", two lines per course like Log in) on their own row under ☰ (`.farm-quick-break`, `.farm-quick-text`). One home screen serves every game, so this is everywhere. In the app 📲 stays hidden (site.js installHelp, as before).
 
 ## Before (2026-12-22n): NEW GAME: MARKET TRADERS (סוֹחֲרֵי הַשּׁוּק) + Word by Word iPhone keyboard fix

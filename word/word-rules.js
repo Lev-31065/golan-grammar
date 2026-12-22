@@ -1,6 +1,6 @@
 // word-rules.js — every setting for WORD BY WORD (מִלָּה בְּמִלָּה), the spelling game in Golan Times.
 //
-// The game in one breath (Daniel 2026-12-22): a clue in English. Under it, 6 rows of boxes, one box per letter
+// The game in one breath (Daniel 2026-12-22): a clue in English. Under it, 4 rows of boxes, one box per letter
 // of the answer: a word or a short sentence (each word its own group of boxes). Type the Hebrew on the keyboard
 // on the screen and tap Try. Each letter turns: GREEN = right letter in the right place, YELLOW = in this word but
 // somewhere else, GRAY = not in this word. Got it, or out of rows? The wrong rows dissolve, the English and the
@@ -19,6 +19,8 @@ const WB = {
   shortest: 2,           // …and at least this many
   enough: 12,            // a level with fewer short questions than this borrows from the levels just before it
   extraUntil: "review-6",// the 300 everyday words (word-extra-he.js) are mixed in up to this level (Hebrew course)
+  singleShare: 0.6,      // this share of the questions has a ONE-word answer, the rest are short sentences (Daniel
+                         // 2026-12-22: "60 percent of questions to be a single word answer"; a level with only one kind uses that)
   knewIt: 3,             // got it in this many tries or fewer = RIGHT (your Auto level, the flashcard review and
                          // farm points); more tries, or not at all = wrong (it comes back soon)
 

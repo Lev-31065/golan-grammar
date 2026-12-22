@@ -194,13 +194,17 @@ function wbPrompt(entry) {
 // In the first levels (up to WB.extraUntil), the 300 everyday words (word-extra-he.js) are mixed in too.
 function wbLevelPool() {
   const seen = new Set(), pool = [];
-  const add = (list) => {
+  const count = { one: 0, many: 0 };
+  const add = (list, only) => {
     for (const word of list) {
       const answer = wbAnswer(word);
       if (!answer) continue;
+      const kind = answer.words.length === 1 ? "one" : "many";
+      if (only && kind !== only) continue;
       const key = answer.flat.join("") + "|" + answer.words.length;
       if (seen.has(key)) continue;
       seen.add(key);
+      count[kind]++;
       pool.push(word);
     }
   };
@@ -213,6 +217,13 @@ function wbLevelPool() {
     if (!ladder[i].checkpoint) add(ladder[i].words.map(forMyGender));
   }
   if (!pool.length) for (const deck of ladder) add(deck.words.map(forMyGender)); // (nothing near: anything)
+  // Few single words here (a sentence level), or few sentences? Borrow just that kind from the levels before,
+  // so WB.singleShare holds everywhere (wbPickNext).
+  for (const kind of ["one", "many"]) {
+    for (let i = (at === -1 ? ladder.length : at) - 1; i >= 0 && count[kind] < WB.enough; i--) {
+      if (!ladder[i].checkpoint) add(ladder[i].words.map(forMyGender), kind);
+    }
+  }
   return pool;
 }
 
@@ -221,7 +232,11 @@ function wbLevelPool() {
 function wbPickNext() {
   const pool = wbLevelPool();
   const fresh = pool.filter((w) => wordKey(w) !== lastAskedKey);
-  const list = fresh.length ? fresh : pool;
+  let list = fresh.length ? fresh : pool;
+  // One word (WB.singleShare of the time) or a short sentence; a level with only one kind just uses that.
+  const wantOne = Math.random() < WB.singleShare;
+  const kind = list.filter((w) => (wbAnswer(w).words.length === 1) === wantOne);
+  if (kind.length) list = kind;
   const choice = placementPick(list) || flashcardPick(list);
   lastAskedKey = wordKey(choice);
   return choice;
