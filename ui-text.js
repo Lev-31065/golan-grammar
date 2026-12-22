@@ -375,6 +375,9 @@ KINNERET | KINÉRET | SEE GENEZARETH
 
 # ----- Gamla Tower (tower/tower-game.js) -----
 Gamla Tower | Torre de Gamla | Gamla-Turm
+Arcade | Arcade | Spielhalle
+Golan Times | Golan Times | Golan Times
+Coming soon | Próximamente | Demnächst
 👆 Drag left and right to spin the tower | 👆 Arrastra a la izquierda y a la derecha para girar la torre | 👆 Zieh nach links und rechts, um den Turm zu drehen
 Drop through the right answer! | ¡Cae por la respuesta correcta! | Fall durch die richtige Antwort!
 New best! | ¡Nuevo récord! | Neuer Rekord!

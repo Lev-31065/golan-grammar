@@ -1,6 +1,10 @@
 # State
 
-## Latest (2026-12-22g, live): BIGGER MULTIPLYING MOVED TO AFTER ALGEBRA
+## Latest (2026-12-22h, live): MAIN PAGE IN SECTIONS (Arcade + Golan Times) + no points popup after a race
+- Daniel: "get rid of the popup for getting points in Mt Hermon Racing". looks.js `afterGame`: no "⭐ +N mastery points" toast, and no "log in to keep your points" card for guests after a game. Points still count (barn). Only the rare "🛍️ You can buy …" toast is left (logged in). The log-in card still opens from the shop.
+- Daniel: "start dividing games into sections, because I want to be able to make this website more for adults… an arcade section and a more adult section, maybe call it golan times". index.html `#hub`: `.hub-sections` with `.hub-section.hub-arcade` (🕹️ Arcade / אַרְקֵייד: the 3 games) and `.hub-section.hub-times` (📰 Golan Times / גּוֹלָן טַיְימְס: dark navy panel, serif title, one dashed "🔜 Coming soon" card `.hub-soon`). Side by side when wide, stacked on an upright phone (smaller cards under 560 px wide). UI_TEXT lines for Arcade / Golan Times / Coming soon. The name "Golan Times" is Daniel's working title. Daniel brings the adult-section ideas next session.
+
+## Before (2026-12-22g): BIGGER MULTIPLYING MOVED TO AFTER ALGEBRA
 - Daniel (at about level 30 of the math course): "multiplying is still hard… move most multiplying that's above 10's and random hard numbers to after algebra at least." levels-math.js: the 4 levels `mul-2x1`, `mul-2x2`, `mul-3x1`, `div-long` (still the friendly 22e versions) are now PART 5B, right after algebra (levels 80–83 of 99) with their own checkpoint. `mul-big` stays the last level. Auto keeps places by level id, so nobody moved.
 - Before part 5B everything stays inside the times table (up to 10): remainders q ≤ 10; common multiple answers ≤ 72 (g 2–6, x ≤ 4, y ≤ 4); two-step word problems prices ≤ 10; Pythagoras only 3-4-5 (and × 2, 3, 4, 5, 10), 5-12-13, 9-12-15; volume sides 2–5, cubes up to 5; area, triangle, formulas sides ≤ 10; equations x ≤ 10. Rig test t-mathhard.js flags any × or ÷ beyond the table before part 5B.
 

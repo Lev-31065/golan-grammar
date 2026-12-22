@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-22g">
+  <link rel="stylesheet" href="style.css?v=2026-12-22h">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -148,10 +148,24 @@
          link to that game's own page (site.js fills in the links). A new game = one more button. -->
     <div id="hub" class="hub site-hub-only">
       <h1 class="hub-title"><span class="he" lang="he" dir="rtl">דִּקְדּוּק הַגּוֹלָן</span><span class="en">Golan Grammar</span></h1>
-      <div class="hub-games">
-        <a class="hub-game" data-site-link="race"><span class="hub-icon">🛷</span><b><span class="he" lang="he" dir="rtl">מֵרוֹץ הַחֶרְמוֹן</span><span class="en">Mt Hermon Racing</span></b></a>
-        <a class="hub-game" data-site-link="ctf"><span class="hub-icon">🚩</span><b><span class="he" lang="he" dir="rtl">תְּפִיסַת הַדֶּגֶל</span><span class="en">Capture the Flag</span></b></a>
-        <a class="hub-game" data-site-link="tower"><span class="hub-icon">🗼</span><b><span class="he" lang="he" dir="rtl">מִגְדַּל גַּמְלָא</span><span class="en">Gamla Tower</span></b></a>
+      <!-- SECTIONS (v 2026-12-22g, Daniel: "divide games into sections, because I want to be able to make
+           this website more for adults"): the Arcade (the games for kids and teens) and Golan Times (the
+           grown-up part: Daniel brings its ideas next session). A new game = a button in its section. -->
+      <div class="hub-sections">
+        <section class="hub-section hub-arcade">
+          <h2 class="hub-section-title"><span class="hub-section-icon">🕹️</span><span class="hub-section-name"><span class="he" lang="he" dir="rtl">אַרְקֵייד</span><span class="en">Arcade</span></span></h2>
+          <div class="hub-games">
+            <a class="hub-game" data-site-link="race"><span class="hub-icon">🛷</span><b><span class="he" lang="he" dir="rtl">מֵרוֹץ הַחֶרְמוֹן</span><span class="en">Mt Hermon Racing</span></b></a>
+            <a class="hub-game" data-site-link="ctf"><span class="hub-icon">🚩</span><b><span class="he" lang="he" dir="rtl">תְּפִיסַת הַדֶּגֶל</span><span class="en">Capture the Flag</span></b></a>
+            <a class="hub-game" data-site-link="tower"><span class="hub-icon">🗼</span><b><span class="he" lang="he" dir="rtl">מִגְדַּל גַּמְלָא</span><span class="en">Gamla Tower</span></b></a>
+          </div>
+        </section>
+        <section class="hub-section hub-times">
+          <h2 class="hub-section-title"><span class="hub-section-icon">📰</span><span class="hub-section-name"><span class="he" lang="he" dir="rtl">גּוֹלָן טַיְימְס</span><span class="en">Golan Times</span></span></h2>
+          <div class="hub-games">
+            <div class="hub-game hub-soon"><span class="hub-icon">🔜</span><b><span class="he" lang="he" dir="rtl">בְּקָרוֹב</span><span class="en">Coming soon</span></b></div>
+          </div>
+        </section>
       </div>
     </div>
     <!-- A game's page without the farm (Capture the Flag): the game's name over ▶ (site.js writes it). -->
@@ -695,50 +709,50 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-22g"></script>
-  <script src="rules.js?v=2026-12-22g"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-22g"></script>
-  <script src="racing/race-rules.js?v=2026-12-22g"></script>
-  <script src="tower/tower-rules.js?v=2026-12-22g"></script>
-  <script src="site.js?v=2026-12-22g"></script>
-  <script src="ui-text.js?v=2026-12-22g"></script>
-  <script src="course.js?v=2026-12-22g"></script>
-  <script src="sound.js?v=2026-12-22g"></script>
-  <script src="speech.js?v=2026-12-22g"></script>
-  <script src="levels-b.js?v=2026-12-22g"></script>
-  <script src="levels-c.js?v=2026-12-22g"></script>
-  <script src="levels-es.js?v=2026-12-22g"></script>
-  <script src="levels-de.js?v=2026-12-22g"></script>
-  <script src="levels-c-es.js?v=2026-12-22g"></script>
-  <script src="levels-c-de.js?v=2026-12-22g"></script>
-  <script src="levels-en.js?v=2026-12-22g"></script>
-  <script src="levels-more-he.js?v=2026-12-22g"></script>
-  <script src="levels-more-es.js?v=2026-12-22g"></script>
-  <script src="levels-more-de.js?v=2026-12-22g"></script>
-  <script src="levels-more-en.js?v=2026-12-22g"></script>
-  <script src="levels-math.js?v=2026-12-22g"></script>
-  <script src="words.js?v=2026-12-22g"></script>
-  <script src="progress.js?v=2026-12-22g"></script>
-  <script src="account.js?v=2026-12-22g"></script>
-  <script src="stats.js?v=2026-12-22g"></script>
-  <script src="decks.js?v=2026-12-22g"></script>
-  <script src="looks.js?v=2026-12-22g"></script>
-  <script src="math-pic.js?v=2026-12-22g"></script>
-  <script src="quiz.js?v=2026-12-22g"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-22g"></script>
-  <script src="racing/race-track.js?v=2026-12-22g"></script>
-  <script src="racing/race-draw.js?v=2026-12-22g"></script>
-  <script src="three.min.js?v=2026-12-22g"></script>
-  <script src="racing/race-3d.js?v=2026-12-22g"></script>
-  <script src="network.js?v=2026-12-22g"></script>
-  <script src="server.js?v=2026-12-22g"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-22g"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-22g"></script>
-  <script src="racing/race-server.js?v=2026-12-22g"></script>
-  <script src="game.js?v=2026-12-22g"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-22g"></script>
-  <script src="racing/race-game.js?v=2026-12-22g"></script>
-  <script src="tower/tower-game.js?v=2026-12-22g"></script>
-  <script src="farm.js?v=2026-12-22g"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-22h"></script>
+  <script src="rules.js?v=2026-12-22h"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-22h"></script>
+  <script src="racing/race-rules.js?v=2026-12-22h"></script>
+  <script src="tower/tower-rules.js?v=2026-12-22h"></script>
+  <script src="site.js?v=2026-12-22h"></script>
+  <script src="ui-text.js?v=2026-12-22h"></script>
+  <script src="course.js?v=2026-12-22h"></script>
+  <script src="sound.js?v=2026-12-22h"></script>
+  <script src="speech.js?v=2026-12-22h"></script>
+  <script src="levels-b.js?v=2026-12-22h"></script>
+  <script src="levels-c.js?v=2026-12-22h"></script>
+  <script src="levels-es.js?v=2026-12-22h"></script>
+  <script src="levels-de.js?v=2026-12-22h"></script>
+  <script src="levels-c-es.js?v=2026-12-22h"></script>
+  <script src="levels-c-de.js?v=2026-12-22h"></script>
+  <script src="levels-en.js?v=2026-12-22h"></script>
+  <script src="levels-more-he.js?v=2026-12-22h"></script>
+  <script src="levels-more-es.js?v=2026-12-22h"></script>
+  <script src="levels-more-de.js?v=2026-12-22h"></script>
+  <script src="levels-more-en.js?v=2026-12-22h"></script>
+  <script src="levels-math.js?v=2026-12-22h"></script>
+  <script src="words.js?v=2026-12-22h"></script>
+  <script src="progress.js?v=2026-12-22h"></script>
+  <script src="account.js?v=2026-12-22h"></script>
+  <script src="stats.js?v=2026-12-22h"></script>
+  <script src="decks.js?v=2026-12-22h"></script>
+  <script src="looks.js?v=2026-12-22h"></script>
+  <script src="math-pic.js?v=2026-12-22h"></script>
+  <script src="quiz.js?v=2026-12-22h"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-22h"></script>
+  <script src="racing/race-track.js?v=2026-12-22h"></script>
+  <script src="racing/race-draw.js?v=2026-12-22h"></script>
+  <script src="three.min.js?v=2026-12-22h"></script>
+  <script src="racing/race-3d.js?v=2026-12-22h"></script>
+  <script src="network.js?v=2026-12-22h"></script>
+  <script src="server.js?v=2026-12-22h"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-22h"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-22h"></script>
+  <script src="racing/race-server.js?v=2026-12-22h"></script>
+  <script src="game.js?v=2026-12-22h"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-22h"></script>
+  <script src="racing/race-game.js?v=2026-12-22h"></script>
+  <script src="tower/tower-game.js?v=2026-12-22h"></script>
+  <script src="farm.js?v=2026-12-22h"></script>
 </body>
 </html>

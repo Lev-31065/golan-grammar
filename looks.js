@@ -600,24 +600,15 @@ function vehicleSettled(strip) {
 }
 
 // ---------- After a game ----------
-// Logged in: a message with the points this game earned (and anything I can now buy).
-// Not logged in: a card asking to log in (it says what there is to keep).
-// before = my mastery points when the game started.
+// After a game: a hint for anything I can now buy (logged in only). before = my mastery points
+// when the game started. (The "log in?" card still opens from the shop: openShop above.)
+// (v 2026-12-22g, Daniel: "get rid of the popup for getting points in Mt Hermon Racing": no more
+// "⭐ +N mastery points" message, and no "log in to keep your points" card for guests after a game.
+// The points still count, and show on the barn. Only the rare "you can buy …" hint is left.)
 function afterGame(before) {
+  if (!isLoggedIn()) return;
   const points = masteryPoints(), gained = Math.max(0, points - before);
-  if (!isLoggedIn()) {
-    if (typeof supa === "undefined" || !supa) return; // (logging in isn't possible right now)
-    if (gained > 0) {
-      setBilingual(nudgeNote, `You earned ${gained} mastery points this game (${points} so far). Log in to keep them, save your words, and buy looks and mounts.`,
-        `צְבַרְתֶּם ${gained} נְקֻדּוֹת שְׁלִיטָה בַּמִּשְׂחָק הַזֶּה (${points} עַד עַכְשָׁו). הִתְחַבְּרוּ כְּדֵי לִשְׁמֹר אוֹתָן.`);
-    } else {
-      setBilingual(nudgeNote, "Log in to save your words, earn mastery points, and buy looks and mounts.", "הִתְחַבְּרוּ כְּדֵי לִשְׁמֹר אֶת הַמִּלִּים וְלִצְבֹּר נְקֻדּוֹת שְׁלִיטָה.");
-    }
-    nudgeEl.hidden = false;
-    return;
-  }
   const wallet = walletPoints(), walletBefore = wallet - gained;
-  if (gained > 0) showToast(`⭐ +${gained} mastery points! You have ${wallet} to spend`, `⭐ +${gained} נְקֻדּוֹת שְׁלִיטָה! יֵשׁ לָכֶם ${wallet}`);
   for (const [kind, list] of [["look", shopItems("look")], ["mount", MOUNTS], ["pet", PETS]]) {
     for (const item of list) {
       if (!ownsIt(kind, item) && item.cost > walletBefore && item.cost <= wallet) showToast(`🛍️ You can buy: ${item.icon} ${item.en}. Open the shop 🎭`, `🛍️ אֶפְשָׁר לִקְנוֹת: ${item.he}`);

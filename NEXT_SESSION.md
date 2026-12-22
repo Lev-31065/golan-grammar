@@ -1,15 +1,18 @@
 # Next session
 
 ## Where we stopped (2026-12-22, latest)
-Live: **v 2026-12-22f**: OUR OWN RELAY SERVER (Metered, Daniel's free account, 20 GB a month). Daniel's 22e test said "Found the room, but the two phones can't reach each other" = exactly what a relay fixes. Tested in headless Edge (relay-only line opens in ~1 s); not yet on 2 real phones.
+Live: **v 2026-12-22h**. 22f = OUR OWN RELAY SERVER (Metered, Daniel's free account, 20 GB a month). Daniel's 22e test said "Found the room, but the two phones can't reach each other" = exactly what a relay fixes. Tested in headless Edge (relay-only line opens in ~1 s); not yet on 2 real phones.
 
 - **Daniel (2026-12-22): "The multiplayer works great which is amazing."** The relay fixed private rooms. Keep an eye on Metered's 20 GB a month.
 
 - **v 2026-12-22g:** multiplying beyond the times table moved to AFTER algebra (part 5B, levels 80–83); every level before that stays inside the times table (details in STATE.md).
 
+- **v 2026-12-22h:** no points popup after a race; the main page has two sections: 🕹️ Arcade (the 3 games) and 📰 Golan Times (grown-ups, "Coming soon").
+
 ## Next steps
-1. Daniel keeps climbing the math course: anything else too hard to do in your head? (Rig: t-mathhard.js lists sums beyond the table.)
-2. Still open: the math courses' Auto start, pictures and voice on a phone; the lag test (22a).
+1. **NEXT SESSION (Daniel's plan): Daniel tells Claude his ideas for the adult section, Golan Times** (name is a working title). Ask: what kind of things (games? reading? news-style practice?), which languages, logged-in only or not, and should it look different from the arcade.
+2. Daniel keeps climbing the math course: anything else too hard to do in your head? (Rig: t-mathhard.js lists sums beyond the table.)
+3. Still open: the math courses' Auto start, pictures and voice on a phone; the lag test (22a).
 
 ## Future plan: app store + ads (Daniel 2026-12-22: "probably in the future we could do app or website or both")
 Nothing decided or built. What was explained:

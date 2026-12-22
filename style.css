@@ -1453,6 +1453,26 @@ a.tile { text-decoration: none; color: inherit; }
 .hub-title .he { font-size: 34px; }
 .hub-title .en { font-size: 22px; }
 .hub-games { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+/* The sections (v 2026-12-22g): Arcade (bright, for kids and teens) and Golan Times (dark navy, for grown-ups).
+   Side by side when there is room, one above the other on an upright phone. */
+.hub-sections { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 14px; max-width: 100%; }
+.hub-section {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 10px 12px 14px; border-radius: 26px;
+  background: rgba(255, 255, 255, 0.22); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.hub-section-title {
+  margin: 0; display: flex; flex-direction: row; align-items: center; gap: 8px; line-height: 1.1;
+  color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.hub-section-icon { font-size: 26px; }
+.hub-section-name { display: flex; flex-direction: column; align-items: center; }
+.hub-section-title .he { font-size: 20px; }
+.hub-section-title .en { font-size: 14px; font-weight: 600; }
+.hub-times { background: rgba(23, 37, 84, 0.78); }
+.hub-times .hub-section-title { font-family: Georgia, "Times New Roman", serif; letter-spacing: 0.5px; }
+.hub-game.hub-soon { pointer-events: none; background: rgba(255, 255, 255, 0.12); color: #e5e7eb; box-shadow: none; border: 2px dashed rgba(255, 255, 255, 0.45); }
+.hub-game.hub-soon .en { color: #cbd5e1; }
 .hub-game {
   pointer-events: auto;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
@@ -1471,8 +1491,18 @@ a.tile { text-decoration: none; color: inherit; }
 .game-card .he { font-size: 32px; }
 .game-card .en { font-size: 20px; }
 .game-card .hub-icon { font-size: 72px; }
+/* An upright phone: the cards a bit smaller, so both sections fit. */
+@media (max-width: 560px) {
+  .hub-game { width: 104px; min-height: 112px; padding: 10px 6px; }
+  .hub-games { gap: 10px; }
+  .hub-icon { font-size: 40px; }
+  .hub-game .he { font-size: 15px; }
+  .hub-game .en { font-size: 12px; }
+}
 @media (max-height: 500px) {
-  .hub-game { width: 130px; min-height: 120px; }
+  .hub-game { width: 112px; min-height: 104px; padding: 8px 6px; }
+  .hub-sections { gap: 10px; }
+  .hub-section { padding: 6px 10px 10px; gap: 6px; }
   .hub-icon { font-size: 44px; }
   .hub-title .he { font-size: 26px; }
   .game-card .hub-icon { font-size: 52px; }
