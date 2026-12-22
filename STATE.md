@@ -1,5 +1,7 @@
 # State
 
+**End of session 2026-12-22 (22n–22p): Daniel: "my sister absolutely loves the trading game and my mom absolutely loves word by word."**
+
 ## Latest (2026-12-22p): WORD BY WORD: 60% SINGLE WORDS
 - Daniel: "in word by word we want 60 percent of questions to be a single word answer". `WB.singleShare: 0.6`: wbPickNext first rolls one word (60%) or a sentence, then picks from that kind as before. wbLevelPool borrows the kind a level is short of (under WB.enough) from the levels before it, so it holds on sentence levels too (tested: 57–63% over 500 picks in he / es / de / en). The very first levels have no sentences at all: all single words there.
 
