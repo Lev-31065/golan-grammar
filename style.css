@@ -1382,6 +1382,9 @@ body.course-de .gender-picker, body.course-mh .gender-picker, body.course-me .ge
    accident (Daniel 2026-12-13). For a class game (no Join) it stays the big green button. */
 #join-area:not([hidden]) + #create-button { background: #fff; color: #15803d; border: 2px solid #86efac; box-shadow: none; margin-top: 0; }
 #private-title { margin: 4px 0 6px; text-align: center; }
+/* The private room screen sits at the TOP, so the phone's keyboard never covers it (v 2026-12-22i; game.js
+   fitPlayToKeyboard also shrinks it to the part of the screen above the keyboard). */
+#play { align-items: flex-start; }
 .or-line.join-heading { color: #1f2937; font-size: 16px; font-weight: 700; margin-top: 12px; }
 
 /* ---------- A more compact shop (Daniel 2026-12-13) ---------- */

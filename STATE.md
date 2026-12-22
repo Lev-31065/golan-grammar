@@ -1,6 +1,9 @@
 # State
 
-## Latest (2026-12-22h, live): MAIN PAGE IN SECTIONS (Arcade + Golan Times) + no points popup after a race
+## Latest (2026-12-22i, live): PRIVATE ROOM SCREEN STAYS ABOVE THE KEYBOARD
+- Daniel: "with the private game join room screen make sure the window is brought to the top of the screen all the time because the keyboard gets in the way". style.css `#play { align-items: flex-start }` (the box sits at the top). game.js `fitPlayToKeyboard`: while #play shows, its top / height follow `visualViewport` (the part above the keyboard; resize + scroll events), so the panel scrolls inside it; focusing the nickname or code box scrolls it into view (0, 350, 700 ms) and `scrollTo(0, 0)`. Hidden = the inline sizes are cleared.
+
+## Before (2026-12-22h): MAIN PAGE IN SECTIONS (Arcade + Golan Times) + no points popup after a race
 - Daniel: "get rid of the popup for getting points in Mt Hermon Racing". looks.js `afterGame`: no "⭐ +N mastery points" toast, and no "log in to keep your points" card for guests after a game. Points still count (barn). Only the rare "🛍️ You can buy …" toast is left (logged in). The log-in card still opens from the shop.
 - Daniel: "start dividing games into sections, because I want to be able to make this website more for adults… an arcade section and a more adult section, maybe call it golan times". index.html `#hub`: `.hub-sections` with `.hub-section.hub-arcade` (🕹️ Arcade / אַרְקֵייד: the 3 games) and `.hub-section.hub-times` (📰 Golan Times / גּוֹלָן טַיְימְס: dark navy panel, serif title, one dashed "🔜 Coming soon" card `.hub-soon`). Side by side when wide, stacked on an upright phone (smaller cards under 560 px wide). UI_TEXT lines for Arcade / Golan Times / Coming soon. The name "Golan Times" is Daniel's working title. Daniel brings the adult-section ideas next session.
 

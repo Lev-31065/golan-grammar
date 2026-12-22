@@ -433,6 +433,35 @@ const homeMessage = document.getElementById("home-message");
 // Remember your nickname for next time. (try/catch because some browsers block storage.)
 try { nameInput.value = localStorage.getItem("golan-nickname") || ""; } catch {}
 
+// THE KEYBOARD (v 2026-12-22i, Daniel: "with the private game join room screen make sure the window is
+// brought to the top of the screen all the time because the keyboard gets in the way"). The box sits at
+// the TOP of the screen (style.css #play). While the phone's keyboard is open, the screen shrinks to the
+// part you can still see (visualViewport = what's left above the keyboard), so the box can scroll inside
+// it, and the field you're typing in is scrolled into view.
+function fitPlayToKeyboard() {
+  const seen = window.visualViewport;
+  if (!seen) return;
+  if (playEl.hidden) { playEl.style.top = playEl.style.height = playEl.style.bottom = ""; return; } // (back to normal)
+  playEl.style.top = seen.offsetTop + "px";
+  playEl.style.height = seen.height + "px";
+  playEl.style.bottom = "auto";
+}
+if (window.visualViewport) {
+  visualViewport.addEventListener("resize", fitPlayToKeyboard);
+  visualViewport.addEventListener("scroll", fitPlayToKeyboard);
+}
+for (const field of [nameInput, codeInput]) {
+  field.addEventListener("focus", () => {
+    // (Once now, and again when the keyboard has finished sliding up.)
+    for (const wait of [0, 350, 700]) setTimeout(() => {
+      if (document.activeElement !== field) return;
+      fitPlayToKeyboard();
+      field.scrollIntoView({ block: "center" });
+      window.scrollTo(0, 0); // (iPhone pushes the whole page up; the screen above already moved instead)
+    }, wait);
+  });
+}
+
 // Room codes are letters only, shown in capitals.
 codeInput.addEventListener("input", () => {
   codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z]/g, "");

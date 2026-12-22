@@ -1,13 +1,14 @@
 # Next session
 
 ## Where we stopped (2026-12-22, latest)
-Live: **v 2026-12-22h**. 22f = OUR OWN RELAY SERVER (Metered, Daniel's free account, 20 GB a month). Daniel's 22e test said "Found the room, but the two phones can't reach each other" = exactly what a relay fixes. Tested in headless Edge (relay-only line opens in ~1 s); not yet on 2 real phones.
+Live: **v 2026-12-22i**. 22f = OUR OWN RELAY SERVER (Metered, Daniel's free account, 20 GB a month). Daniel's 22e test said "Found the room, but the two phones can't reach each other" = exactly what a relay fixes. Tested in headless Edge (relay-only line opens in ~1 s); not yet on 2 real phones.
 
 - **Daniel (2026-12-22): "The multiplayer works great which is amazing."** The relay fixed private rooms. Keep an eye on Metered's 20 GB a month.
 
 - **v 2026-12-22g:** multiplying beyond the times table moved to AFTER algebra (part 5B, levels 80–83); every level before that stays inside the times table (details in STATE.md).
 
 - **v 2026-12-22h:** no points popup after a race; the main page has two sections: 🕹️ Arcade (the 3 games) and 📰 Golan Times (grown-ups, "Coming soon").
+- **v 2026-12-22i:** the private room screen sits at the top and stays above the phone keyboard.
 
 ## Next steps
 1. **NEXT SESSION (Daniel's plan): Daniel tells Claude his ideas for the adult section, Golan Times** (name is a working title). Ask: what kind of things (games? reading? news-style practice?), which languages, logged-in only or not, and should it look different from the arcade.
