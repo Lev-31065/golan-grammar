@@ -9,7 +9,7 @@
 // It is a SOLO game: no rooms. word-game.js does everything.
 
 const WB = {
-  rows: 6,               // how many tries a question gets
+  rows: 4,               // how many tries a question gets (Daniel 2026-12-22: "just 4 rows")
 
   // ----- Which questions (word-game.js wbAnswer, wbLevelPool) -----
   // Daniel 2026-12-22: "use all of the levels and filter out questions more than 3 [words] … you can actually do

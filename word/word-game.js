@@ -445,8 +445,10 @@ function wbNewWord() {
   hint.dir = "auto";
   hint.hidden = !entry.hint;
   const n = wb.words.length;
-  if (n > 1) setBilingual(document.getElementById("wb-ask"), `Type the sentence · ${n} words`, `כִּתְבוּ אֶת הַמִּשְׁפָּט · ${n} מִלִּים`);
-  else setBilingual(document.getElementById("wb-ask"), `Type the word, letter by letter · ${wb.answer.length} letters`, `כִּתְבוּ אֶת הַמִּלָּה, אוֹת אַחַר אוֹת · ${wb.answer.length} אוֹתִיּוֹת`);
+  // (Daniel 2026-12-22: no "Type the sentence · 3 words" line for a sentence: the boxes show it.)
+  const ask = document.getElementById("wb-ask");
+  ask.style.display = n > 1 ? "none" : "";
+  if (n === 1) setBilingual(ask, `Type the word, letter by letter · ${wb.answer.length} letters`, `כִּתְבוּ אֶת הַמִּלָּה, אוֹת אַחַר אוֹת · ${wb.answer.length} אוֹתִיּוֹת`);
   wbMakeBoard();
   wbColorKeys();
   wbShowTop();
