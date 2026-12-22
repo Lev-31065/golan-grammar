@@ -15,8 +15,9 @@
 //   • Which word: new words in the course's order (easy first), plus the ones you met that the flashcard
 //     review says are due (progress.js isDue). Got it in WB.knewIt (3) tries or fewer = "right" for the review.
 //
-// Letters: nikud doesn't count (it isn't typed). The Hebrew final letters ך ם ן ף ץ are the same letter as
-// כ מ נ פ צ: the keyboard has no final keys, and the last box of a word shows the final form by itself.
+// Letters: nikud doesn't count (it isn't typed). The Hebrew final letters ך ם ן ף ץ are letters of their own, with
+// their own keys (Daniel 2026-12-22: "this is for learning spelling"): מ where the word needs ם is a wrong letter.
+// The keyboard is laid out like a real Israeli keyboard (WB_KEYBOARDS, word-rules.js).
 // Spanish: á é í ó ú ü count as a e i o u. It works in the Hebrew, Spanish, German and English courses
 // (the answer's language); not in the math courses.
 //
@@ -28,7 +29,7 @@ const wb = {
   on: false,
   phase: "typing",   // "typing" (your turn), "checking" (the letters are flipping), "done" (the word is over)
   entry: null,       // the word being guessed (a question from the course: { english, hebrew, hint? })
-  answer: [],        // its letters, plain (no nikud, no final forms)
+  answer: [],        // its letters (no nikud; final letters as they are spelled)
   row: 0,            // the row being typed in
   typed: [],         // the letters typed in that row so far
   keys: {},          // letter → "right" / "near" / "miss" (the best that letter got: colors its key)
@@ -45,8 +46,6 @@ function wbLang() {
   return WB_KEYBOARDS[COURSE.learn] ? COURSE.learn : null;
 }
 
-const WB_FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
-const WB_FINAL_OF = { "כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ" };
 const WB_PLAIN_VOWELS = { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u" };
 
 // The keys of this course's keyboard (letters only).
@@ -57,8 +56,7 @@ function wbKeySet(lang = wbLang()) {
 // One typed character as a letter of this course's keyboard (or null).
 function wbLetter(char, lang = wbLang()) {
   let c = String(char || "");
-  if (lang === "he") c = WB_FINALS[c] || c;
-  else {
+  if (lang !== "he") {
     c = c.toLowerCase();
     if (lang === "es") c = c === "ü" ? "u" : WB_PLAIN_VOWELS[c] || c;
     else if (lang === "en") c = WB_PLAIN_VOWELS[c] || c;
@@ -138,12 +136,12 @@ function wbAnswerLetters(entry, lang = wbLang()) {
 
 // The answer as it is typed (with the final letter form), like "שולחן".
 function wbAnswerTyped() {
-  return wb.answer.map((letter, i) => wbShow(letter, i === wb.answer.length - 1)).join("");
+  return wb.answer.map((letter) => wbShow(letter)).join("");
 }
 
-// How a letter shows in a box: Hebrew in its final form at the END of the word; others as capitals.
-function wbShow(letter, last) {
-  if (wbLang() === "he") return last && WB_FINAL_OF[letter] ? WB_FINAL_OF[letter] : letter;
+// How a letter shows in a box: Hebrew as it is (final letters are their own keys); others as capitals.
+function wbShow(letter) {
+  if (wbLang() === "he") return letter;
   return letter === "ß" ? "ß" : letter.toUpperCase();
 }
 
@@ -254,7 +252,7 @@ function wbMakeKeyboard() {
         button.textContent = "⌫";
         button.setAttribute("aria-label", "Delete · מְחִיקָה");
       } else {
-        button.textContent = lang === "he" ? key : wbShow(key, false);
+        button.textContent = wbShow(key);
         if (lang === "he") button.lang = "he";
       }
       line.append(button);
@@ -311,7 +309,7 @@ function wbDrawTyping() {
   if (!row) return;
   [...row.children].forEach((tile, i) => {
     const letter = wb.typed[i];
-    tile.firstChild.textContent = letter ? wbShow(letter, i === wb.answer.length - 1) : "";
+    tile.firstChild.textContent = letter ? wbShow(letter) : "";
     tile.classList.toggle("filled", Boolean(letter));
   });
 }

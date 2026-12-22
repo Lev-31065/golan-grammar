@@ -1,7 +1,7 @@
 # Next session
 
 ## Where we stopped (2026-12-22, latest of all)
-Live: **v 2026-12-22j** = **Word by Word (מִלָּה בְּמִלָּה)**, the first Golan Times game: https://lev-31065.github.io/golan-grammar/word/ . Daniel's idea (a word-guessing game that goes through many words, green / yellow / gray, the voice, a word bank). Details in STATE.md "Latest" and AGENTS.md "Word by Word".
+Live: **v 2026-12-22k** (22k: final letters are their own keys, on a real Israeli keyboard layout: "this is for learning spelling") = **Word by Word (מִלָּה בְּמִלָּה)**, the first Golan Times game: https://lev-31065.github.io/golan-grammar/word/ . Daniel's idea (a word-guessing game that goes through many words, green / yellow / gray, the voice, a word bank). Details in STATE.md "Latest" and AGENTS.md "Word by Word".
 - Hebrew ~950 words (the course's single words + 300 new everyday words in word/word-extra-he.js). The boxes use the everyday spelling (שולחן, not שלחן); the card shows both.
 
 ## Next steps

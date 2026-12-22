@@ -1,6 +1,10 @@
 # State
 
-## Latest (2026-12-22j, live): WORD BY WORD, the first Golan Times game
+## Latest (2026-12-22k, live): WORD BY WORD: FINAL LETTERS + A REAL KEYBOARD
+- Daniel: "add final letters and do an actual keyboard layout, this is for learning spelling". word/word-rules.js `WB_KEYBOARDS.he` = the Israeli keyboard: ק ר א ט ו ן ם פ ⌫ / ש ד ג כ ע י ח ל ך ף Try / ז ס ב ה נ מ צ ת ץ (Latin keyboards: ⌫ and Try moved to the same places). The final letters are their own letters now (no more auto-final in the last box): typing נ where the word needs ן is a wrong letter. 293 of the 951 Hebrew words end in a final letter; none has one in the wrong place. Computer keys follow the Israeli positions incl. finals.
+- Tested in headless Edge (whole game, מימ vs מים = ✓✓✗, screenshots upright + sideways).
+
+## Before (2026-12-22j): WORD BY WORD, the first Golan Times game
 - Daniel: "do wordle but it goes through many words": an English word, 6 rows of boxes (one per letter), type the Hebrew on a keyboard on the screen; after Try each letter is checked with a click, green = right place, yellow = in the word elsewhere, gray = not in the word (gray keys too). Got it / out of tries: the wrong tries dissolve, only the English + the Hebrew with vowels show, the voice reads Hebrew then English once (1–2 tries) or twice (more), then it slides to the next word. A "bank" of words on its home screen. "If you need to update the question decks with more single words, do that."
 - Built as **Word by Word / מִלָּה בְּמִלָּה** (🧩, id `word`, link .../golan-grammar/word/), the button in 📰 Golan Times (the "Coming soon" card is gone). Own name and look (navy newspaper, cream tiles), not a copy of any existing game. Details in AGENTS.md "Word by Word".
 - Words: all single-word answers of the course (Hebrew 655) + **300 new everyday words** (word/word-extra-he.js: nouns, adjectives, infinitives, adverbs; written by a Claude agent; not checked by a Hebrew speaker) = ~950. The new words are only in this game (not in the levels).

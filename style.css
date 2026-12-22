@@ -1870,10 +1870,10 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .wb-card-next { margin-top: 6px !important; font-size: 13px; opacity: 0.6; display: flex; flex-direction: column; }
 /* The keyboard on the screen. */
 .wb-keys { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)); }
-.wb-krow { display: flex; justify-content: center; gap: 5px; }
+.wb-krow { display: flex; justify-content: center; gap: 4px; }
 .wb-key {
-  flex: 0 1 44px; min-width: 0; height: 52px; border: none; border-radius: 8px; padding: 0;
-  background: #dfe3ee; color: #172554; font: inherit; font-size: 22px; font-weight: 700; cursor: pointer;
+  flex: 0 1 44px; min-width: 0; height: 52px; border: none; border-radius: 7px; padding: 0;
+  background: #dfe3ee; color: #172554; font: inherit; font-size: clamp(16px, 5.2vw, 22px); font-weight: 700; cursor: pointer;
   touch-action: manipulation; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 .wb-key:active { transform: translateY(1px); box-shadow: none; }

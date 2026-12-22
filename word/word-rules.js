@@ -39,21 +39,25 @@ const WB = {
 };
 
 // The keyboards on the screen, one row per line. "enter" = the Try button, "back" = delete.
-// Hebrew: the Israeli layout (ק ר א ט ו … like a real keyboard) without the final letters:
-// ך ם ן ף ץ are typed as כ מ נ פ צ, and a box at the END of the word shows the final form by itself.
+// The keys sit where they are on a real computer keyboard (Daniel 2026-12-22: "add final letters and do an
+// actual keyboard layout, this is for learning spelling"): ⌫ at the end of the top row, Try (= Enter) at
+// the end of the middle row.
+// Hebrew = the Israeli keyboard: ק ר א ט ו ן ם פ / ש ד ג כ ע י ח ל ך ף / ז ס ב ה נ מ צ ת ץ.
+// The final letters ך ם ן ף ץ are their own keys and count as their own letters: מ where the word needs ם
+// is a spelling mistake (gray or yellow, like any other wrong letter).
 const WB_KEYBOARDS = {
-  he: [["ק", "ר", "א", "ט", "ו", "פ"], ["ש", "ד", "ג", "כ", "ע", "י", "ח", "ל"], ["enter", "ז", "ס", "ב", "ה", "נ", "מ", "צ", "ת", "back"]],
-  en: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"], ["a", "s", "d", "f", "g", "h", "j", "k", "l"], ["enter", "z", "x", "c", "v", "b", "n", "m", "back"]],
-  es: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"], ["enter", "z", "x", "c", "v", "b", "n", "m", "back"]],
-  de: [["q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"], ["enter", "y", "x", "c", "v", "b", "n", "m", "ß", "back"]],
+  he: [["ק", "ר", "א", "ט", "ו", "ן", "ם", "פ", "back"], ["ש", "ד", "ג", "כ", "ע", "י", "ח", "ל", "ך", "ף", "enter"], ["ז", "ס", "ב", "ה", "נ", "מ", "צ", "ת", "ץ"]],
+  en: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "back"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "enter"], ["z", "x", "c", "v", "b", "n", "m"]],
+  es: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "back"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ", "enter"], ["z", "x", "c", "v", "b", "n", "m"]],
+  de: [["q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü", "back"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä", "enter"], ["y", "x", "c", "v", "b", "n", "m", "ß"]],
 };
 
 // A computer keyboard set to English can still type Hebrew: each key gives the Hebrew letter that
-// sits in the same place on an Israeli keyboard (e → ק, r → ר, t → א…).
+// sits in the same place on an Israeli keyboard (e → ק, i → ן, l → ך, . → ץ…).
 const WB_QWERTY_HEBREW = {
-  e: "ק", r: "ר", t: "א", y: "ט", u: "ו", i: "נ", o: "מ", p: "פ",
-  a: "ש", s: "ד", d: "ג", f: "כ", g: "ע", h: "י", j: "ח", k: "ל", l: "כ", ";": "פ",
-  z: "ז", x: "ס", c: "ב", v: "ה", b: "נ", n: "מ", m: "צ", ",": "ת", ".": "צ",
+  e: "ק", r: "ר", t: "א", y: "ט", u: "ו", i: "ן", o: "ם", p: "פ",
+  a: "ש", s: "ד", d: "ג", f: "כ", g: "ע", h: "י", j: "ח", k: "ל", l: "ך", ";": "ף",
+  z: "ז", x: "ס", c: "ב", v: "ה", b: "נ", n: "מ", m: "צ", ",": "ת", ".": "ץ",
 };
 
 // The everyday spelling (what people type without nikud) is made from the nikud by rules (word-game.js
