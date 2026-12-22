@@ -390,36 +390,58 @@ mathLevel("mul-tens", "Times with tens", "כפל עם עשרות", (h) => {
   });
 });
 
+// IN YOUR HEAD (v 2026-12-22e, Daniel: "some of the numbers it asks me to multiply are hard… everything is done
+// in the head with this course… for kids it's gotta be much harder"). The 4 levels below only ask sums you can
+// split in your head (34 × 3 = 90 + 12; 11 × 34 = 340 + 34; 207 × 3 = 600 + 21). The hard ones (87 × 9, 47 × 38,
+// 489 × 8, 744 ÷ 8) moved to the last level of the course, "Big multiplying in your head" (mul-big).
+// The 4 kinds of sum, so mul-big can make the hard ones the same way:
+function mathMul2x1(h, a, b) {
+  if (a % 10 === 0) return;
+  const noCarry = Math.floor(a / 10) * b * 10 + ((a % 10) * b) % 10; // (forgot to carry)
+  h.add(eq(`${a} × ${b}`), a * b, [noCarry, a * b + 10, a * b - b, a * b + b]);
+}
+function mathMul2x2(h, a, b) {
+  if (a % 10 === 0 || b % 10 === 0) return;
+  const forgot = a * (b % 10) + a * Math.floor(b / 10); // (forgot the 0 of the tens)
+  h.add(eq(`${a} × ${b}`), a * b, [forgot, a * b + 10, a * b - a, a * b + 100]);
+}
+function mathMul3x1(h, a, b) { h.add(eq(`${a} × ${b}`), a * b, [a * b + 100, a * b - 10, a * b + b, a * b - b]); }
+function mathDivide(h, d, q) { h.add(eq(`${d * q} ÷ ${d}`), q, [q + 1, q - 1, q + 10, q - 10]); }
+
 mathLevel("mul-2x1", "2-digit times 1-digit", "דו־ספרתי כפול חד־ספרתי", (h) => {
-  h.many(36, () => {
-    const a = h.ri(12, 98), b = h.ri(3, 9), t = Math.floor(a / 10), u = a % 10;
-    if (u === 0) return;
-    const noCarry = t * b * 10 + (u * b) % 10; // (forgot to carry)
-    h.add(eq(`${a} × ${b}`), a * b, [noCarry, a * b + 10, a * b - b, a * b + b]);
-  });
+  // (Times 2 to 5 only; answers up to about 150.)
+  h.many(36, () => { const b = h.ri(2, 5); mathMul2x1(h, b <= 3 ? h.ri(12, 49) : h.ri(12, 29), b); });
 });
 
 mathLevel("mul-2x2", "2-digit times 2-digit", "דו־ספרתי כפול דו־ספרתי", (h) => {
-  h.many(36, () => {
-    const a = h.ri(12, 49), b = h.ri(11, 39);
-    if (a % 10 === 0 || b % 10 === 0) return;
-    const forgot = a * (b % 10) + a * Math.floor(b / 10); // (forgot the 0 of the tens)
-    h.add(eq(`${a} × ${b}`), a * b, [forgot, a * b + 10, a * b - a, a * b + 100]);
-  });
+  // (Only the friendly ones: 11 × anything, 12 to 15 × teens, 21 × teens, 25 × multiples of 4.)
+  const pairs = [];
+  for (let b = 12; b <= 45; b++) pairs.push([11, b]);
+  for (let b = 12; b <= 19; b++) pairs.push([12, b]);
+  for (let b = 11; b <= 15; b++) pairs.push([13, b], [14, b]);
+  for (let b = 11; b <= 16; b++) pairs.push([15, b]);
+  for (let b = 11; b <= 19; b++) pairs.push([21, b]);
+  for (const b of [12, 16, 24, 28, 32, 36, 44]) pairs.push([25, b]);
+  h.many(40, () => { const [x, y] = h.pick(pairs); if (h.R() < 0.5) mathMul2x2(h, x, y); else mathMul2x2(h, y, x); });
 });
 
 mathLevel("mul-3x1", "3-digit times 1-digit", "תלת־ספרתי כפול חד־ספרתי", (h) => {
   h.many(30, () => {
-    const a = h.ri(112, 489), b = h.ri(2, 8);
-    h.add(eq(`${a} × ${b}`), a * b, [a * b + 100, a * b - 10, a * b + b, a * b - b]);
+    const b = h.ri(2, 4), kind = h.ri(0, 2);
+    let a;
+    if (kind === 0) { const top = Math.floor(9 / b); a = h.ri(1, top) * 100 + h.ri(0, top) * 10 + h.ri(1, top); } // (no carrying: 312 × 3)
+    else if (kind === 1) a = h.ri(1, 4) * 100 + h.ri(1, 9); // (hundreds and ones: 207 × 3)
+    else a = h.pick([120, 125, 130, 140, 150, 160, 175, 225, 250]); // (friendly numbers: 125 × 4)
+    mathMul3x1(h, a, b);
   });
 });
 
-mathLevel("div-long", "Long division", "חילוק ארוך", (h) => {
+mathLevel("div-long", "Dividing bigger numbers", "חילוק מספרים גדולים", (h) => {
+  // (Divide by 2 to 5; numbers up to about 125: 84 ÷ 4, 78 ÷ 3.)
   h.many(36, () => {
-    const d = h.ri(2, 9), q = h.ri(12, 99), n = d * q;
-    if (n < 100) return;
-    h.add(eq(`${n} ÷ ${d}`), q, [q + 1, q - 1, q + 10, q - 10]);
+    const d = h.ri(2, 5), q = d <= 3 ? h.ri(12, 40) : h.ri(11, 25);
+    if (q % 10 === 0) return;
+    mathDivide(h, d, q);
   });
 });
 
@@ -1177,6 +1199,14 @@ mathLevel("derivative", "A first taste of calculus: derivatives", "טעימה מ
   });
 });
 mathCheckpoint();
+
+// THE TOP (v 2026-12-22e): the hard sums that used to be in part 2, for the very best. Still in your head!
+mathLevel("mul-big", "Big multiplying in your head", "כפל גדול בראש", (h) => {
+  h.many(12, () => mathMul2x1(h, h.ri(23, 98), h.ri(6, 9)));
+  h.many(12, () => mathMul2x2(h, h.ri(16, 49), h.ri(16, 39)));
+  h.many(10, () => mathMul3x1(h, h.ri(112, 489), h.ri(5, 8)));
+  h.many(10, () => { const d = h.ri(6, 9), q = h.ri(14, 99); if (d * q >= 100 && q % 10) mathDivide(h, d, q); });
+});
 
 // ---------- Reading math out loud ----------
 // The voice reads words, not signs: "7 × 8" → "7 times 8" / "7 כפול 8". (speech.js englishLine / hebrewLine)

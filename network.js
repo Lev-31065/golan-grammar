@@ -32,6 +32,20 @@ const NET_CONFIG = {
   sdpSemantics: "unified-plan",
 };
 
+// A BETTER RELAY (v 2026-12-22e). When two phones can't reach each other directly (mobile data, some wifi),
+// everything goes through a relay ("TURN") server. PeerJS's free one above is often down or full. Metered's
+// Open Relay (metered.ca, free, 20 GB a month, ports 80 and 443 so school wifi lets it through) hands out
+// its relay's passwords at a web address with our key in it. Put that address here (empty = not used):
+//   "https://<the app's name>.metered.live/api/v1/turn/credentials?apiKey=<the key>"
+// The page asks for them as soon as it opens and adds them to NET_CONFIG, before anyone hosts or joins.
+const TURN_CREDENTIALS_URL = "";
+if (TURN_CREDENTIALS_URL && typeof fetch === "function") {
+  fetch(TURN_CREDENTIALS_URL)
+    .then((answer) => answer.json())
+    .then((servers) => { if (Array.isArray(servers) && servers.length) NET_CONFIG.iceServers.unshift(...servers); })
+    .catch(() => {}); // (no relay list: PeerJS's own relay is still there)
+}
+
 // ---------- Big messages and busy lines (v 2026-12-22a: the lag fix) ----------
 // PeerJS QUIETLY THROWS AWAY any message bigger than about 16 KB. A race snapshot with bots on
 // shortcuts used to grow to 30-40 KB, so phones got nothing for seconds: lag, and then "Lost
@@ -194,8 +208,17 @@ function joinRoom(code, handlers) {
     peer.destroy();
     handlers.onError(english, hebrew);
   };
-  // Give up if nothing works for 20 seconds.
-  const giveUpTimer = setTimeout(() => fail("Couldn't connect to that room. Check the code and that you're online.", "לֹא הִצְלַחְנוּ לְהִתְחַבֵּר לַחֶדֶר. בּוֹדְקִים אֶת הַקּוֹד וְאֶת הַחִבּוּר לָאִינְטֶרְנֶט."), 20000);
+  // Give up if nothing works for 20 seconds. (v 2026-12-22e) Say WHICH of the two problems it was, so
+  // Daniel can tell us: the host's phone never answered (its game is asleep: the host is in WhatsApp, or
+  // the screen went off), or it answered but the two phones couldn't open a line (their internet hides
+  // them from each other: the relay server is the fix).
+  const giveUpTimer = setTimeout(() => {
+    if (!myId) { fail("Couldn't connect to that room. Check the code and that you're online.", "לֹא הִצְלַחְנוּ לְהִתְחַבֵּר לַחֶדֶר. בּוֹדְקִים אֶת הַקּוֹד וְאֶת הַחִבּוּר לָאִינְטֶרְנֶט."); return; } // (we never even reached the matchmaking server)
+    const line = net.hostConn && net.hostConn.peerConnection;
+    const answered = line && line.remoteDescription;
+    if (!answered) fail("The host's phone didn't answer. The host must keep the game open on the screen, then try again.", "הַטֵּלֵפוֹן שֶׁל הַמְּאָרֵחַ לֹא עָנָה. הַמִּשְׂחָק צָרִיךְ לִהְיוֹת פָּתוּחַ עַל הַמָּסָךְ אֵצֶל הַמְּאָרֵחַ, וְאָז מְנַסִּים שׁוּב.");
+    else fail("Found the room, but the two phones can't reach each other on this internet. Try both on the same wifi.", "מָצָאנוּ אֶת הַחֶדֶר, אֲבָל הַטֵּלֵפוֹנִים לֹא מַצְלִיחִים לְהִתְחַבֵּר זֶה לָזֶה בָּאִינְטֶרְנֶט הַזֶּה. כְּדַאי לְנַסּוֹת כְּשֶׁשְּׁנֵיהֶם בְּאוֹתָהּ רֶשֶׁת אַלְחוּטִית.");
+  }, 20000);
   let retryTimer = null;
 
   // Open a line to the host. (Called again if the first line doesn't open in 9 seconds.)

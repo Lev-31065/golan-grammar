@@ -1,6 +1,17 @@
 # Next session
 
-## Where we stopped (2026-12-22, night)
+## Where we stopped (2026-12-22, late night)
+Live: **v 2026-12-22e**. Details in STATE.md "Latest".
+- Daniel: the tower "is much better"; the math course "is great", but some multiplying was too hard to do in your head → 22e: the 4 multiplying / dividing levels after "Times with tens" are mental-friendly now; the hard sums are a new LAST level "Big multiplying in your head".
+- Private room still failed with "Couldn't connect to that room" → 22e: the message now says which problem it was (host's phone didn't answer / phones can't reach each other). A slot for a better relay server is ready (`TURN_CREDENTIALS_URL` in network.js).
+
+## Next steps
+1. Daniel and his opponent try the private room once more and tell Claude WHICH new message shows. "The host's phone didn't answer" = the host's game must stay open on screen. "Found the room, but the two phones can't reach each other" = needs the relay.
+2. For the relay: Daniel signs up (free) at metered.ca/tools/openrelay, makes an app, and gives Claude the credentials address (`https://<app>.metered.live/api/v1/turn/credentials?apiKey=…`). Claude puts it in `TURN_CREDENTIALS_URL`, tests, uploads. The key is visible in the page's code (anyone could use our 20 GB); fine for now.
+3. Daniel plays the multiplying levels again: easy enough in your head now?
+4. Still open: the math courses' Auto start, pictures and voice on a phone; the lag test (22a).
+
+## Earlier (2026-12-22, night)
 Live: **v 2026-12-22d** (22c, the math courses, went up with it). Details in STATE.md "Latest".
 - 22d: rooms stay joinable (the host's room is re-listed on the matchmaking server after the phone sleeps or the host goes to WhatsApp; a room is no longer wiped when it comes back; joiners retry); Capture the Flag: tap the Blue / Red box to join that team; Gamla Tower: bigger text, nicer look, 2 normal floors between questions, all question floors built from the start (first question ready at once), a grassy ground with a checkered finish at the bottom, a depth meter on the right.
 

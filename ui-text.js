@@ -139,6 +139,8 @@ Couldn't reach the game server. Check your internet connection. | No se pudo lle
 This browser can't play online. Try Chrome or Safari. | Este navegador no puede jugar en línea. Prueba Chrome o Safari. | Dieser Browser kann nicht online spielen. Probier Chrome oder Safari.
 Couldn't load the multiplayer library. Check your internet connection. | No se pudo cargar el modo multijugador. Revisa tu conexión a internet. | Der Mehrspieler-Modus konnte nicht laden. Prüf deine Internetverbindung.
 Couldn't connect to that room. Check the code and that you're online. | No se pudo conectar a esa sala. Revisa el código y tu conexión. | Keine Verbindung zu diesem Raum. Prüf den Code und ob du online bist.
+The host's phone didn't answer. The host must keep the game open on the screen, then try again. | El teléfono del anfitrión no respondió. El anfitrión tiene que dejar el juego abierto en la pantalla. Luego inténtalo de nuevo. | Das Handy des Gastgebers hat nicht geantwortet. Der Gastgeber muss das Spiel offen auf dem Bildschirm lassen. Dann versuch es nochmal.
+Found the room, but the two phones can't reach each other on this internet. Try both on the same wifi. | Encontramos la sala, pero los dos teléfonos no logran conectarse en esta red. Prueben los dos en el mismo wifi. | Raum gefunden, aber die zwei Handys erreichen sich in diesem Netz nicht. Versucht es beide im selben WLAN.
 
 # ----- The lobby -----
 Room code: friends type it in | Código de sala: tus amigos lo escriben | Raumcode: Freunde geben ihn ein
