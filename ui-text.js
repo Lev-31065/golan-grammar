@@ -465,6 +465,126 @@ What do they want? Tap it on your counter. | ¿Qué quieren? Tócalo en tu mostr
 Your stall is empty! Find things (✨) or buy some to sell. | ¡Tu puesto está vacío! Encuentra cosas (✨) o compra algunas para vender. | Dein Stand ist leer! Finde Sachen (✨) oder kauf welche zum Verkaufen.
 Next customer coming… | Ya viene el siguiente cliente… | Der nächste Kunde kommt …
 
+# ----- Market Traders 2 (market-bag.js, market-life.js, market-craft.js) -----
+A closer look | De cerca | Genauer hingeschaut
+🎒 My bag: {} of {} | 🎒 Mi mochila: {} de {} | 🎒 Meine Tasche: {} von {}
+📖 My album: {} of {} | 📖 Mi álbum: {} de {} | 📖 Mein Album: {} von {}
+All {} | Todo {} | Alles {}
+Finds {} | Hallazgos {} | Fundstücke {}
+Food {} | Comida {} | Essen {}
+Materials {} | Materiales {} | Material {}
+Handmade {} | Hecho a mano {} | Handgemacht {}
+For my stall {} | Para mi puesto {} | Für meinen Stand {}
+Other {} | Otros {} | Anderes {}
+Worth | Valor | Wert
+Newest | Lo más nuevo | Neueste
+Rarest | Lo más raro | Seltenste
+Name | Nombre | Name
+How many | Cuántos | Anzahl
+Tap a thing to see it, star it ⭐ or keep it 🔒 (kept things are never sold). | Toca una cosa para verla, márcala con ⭐ o guárdala 🔒 (lo que guardas nunca se vende). | Tippe auf eine Sache, um sie anzusehen, mit ⭐ zu markieren oder zu behalten 🔒 (Behaltenes wird nie verkauft).
+You have {} · worth about {} each | Tienes {} · cada uno vale unos {} | Du hast {} · je etwa {} wert
+Hear it | Escuchar | Anhören
+Starred | Marcado | Markiert
+Star it | Marcar | Markieren
+Kept (not for sale) | Guardado (no se vende) | Behalten (nicht zu verkaufen)
+Keep it | Guardar | Behalten
+Feed my pet | Darle de comer a mi mascota | Mein Haustier füttern
+Use this bag | Usar esta mochila | Diese Tasche benutzen
+← Back to my bag | ← Volver a mi mochila | ← Zurück zur Tasche
+Your bag is full! Put things in your stall's boxes (⭐ → 🧺 Arrange), or get a bigger bag. | ¡Tu mochila está llena! Pon cosas en las cajas de tu puesto (⭐ → 🧺 Acomodar) o consigue una mochila más grande. | Deine Tasche ist voll! Leg Sachen in die Kisten deines Stands (⭐ → 🧺 Einräumen) oder hol dir eine größere Tasche.
+Sell | Vender | Verkaufen
+Arrange | Acomodar | Einräumen
+Your tables are empty! Tap 🧺 Arrange and put things on them. | ¡Tus mesas están vacías! Toca 🧺 Acomodar y pon cosas en ellas. | Deine Tische sind leer! Tippe auf 🧺 Einräumen und stell Sachen darauf.
+Your stall: {} ({}/100). Tap a thing, then a place on the stall. | Tu puesto: {} ({}/100). Toca una cosa y luego un lugar en el puesto. | Dein Stand: {} ({}/100). Tippe auf eine Sache, dann auf einen Platz am Stand.
+Now tap a place on your stall. | Ahora toca un lugar en tu puesto. | Tippe jetzt auf einen Platz an deinem Stand.
+Fill the empty places. | Llena los lugares vacíos. | Füll die leeren Plätze.
+💡 Put things of the same kind together. | 💡 Pon juntas las cosas del mismo tipo. | 💡 Stell Sachen von der gleichen Art zusammen.
+Fruit in crates and baskets, jewelry in a glass case, clothes on a rack. | La fruta en cajas y canastas, las joyas en una vitrina, la ropa en un perchero. | Obst in Kisten und Körbe, Schmuck in eine Vitrine, Kleidung an einen Ständer.
+Decorate! A lantern or a rug brings people in. | ¡Decora! Un farol o un tapete atrae a la gente. | Schmück deinen Stand! Eine Laterne oder ein Teppich lockt Leute an.
+More furniture = more room: the second-hand shop and the carpenter have some. | Más muebles = más espacio: la tienda de segunda mano y el carpintero tienen algunos. | Mehr Möbel = mehr Platz: Der Secondhandladen und der Schreiner haben welche.
+In my stall's boxes | En las cajas de mi puesto | In den Kisten meines Stands
+In my bag | En mi mochila | In meiner Tasche
+Nothing to put out. Find things (✨) or buy some! | No hay nada que poner. ¡Encuentra cosas (✨) o compra algunas! | Nichts zum Hinstellen. Finde Sachen (✨) oder kauf welche!
+Put my bag in the boxes | Vaciar mi mochila en las cajas | Tasche in die Kisten leeren
+Arrange it for me | Acomódalo por mí | Räum es für mich ein
+Open for customers | Abrir para los clientes | Für Kunden öffnen
+That place has furniture already. Take it away first (tap it when it's empty). | Ese lugar ya tiene un mueble. Primero quítalo (tócalo cuando esté vacío). | Da steht schon ein Möbelstück. Nimm es zuerst weg (tippe darauf, wenn es leer ist).
+Pick a piece of furniture from your things first (🪑). | Primero elige un mueble de tus cosas (🪑). | Wähl zuerst ein Möbelstück aus deinen Sachen (🪑).
+Empty it first: tap each thing on it. | Primero vacíalo: toca cada cosa que tiene encima. | Räum es zuerst leer: Tippe auf jede Sache darauf.
+This one came with your stall: it stays. | Este venía con tu puesto: se queda. | Das gehört zu deinem Stand: Es bleibt.
+Make | Encargar | Bestellen
+Gift | Regalar | Schenken
+Chat | Platicar | Plaudern
+Stranger | Desconocido | Fremd
+Acquaintance | Conocido | Bekannt
+Friend | Amigo | Befreundet
+Good friend | Buen amigo | Gut befreundet
+Close friend | Amigo cercano | Eng befreundet
+Best friend | Mejor amigo | Beste Freunde
+❤️ {}: 1 heart! | ❤️ {}: ¡1 corazón! | ❤️ {}: 1 Herz!
+❤️ {}: {} hearts! | ❤️ {}: ¡{} corazones! | ❤️ {}: {} Herzen!
+You have the {} they asked for! | ¡Tienes lo que te pidieron: {}! | Du hast, worum sie dich gebeten haben: {}!
+Later | Luego | Später
+A favor: bring {}. Reward: {} and ❤️. | Un favor: trae {}. Premio: {} y ❤️. | Ein Gefallen: Bring {}. Belohnung: {} und ❤️.
+Yes, I'll bring it! | ¡Sí, te lo traigo! | Ja, ich bring's dir!
+Added to your notebook. | Quedó anotado en tu libreta. | Steht jetzt in deinem Notizbuch.
+One gift a day counts the most: come back tomorrow! | Un regalo al día es lo que más cuenta: ¡vuelve mañana! | Ein Geschenk pro Tag zählt am meisten: Komm morgen wieder!
+Nothing to give yet. | Todavía no tienes nada que regalar. | Noch nichts zum Verschenken.
+You already gave a gift today. (Another one counts a little.) | Hoy ya diste un regalo. (Otro cuenta un poquito.) | Du hast heute schon etwas geschenkt. (Noch eins zählt ein bisschen.)
+Give something from your bag. What do they love? Try and see! | Regala algo de tu mochila. ¿Qué le encantará? ¡Prueba y verás! | Schenk etwas aus deiner Tasche. Was gefällt wohl am meisten? Probier's aus!
+A friend tells you things… (tap the bubble to see it in your language) | Un amigo te cuenta cosas… (toca el globo para verlo en tu idioma) | Freunde erzählen dir Sachen … (tippe auf die Blase, um sie in deiner Sprache zu sehen)
+Chat once a day to become friends. Friends tell you more! | Platica una vez al día para hacerse amigos. ¡Los amigos te cuentan más! | Plaudere einmal am Tag, um Freunde zu werden. Freunde erzählen dir mehr!
+My notebook | Mi libreta | Mein Notizbuch
+Favors & orders | Favores y encargos | Gefallen & Bestellungen
+My people | Mi gente | Meine Leute
+My pets | Mis mascotas | Meine Haustiere
+Nothing yet. Traders with ❗ have a favor to ask, and craftsmen 🛠️ make things for you. | Todavía nada. Los comerciantes con ❗ te quieren pedir un favor, y los artesanos 🛠️ hacen cosas para ti. | Noch nichts. Händler mit ❗ wollen dich um einen Gefallen bitten, und Handwerker 🛠️ machen Sachen für dich.
+{} Reward {} · you have {} of {} | {} Premio {} · tienes {} de {} | {} Belohnung {} · du hast {} von {}
+Ready in {} min | Listo en {} min | Fertig in {} Min.
+Ready! Go and pick it up. | ¡Listo! Ve a recogerlo. | Fertig! Geh hin und hol es ab.
+Talk to the traders to meet them! | ¡Habla con los comerciantes para conocerlos! | Sprich mit den Händlern, um sie kennenzulernen!
+Loves: {} | Le encanta: {} | Liebt: {}
+Rival: {} | Rival: {} | Konkurrenz: {}
+No pets yet. Stray animals 🐈 love food: feed one a few times and it may come home with you! | Todavía no tienes mascotas. A los animalitos de la calle 🐈 les encanta la comida: dale de comer a uno varias veces ¡y a lo mejor se va a casa contigo! | Noch keine Haustiere. Streunende Tiere 🐈 lieben Futter: Füttere eins ein paar Mal, und vielleicht kommt es mit dir nach Hause!
+Hungry | Con hambre | Hungrig
+Happy | Feliz | Glücklich
+With me | Conmigo | Bei mir
+At home | En casa | Zu Hause
+🐾 {} brought you {}! | 🐾 ¡{} te trajo {}! | 🐾 {} hat dir {} gebracht!
+🐾 {} brought you {}! 📖 | 🐾 ¡{} te trajo {}! 📖 | 🐾 {} hat dir {} gebracht! 📖
+No food for it in your bag. The pet shop has some! | No traes comida para él en tu mochila. ¡La tienda de mascotas tiene! | Du hast kein Futter dafür in der Tasche. Die Tierhandlung hat welches!
+Pet it | Acariciar | Streicheln
+Leave it at home | Dejarlo en casa | Zu Hause lassen
+Take it with me | Llevarlo conmigo | Mitnehmen
+It's shy. Feed it and pet it: {} more time and it will trust you. | Es tímido. Dale de comer y acarícialo: {} vez más y confiará en ti. | Es ist scheu. Füttere und streichle es: noch {} Mal, dann vertraut es dir.
+It's shy. Feed it and pet it: {} more times and it will trust you. | Es tímido. Dale de comer y acarícialo: {} veces más y confiará en ti. | Es ist scheu. Füttere und streichle es: noch {} Mal, dann vertraut es dir.
+It trusts you! Take it home? | ¡Ya confía en ti! ¿Te lo llevas a casa? | Es vertraut dir! Nimmst du es mit nach Hause?
+{} is hungry! | ¡{} tiene hambre! | {} hat Hunger!
+{} is happy. ❤️ {}/10 | {} está feliz. ❤️ {}/10 | {} ist glücklich. ❤️ {}/10
+What will you call it? (Tap to hear the name.) | ¿Cómo le vas a poner? (Toca para escuchar el nombre.) | Wie willst du es nennen? (Tippe, um den Namen zu hören.)
+🐾 {} is yours! It follows you now. | 🐾 ¡{} ya es de tu familia! Ahora te sigue. | 🐾 {} gehört jetzt zu dir! Es folgt dir überallhin.
+Take it: {} | Recoger: {} | Abholen: {}
+Working on your order: ready in {} min. Meanwhile, order something else: | Están haciendo tu encargo: listo en {} min. Mientras, encarga otra cosa: | Deine Bestellung ist in Arbeit: fertig in {} Min. Bestell solange etwas anderes:
+What should they make? Bring the materials, pay for the work. | ¿Qué quieres que te hagan? Trae los materiales y paga el trabajo. | Was sollen sie dir machen? Bring das Material mit und bezahl die Arbeit.
+You need: {} | Necesitas: {} | Du brauchst: {}
+Which one should they use? Tap it. | ¿Cuál deben usar? Tócalo. | Welches sollen sie nehmen? Tippe darauf.
+How do you ask them to make it? | ¿Cómo les pides que te lo hagan? | Wie bittest du darum, dass sie es machen?
+Ordered! Ready in {} min (📜 notebook). | ¡Encargado! Listo en {} min (📜 libreta). | Bestellt! Fertig in {} Min. (📜 Notizbuch).
+The beach is behind the gate: buy a ticket at the booth. | La playa está detrás de la puerta: compra un boleto en la taquilla. | Der Strand ist hinter dem Tor: Kauf ein Ticket an der Kasse.
+The gate is open: enjoy the beach! (The ticket is for this visit.) | La puerta está abierta: ¡disfruta la playa! (El boleto es para esta visita.) | Das Tor ist offen: Viel Spaß am Strand! (Das Ticket gilt für diesen Besuch.)
+The gate is open. Go on in! | La puerta está abierta. ¡Pásale! | Das Tor ist offen. Geh rein!
+You have a ticket! | ¡Tienes un boleto! | Du hast ein Ticket!
+Use my ticket | Usar mi boleto | Mein Ticket benutzen
+Ask for a ticket to the beach. | Pide un boleto para la playa. | Frag nach einem Ticket für den Strand.
+Nothing here right now: it grows back in {} min. | Ahorita no hay nada aquí: vuelve a crecer en {} min. | Gerade ist hier nichts: Es wächst in {} Min. nach.
+You need an axe 🪓: the lumberjack at the wood yard sells them. | Necesitas un hacha 🪓: el leñador del aserradero las vende. | Du brauchst eine Axt 🪓: Der Holzfäller am Holzplatz verkauft welche.
+You need a bucket 🪣: the kiosk by the bus stop sells them. | Necesitas una cubeta 🪣: el puestito junto a la parada del camión las vende. | Du brauchst einen Eimer 🪣: Der Kiosk an der Bushaltestelle verkauft welche.
+🪓 Chop! ({} of {}) | 🪓 ¡A cortar! ({} de {}) | 🪓 Hacken! ({} von {})
+✨ Gather! ({} of {}) | ✨ ¡A recoger! ({} de {}) | ✨ Sammeln! ({} von {})
+Gather! | ¡A recoger! | Sammeln!
+Scoop! | ¡A llenar la cubeta! | Schöpfen!
++1 more {}! | ¡+1 más: {}! | +1 mehr: {}!
+
 # ----- Capture the Flag -----
 🌊 In the river — slow, and the current pulls you! | 🌊 En el río: ¡lento, y la corriente te arrastra! | 🌊 Im Fluss – langsam, und die Strömung zieht dich mit!
 🪵 Hiding in a log — nobody can see you! | 🪵 Escondido en un tronco: ¡nadie te ve! | 🪵 Versteckt in einem Baumstamm – niemand sieht dich!

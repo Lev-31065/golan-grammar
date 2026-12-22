@@ -1,0 +1,698 @@
+// market-life.js — MARKET TRADERS 2: life in the world (Daniel 2026-12-22: "learn from the games out there with whole
+// worlds and lots of personalities and pets and relationship dynamics").
+//   • THE CLOCK: a day lasts MK.dayMinutes real minutes; mornings are golden, nights are blue with the lamps lit.
+//   • FRIENDS: every trader has ❤️ hearts (0–10). Buying, selling, chatting (once a day), gifts they love and favors
+//     raise them; insults lower them. Friends give better prices and tell you more (gossip about each other!).
+//     Rivals get jealous if you've just bought from the other one (the lines are in market-people-*-more.js).
+//   • FAVORS: each day a few traders have something to ask (❗ over their stall): bring them a thing, get paid and loved.
+//   • PETS: feed a stray cat (or a puppy, a rock hyrax…) a few times and it comes home with you: it follows you, brings
+//     you little presents, sits on your stall's counter (customers love it). A dog carries 8 more things.
+//   • 📜 THE NOTEBOOK: my favors, my orders at the craftsmen, my people (hearts), my pets.
+
+// ---------- The clock ----------
+
+function mkDay() { return Math.floor(mkSave().clock / 1440) + 1; }
+function mkHour() { return (mkSave().clock % 1440) / 60; }
+function mkClockText() {
+  const m = Math.floor(mkSave().clock % 1440);
+  const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0");
+  const icon = h >= 20 || h < 5 ? "🌙" : h < 7 ? "🌅" : h >= 17 ? "🌇" : "☀️";
+  return `${icon} ${h}:${mm}`;
+}
+// How dark it is: 0 (day) … 1 (night).
+function mkNight() {
+  const h = mkHour();
+  if (h >= 21 || h < 4.5) return 1;
+  if (h >= 17.5) return (h - 17.5) / 3.5;
+  if (h < 7) return 1 - (h - 4.5) / 2.5;
+  return 0;
+}
+function mkShowClock() {
+  const place = document.getElementById("mk-place");
+  if (!place) return;
+  let el = place.querySelector(".mk-clock");
+  if (!el) { el = mkNode("small", "mk-clock"); place.append(el); }
+  const text = `${mkClockText()} · ${mkDay()}`;
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function mkTick(dt) {
+  const s = mkSave();
+  const day = mkDay();
+  s.clock += dt * 1440 / (MK.dayMinutes * 60);
+  if (mkDay() !== day || s.offersDay !== mkDay()) mkNewDay();
+  mk.clockShown = (mk.clockShown || 0) + dt;
+  if (mk.clockShown > 1) { mk.clockShown = 0; mkShowClock(); }
+  if (!mk.scene && mk.zone) mkMovePet(dt);
+}
+
+// A new day: some traders have a favor to ask.
+function mkNewDay() {
+  const s = mkSave();
+  s.offersDay = mkDay();
+  s.offers = {};
+  const traders = (mkPeople().traders || []).filter((p) => p.id !== "gate" && mkZoneList().some((z) => ((typeof MK_ROSTER !== "undefined" && MK_ROSTER[mk.country][z]) || []).includes(p.id)));
+  const busy = new Set(s.tasks.map((task) => task.by));
+  const pool = shuffle(traders.filter((p) => !busy.has(p.id))).sort((a, b) => mkHearts(b.id) - mkHearts(a.id) + (Math.random() - 0.5) * 4);
+  for (const p of pool.slice(0, MK.requestsPerDay)) {
+    const want = mkRequestItem(p);
+    if (want) s.offers[p.id] = want;
+  }
+}
+
+// What a trader might ask for: from their wants (ids or kinds), something they don't sell themselves and I can get.
+function mkRequestItem(person) {
+  const wants = person.wants && person.wants.length ? person.wants : person.buys || [];
+  const sellers = new Set(Object.values(typeof MK_ROSTER !== "undefined" ? MK_ROSTER[mk.country] : {}).flat());
+  const gettable = (it) => (it.found && it.found.length) || (it.sold || []).some((id) => sellers.has(id));
+  const list = mkItems().filter((it) => (wants.includes(it.id) || wants.includes(it.cat)) && !(it.sold || []).includes(person.id) && gettable(it) && it.price <= 400 && it.cat !== "ticket");
+  const it = mkPick(list);
+  if (!it) return null;
+  const n = it.price < 15 ? 2 + Math.floor(Math.random() * 2) : 1;
+  return { item: it.id, n, reward: Math.round(it.price * n * 1.6 + 10) };
+}
+
+// ---------- Day and night on the map ----------
+
+function mkDrawDaylight(ctx, z, view) {
+  const night = mkNight();
+  const h = mkHour();
+  const dusk = h > 16.5 && h < 20 ? Math.sin(((h - 16.5) / 3.5) * Math.PI) : h > 5 && h < 8 ? Math.sin(((h - 5) / 3) * Math.PI) * 0.7 : 0;
+  if (dusk > 0.02) { ctx.fillStyle = `rgba(255,140,60,${0.16 * dusk})`; ctx.fillRect(view.x, view.y, view.w, view.h); }
+  if (night < 0.02) return;
+  ctx.fillStyle = `rgba(18,26,64,${0.5 * night})`;
+  ctx.fillRect(view.x, view.y, view.w, view.h);
+  // the lamps
+  const t = MK.tile;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const [lx, ly] of z.lamps || []) {
+    const x = lx * t, y = ly * t;
+    if (x < view.x - t * 3 || x > view.x + view.w + t * 3 || y < view.y - t * 3 || y > view.y + view.h + t * 3) continue;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, t * 2.4);
+    g.addColorStop(0, `rgba(255,190,100,${0.42 * night})`); g.addColorStop(1, "rgba(255,160,60,0)");
+    ctx.fillStyle = g; ctx.fillRect(x - t * 2.4, y - t * 2.4, t * 4.8, t * 4.8);
+  }
+  // a little light around me, so I can see where I go
+  const g = ctx.createRadialGradient(mk.me.x, mk.me.y - t * 0.4, 0, mk.me.x, mk.me.y - t * 0.4, t * 2);
+  g.addColorStop(0, `rgba(255,220,170,${0.22 * night})`); g.addColorStop(1, "rgba(255,220,170,0)");
+  ctx.fillStyle = g; ctx.fillRect(mk.me.x - t * 2, mk.me.y - t * 2.4, t * 4, t * 4);
+  ctx.restore();
+}
+
+// ❗ a favor to ask · 📦 I have what they asked for · ✅ my order is ready (over the trader's head).
+function mkDrawMarkers(ctx) {
+  const s = mkSave(), t = MK.tile;
+  for (const p of mk.zone.points) {
+    if (p.kind !== "trader") continue;
+    let icon = null;
+    if (s.orders.some((o) => o.by === p.id && o.ready <= Date.now())) icon = "✅";
+    else if (s.tasks.some((task) => task.by === p.id && mkCount(task.item) >= task.n)) icon = "📦";
+    else if (s.offers[p.id] && !s.tasks.some((task) => task.by === p.id)) icon = "❗";
+    else if (s.orders.some((o) => o.by === p.id)) icon = "⏳";
+    if (!icon) continue;
+    const spot = mkTraderSpot(p);
+    const bob = Math.sin(mk.time * 3 + p.x) * 3;
+    const x = spot.x, y = spot.y - t * 1.35 + bob;
+    ctx.fillStyle = "rgba(255,252,240,0.95)";
+    mkEllipse(ctx, x, y, t * 0.27, t * 0.27); ctx.fill();
+    ctx.strokeStyle = icon === "❗" ? "#e0a10e" : icon === "✅" ? "#2e8b57" : "#8a6a3a"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.font = `${Math.round(t * 0.3)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(icon, x, y + 1);
+    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+  }
+}
+
+// ---------- Friends ----------
+
+function mkFriend(id) {
+  const s = mkSave();
+  if (!s.fr[id] || typeof s.fr[id] !== "object") s.fr[id] = { p: 0 };
+  return s.fr[id];
+}
+function mkHearts(id) { const f = mkSave().fr[id]; return f ? Math.max(0, Math.min(10, Math.floor((f.p || 0) / MK.hearts))) : 0; }
+function mkHeartText(id) { const h = mkHearts(id); return "❤️".repeat(Math.min(5, Math.ceil(h / 2))) + "🤍".repeat(5 - Math.min(5, Math.ceil(h / 2))); }
+const MK_LEVELS = [["Stranger", "זָר"], ["Acquaintance", "מַכָּר"], ["Acquaintance", "מַכָּר"], ["Friend", "חָבֵר"], ["Friend", "חָבֵר"], ["Good friend", "חָבֵר טוֹב"], ["Good friend", "חָבֵר טוֹב"], ["Close friend", "חָבֵר קָרוֹב"], ["Close friend", "חָבֵר קָרוֹב"], ["Best friend", "חָבֵר הֲכִי טוֹב"], ["Best friend", "חָבֵר הֲכִי טוֹב"]];
+
+function mkFriendAdd(person, points) {
+  if (!person) return;
+  const id = typeof person === "string" ? person : person.id;
+  const who = typeof person === "string" ? mkPersonById(person) : person;
+  const before = mkHearts(id);
+  const f = mkFriend(id);
+  f.p = Math.max(0, Math.min(MK.hearts * 10 + 99, (f.p || 0) + points));
+  f.met = 1;
+  const after = mkHearts(id);
+  if (after > before && who) {
+    const name = who.name ? (mkLang() === "he" ? who.name[1] || who.name[0] : who.name[0]) : id;
+    const nameHe = who.name ? (mkLang() === "he" ? who.name[0] : who.name[1] || who.name[0]) : id;
+    mkLater(1.6, () => {
+      showToast(after === 1 ? `❤️ ${name}: 1 heart!` : `❤️ ${name}: ${after} hearts!`, after === 1 ? `❤️ ${nameHe}: לֵב אֶחָד!` : `❤️ ${nameHe}: ${after} לְבָבוֹת!`);
+      playSound("win", 0.6);
+      if (mk.scene && mk.scene.person === who) mkSay(mkTheir(who, "levelUp", { name: who.name }, "levelUp"), "laugh");
+    });
+  }
+  mkUpdateTitleHearts();
+}
+function mkUpdateTitleHearts() {
+  const sc = mk.scene;
+  const el = document.getElementById("mk-scene-title");
+  if (!sc || !el || !sc.person || sc.kind === "pet") return;
+  let h = el.querySelector(".mk-hearts");
+  if (!h) { h = mkNode("span", "mk-hearts"); el.append(h); }
+  h.textContent = mkHeartText(sc.person.id);
+}
+
+function mkBought(person, paid) {
+  const s = mkSave();
+  const f = mkFriend(person.id);
+  let points = 12;
+  if (f.boughtDay !== mkDay()) { points += 15; f.boughtDay = mkDay(); }
+  mkFriendAdd(person, points);
+  if (person.id !== "gate") s.lastBuy = { id: person.id, day: mkDay() };
+  void paid;
+}
+
+// When I step up to a trader: hearts in the title, jealousy, a favor, a delivery. True = it took over the scene.
+function mkTraderOpened(person) {
+  const s = mkSave();
+  mkFriend(person.id).met = 1;
+  mkUpdateTitleHearts();
+  const sc = mk.scene;
+  // they're jealous: I just bought from their rival today
+  if (s.lastBuy && s.lastBuy.day === mkDay() && s.lastBuy.id !== person.id && (person.rivals || []).includes(s.lastBuy.id) && Math.random() < 0.7) {
+    const rival = mkPersonById(s.lastBuy.id);
+    if (rival) mkLater(2.4, () => { if (mk.scene === sc && sc.step === "browse") mkSay(mkTheir(person, "jealous", { name: rival.name }, "jealous"), "annoyed"); });
+  }
+  // I brought what they asked for?
+  const task = s.tasks.find((x) => x.by === person.id);
+  if (task) {
+    const item = mkItem(task.item);
+    if (item && mkCount(task.item) >= task.n) {
+      mkLater(1.6, () => {
+        if (mk.scene !== sc) return;
+        sc.step = "favor";
+        mkHintIn(`You have the ${task.n > 1 ? task.n + " × " : ""}${mkEnName(item)} they asked for!`, `יֵשׁ לָכֶם אֶת מָה שֶׁבִּקְּשׁוּ!`);
+        mkActions([
+          { line: mkPhrase("deliver", { item, askForm: true }), cls: "mk-good-act", go: () => mkDeliver(person, task) },
+          { english: "Later", hebrew: "אַחַר כָּךְ", cls: "mk-quiet", go: () => mkTraderMode(person.crafts ? "make" : "buy") },
+        ]);
+        mkGoods([item], () => {}, { tag: () => `×${task.n}` });
+      });
+      return true;
+    }
+    if (Math.random() < 0.4 && item) mkLater(2.2, () => { if (mk.scene === sc && sc.step === "browse") mkSay(mkTheir(person, "waiting", { item, askForm: true }, "waiting"), "think"); });
+    return false;
+  }
+  // a favor to ask today
+  const offer = s.offers[person.id];
+  if (offer && s.tasks.length < 4) {
+    const item = mkItem(offer.item);
+    if (!item) return false;
+    mkLater(1.8, () => {
+      if (mk.scene !== sc) return;
+      sc.step = "favor";
+      mkSay(mkTheir(person, "request", { item, askForm: true }, "request"), "think");
+      mkGoods([item], () => {}, { tag: () => `×${offer.n}` });
+      mkHintIn(`A favor: bring ${offer.n > 1 ? offer.n + " × " : ""}${mkEnName(item)}. Reward: ${mkDigits(offer.reward)} and ❤️.`, `טוֹבָה: לְהָבִיא ${offer.n > 1 ? offer.n + " × " : ""}${item.t}. פְּרָס: ${mkDigits(offer.reward)} וְ-❤️.`);
+      mkActions([
+        { english: "👍 Yes, I'll bring it!", hebrew: "👍 כֵּן, אָבִיא!", cls: "mk-good-act", go: () => {
+          s.tasks.push({ by: person.id, item: offer.item, n: offer.n, reward: offer.reward, day: mkDay(), zone: mk.zone.id });
+          delete s.offers[person.id];
+          mkStore();
+          playSound("item");
+          mkSay(mkTheir(person, "thanks", { item }), "happy");
+          mkHint("📜 Added to your notebook.", "📜 נוֹסַף לַמַּחְבֶּרֶת.");
+          mkLater(1.4, () => mk.scene === sc && mkTraderMode(person.crafts ? "make" : "buy"));
+        } },
+        { english: "Not now", hebrew: "לֹא עַכְשָׁו", cls: "mk-quiet", go: () => { delete s.offers[person.id]; mkStore(); mkTraderMode(person.crafts ? "make" : "buy"); } },
+      ]);
+    });
+    return false;
+  }
+  return false;
+}
+
+function mkDeliver(person, task) {
+  const s = mkSave();
+  const item = mkItem(task.item);
+  mkISay(mkPhrase("deliver", { item, askForm: true }));
+  mkAdd(task.item, -task.n);
+  s.tasks = s.tasks.filter((x) => x !== task);
+  mkMoney(task.reward);
+  s.stats.favors = (s.stats.favors || 0) + 1;
+  mkStore();
+  mkLater(1.2, () => {
+    mkSay(mkTheir(person, "requestThanks", { item }, "requestThanks"), "laugh");
+    playSound("win");
+    mkFloat(`+${mkDigits(task.reward)} ❤️`);
+    mkFriendAdd(person, 100);
+    mkLater(2, () => mk.scene && mk.scene.person === person && mkTraderMode(person.crafts ? "make" : "buy"));
+  });
+}
+
+// The trader's other tabs: 🎁 a gift, 💬 a chat (🛠️ make is market-craft.js's).
+function mkTraderMode2(mode) {
+  if (mode === "make") return typeof mkCraftMode === "function" ? (mkCraftMode(), true) : false;
+  if (mode === "gift") { mkGiftMode(mk.scene.person); return true; }
+  if (mode === "chat") { mkChatMode(mk.scene.person); return true; }
+  return false;
+}
+
+function mkTaste(person, item) {
+  const has = (list) => (list || []).includes(item.id) || (list || []).includes(item.cat);
+  if (has(person.loves)) return "giftLove";
+  if (has(person.hates)) return "giftHate";
+  if (has(person.likes)) return "giftLike";
+  return "giftMeh";
+}
+
+function mkGiftMode(person) {
+  const s = mkSave();
+  const mine = Object.keys(s.inv).map(mkItem).filter((it) => it && s.inv[it.id] > 0 && !s.lock[it.id] && it.cat !== "ticket");
+  const f = mkFriend(person.id);
+  mkGoods(mkSortItems(mine, "value", s.inv), (it) => {
+    const sc = mk.scene;
+    if (sc.step === "gifting") return;
+    sc.step = "gifting";
+    mkMarkCard(it);
+    mkISay(mkPhrase("gift", { item: it }));
+    mkAdd(it.id, -1);
+    const taste = mkTaste(person, it);
+    const first = f.giftDay !== mkDay();
+    f.giftDay = mkDay();
+    (f.known = f.known || {})[it.id] = taste;
+    const points = { giftLove: 80, giftLike: 45, giftMeh: 20, giftHate: -30 }[taste];
+    mkStore();
+    mkLater(1.3, () => {
+      mkSay(mkTheir(person, taste, { item: it }, taste), taste === "giftLove" ? "laugh" : taste === "giftHate" ? "annoyed" : taste === "giftLike" ? "happy" : "calm");
+      if (taste === "giftLove") playSound("win", 0.7);
+      mkFriendAdd(person, first ? points : Math.min(points, 5));
+      if (!first && points > 0) mkHint("One gift a day counts the most: come back tomorrow!", "מַתָּנָה אַחַת בְּיוֹם הֲכִי נֶחְשֶׁבֶת: חוֹזְרִים מָחָר!");
+      mkLater(1.6, () => { if (mk.scene && mk.scene.person === person) mkGiftMode(person); });
+    });
+  }, { tag: (it) => `×${s.inv[it.id]}${f.known && f.known[it.id] ? " " + { giftLove: "😍", giftLike: "🙂", giftMeh: "😐", giftHate: "😖" }[f.known[it.id]] : ""}`, empty: ["Nothing to give yet.", "עוֹד אֵין מָה לָתֵת."] });
+  mk.scene.step = "browse";
+  mkHintIn(f.giftDay === mkDay() ? "You already gave a gift today. (Another one counts a little.)" : "Give something from your bag. What do they love? Try and see!",
+    f.giftDay === mkDay() ? "כְּבָר נְתַתֶּם מַתָּנָה הַיּוֹם. (עוֹד אַחַת נֶחְשֶׁבֶת קְצָת.)" : "נוֹתְנִים מַשֶּׁהוּ מֵהַתִּיק. מָה הֵם אוֹהֲבִים? מְנַסִּים!");
+  mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
+}
+
+function mkChatMode(person) {
+  const f = mkFriend(person.id);
+  const sc = mk.scene;
+  const lines = shuffle([...((person.lines && person.lines.chat) || [])]);
+  const gossip = shuffle([...((person.lines && person.lines.gossip) || [])]);
+  // friends tell you more: the gossip comes once you have a heart
+  const all = mkHearts(person.id) >= 1 ? [...gossip.slice(0, 2), ...lines, ...gossip.slice(2)] : lines;
+  sc.said = 0;
+  const next = () => {
+    if (!mk.scene || mk.scene !== sc) return;
+    const line = all[sc.said++ % Math.max(1, all.length)];
+    mkSay(line ? mkFill(line, { name: person.name }) : mkTheir(person, "hello", { name: person.name }), ["happy", "laugh", "calm", "think"][sc.said % 4]);
+    if (f.chatDay !== mkDay()) { f.chatDay = mkDay(); mkFriendAdd(person, 15); }
+  };
+  next();
+  mkGoods([], () => {});
+  mkHintIn(mkHearts(person.id) >= 1 ? "A friend tells you things… (tap the bubble to see it in your language)" : "Chat once a day to become friends. Friends tell you more!",
+    mkHearts(person.id) >= 1 ? "חָבֵר מְסַפֵּר דְּבָרִים… (לְחִיצָה עַל הַבּוּעָה מְתַרְגֶּמֶת)" : "מְדַבְּרִים פַּעַם בְּיוֹם כְּדֵי לְהִתְחַבֵּר. חֲבֵרִים מְסַפְּרִים יוֹתֵר!");
+  mkActions([
+    { english: "💬 More", hebrew: "💬 עוֹד", go: next },
+    { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() },
+  ]);
+}
+
+// ---------- 📜 The notebook ----------
+
+const mkPortraitCache = new Map();
+function mkPortraitPic(look, key) {
+  if (mkPortraitCache.has(key)) return mkPortraitCache.get(key);
+  const c = document.createElement("canvas");
+  c.width = c.height = 96;
+  const ctx = c.getContext("2d");
+  try { mkDrawPortrait(ctx, 48, 44, 26, look, "happy", 0, false); } catch (error) { reportProblem(error, "market portrait pic"); }
+  const url = c.toDataURL();
+  mkPortraitCache.set(key, url);
+  return url;
+}
+function mkPetPic(pet, key) {
+  if (mkPortraitCache.has(key)) return mkPortraitCache.get(key);
+  const c = document.createElement("canvas");
+  c.width = c.height = 96;
+  const ctx = c.getContext("2d");
+  try { if (typeof mkDrawPetPortrait === "function") mkDrawPetPortrait(ctx, 48, 50, 30, pet, "happy", false); } catch (error) { reportProblem(error, "market pet pic"); }
+  const url = c.toDataURL();
+  mkPortraitCache.set(key, url);
+  return url;
+}
+function mkWhereIs(id) {
+  for (const z of mkZoneList()) if (((typeof MK_ROSTER !== "undefined" && MK_ROSTER[mk.country][z]) || []).includes(id)) return z;
+  const p = mkPersonById(id);
+  return p && p.zone ? p.zone : null;
+}
+
+function mkOpenBook(tab) {
+  const s = mkSave();
+  mk.bookTab = tab || mk.bookTab || "tasks";
+  const panel = mkPanel("📜", "My notebook", "הַמַּחְבֶּרֶת שֶׁלִּי");
+  panel.classList.add("mk-wide");
+  const body = panel.querySelector(".mk-panel-body");
+  const tabs = mkNode("div", "mk-chips");
+  for (const [id, en, he] of [["tasks", "📋 Favors & orders", "📋 טוֹבוֹת וְהַזְמָנוֹת"], ["people", "❤️ My people", "❤️ הָאֲנָשִׁים שֶׁלִּי"], ["pets", "🐾 My pets", "🐾 חַיּוֹת הַמַּחְמָד"]]) {
+    const b = mkNode("button", "mk-chipbtn" + (mk.bookTab === id ? " on" : ""));
+    b.type = "button"; setBilingual(b, en, he);
+    b.addEventListener("click", () => mkOpenBook(id));
+    tabs.append(b);
+  }
+  body.append(tabs);
+  const name = (p) => p ? mkTwo(mkNode("span", "mk-row-name"), { t: p.name[0], n: p.name[1] || p.name[0] }) : mkNode("span", "mk-row-name", "?");
+  const row = (pic, parts, right) => {
+    const r = mkNode("div", "mk-row");
+    if (pic) { const img = mkNode("img", "mk-row-pic"); img.src = pic; r.append(img); }
+    const mid = mkNode("div", "mk-row-mid");
+    for (const part of parts) if (part) mid.append(part);
+    r.append(mid);
+    if (right) r.append(right);
+    body.append(r);
+    return r;
+  };
+  const sub = (english, hebrew) => { const p = mkNode("small", "mk-row-sub"); setBilingual(p, english, hebrew); return p; };
+  if (mk.bookTab === "tasks") {
+    if (!s.tasks.length && !s.orders.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "Nothing yet. Traders with ❗ have a favor to ask, and craftsmen 🛠️ make things for you.", "עוֹד אֵין כְּלוּם. לְסוֹחֲרִים עִם ❗ יֵשׁ בַּקָּשָׁה, וּבַעֲלֵי מְלָאכָה 🛠️ מְכִינִים לָכֶם דְּבָרִים."); body.append(p); }
+    for (const task of s.tasks) {
+      const item = mkItem(task.item), p = mkPersonById(task.by);
+      if (!item) continue;
+      const z = mkWhereIs(task.by);
+      const have = mkCount(task.item);
+      const r = row(mkItemPicture(item, 96), [mkTwo(mkNode("b"), { t: `${task.n > 1 ? task.n + " × " : ""}${item.t}`, n: item.n }), name(p),
+        sub(`${z ? MK_ZONE_ICONS[z] + " " : ""}Reward ${mkDigits(task.reward)} · you have ${have} of ${task.n}`, `${z ? MK_ZONE_ICONS[z] : ""} פְּרָס ${mkDigits(task.reward)} · יֵשׁ לָכֶם ${have} מִתּוֹךְ ${task.n}`)], mkNode("span", "mk-row-tag", have >= task.n ? "📦✓" : "…"));
+      const drop = mkNode("button", "mk-mini"); drop.type = "button"; drop.textContent = "✕"; drop.title = "Give up";
+      drop.addEventListener("click", () => { s.tasks = s.tasks.filter((x) => x !== task); mkStore(); mkOpenBook(); });
+      r.append(drop);
+    }
+    for (const o of s.orders) {
+      const item = mkItem(o.item), p = mkPersonById(o.by);
+      if (!item) continue;
+      const left = Math.max(0, Math.ceil((o.ready - Date.now()) / 60000));
+      const z = mkWhereIs(o.by);
+      row(mkItemPicture(item, 96), [mkTwo(mkNode("b"), { t: item.t, n: item.n }), name(p),
+        left ? sub(`${z ? MK_ZONE_ICONS[z] : ""} 🛠️ Ready in ${left} min`, `${z ? MK_ZONE_ICONS[z] : ""} 🛠️ מוּכָן בְּעוֹד ${left} דַּקּוֹת`) : sub(`${z ? MK_ZONE_ICONS[z] : ""} ✅ Ready! Go and pick it up.`, `${z ? MK_ZONE_ICONS[z] : ""} ✅ מוּכָן! הוֹלְכִים לָקַחַת.`)], mkNode("span", "mk-row-tag", left ? "⏳" : "✅"));
+    }
+  } else if (mk.bookTab === "people") {
+    const everyone = [...(mkPeople().traders || []), ...(mkPeople().street || [])].filter((p) => s.fr[p.id] && s.fr[p.id].met);
+    everyone.sort((a, b) => (s.fr[b.id].p || 0) - (s.fr[a.id].p || 0));
+    if (!everyone.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "Talk to the traders to meet them!", "מְדַבְּרִים עִם הַסּוֹחֲרִים כְּדֵי לְהַכִּיר אוֹתָם!"); body.append(p); }
+    for (const p of everyone) {
+      const h = mkHearts(p.id), lvl = MK_LEVELS[h];
+      const z = mkWhereIs(p.id);
+      const known = (s.fr[p.id].known && Object.entries(s.fr[p.id].known).filter(([, v]) => v === "giftLove").map(([id]) => mkItem(id)).filter(Boolean)) || [];
+      const parts = [name(p), sub(`${z ? MK_ZONE_ICONS[z] + " " : ""}${lvl[0]}`, `${z ? MK_ZONE_ICONS[z] + " " : ""}${lvl[1]}`)];
+      if (known.length) parts.push(sub(`😍 Loves: ${known.map(mkEnName).join(", ")}`, `😍 אוֹהֵב: ${known.map((it) => it.t).join(", ")}`));
+      if ((p.rivals || []).length && h >= 3) { const r = mkPersonById(p.rivals[0]); if (r) parts.push(sub(`⚡ Rival: ${r.name[1] || r.name[0]}`, `⚡ יָרִיב: ${r.name[0]}`)); }
+      row(mkPortraitPic(p.look, "p-" + mk.country + p.id), parts, mkNode("span", "mk-row-tag", mkHeartText(p.id)));
+    }
+  } else {
+    if (!s.pets.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "No pets yet. Stray animals 🐈 love food: feed one a few times and it may come home with you!", "עוֹד אֵין חַיּוֹת. חַיּוֹת רְחוֹב 🐈 אוֹהֲבוֹת אֹכֶל: מַאֲכִילִים כַּמָּה פְּעָמִים, וְאוּלַי הִיא תָּבוֹא אִתָּכֶם הַבַּיְתָה!"); body.append(p); }
+    s.pets.forEach((pet, i) => {
+      const hungry = Date.now() - (pet.fed || 0) > MK.petHungry * 60000;
+      const parts = [mkNode("b", null, pet.name), sub(`${"❤️".repeat(Math.min(5, Math.ceil((pet.love || 0) / 2)))} ${hungry ? "· 🍽️ Hungry" : "· 😊 Happy"}`, `${"❤️".repeat(Math.min(5, Math.ceil((pet.love || 0) / 2)))} ${hungry ? "· 🍽️ רָעֵב" : "· 😊 שָׂמֵחַ"}`)];
+      const btn = mkNode("button", "mk-mini" + (s.petOn === i ? " on" : ""));
+      btn.type = "button";
+      setBilingual(btn, s.petOn === i ? "🐾 With me" : "🏠 At home", s.petOn === i ? "🐾 אִתִּי" : "🏠 בַּבַּיִת");
+      btn.addEventListener("click", () => { s.petOn = s.petOn === i ? -1 : i; mkStore(); mkPlacePet(); mkOpenBook(); });
+      row(mkPetPic(pet, "pet-" + i + pet.kind + pet.c1), parts, btn);
+    });
+  }
+}
+
+// ---------- Pets ----------
+
+function mkActivePet() { const s = mkSave(); return s.pets[s.petOn] || null; }
+const MK_PET_FOOD = { cat: ["petfood", "fish"], dog: ["petfood"], hyrax: ["produce", "petfood"], rabbit: ["produce", "petfood"], tortoise: ["produce", "petfood"], hedgehog: ["petfood"], parrot: ["petfood", "spice"] };
+function mkFeedable(it, pet) {
+  pet = pet || mkActivePet();
+  if (!it || !pet) return false;
+  if (it.cat === "petfood") return !it.pet || it.pet.includes(pet.kind);
+  if (pet.kind === "parrot") return it.id === "garinim" || it.id === "bird-seeds";
+  return (MK_PET_FOOD[pet.kind] || []).includes(it.cat) && (it.cat !== "produce" || it.price < 20);
+}
+
+// The look of a stray animal in this spot (always the same one).
+function mkStrayLook(key, kind) {
+  if (typeof mkPetRandom === "function") return mkPetRandom(kind, key);
+  const rand = mkRand(key);
+  const kinds = typeof MK_PET_KINDS !== "undefined" ? MK_PET_KINDS : {};
+  const info = kinds[kind] || {};
+  const colors = info.colors || [["#e0a060", "#fff4e0"], ["#3a3a3a", "#ffffff"], ["#9a9a9a", "#e8e8e8"], ["#f2f2f2", "#e0a060"]];
+  const pats = info.patterns || ["solid", "tabby", "tuxedo", "calico"];
+  const c = colors[Math.floor(rand() * colors.length)];
+  return { kind, c1: Array.isArray(c) ? c[0] : c, c2: Array.isArray(c) ? c[1] : "#ffffff", pat: pats[Math.floor(rand() * pats.length)] };
+}
+
+// Arriving in a place: the strays there, and my pet next to me.
+function mkArrive(z) {
+  const s = mkSave();
+  const kind = z.id === "nature" ? "hyrax" : z.id === "hills" ? "dog" : z.id === "beach" ? null : "cat";
+  mk.strays = [];
+  if (kind) (z.petSpots || []).forEach(([x, y], i) => {
+    const key = `${mk.country}-${z.id}-${i}`;
+    if (s.strays[key] === "home") return;
+    mk.strays.push({ key, x: (x + 0.5) * MK.tile, y: (y + 0.8) * MK.tile, pet: mkStrayLook(key, kind), phase: Math.random() * 9, baby: kind === "dog" });
+  });
+  mkPlacePet();
+  mk.petGiftAt = mk.time + MK.petGiftEvery[0] + Math.random() * (MK.petGiftEvery[1] - MK.petGiftEvery[0]);
+}
+function mkPlacePet() {
+  mk.petPos = mkActivePet() ? { x: mk.me.x - MK.tile * 0.6, y: mk.me.y + MK.tile * 0.2, dir: "down", step: 0, moving: false } : null;
+}
+
+function mkMovePet(dt) {
+  const pet = mkActivePet();
+  if (!pet) { mk.petPos = null; return; }
+  if (!mk.petPos) mkPlacePet();
+  const p = mk.petPos, t = MK.tile;
+  const dir = mk.me.dir;
+  const behind = { down: [0, -0.7], up: [0, 0.7], left: [0.7, 0], right: [-0.7, 0] }[dir] || [0, 0.7];
+  const gx = mk.me.x + behind[0] * t, gy = mk.me.y + behind[1] * t;
+  const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy);
+  if (d > t * 6) { p.x = gx; p.y = gy; }
+  else if (d > t * 0.35) {
+    const sp = Math.min(d, MK.walkSpeed * 1.2 * t * dt * (d > t * 2 ? 1.5 : 1));
+    p.x += dx / d * sp; p.y += dy / d * sp;
+    p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+    p.step += dt * 3; p.moving = true;
+  } else p.moving = false;
+  // a little present now and then (when fed and fond of me)
+  if (mk.time > (mk.petGiftAt || 0)) {
+    mk.petGiftAt = mk.time + MK.petGiftEvery[0] + Math.random() * (MK.petGiftEvery[1] - MK.petGiftEvery[0]);
+    const fed = Date.now() - (pet.fed || 0) < MK.petHungry * 60000;
+    const pool = mkItems().filter((it) => (it.found || []).includes(mk.zone.id) && (it.rare || 0) <= 1);
+    const it = mkPick(pool);
+    if (fed && (pet.love || 0) >= 2 && it && mkBagRoom(it.id) && !mk.busy) {
+      const fresh = mkAdd(it.id, 1);
+      mkStore();
+      playSound(pet.kind === "parrot" ? "squawk" : "item", 0.7);
+      showToast(`🐾 ${pet.name} brought you ${mkEnName(it)}!${fresh ? " 📖" : ""}`, `🐾 ${pet.name} הֵבִיא לָכֶם ${it.t}!${fresh ? " 📖" : ""}`);
+      if (pet.kind === "parrot") mkSpeak(it.t); // (the parrot says its name: in the language you learn)
+    }
+  }
+}
+
+function mkPetSprites(sprites, ctx) {
+  const t = MK.tile;
+  // (a pet's size on the map: its kind's size, a bit bigger than life so it reads next to the people)
+  const petH = (pet, baby) => t * 1.4 * ((typeof MK_PET_KINDS !== "undefined" && MK_PET_KINDS[pet.kind] && MK_PET_KINDS[pet.kind].size) || 0.45) * (baby ? 0.8 : 1);
+  const draw = typeof mkDrawPet === "function" ? mkDrawPet : null;
+  if (!draw) return;
+  for (const st of mk.strays || []) {
+    const pose = Math.sin(mk.time * 0.3 + st.phase) > 0.6 ? "sleep" : "sit";
+    sprites.push({ x: st.x, y: st.y, draw: () => {
+      try { draw(ctx, st.x, st.y, petH(st.pet, st.baby), st.pet, "down", null, pose); } catch (error) { reportProblem(error, "market stray"); }
+      if ((mkSave().strays[st.key] || 0) > 0) { ctx.font = `${Math.round(t * 0.22)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("💗".repeat(Math.min(3, mkSave().strays[st.key])), st.x, st.y - t * 0.62); ctx.textAlign = "start"; }
+    } });
+  }
+  const pet = mkActivePet(), p = mk.petPos;
+  if (pet && p) {
+    sprites.push({ y: p.y, draw: () => {
+      const happy = (mk.petHappyUntil || 0) > mk.time;
+      try { draw(ctx, p.x, p.y, petH(pet), pet, p.dir, p.moving ? p.step : null, happy ? "happy" : p.moving ? "walk" : "sit"); } catch (error) { reportProblem(error, "market pet"); }
+      if (happy) { ctx.font = `${Math.round(t * 0.26)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("💕", p.x, p.y - t * 0.7 - (mk.petHappyUntil - mk.time) * 6); ctx.textAlign = "start"; }
+      else if (Date.now() - (pet.fed || 0) > MK.petHungry * 60000) { ctx.font = `${Math.round(t * 0.22)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("🍽️", p.x + t * 0.25, p.y - t * 0.6); ctx.textAlign = "start"; }
+    } });
+    // a cat sniffs out the nearest find
+    if (pet.kind === "cat" && mk.spots.length) {
+      const near = mk.spots.map((s) => ({ s, d: Math.hypot((s.x + 0.5) * t - mk.me.x, (s.y + 0.5) * t - mk.me.y) })).sort((a, b) => a.d - b.d)[0];
+      if (near && near.d < t * 7 && (near.s.item.rare || 0) >= 1) sprites.push({ y: 99999, draw: () => {
+        const x = (near.s.x + 0.5) * t, y = (near.s.y + 0.5) * t - t * 0.75 + Math.sin(mk.time * 5) * 4;
+        ctx.font = `${Math.round(t * 0.3)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("🐾", x, y); ctx.textAlign = "start";
+      } });
+    }
+  }
+}
+
+// Tapping the world: my pet, a stray (then trees/mud/salt/the gate: market-craft.js).
+function mkTapWorld(wx, wy, tx, ty) {
+  const t = MK.tile;
+  const pet = mkActivePet();
+  if (pet && mk.petPos && Math.hypot(mk.petPos.x - wx, mk.petPos.y - t * 0.25 - wy) < t * 0.6) { mkOpenPet(pet, null); return true; }
+  const st = (mk.strays || []).find((a) => Math.hypot(a.x - wx, a.y - t * 0.25 - wy) < t * 0.6);
+  if (st) {
+    const sx = Math.floor(st.x / t), sy = Math.floor(st.y / t);
+    const near = [[sx, sy + 1], [sx - 1, sy], [sx + 1, sy], [sx, sy - 1], [sx, sy]].find(([x, y]) => !mkSolid(mk.zone, x, y));
+    if (near) mkWalkTo(near[0], near[1], () => mkOpenPet(st.pet, st));
+    return true;
+  }
+  if (typeof mkTapCraft === "function" && mkTapCraft(wx, wy, tx, ty)) return true;
+  return false;
+}
+
+const MK_PET_WORDS = { cat: ["חָתוּל", "cat", "gato", "Katze"], dog: ["כְּלַבְלָב", "puppy", "perrito", "Hündchen"], hyrax: ["שְׁפַן סֶלַע", "rock hyrax", "damán", "Klippschliefer"], hedgehog: ["קִפּוֹד", "hedgehog", "erizo", "Igel"], parrot: ["תֻּכִּי", "parrot", "perico", "Papagei"], tortoise: ["צָב", "tortoise", "tortuga", "Schildkröte"], rabbit: ["אַרְנָב", "rabbit", "conejo", "Kaninchen"] };
+// An animal's word: [in the language I learn, in my own language].
+function mkPetWord(kind) {
+  const w = MK_PET_WORDS[kind] || [kind, kind, kind, kind];
+  const at = { he: 0, en: 1, es: 2, de: 3 };
+  return [w[at[mkLang()] ?? 1], mkGlossLang() === "he" ? w[0] : w[1]];
+}
+// A thing's name for the English text of a line: the English (Hebrew course), else the thing's own name (the
+// translation fills it into the Spanish / German line as it is).
+function mkEnName(it) { return mkLang() === "he" ? it.n : it.t; }
+
+// Petting, feeding, adopting: the animal big on the left.
+function mkOpenPet(pet, stray) {
+  const s = mkSave();
+  mk.scene = { kind: "pet", pet, stray, mood: "calm", enterAt: 0, talkUntil: 0, petted: false };
+  const words = mkPetWord(pet.kind);
+  mkOpenSceneShell(stray ? words[0] : pet.name, stray ? words[1] : "");
+  const trust = () => (stray ? s.strays[stray.key] || 0 : 10);
+  const refresh = () => {
+    const sc = mk.scene;
+    if (!sc || sc.kind !== "pet") return;
+    const food = Object.keys(s.inv).map(mkItem).filter((it) => it && s.inv[it.id] > 0 && mkFeedable(it, pet));
+    mkGoods(food, (it) => {
+      mkAdd(it.id, -1);
+      playSound("munch");
+      sc.mood = "love"; sc.moodUntil = performance.now() + 1800;
+      if (stray) { if (!sc.fedNow) { s.strays[stray.key] = trust() + 1; sc.fedNow = true; } }
+      else { pet.fed = Date.now(); pet.love = Math.min(10, (pet.love || 0) + 1); }
+      mkISay(mkPhrase("petFeed", { name: [pet.name || words[0], pet.name || words[1]] }));
+      mkStore();
+      refresh();
+    }, { tag: (it) => `×${s.inv[it.id]}`, empty: ["No food for it in your bag. The pet shop has some!", "אֵין בַּתִּיק אֹכֶל בִּשְׁבִילוֹ. בַּחֲנוּת הַחַיּוֹת יֵשׁ!"] });
+    const acts = [
+      { english: "✋ Pet it", hebrew: "✋ לְלַטֵּף", go: () => {
+        playSound(pet.kind === "dog" ? "boing" : pet.kind === "parrot" ? "squawk" : "item", 0.6);
+        sc.mood = "happy"; sc.moodUntil = performance.now() + 1500;
+        mkISay(stray ? mkPhrase("petCall") : mkPhrase("petPraise", { name: [pet.name, pet.name] }));
+        if (!sc.petted) { sc.petted = true; if (stray) s.strays[stray.key] = trust() + 0.34; else pet.love = Math.min(10, (pet.love || 0) + 0.5); mkStore(); }
+        mk.petHappyUntil = mk.time + 2;
+        refresh();
+      } },
+    ];
+    if (stray && trust() >= 3 && s.pets.length < 4) acts.unshift({ line: mkPhrase("adopt"), cls: "mk-good-act", go: () => mkAdoptNames(pet, stray) });
+    if (!stray) {
+      const i = s.pets.indexOf(pet);
+      acts.push({ english: s.petOn === i ? "🏠 Leave it at home" : "🐾 Take it with me", hebrew: s.petOn === i ? "🏠 לְהַשְׁאִיר בַּבַּיִת" : "🐾 לָקַחַת אִתִּי", go: () => { s.petOn = s.petOn === i ? -1 : i; mkStore(); mkPlacePet(); refresh(); } });
+    }
+    acts.push({ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) });
+    mkActions(acts);
+    if (stray) {
+      const need = Math.max(0, Math.ceil(3 - trust()));
+      mkHintIn(need ? `It's shy. Feed it and pet it: ${need} more time${need > 1 ? "s" : ""} and it will trust you.` : "It trusts you! Take it home?",
+        need ? `הוּא בַּיְשָׁן. מַאֲכִילִים וּמְלַטְּפִים: עוֹד ${need} פְּעָמִים וְהוּא יִבְטַח בָּכֶם.` : "הוּא בּוֹטֵחַ בָּכֶם! לוֹקְחִים אוֹתוֹ הַבַּיְתָה?");
+    } else {
+      const hungry = Date.now() - (pet.fed || 0) > MK.petHungry * 60000;
+      mkHintIn(hungry ? `${pet.name} is hungry!` : `${pet.name} is happy. ❤️ ${Math.round(pet.love || 0)}/10`, hungry ? `${pet.name} רָעֵב!` : `${pet.name} שָׂמֵחַ. ❤️ ${Math.round(pet.love || 0)}/10`);
+    }
+  };
+  refresh();
+}
+
+function mkAdoptNames(pet, stray) {
+  const s = mkSave();
+  const lists = MK_PET_NAMES[mkLang()] || MK_PET_NAMES[mk.country] || {};
+  const names = shuffle([...(lists[pet.kind] || lists.cat || ["Lulu", "Mitzi", "Shoko", "Pitzi", "Bamba", "Tutu"])]).slice(0, 6);
+  mkISay(mkPhrase("adopt"));
+  mkHintIn("What will you call it? (Tap to hear the name.)", "אֵיךְ תִּקְרְאוּ לוֹ? (לְחִיצָה מַשְׁמִיעָה אֶת הַשֵּׁם.)");
+  mkGoods([], () => {});
+  mkActions([...names.map((n) => ({ line: { t: n, n: "" }, go: () => {
+    mkSpeak(n);
+    const mine = { ...pet, name: n, love: 3, fed: Date.now(), at: Date.now() };
+    s.pets.push(mine);
+    s.petOn = s.pets.length - 1;
+    s.strays[stray.key] = "home";
+    mk.strays = (mk.strays || []).filter((a) => a !== stray);
+    mkStore();
+    playSound("win");
+    showToast(`🐾 ${n} is yours! It follows you now.`, `🐾 ${n} שֶׁלָּכֶם! עַכְשָׁו הוּא הוֹלֵךְ אִתָּכֶם.`);
+    mkCloseScene(true);
+    mkPlacePet();
+  } })), { english: "← Back", hebrew: "← חֲזָרָה", cls: "mk-quiet", go: () => mkOpenPet(pet, stray) }]);
+}
+
+function mkFeedPet(it) {
+  const pet = mkActivePet();
+  if (!pet || !mkFeedable(it, pet)) return;
+  mkAdd(it.id, -1);
+  pet.fed = Date.now();
+  pet.love = Math.min(10, (pet.love || 0) + 1);
+  mk.petHappyUntil = mk.time + 2;
+  playSound("munch");
+  mkStore();
+}
+
+// ---------- The stall view's new look (the backdrop, the person, the counter) ----------
+
+const MK_SCENE_KINDS = { carpenter: "workwood", tailor: "workcloth", silversmith: "workjewel", cosmetics: "beauty", gate: "booth", lumberjack: "forest", farmstand: "forest", kiosk: "kiosk", deadsea: "kiosk", lifeguard: "sea" };
+function mkBackdropKind(sc) {
+  if (sc.kind === "mine") return "mine";
+  const zone = mk.zone ? mk.zone.id : "market";
+  if (sc.kind === "pet" || sc.kind === "chat") return { streets: "street", hills: "forest", nature: "sea", beach: "sea", town: "street" }[zone] || "stall";
+  const id = sc.person && sc.person.id;
+  if (MK_SCENE_KINDS[id]) return MK_SCENE_KINDS[id];
+  if (zone === "streets") return "shop";
+  const th = mk.zone && mk.zone.things.find((x) => x.trader === id);
+  if (th && (th.kind === "kiosk" || th.kind === "hut" || th.kind === "cart")) return "kiosk";
+  if (zone === "town") return "shop";
+  return "stall";
+}
+
+function mkDrawScene2(ctx, W, H, now) {
+  const sc = mk.scene;
+  if (typeof mkDrawBackdrop !== "function") return false;
+  if (sc.kind === "mine" && sc.mode === "arrange") { mkDrawArrange(ctx, W, H); return true; }
+  const night = Math.round(mkNight() * 4) / 4;
+  const kind = mkBackdropKind(sc);
+  const key = [kind, sc.person ? sc.person.id : sc.kind, W, H, night, mk.country].join("|");
+  // the backdrop is drawn once and kept (it can have many things on its shelves)
+  if (!mk.backdrop || mk.backdrop.key !== key) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const items = sc.kind === "trader" ? mkTraderGoods() : sc.kind === "mine" ? mkDisplayItems() : [];
+    try {
+      mkDrawBackdrop(c.getContext("2d"), W, H, { country: mk.country, kind, awning: sc.kind === "mine" ? ["#f2b134", "#fff7e0"] : (sc.person && sc.person.awning) || ["#c0392b", "#f5efe0"], items, night, seed: key });
+      if (typeof mkDrawCounter === "function" && sc.kind !== "pet") mkDrawCounter(c.getContext("2d"), W, H, { country: mk.country, kind });
+    } catch (error) { reportProblem(error, "market backdrop"); }
+    mk.backdrop = { key, canvas: c };
+  }
+  ctx.drawImage(mk.backdrop.canvas, 0, 0);
+  const s = Math.min(W * 0.17, H * 0.2);
+  const enter = sc.enterAt ? Math.min(1, (now - sc.enterAt) / 450) : 1;
+  const x = W * 0.5 + (1 - enter) * W * 0.7;
+  const blink = (Math.floor(now / 100) % 45) === 0;
+  if (sc.kind === "pet") {
+    const mood = sc.moodUntil > now ? sc.mood : "calm";
+    if (typeof mkDrawPetPortrait === "function") mkDrawPetPortrait(ctx, W * 0.5, H * 0.56, Math.min(W, H) * 0.3, sc.pet, mood, blink);
+    return true;
+  }
+  const who = sc.kind === "mine" ? sc.customer : sc.person;
+  if (who) {
+    const talk = now < (sc.talkUntil || 0) ? (Math.sin(now / 70) * 0.5 + 0.5) : 0;
+    const breathe = Math.sin(now / 700) * s * 0.02;
+    // the trader's pet sits beside them
+    if (sc.person && sc.person.pet && typeof mkDrawPetPortrait === "function") mkDrawPetPortrait(ctx, x + s * 2.3, H * 0.74, s * 0.7, sc.person.pet, "calm", blink);
+    mkDrawPortrait(ctx, x, H * 0.47 + breathe, s, who.look, sc.mood || "calm", talk, blink);
+  }
+  if (sc.kind === "mine") { const pet = mkActivePet(); if (pet && typeof mkDrawPetPortrait === "function") mkDrawPetPortrait(ctx, W * 0.14, H * 0.8, s * 0.6, pet, "sleepy", true); }
+  return true;
+}

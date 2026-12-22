@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-22p">
+  <link rel="stylesheet" href="style.css?v=2026-12-22q">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -750,6 +750,7 @@
       <div id="mk-place" class="mk-place"></div>
       <b class="mk-money mk-chip"></b>
       <button id="mk-bag" class="mk-round" type="button" aria-label="My things · הַדְּבָרִים שֶׁלִּי">🎒</button>
+      <button id="mk-book" class="mk-round" type="button" aria-label="My tasks and people · הַמְּשִׂימוֹת וְהָאֲנָשִׁים שֶׁלִּי">📜</button>
       <button id="mk-album" class="mk-round" type="button" aria-label="Album · אַלְבּוֹם">📖</button>
       <button id="mk-voice" class="mk-round" type="button" aria-label="Voice on or off">🗣️</button>
       <button id="mk-mute" class="mk-round" type="button" aria-label="Sound on or off">🔊</button>
@@ -768,10 +769,12 @@
           <canvas id="mk-face" class="mk-face"></canvas>
           <div id="mk-bubble" class="mk-bubble"></div>
           <div id="mk-mine-bubble" class="mk-mine-bubble" hidden></div>
+          <!-- the trader's things, on the table in front of them (scroll sideways) -->
+          <div id="mk-goods" class="mk-goods"></div>
         </div>
         <div class="mk-side">
           <div id="mk-tabs" class="mk-tabs"></div>
-          <div id="mk-goods" class="mk-goods"></div>
+          <div id="mk-list" class="mk-list" hidden></div>
           <p id="mk-scene-hint" class="mk-scene-hint"></p>
           <!-- the amount, in words as you change it -->
           <div id="mk-picker" class="mk-picker" hidden>
@@ -830,66 +833,78 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-22p"></script>
-  <script src="rules.js?v=2026-12-22p"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-22p"></script>
-  <script src="racing/race-rules.js?v=2026-12-22p"></script>
-  <script src="tower/tower-rules.js?v=2026-12-22p"></script>
-  <script src="word/word-rules.js?v=2026-12-22p"></script>
-  <script src="market/market-rules.js?v=2026-12-22p"></script>
-  <script src="market/market-items-il.js?v=2026-12-22p"></script>
-  <script src="market/market-items-mx.js?v=2026-12-22p"></script>
-  <script src="market/market-items-us.js?v=2026-12-22p"></script>
-  <script src="market/market-items-de.js?v=2026-12-22p"></script>
-  <script src="market/market-people-il.js?v=2026-12-22p"></script>
-  <script src="market/market-people-mx.js?v=2026-12-22p"></script>
-  <script src="market/market-people-us.js?v=2026-12-22p"></script>
-  <script src="market/market-people-de.js?v=2026-12-22p"></script>
-  <script src="site.js?v=2026-12-22p"></script>
-  <script src="ui-text.js?v=2026-12-22p"></script>
-  <script src="course.js?v=2026-12-22p"></script>
-  <script src="sound.js?v=2026-12-22p"></script>
-  <script src="speech.js?v=2026-12-22p"></script>
-  <script src="levels-b.js?v=2026-12-22p"></script>
-  <script src="levels-c.js?v=2026-12-22p"></script>
-  <script src="levels-es.js?v=2026-12-22p"></script>
-  <script src="levels-de.js?v=2026-12-22p"></script>
-  <script src="levels-c-es.js?v=2026-12-22p"></script>
-  <script src="levels-c-de.js?v=2026-12-22p"></script>
-  <script src="levels-en.js?v=2026-12-22p"></script>
-  <script src="levels-more-he.js?v=2026-12-22p"></script>
-  <script src="levels-short-he.js?v=2026-12-22p"></script>
-  <script src="levels-more-es.js?v=2026-12-22p"></script>
-  <script src="levels-more-de.js?v=2026-12-22p"></script>
-  <script src="levels-more-en.js?v=2026-12-22p"></script>
-  <script src="levels-math.js?v=2026-12-22p"></script>
-  <script src="words.js?v=2026-12-22p"></script>
-  <script src="progress.js?v=2026-12-22p"></script>
-  <script src="account.js?v=2026-12-22p"></script>
-  <script src="stats.js?v=2026-12-22p"></script>
-  <script src="decks.js?v=2026-12-22p"></script>
-  <script src="looks.js?v=2026-12-22p"></script>
-  <script src="math-pic.js?v=2026-12-22p"></script>
-  <script src="quiz.js?v=2026-12-22p"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-22p"></script>
-  <script src="racing/race-track.js?v=2026-12-22p"></script>
-  <script src="racing/race-draw.js?v=2026-12-22p"></script>
-  <script src="three.min.js?v=2026-12-22p"></script>
-  <script src="racing/race-3d.js?v=2026-12-22p"></script>
-  <script src="network.js?v=2026-12-22p"></script>
-  <script src="server.js?v=2026-12-22p"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-22p"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-22p"></script>
-  <script src="racing/race-server.js?v=2026-12-22p"></script>
-  <script src="game.js?v=2026-12-22p"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-22p"></script>
-  <script src="racing/race-game.js?v=2026-12-22p"></script>
-  <script src="tower/tower-game.js?v=2026-12-22p"></script>
-  <script src="word/word-extra-he.js?v=2026-12-22p"></script>
-  <script src="word/word-game.js?v=2026-12-22p"></script>
-  <script src="market/market-draw.js?v=2026-12-22p"></script>
-  <script src="market/market-map.js?v=2026-12-22p"></script>
-  <script src="market/market-game.js?v=2026-12-22p"></script>
-  <script src="farm.js?v=2026-12-22p"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-22q"></script>
+  <script src="rules.js?v=2026-12-22q"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-22q"></script>
+  <script src="racing/race-rules.js?v=2026-12-22q"></script>
+  <script src="tower/tower-rules.js?v=2026-12-22q"></script>
+  <script src="word/word-rules.js?v=2026-12-22q"></script>
+  <script src="market/market-rules.js?v=2026-12-22q"></script>
+  <script src="market/market-items-il.js?v=2026-12-22q"></script>
+  <script src="market/market-items-mx.js?v=2026-12-22q"></script>
+  <script src="market/market-items-us.js?v=2026-12-22q"></script>
+  <script src="market/market-items-de.js?v=2026-12-22q"></script>
+  <script src="market/market-people-il.js?v=2026-12-22q"></script>
+  <script src="market/market-people-mx.js?v=2026-12-22q"></script>
+  <script src="market/market-people-us.js?v=2026-12-22q"></script>
+  <script src="market/market-people-de.js?v=2026-12-22q"></script>
+  <script src="market/market-items-il-more.js?v=2026-12-22q"></script>
+  <script src="market/market-people-il-more.js?v=2026-12-22q"></script>
+  <script src="market/market-say-more.js?v=2026-12-22q"></script>
+  <script src="market/market-looks.js?v=2026-12-22q"></script>
+  <script src="site.js?v=2026-12-22q"></script>
+  <script src="ui-text.js?v=2026-12-22q"></script>
+  <script src="course.js?v=2026-12-22q"></script>
+  <script src="sound.js?v=2026-12-22q"></script>
+  <script src="speech.js?v=2026-12-22q"></script>
+  <script src="levels-b.js?v=2026-12-22q"></script>
+  <script src="levels-c.js?v=2026-12-22q"></script>
+  <script src="levels-es.js?v=2026-12-22q"></script>
+  <script src="levels-de.js?v=2026-12-22q"></script>
+  <script src="levels-c-es.js?v=2026-12-22q"></script>
+  <script src="levels-c-de.js?v=2026-12-22q"></script>
+  <script src="levels-en.js?v=2026-12-22q"></script>
+  <script src="levels-more-he.js?v=2026-12-22q"></script>
+  <script src="levels-short-he.js?v=2026-12-22q"></script>
+  <script src="levels-more-es.js?v=2026-12-22q"></script>
+  <script src="levels-more-de.js?v=2026-12-22q"></script>
+  <script src="levels-more-en.js?v=2026-12-22q"></script>
+  <script src="levels-math.js?v=2026-12-22q"></script>
+  <script src="words.js?v=2026-12-22q"></script>
+  <script src="progress.js?v=2026-12-22q"></script>
+  <script src="account.js?v=2026-12-22q"></script>
+  <script src="stats.js?v=2026-12-22q"></script>
+  <script src="decks.js?v=2026-12-22q"></script>
+  <script src="looks.js?v=2026-12-22q"></script>
+  <script src="math-pic.js?v=2026-12-22q"></script>
+  <script src="quiz.js?v=2026-12-22q"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-22q"></script>
+  <script src="racing/race-track.js?v=2026-12-22q"></script>
+  <script src="racing/race-draw.js?v=2026-12-22q"></script>
+  <script src="three.min.js?v=2026-12-22q"></script>
+  <script src="racing/race-3d.js?v=2026-12-22q"></script>
+  <script src="network.js?v=2026-12-22q"></script>
+  <script src="server.js?v=2026-12-22q"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-22q"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-22q"></script>
+  <script src="racing/race-server.js?v=2026-12-22q"></script>
+  <script src="game.js?v=2026-12-22q"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-22q"></script>
+  <script src="racing/race-game.js?v=2026-12-22q"></script>
+  <script src="tower/tower-game.js?v=2026-12-22q"></script>
+  <script src="word/word-extra-he.js?v=2026-12-22q"></script>
+  <script src="word/word-game.js?v=2026-12-22q"></script>
+  <script src="market/market-draw.js?v=2026-12-22q"></script>
+  <script src="market/market-art.js?v=2026-12-22q"></script>
+  <script src="market/market-art-a.js?v=2026-12-22q"></script>
+  <script src="market/market-art-b.js?v=2026-12-22q"></script>
+  <script src="market/market-pets.js?v=2026-12-22q"></script>
+  <script src="market/market-scenes.js?v=2026-12-22q"></script>
+  <script src="market/market-map.js?v=2026-12-22q"></script>
+  <script src="market/market-game.js?v=2026-12-22q"></script>
+  <script src="market/market-life.js?v=2026-12-22q"></script>
+  <script src="market/market-bag.js?v=2026-12-22q"></script>
+  <script src="market/market-craft.js?v=2026-12-22q"></script>
+  <script src="farm.js?v=2026-12-22q"></script>
 </body>
 </html>

@@ -25,6 +25,17 @@ const MK = {
   rareQuestions: [1, 1, 2, 3], // right answers needed to pick up a find: common, uncommon, rare, legendary
   rareOdds: [62, 27, 9, 2],    // how often a sparkle is common / uncommon / rare / legendary (out of 100)
   translateFirst: 10,    // the first 10 times, translations show by themselves (then: tap the bubble)
+  // Market Traders 2 (2026-12-22)
+  bagSize: 20,           // how many different things fit in my bag (a bigger bag holds more; a dog carries 8 more)
+  fixtureSlots: { table: 4, shelf: 6, crate: 3, basket: 3, case: 3, rack: 4, barrel: 2 }, // my stall's furniture: places for things
+  dayStart: 8 * 60,      // the clock starts at 8:00 in the morning
+  dayMinutes: 12,        // one day in the game = 12 real minutes
+  regrow: { pine: 8, oak: 10, carob: 10, almond: 10, olive: 12, branch: 3, mud: 2, salt: 2 }, // real minutes until a gather spot is back
+  hearts: 100,           // friendship points per heart (10 hearts = best friends)
+  heartDiscount: 0.015,  // each heart makes a trader's prices this much lower
+  petHungry: 40,         // real minutes after eating that a pet gets hungry
+  petGiftEvery: [180, 320], // seconds between a happy pet's little presents
+  requestsPerDay: 3,     // traders who have a favor to ask each day
 };
 
 // The 4 countries. zones: the names of the 4 places (learning language, native language).
@@ -35,11 +46,13 @@ const MK_COUNTRIES = {
     coins: [1, 2, 5, 10], notes: [20, 50, 100, 200],
     zones: {
       market: ["שׁוּק מַחֲנֵה יְהוּדָה", "Machane Yehuda Market"],
+      streets: ["אַגְרִיפָּס וְנַחְלָאוֹת", "Agripas St. & Nachlaot"],
       town: ["הָעִיר הָעַתִּיקָה", "The Old City"],
+      hills: ["יַעַר יְרוּשָׁלַיִם", "The Jerusalem Forest"],
       nature: ["יַם הַמֶּלַח", "The Dead Sea"],
       beach: ["חוֹף יָפוֹ", "Jaffa Beach"],
     },
-    travel: { town: { by: "walk", fare: 0, icon: "🚶" }, nature: { by: "bus", fare: 70, icon: "🚌" }, beach: { by: "bus", fare: 32, icon: "🚌" } },
+    travel: { streets: { by: "walk", fare: 0, icon: "🚶" }, town: { by: "walk", fare: 0, icon: "🚶" }, hills: { by: "bus", fare: 12, icon: "🚌" }, nature: { by: "bus", fare: 70, icon: "🚌" }, beach: { by: "bus", fare: 32, icon: "🚌" } },
   },
   mx: {
     lang: "es", money: 600, symbol: "$", before: true, unit: "kg",
@@ -79,6 +92,11 @@ const MK_COUNTRIES = {
 // The content files add to these (market-items-XX.js, market-people-XX.js).
 const MK_ITEMS = {};
 const MK_PEOPLE = {};
+// Market Traders 2 (2026-12-22): what the craftsmen make (named after the material: market-items-il-more.js), their recipes,
+// and pet names per language (market-people-il-more.js, market-say-more.js).
+const MK_PRODUCTS = {};
+const MK_RECIPES = {};
+const MK_PET_NAMES = {};
 
 // Which country this course plays in.
 function mkCountryId() {
@@ -427,4 +445,4 @@ const MK_ALBUM_PAGES = [
   { cats: ["coin", "antique"], icon: "🪙", english: "Coins and old things", hebrew: "מַטְבְּעוֹת וְעַתִּיקוֹת" },
   { cats: null, icon: "✨", english: "More treasures", hebrew: "עוֹד אוֹצָרוֹת" },
 ];
-const MK_ZONE_ICONS = { market: "🏪", town: "🏛️", nature: "🏜️", beach: "🏖️" };
+const MK_ZONE_ICONS = { market: "🏪", streets: "🏘️", town: "🏛️", hills: "🌲", nature: "🏜️", beach: "🏖️" };

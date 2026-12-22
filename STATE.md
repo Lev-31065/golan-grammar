@@ -1,8 +1,21 @@
 # State
 
-**End of session 2026-12-22 (22n–22p): Daniel: "my sister absolutely loves the trading game and my mom absolutely loves word by word."**
+**End of session 2026-12-22 (22n–22q): Daniel: "my sister absolutely loves the trading game and my mom absolutely loves word by word." 22q = Market Traders 2 (a whole world for his sister).**
 
-## Latest (2026-12-22p): WORD BY WORD: 60% SINGLE WORDS
+## Latest (2026-12-22q): MARKET TRADERS 2: A WHOLE WORLD
+- Daniel: "Iphone is fixed." (Word by Word's keyboard.) Then, for his sister: "The trading game could use more work like an inventory that can be organized more, much better visuals, and the ability to go around the streets of jerusalem right around the shuk and find a bit better prices there, or craftsmen that can turn wood into furniture, cloth into clothes, and stones into jewlery … the jerusalem hills with trees (wood and lumberjacks) and the dead sea with an entry fee to get to the beach but there you could also find mud and maybe sell it to cosmetic shops … you should go way further … whole worlds and lots of personalities and pets and relationship dynamics … shop organization … the boxes and tables and shelves … a scroll wheel but maybe it is sort of built into the table. All of the visuals need to be WAY better including the items."
+- **Visuals**: every item of every country is now drawn in code (27 kinds, hundreds of shapes: market-art*.js + market-looks.js) instead of emoji; new faces (8 moods, beards, glasses, 12 hats, collars) and walkers (walk cycle, 4 directions); 7 kinds of pets; a backdrop behind every trader full of their real goods (12 kinds of shop, per country, night too) and a counter; the trader's goods now sit ON a wooden table you scroll sideways (the selected one lifts and glows); all the maps redrawn (Jerusalem stone, roofs with solar heaters, vine pergolas, the Old City view, Moab cliffs…).
+- **Jerusalem grew to 6 places**: the shuk, Agripas St. & Nachlaot (8 shops, a walk from the shuk, ~6% cheaper: a grocery, fabric, carpenter, tailor, silversmith, pet shop, second-hand, falafel), the Old City, the Jerusalem Forest (bus; trees to chop with an axe, a lumberjack, a farm stand), the Dead Sea (a fence and a ticket booth: ₪50 for the beach, where you scoop mud with a bucket and gather salt; a cosmetics shop buys them and makes masks / scrubs / soap) and the beach.
+- **Craftsmen** (🛠️ Make tab): bring materials + pay the work fee, the thing is ready in a few minutes (58 recipes: rings and pendants with your stones, stools / chairs / boxes / backgammon from your wood, shirts / dresses / bags from your cloth, stall furniture, mud masks…). Made things are worth ~1.6× what you put in.
+- **Friends**: hearts with every trader (buy, chat once a day, gifts they love / hate, favors they ask), discounts and better offers with hearts, rivals get jealous, gossip. 📜 notebook: favors & orders, my people, my pets.
+- **Pets**: shy strays (cats, hill puppies, Dead Sea hyraxes): feed and pet them 3 times, adopt and name; your pet follows you, brings presents, a cat sniffs out rare finds.
+- **My stall**: arrange 6 places (tables, shelves, crates, baskets, glass cases, racks, barrels, a lantern and a rug); things wait in 📦 boxes; only what's on display sells; a nicer stall (things in the right furniture, grouped, decorated) = customers pay more and wait longer. 🎒 bag: groups, sorts, ⭐, 🔒 keep, a size limit (bigger bags at the tailor).
+- A day / night clock. 117 new UI lines (Spanish / German).
+- Built by 10 helper agents (art ×2, item looks, maps, people & pets, scenes, Israel items, Israel people, phrases, translations) + the systems (market-bag.js, market-life.js, market-craft.js). Tested in headless Edge: every zone of every country, every scene, a whole craft order, the gate ticket, the stall arranging and selling, pets, the notebook; 0 errors. Fixed on the way: a double tap on Pay paid twice (and gave the thing although it was an order).
+- Not checked by a Hebrew speaker: market-people-il-more.js, market-items-il-more.js, market-say-more.js.
+
+
+## Before (2026-12-22p): WORD BY WORD: 60% SINGLE WORDS
 - Daniel: "in word by word we want 60 percent of questions to be a single word answer". `WB.singleShare: 0.6`: wbPickNext first rolls one word (60%) or a sentence, then picks from that kind as before. wbLevelPool borrows the kind a level is short of (under WB.enough) from the levels before it, so it holds on sentence levels too (tested: 57–63% over 500 picks in he / es / de / en). The very first levels have no sentences at all: all single words there.
 
 ## Before (2026-12-22o): 📲 AND 📤 GET WORDS

@@ -2113,3 +2113,99 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-welcome-line { margin: 8px 0; text-align: start; }
 .mk button, .mk-panel button { -webkit-appearance: none; appearance: none; font-family: inherit; color: inherit; }
 .mk-act.mk-good-act { color: #fff; }
+
+/* ===== MARKET TRADERS 2 (market-bag.js, market-life.js, market-craft.js) ===== */
+/* the trader's things sit on the wooden table in front of them; scroll it sideways */
+.mk-face-box { flex: 0 0 46%; min-height: 230px; overflow: hidden; }
+.mk-goods {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; gap: 4px; padding: 10px 12px 8px; align-items: flex-end;
+  background: linear-gradient(180deg, rgba(120, 72, 36, 0) 0%, rgba(120, 72, 36, 0.0) 18%, #a56d3f 19%, #b97f4d 40%, #95602f 82%, #6e4220 100%);
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.25); scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #6e4220 transparent;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+.mk-goods:empty { display: none; }
+.mk-good {
+  width: 82px; padding: 2px 2px 4px; background: none; border: none; border-radius: 12px; transition: transform 0.15s;
+}
+.mk-good .mk-pic { width: 62px; height: 62px; filter: drop-shadow(0 5px 3px rgba(40, 20, 5, 0.45)); transition: transform 0.15s; }
+.mk-good:hover .mk-pic { transform: translateY(-3px); }
+.mk-good.on { background: none; box-shadow: none; }
+.mk-good.on .mk-pic { transform: translateY(-8px) scale(1.08); filter: drop-shadow(0 0 8px rgba(255, 235, 150, 0.95)) drop-shadow(0 10px 4px rgba(40, 20, 5, 0.4)); }
+.mk-good-name {
+  background: #fff6dc; border-radius: 4px; padding: 1px 5px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); max-width: 80px;
+  border: 1px solid #d8b98a; position: relative;
+}
+.mk-good-name .mk-t { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
+.mk-good-name .mk-n { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; }
+.mk-tag { top: 0; right: 4px; background: #2f7d4f; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.mk-mine-bubble { bottom: auto; top: 46%; }
+.mk-goods:not(:empty) ~ .mk-mine-bubble { top: 40%; }
+@media (min-aspect-ratio: 5/4) { .mk-face-box { flex: 0 0 52%; } }
+@media (max-height: 520px) { .mk-face-box { min-height: 0; } .mk-good .mk-pic { width: 48px; height: 48px; } .mk-good { width: 70px; } }
+
+/* lists on the side: recipes, my things at the stall */
+.mk-list { display: flex; flex-direction: column; gap: 6px; }
+.mk-list[hidden] { display: none; }
+.mk-list-head { margin: 6px 0 2px; font-size: 14px; display: flex; flex-direction: column; line-height: 1.15; color: #6b3f1f; }
+.mk-list-head .en { font-size: 11px; opacity: 0.7; }
+.mk-grid-small { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-bottom: 4px; }
+.mk-card.small { padding: 4px 2px; border-radius: 12px; }
+.mk-card.small .mk-pic { width: 46px; height: 46px; }
+.mk-card.small .mk-card-name .mk-t { font-size: 11.5px; }
+.mk-card.on { border-color: #2f7d4f; background: #eaf7ee; box-shadow: 0 0 0 3px rgba(47, 125, 79, 0.3); transform: translateY(-2px); }
+.mk-card { position: relative; }
+.mk-card .mk-pic { width: 64px; height: 64px; }
+.mk-card.mk-rare1 { border-color: #9fd0e8; } .mk-card.mk-rare2 { border-color: #c9a0e8; background: #fdf8ff; } .mk-card.mk-rare3 { border-color: #f0c050; background: #fffbea; }
+.mk-card-marks { position: absolute; top: 2px; left: 4px; font-size: 12px; }
+.mk-panel .panel.mk-wide, .mk-panel.mk-wide .panel { width: min(760px, 100%); }
+.mk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.mk-chipbtn { border: 2px solid #e2cfae; background: #fff; border-radius: 999px; padding: 4px 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 14px; }
+.mk-chipbtn .en { font-size: 10.5px; opacity: 0.7; }
+.mk-chipbtn.small { font-size: 12.5px; padding: 3px 8px; }
+.mk-chipbtn.on { background: #f2b134; border-color: #c98a1d; }
+.mk-bagbar { height: 8px; border-radius: 6px; background: #eadbbf; overflow: hidden; margin: -4px 0 8px; }
+.mk-bagbar i { display: block; height: 100%; background: linear-gradient(90deg, #5bbf7a, #2f7d4f); }
+.mk-bagbar.full i { background: linear-gradient(90deg, #f08a5d, #c0392b); }
+.mk-panel-tip { margin: 6px 0; font-size: 13px; color: #7a6650; display: flex; flex-direction: column; text-align: center; }
+.mk-panel-tip .en { font-size: 11px; }
+.mk-thing-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+.mk-thing-actions .mk-act { flex: 1 1 140px; }
+
+/* the stall's appeal */
+.mk-appeal { height: 12px; border-radius: 8px; background: #eadbbf; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); }
+.mk-appeal i { display: block; height: 100%; background: linear-gradient(90deg, #f2b134, #f7d26a, #8fd16f); }
+
+/* recipes at a craftsman */
+.mk-recipe { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #fff; border: 2px solid #eadbbf; border-radius: 14px; cursor: pointer; text-align: start; font: inherit; color: inherit; }
+.mk-recipe:active { transform: translateY(1px); }
+.mk-recipe.mk-missing-mat { background: #f6efe2; }
+.mk-recipe.mk-missing-mat .mk-recipe-pic { opacity: 0.55; }
+.mk-recipe-pic { width: 54px; height: 54px; flex: none; }
+.mk-recipe-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mk-recipe-name { display: flex; flex-direction: column; line-height: 1.1; }
+.mk-recipe-name .mk-t { font-size: 15px; } .mk-recipe-name .mk-n { font-size: 11px; color: #7a6650; font-weight: 400; }
+.mk-recipe-needs { display: flex; flex-wrap: wrap; gap: 4px; }
+.mk-need { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; background: #fbe3dc; color: #8a2a1a; border-radius: 8px; padding: 1px 6px 1px 2px; }
+.mk-need.ok { background: #e2f3e6; color: #1e5233; }
+.mk-need-pic { width: 20px; height: 20px; }
+.mk-recipe-fee { white-space: pre; text-align: end; font-weight: 800; color: #6b3f1f; font-size: 13px; line-height: 1.3; }
+
+/* the notebook */
+.mk-row { display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 6px; background: #fff; border: 2px solid #eadbbf; border-radius: 14px; }
+.mk-row-pic { width: 54px; height: 54px; flex: none; border-radius: 12px; background: #f6ecd8; }
+.mk-row-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+.mk-row-mid b { display: flex; flex-direction: column; }
+.mk-row-mid b .mk-n { font-size: 11px; color: #7a6650; font-weight: 400; }
+.mk-row-name { display: flex; gap: 6px; align-items: baseline; font-size: 14px; }
+.mk-row-name .mk-n { font-size: 11px; color: #7a6650; }
+.mk-row-sub { display: flex; flex-direction: column; font-size: 12px; color: #6b5a48; }
+.mk-row-sub .en { font-size: 10.5px; opacity: 0.8; }
+.mk-row-tag { font-size: 14px; white-space: nowrap; }
+.mk-mini { border: 2px solid #e2cfae; background: #fff8ea; border-radius: 10px; padding: 4px 8px; cursor: pointer; font-size: 13px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.mk-mini .en { font-size: 10px; opacity: 0.7; }
+.mk-mini.on { background: #2f7d4f; color: #fff; border-color: #1e5233; }
+
+/* hearts in a trader's title; the clock under the place's name */
+.mk-hearts { font-size: 12px; letter-spacing: 1px; display: block; }
+.mk-clock { font-size: 11px; opacity: 0.75; }

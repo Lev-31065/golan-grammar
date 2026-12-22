@@ -1,19 +1,20 @@
 # Next session
 
 ## Where we stopped (2026-12-22, end of session)
-Live: **v 2026-12-22p** at https://lev-31065.github.io/golan-grammar/ . Details of every version are in STATE.md.
+Live: **v 2026-12-22q** at https://lev-31065.github.io/golan-grammar/ . Details of every version are in STATE.md.
 Daniel: "my sister absolutely loves the trading game and my mom absolutely loves word by word."
 - **22n: new Arcade game, Market Traders (סוֹחֲרֵי הַשּׁוּק)**, https://lev-31065.github.io/golan-grammar/market/ . A 2D map of a market, a town, nature and a beach in the learned language's country (Jerusalem / Mexico City / Seattle / Berlin, real money and prices), find things ✨ by answering questions, haggle face to face with traders who each have a personality, pay with coins and notes, sell at your own stall, fill an album. See AGENTS.md "Market Traders".
-- 22n: Word by Word on iPhone (tiny round boxes, a keyboard far too tall): the keyboard rows now set their columns in JS. Daniel hasn't confirmed on the iPhone yet.
+- 22n: Word by Word on iPhone (tiny round boxes, a keyboard far too tall): the keyboard rows now set their columns in JS. Daniel: "Iphone is fixed."
 - 22n: Word by Word has 4 tries (was 6) and no "Type the sentence · 3 words" line.
 - 22o: 📲 Download the app and 📤 Share the game have words now, on their own row under ☰ on every home screen (📲 stays hidden in the app).
 - 22p: Word by Word asks a single word 60% of the time (`WB.singleShare`), a short sentence 40%.
+- **22q: Market Traders 2** for his sister: every item drawn in code, new faces / pets / backdrops / maps; Jerusalem = 6 places (+ Agripas & Nachlaot streets, the Jerusalem Forest, the Dead Sea with a ticket gate); craftsmen (🛠️ Make), friendships with hearts, gifts, favors, gossip; pets to adopt; a 📜 notebook; arranging your stall (furniture, boxes, appeal); a bag with groups, ⭐ and 🔒; a day / night clock. See AGENTS.md "Market Traders 2".
 
 ## Next steps
-1. Market Traders: ask Daniel what his sister likes most and wants more of (more items, places, countries, a goal like "earn 1,000", trader friendships?). Prices fair? Traders too stubborn or too easy (markup / floor / give / patience in market-people-*.js)?
-2. Word by Word: Daniel confirms the iPhone keyboard looks right. Ask what his mom would like next (more words, topics, a daily challenge?).
+1. Market Traders 2: what does his sister think? Is crafting worth it, is the stall arranging fun or a chore, are pets / friendships clear? Too much at once for a new player (a short guided first day?)? Mexico / Seattle / Berlin have the new looks, bag, stall, friends and pets, but no streets / hills / craftsmen yet: build them if she (or other players) want. Weaker drawings to polish: croissant, steak, falafel, tiara, sandals, oil lamp; missing art kinds: feather, octopus, camel, ice pop, game console.
+2. Word by Word: ask what his mom would like next (more words, topics, a daily challenge?).
 3. More Golan Times ideas (his mom is a real player now).
-4. A Hebrew speaker checks market-people-il.js (the writer's unsure nikud: רוּגָלָךְ, מֶג׳הוּל, חַבִּיבְּתִי, גַ׳מִיל, בְּפָּרִיז, אָזְנַיִם, עָפְרָה חָזָה), `levels-short-he.js` (540) and word/word-extra-he.js (300).
+4. A Hebrew speaker checks market-people-il.js, market-people-il-more.js, market-items-il-more.js, market-say-more.js (the writer's unsure nikud: רוּגָלָךְ, מֶג׳הוּל, חַבִּיבְּתִי, גַ׳מִיל, בְּפָּרִיז, אָזְנַיִם, עָפְרָה חָזָה), `levels-short-he.js` (540) and word/word-extra-he.js (300).
 5. Spanish / German / English: their short levels borrow from earlier ones in Word by Word; add short questions there if Daniel wants.
 
 ## Still open from earlier sessions
@@ -41,7 +42,7 @@ Nothing decided or built. Suggested order: own domain → Google Play (a Trusted
 - Never upload the `supabase` folder (Daniel's local `usage.sql` has his email in it). Never write his email into a project file.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
 - Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Compare first (`diff -rq --strip-trailing-cr -x .git -x supabase`), copy, `git add` NEW files by name, commit as Lev-31065, push, then wait until the live rules.js shows the new version. The push needs Daniel's OK each session (the auto-mode check blocks it): end the turn with the push as the last call. STATE.md, NEXT_SESSION.md and AGENTS.md are in that repo too: copy them with each upload.
-- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (62 now).
+- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (74 now).
 - Test rig (scratchpad `rig/`, rebuild from the newest old scratchpad if gone): `./run.sh <test.js> <budget ms> "?game=…"` with `C=<course>` (he / es / de / en / mh / me), `SHOT=<png>`, `SIZE=W,H`, `WIDE`, `LINES_MAX`. Word by Word tests: t-word.js (whole game), t-sent.js (a sentence), t-short.js (checks levels-short-he.js), t-wshot3.js (screenshots), t-wpick.js (share of single words), t-es.js (other courses). Market: t-mk.js. Home screen: t-home.js. Others: t-tower4.js, t-load.js (every game loads).
 - New question lists: writers make plain text parts, put together with `cat` (levels-short-he.js = head + short-he-0..3.txt + tail). Check them with a script, then have a reviewer read them.
 - New interface text? Add a line to `UI_TEXT` in ui-text.js (English | Spanish | German). Never declare a global another file already has.

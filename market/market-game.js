@@ -51,7 +51,31 @@ function mkItem(id) {
     mkItemIndex[mk.country] = {};
     for (const it of mkItems()) mkItemIndex[mk.country][it.id] = it;
   }
-  return mkItemIndex[mk.country][id] || null;
+  const index = mkItemIndex[mk.country];
+  if (!index[id] && typeof id === "string" && id.includes("+")) { const made = mkMadeItem(id); if (made) index[id] = made; }
+  return index[id] || null;
+}
+
+// Something a craftsman made, named after its material: id "ring+eilat-stone" = a ring (MK_PRODUCTS) with an Eilat stone.
+const MK_WITH = { he: "עִם", es: "con", de: "mit", en: "with" };
+const MK_COLOR_HEX = { red: "#d0342c", orange: "#e8833a", yellow: "#f2c94c", green: "#3f9b5a", blue: "#2f6fb5", purple: "#7d4fa8", pink: "#e98ab0", brown: "#8a5a36", black: "#2a2a2a", white: "#f3efe6", gray: "#9a9a9a", silver: "#c9ced6", gold: "#d9a93a", multi: "#c05fa8" };
+function mkMadeItem(id) {
+  const [tid, mid] = id.split("+");
+  const p = (MK_PRODUCTS[mk.country] || {})[tid];
+  const m = mkItem(mid);
+  if (!p || !m) return null;
+  const recipe = (MK_RECIPES[mk.country] || []).find((r) => r.product === tid);
+  const need = recipe && recipe.needs.find((n) => n.pick);
+  const count = need ? need.n || 1 : 1;
+  const native = mkGlossLang();
+  const of = m.of || [`${MK_WITH[mkLang()] || "+"} ${m.t}`, native === "he" ? `${MK_WITH.he} ${m.n}` : m.n];
+  const art = { ...(p.art || {}) };
+  if (p.vary === "stone") art.stone = m.art && (!m.art.art || ["stone", "crystal", "fossil"].includes(m.art.art)) ? m.art : MK_COLOR_HEX[m.color] || "#4aa3a0";
+  else if (p.vary === "wood") art.wood = m.wood || "pine";
+  else if (p.vary === "cloth" && m.art) { if (m.art.c) art.c = m.art.c; if (m.art.pat) art.pat = m.art.pat; }
+  const t = `${p.t} ${of[0]}`;
+  const n = native === "he" && mkLang() !== "he" ? `${p.n} ${of[1]}` : `${of[1]} ${p.n}`;
+  return { id, t, n, ask: t, cat: p.cat, price: Math.max(1, Math.round((p.base || 0) + (p.mult || 1) * m.price * count)), color: m.color, rare: Math.min(3, m.rare || 0), made: true, art, from: mid, product: tid };
 }
 function mkPeople() { return MK_PEOPLE[mk.country] || { traders: [], customers: [], street: [] }; }
 function mkLang() { return MK_COUNTRIES[mk.country].lang; }
@@ -71,8 +95,20 @@ function mkSave() {
     const starters = mkItems().filter((it) => it.album && !it.rare && (it.found || []).length).slice(0, 3);
     for (const it of starters) { s.inv[it.id] = 1; s.album[it.id] = Date.now(); }
   }
-  for (const key of ["inv", "album", "mood", "stats"]) if (!s[key] || typeof s[key] !== "object") s[key] = {};
+  for (const key of ["inv", "album", "mood", "stats", "stock", "fav", "lock", "got", "fr", "gath", "strays", "offers"]) if (!s[key] || typeof s[key] !== "object" || Array.isArray(s[key])) s[key] = {};
+  for (const key of ["orders", "tasks", "pets"]) if (!Array.isArray(s[key])) s[key] = [];
+  if (typeof s.clock !== "number") s.clock = MK.dayStart;
+  if (typeof s.petOn !== "number") s.petOn = -1;
+  if (!s.stall || !Array.isArray(s.stall.layout)) s.stall = mkNewStall();
   return s;
+}
+// My stall when it's new: a shelf at the back and a table in front (market-bag.js arranges it).
+function mkNewStall() {
+  const layout = [];
+  for (let i = 0; i < 6; i++) layout.push({ type: null, fx: null, slots: [] });
+  layout[1] = { type: "shelf", fx: null, slots: new Array(MK.fixtureSlots.shelf).fill(null) };
+  layout[4] = { type: "table", fx: null, slots: new Array(MK.fixtureSlots.table).fill(null) };
+  return { layout, hang: null, floor: null };
 }
 function mkStore() {
   if (progress.mk) progress.mk.at = Date.now();
@@ -83,6 +119,7 @@ function mkAdd(id, n = 1) {
   const s = mkSave();
   s.inv[id] = Math.max(0, (s.inv[id] || 0) + n);
   if (!s.inv[id]) delete s.inv[id];
+  if (n > 0) s.got[id] = Date.now();
   const it = mkItem(id);
   let fresh = false;
   if (n > 0 && it && it.album && !s.album[id]) { s.album[id] = Date.now(); fresh = true; }
@@ -175,7 +212,7 @@ function mkTwo(el, line, opts = {}) {
 function mkItemPic(item, cls = "mk-pic") {
   const img = mkNode("img", cls);
   img.alt = item ? item.n : "";
-  img.src = mkItemPicture(item, 96);
+  img.src = mkItemPicture(item, 128);
   img.draggable = false;
   return img;
 }
@@ -275,17 +312,25 @@ function mkWelcome() {
 function mkZone(id) {
   if (!mk.zones[id]) {
     const z = mkMakeZone(mk.country, id);
-    const k = Math.min(1.6, Math.max(1, window.devicePixelRatio || 1));
+    // (big places get a less sharp picture, so phones don't run out of memory)
+    const k = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1), 4200 / (z.w * MK.tile));
     z.picture = mkRenderZone(z, k, mkItems());
+    z.over = typeof mkRenderZoneOver === "function" ? mkRenderZoneOver(z, k) : null;
     z.pictureK = k;
     mk.zones[id] = z;
   }
   return mk.zones[id];
 }
 
+// The places of this country, in order (market-map.js).
+function mkZoneList() {
+  return (typeof MK_ZONE_LIST !== "undefined" && MK_ZONE_LIST[mk.country]) || ["market", "town", "nature", "beach"];
+}
+
 function mkGoTo(zoneId, from) {
   const z = mkZone(zoneId);
   mk.zone = z;
+  mk.gateOpen = false; // (a Dead Sea beach ticket is for one visit)
   mkSave().zone = zoneId;
   // where I appear: at the arrow I came through, at the bus stop, or by my stall
   let at = null;
@@ -301,6 +346,7 @@ function mkGoTo(zoneId, from) {
   mkMakeCrowd();
   mk.spots = []; mk.respawns = [];
   for (let i = 0; i < MK.findSpots; i++) mkNewSpot();
+  if (typeof mkArrive === "function") mkArrive(z); // (my pet comes along; stray animals; market-life.js)
   mkShowPlace();
   mkResize();
   mkStore();
@@ -360,6 +406,7 @@ function mkMoveCrowd(dt) {
 
 // Where a trader stands behind their counter (map units).
 function mkTraderSpot(point) {
+  if (point.keeper) { const k = point.keeper; return { x: k.x * MK.tile, y: k.y * MK.tile, dir: k.dir || "down", clip: typeof k.clip === "number" ? k.clip * MK.tile : null }; }
   const [bx, by, bw, bh] = point.box;
   const th = mk.zone.things.find((t) => t.trader === point.id);
   const face = th ? th.face : "down";
@@ -453,6 +500,7 @@ function mkPanel(icon, english, hebrew) {
   const panel = document.getElementById("mk-panel");
   const title = document.getElementById("mk-panel-title");
   setBilingual(title, `${icon} ${english}`, `${icon} ${hebrew}`);
+  panel.classList.remove("mk-wide");
   const body = panel.querySelector(".mk-panel-body");
   body.replaceChildren();
   panel.hidden = false;
@@ -466,29 +514,7 @@ function mkClosePanel() {
 }
 function mkCloseQuietPanels() { document.getElementById("mk-panel").hidden = true; mk.busy = false; }
 
-function mkOpenBag() {
-  const s = mkSave();
-  const ids = Object.keys(s.inv).filter((id) => mkItem(id) && s.inv[id] > 0);
-  const total = ids.reduce((sum, id) => sum + mkItem(id).price * s.inv[id], 0);
-  const panel = mkPanel("🎒", `My things: ${ids.length}`, `הַדְּבָרִים שֶׁלִּי: ${ids.length}`);
-  const body = panel.querySelector(".mk-panel-body");
-  const sum = mkNode("p", "mk-panel-sub");
-  setBilingual(sum, `Money: ${mkDigits(s.money)} · Things worth about ${mkDigits(total)}`, `כֶּסֶף: ${mkDigits(s.money)} · דְּבָרִים בְּשׁוֹוִי ${mkDigits(total)} בְּעֵרֶךְ`);
-  body.append(sum);
-  if (!ids.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "Nothing yet. Find things (✨) or buy some!", "עוֹד אֵין כְּלוּם. מוֹצְאִים (✨) אוֹ קוֹנִים!"); body.append(p); return; }
-  const grid = mkNode("div", "mk-grid");
-  for (const id of ids.sort((a, b) => mkItem(b).price - mkItem(a).price)) {
-    const it = mkItem(id);
-    const card = mkNode("button", "mk-card");
-    card.type = "button";
-    card.append(mkItemPic(it));
-    card.append(mkTwo(mkNode("span", "mk-card-name"), { t: it.t, n: it.n }));
-    card.append(mkNode("span", "mk-card-price", `×${s.inv[id]} · ≈${mkDigits(it.price)}${mkPerUnit(it)}`));
-    card.addEventListener("click", () => mkSpeak(it.t));
-    grid.append(card);
-  }
-  body.append(grid);
-}
+// (🎒 my bag: market-bag.js)
 
 function mkOpenAlbum() {
   const s = mkSave();
@@ -526,8 +552,8 @@ function mkOpenTravel() {
   const panel = mkPanel("🚌", "Where to?", "לְאָן נוֹסְעִים?");
   const body = panel.querySelector(".mk-panel-body");
   const here = mk.zone.id;
-  for (const zid of ["market", "town", "nature", "beach"]) {
-    if (zid === here) continue;
+  for (const zid of mkZoneList()) {
+    if (zid === here || !c.zones[zid] || (zid !== "market" && !c.travel[zid])) continue;
     const way = zid === "market" ? { icon: "🏪", fare: 0, by: "back" } : c.travel[zid];
     // a trip back to the market is free (the ticket is there and back); between nature and the beach you pay that fare
     const fare = here === "market" || zid !== "market" ? way.fare : 0;
@@ -598,6 +624,8 @@ function mkTap(wx, wy) {
   // a find?
   const spot = mk.spots.find((s) => Math.abs(s.x - tx) <= 0 && Math.abs(s.y - ty) <= 0) || mk.spots.find((s) => Math.hypot((s.x + 0.5) * t - wx, (s.y + 0.5) * t - wy) < t * 0.8);
   if (spot) { mkWalkTo(spot.x, spot.y, () => mkPickUp(spot)); return; }
+  // a tree, mud, salt, the beach gate, an animal? (market-craft.js, market-life.js)
+  if (typeof mkTapWorld === "function" && mkTapWorld(wx, wy, tx, ty)) return;
   // a person standing around?
   const local = (mk.locals || []).find((l) => Math.hypot(l.x - wx, l.y - (wy + t * 0.3)) < t * 0.7);
   if (local) {
@@ -616,6 +644,11 @@ function mkTap(wx, wy) {
     if (p.kind === "mine") { mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; mkOpenStall(); }); return; }
     if (p.kind === "stop") { mkWalkTo(p.x, p.y, mkOpenTravel); return; }
     if (p.kind === "exit") { mkWalkTo(p.x, p.y); return; }
+  }
+  // behind the Dead Sea gate without a ticket?
+  if (z.locked && !mk.gateOpen && tx >= 0 && ty >= 0 && tx < z.w && ty < z.h && !z.solid[ty * z.w + tx] && !mkPath(z, [Math.floor(mk.me.x / t), Math.floor(mk.me.y / t)], [tx, ty])) {
+    mkHint("The beach is behind the gate: buy a ticket at the booth.", "הַחוֹף מֵאֲחוֹרֵי הַשַּׁעַר: קוֹנִים כַּרְטִיס בַּקֻּפָּה.");
+    return;
   }
   // anywhere else: walk there (or as near as I can get)
   if (!mkSolid(z, tx, ty)) { mkWalkTo(tx, ty); return; }
@@ -676,6 +709,7 @@ function mkFrame(now) {
   mk.last = now;
   mk.time += dt;
   try {
+    if (typeof mkTick === "function") mkTick(dt); // the clock, my pet, orders (market-life.js)
     if (mk.scene) { mkDrawScene(now); return; }
     if (!mk.busy) mkMoveMe(dt);
     mkMoveCrowd(dt);
@@ -698,9 +732,11 @@ function mkDrawMap() {
   ctx.setTransform(s, 0, 0, s, -cx * s, -cy * s);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(z.picture, 0, 0, z.picture.width, z.picture.height, 0, 0, mapW, mapH);
+  const view = { x: cx, y: cy, w: vw, h: vh };
+  if (typeof mkDrawAmbient === "function") { try { mkDrawAmbient(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient"); } }
 
-  // water ripples
-  const water = z.things.find((th) => th.kind === "water");
+  // water ripples (the old map's; the new one draws its own in mkDrawAmbient)
+  const water = typeof mkDrawAmbient === "function" ? null : z.things.find((th) => th.kind === "water");
   if (water) {
     ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
     for (let i = 0; i < 14; i++) {
@@ -718,7 +754,7 @@ function mkDrawMap() {
   // everyone, from the back to the front
   const sprites = [];
   for (const p of z.points) {
-    if (p.kind !== "trader") continue;
+    if (p.kind !== "trader" && p.kind !== "gate") continue;
     const person = mkPersonById(p.id);
     if (!person) continue;
     const spot = mkTraderSpot(p);
@@ -729,6 +765,10 @@ function mkDrawMap() {
       ctx.restore();
     } });
   }
+  // gather spots (trees, mud, salt), my stall's things, animals (market-craft.js, market-bag.js, market-life.js)
+  if (typeof mkGatherSprites === "function") mkGatherSprites(sprites, ctx);
+  if (typeof mkMyStallSprites === "function") mkMyStallSprites(sprites, ctx);
+  if (typeof mkPetSprites === "function") mkPetSprites(sprites, ctx);
   for (const l of mk.locals || []) sprites.push({ y: l.y, draw: () => {
     mkDrawWalker(ctx, l.x, l.y, t * 0.95, l.person.look, "down", null);
     const bob = Math.sin(mk.time * 2 + l.phase) * 3;
@@ -742,7 +782,12 @@ function mkDrawMap() {
     if (mk.me.dir === "up") c.fill();
   }) });
   sprites.sort((a, b) => a.y - b.y);
-  for (const sp of sprites) sp.draw();
+  for (const sp of sprites) { if (sp.x !== undefined && (sp.x < cx - t * 3 || sp.x > cx + vw + t * 3)) continue; sp.draw(); }
+  // the Dead Sea gate's barrier, then what's above people's heads (tree tops, awnings, arches…)
+  if (typeof mkDrawGateBar === "function" && z.points.some((p) => p.kind === "gate")) { try { mkDrawGateBar(ctx, z, Boolean(mk.gateOpen), mk.time); } catch (error) { reportProblem(error, "market gate"); } }
+  if (z.over) ctx.drawImage(z.over, 0, 0, z.over.width, z.over.height, 0, 0, mapW, mapH);
+  if (typeof mkDrawAmbientOver === "function") { try { mkDrawAmbientOver(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient over"); } }
+  if (typeof mkDrawDaylight === "function") mkDrawDaylight(ctx, z, view);
 
   // the finds: twinkling
   for (const spot of mk.spots) {
@@ -768,12 +813,15 @@ function mkDrawMap() {
     if (!label) continue;
     const [bx, by, bw] = p.box;
     const th = z.things.find((thing) => thing.trader === p.id);
-    const ly = th && th.face === "up" ? (by + 2.25) * t : by * t - t * 0.05;
+    const lx = p.label ? p.label[0] * t : (bx + bw / 2) * t;
+    const ly = p.label ? p.label[1] * t : th && th.face === "up" ? (by + 2.25) * t : by * t - t * 0.05;
     const lw = ctx.measureText(label).width + 14;
-    ctx.fillStyle = "rgba(255,250,240,0.9)"; mkRoundRect(ctx, (bx + bw / 2) * t - lw / 2, ly - t * 0.24, lw, t * 0.34, 6); ctx.fill();
-    ctx.fillStyle = "#4a3520"; ctx.fillText(label, (bx + bw / 2) * t, ly);
+    ctx.fillStyle = "rgba(255,250,240,0.92)"; mkRoundRect(ctx, lx - lw / 2, ly - t * 0.24, lw, t * 0.34, 6); ctx.fill();
+    ctx.strokeStyle = "rgba(90,60,30,0.35)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#4a3520"; ctx.fillText(label, lx, ly);
   }
   ctx.direction = "ltr"; ctx.textAlign = "start";
+  if (typeof mkDrawMarkers === "function") mkDrawMarkers(ctx); // ❗ a favor to ask, ✅ an order is ready (market-life.js)
 
   // Seattle drizzle now and then
   if (mk.country === "us" && Math.sin(mk.time * 0.05) > 0.4) {
@@ -807,6 +855,7 @@ function mkDrawScene(now) {
   const sc = mk.scene;
   const ctx = mkFaceCtx, W = mkFace.width, H = mkFace.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (typeof mkDrawScene2 === "function" && mkDrawScene2(ctx, W, H, now)) return; // the new look (market-life.js)
   // the background: the market behind them, a little blurry
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   const bgTop = { il: "#f3e3c2", mx: "#f6d7b0", us: "#cfd8df", de: "#dfe6ea" }[mk.country];
@@ -842,6 +891,8 @@ function mkOpenSceneShell(title, subtitle) {
   document.getElementById("mk-tabs").replaceChildren();
   document.getElementById("mk-goods").replaceChildren();
   document.getElementById("mk-actions").replaceChildren();
+  mkList(null);
+  document.getElementById("mk-bubble").replaceChildren();
   document.getElementById("mk-picker").hidden = true;
   document.getElementById("mk-wallet").hidden = true;
   document.getElementById("mk-mine-bubble").hidden = true;
@@ -901,6 +952,16 @@ function mkActions(list) {
   return box;
 }
 
+// The list on the side (recipes, my bag at the stall, gifts…): a box to fill, or null to hide it.
+function mkList(fill) {
+  const box = document.getElementById("mk-list");
+  if (!box) return null;
+  box.replaceChildren();
+  box.hidden = !fill;
+  if (fill) fill(box);
+  return box;
+}
+
 // The cards on the counter. pick(item) when tapped. price(item) = a price tag to show, or null.
 function mkGoods(items, pick, opts = {}) {
   const box = document.getElementById("mk-goods");
@@ -936,13 +997,18 @@ function mkOpenTrader(id) {
     b.addEventListener("click", () => { for (const o of tabs.children) o.classList.toggle("on", o === b); mkTraderMode(mode); });
     tabs.append(b);
   };
+  if (person.crafts) addTab("make", "🛠️ Make", "🛠️ מַזְמִינִים");
   addTab("buy", "🛍️ Buy", "🛍️ קוֹנִים");
   if (person.buys && person.buys.length) addTab("sell", "💰 Sell", "💰 מוֹכְרִים");
   if (person.swap) addTab("swap", "🔁 Swap", "🔁 מַחְלִיפִים");
+  addTab("gift", "🎁 Gift", "🎁 מַתָּנָה");
+  addTab("chat", "💬 Chat", "💬 שִׂיחָה");
+  if (person.crafts) { for (const o of tabs.children) o.classList.toggle("on", o.dataset.mode === "make"); }
   const hello = mkTheir(person, "hello", { name: person.name });
   mkSay(hello, "happy");
   void s;
-  mkTraderMode("buy");
+  if (typeof mkTraderOpened === "function") mkTraderOpened(person); // friendship, a favor to ask, jealousy (market-life.js)
+  mkTraderMode(person.crafts ? "make" : "buy");
 }
 
 function mkTraderGoods() {
@@ -955,30 +1021,34 @@ function mkFixed(person) { return person.style === "fixed"; }
 // The asking price for an item at this stall (their markup, my friendship with them, and where we are).
 function mkStartPrice(person, item) {
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
-  const place = { market: 1, town: 1.08, nature: 1.15, beach: 1.12 }[mk.zone.id] || 1;
+  const place = { market: 1, streets: 0.94, town: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[mk.zone.id] || 1; // (the side streets are a bit cheaper)
   const markup = typeof person.markup === "number" ? person.markup : 1.3;
-  const ask = mkNice(item.price * markup * place * (1 - MK.moodStep * mood));
+  const friend = typeof mkHearts === "function" ? Math.min(0.15, mkHearts(person.id) * MK.heartDiscount) : 0; // friends pay less
+  const ask = mkNice(item.price * markup * place * (1 - MK.moodStep * mood - friend));
   const floor = Math.min(ask, Math.max(1, Math.round(item.price * (typeof person.floor === "number" ? person.floor : 0.9) * place * (1 - MK.moodStep * Math.max(0, mood)))));
   return { ask: Math.max(1, ask), floor };
 }
 
 function mkTraderMode(mode) {
   const sc = mk.scene;
-  sc.mode = mode; sc.step = "browse"; sc.item = null;
+  sc.mode = mode; sc.step = "browse"; sc.item = null; sc.craft = null;
   document.getElementById("mk-picker").hidden = true;
   document.getElementById("mk-wallet").hidden = true;
+  for (const o of document.getElementById("mk-tabs").children) o.classList.toggle("on", o.dataset.mode === mode);
+  mkList(null);
+  if (typeof mkTraderMode2 === "function" && mkTraderMode2(mode)) return; // make, gift, chat (market-craft.js, market-life.js)
   const person = sc.person;
   if (mode === "buy") {
     mkGoods(mkTraderGoods(), (it, card) => mkAskPrice(it, card), { tag: mkFixed(person) ? (it) => mkDigits(mkStartPrice(person, it).ask) + mkPerUnit(it) : null });
     mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
     mkHintIn("Tap something to ask its price.", "לוֹחֲצִים עַל מַשֶּׁהוּ כְּדֵי לִשְׁאֹל כַּמָּה הוּא עוֹלֶה.");
   } else if (mode === "sell") {
-    const mine = Object.keys(mkSave().inv).map(mkItem).filter((it) => it && (person.buys || []).includes(it.cat));
+    const mine = Object.keys(mkSave().inv).map(mkItem).filter((it) => it && !mkSave().lock[it.id] && (person.buys || []).includes(it.cat));
     mkGoods(mine, (it) => mkOfferToTrader(it), { tag: (it) => `×${mkCount(it.id)}`, empty: ["You have nothing they buy.", "אֵין לָכֶם מַשֶּׁהוּ שֶׁהֵם קוֹנִים."] });
     mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
     mkHintIn("Tap one of your things to offer it.", "לוֹחֲצִים עַל מַשֶּׁהוּ שֶׁלָּכֶם כְּדֵי לְהַצִּיעַ אוֹתוֹ.");
   } else if (mode === "swap") {
-    const mine = Object.keys(mkSave().inv).map(mkItem).filter((it) => it && (it.album || (person.buys || []).includes(it.cat)));
+    const mine = Object.keys(mkSave().inv).map(mkItem).filter((it) => it && !mkSave().lock[it.id] && (it.album || (person.buys || []).includes(it.cat)));
     mkGoods(mine, (it) => mkSwapOffer(it), { tag: (it) => `×${mkCount(it.id)}`, empty: ["Find things to swap first (✨).", "קֹדֶם מוֹצְאִים דְּבָרִים לְהַחְלָפָה (✨)."] });
     mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
     mkHintIn("Tap one of yours: they'll offer something for it.", "לוֹחֲצִים עַל מַשֶּׁהוּ שֶׁלָּכֶם: הֵם יַצִּיעוּ מַשֶּׁהוּ בִּמְקוֹמוֹ.");
@@ -1047,7 +1117,7 @@ function mkBuyChoices(lastRound) {
     { line: mkPhrase("take"), cls: "mk-good-act", go: () => { mkISay(mkPhrase("take")); mkLater(0.8, () => mkPay(sc.ask)); } },
   ];
   if (!sc.done && !lastRound) list.push({ line: mkPhrase("offer", { offer: Math.max(1, mkNice(sc.ask * 0.75)) }), english: "", cls: "mk-offer-act", go: () => mkPicker(Math.max(1, mkNice(sc.ask * 0.75)), (offer) => mkMakeOffer(offer), "offer") });
-  list.push({ line: mkPhrase("noThanks"), cls: "mk-quiet", go: () => { mkISay(mkPhrase("noThanks")); mkLater(0.6, () => { mkSay(mkTheir(person, "bye", {}), "calm"); mkTraderMode("buy"); }); } });
+  list.push({ line: mkPhrase("noThanks"), cls: "mk-quiet", go: () => { mkISay(mkPhrase("noThanks")); mkLater(0.6, () => { mkSay(mkTheir(person, "bye", {}), "calm"); mkTraderMode(sc.mode === "make" ? "make" : "buy"); }); } });
   mkActions(list);
   // the offer button shows "Too expensive! …?" with a blank for the number
   const offerBtn = document.querySelector(".mk-offer-act .mk-t");
@@ -1167,12 +1237,19 @@ function mkPay(price) {
   mkHintIn(`Pay ${mkWords(price, mk.country)}: put money on the counter.`, `מְשַׁלְּמִים: שָׂמִים כֶּסֶף עַל הַדֶּלְפֵּק.`);
   const hint = document.getElementById("mk-scene-hint");
   hint.querySelector(".en, .he") && null;
+  let paidOnce = false; // (a second tap on Pay must not pay — or give the thing — twice)
   const finish = (paid, change) => {
+    if (paidOnce) return;
+    paidOnce = true;
     wallet.hidden = true;
+    mkActions([]);
     mkMoney(-(paid - change));
     s.stats.bought = (s.stats.bought || 0) + 1;
     s.stats.spent = (s.stats.spent || 0) + (paid - change);
     s.mood[sc.person.id] = Math.min(5, (s.mood[sc.person.id] || 0) + 1);
+    if (typeof mkBought === "function") mkBought(sc.person, paid - change); // friendship (market-life.js)
+    // an order for a craftsman, or a beach ticket, instead of a thing to take (market-craft.js)
+    if (typeof mkPaidSpecial === "function" && mkPaidSpecial(sc, change)) { mkStore(); return; }
     const fresh = mkAdd(sc.item.id, 1);
     mkStore();
     playSound("grab");
@@ -1180,7 +1257,7 @@ function mkPay(price) {
       if (!mk.scene) return;
       mkSay(mkTheir(sc.person, "thanks", { item: sc.item }), "laugh");
       if (fresh) mkHint("📖 New in your album!", "📖 חָדָשׁ בָּאַלְבּוֹם!");
-      mkLater(1.4, () => { if (mk.scene && mk.scene.kind === "trader") mkTraderMode("buy"); });
+      mkLater(1.4, () => { if (mk.scene && mk.scene.kind === "trader") mkTraderMode(sc.mode === "make" ? "make" : "buy"); });
     };
     if (change > 0) { mkSay(mkPhrase("change", { price: change }), "happy"); mkLater(1.8, after); }
     else if (paid) { mkSay(mkPhrase("exact"), "happy"); mkLater(1.2, after); }
@@ -1197,7 +1274,7 @@ function mkPay(price) {
       document.getElementById("mk-wallet").hidden = true;
       mkLater(1, () => finish(price, 0)); // (a card pays exactly: no change)
     } },
-    { line: mkPhrase("noThanks"), cls: "mk-quiet", go: () => { wallet.hidden = true; mkISay(mkPhrase("noThanks")); mkLater(0.7, () => mkTraderMode("buy")); } },
+    { line: mkPhrase("noThanks"), cls: "mk-quiet", go: () => { wallet.hidden = true; mkISay(mkPhrase("noThanks")); mkLater(0.7, () => sc.mode === "ticket" ? mkCloseScene(true) : mkTraderMode(sc.mode === "make" ? "make" : "buy")); } },
   ]);
   show();
   if (s.money < Math.min(price, sc.floor || price)) mkHint(`You only have ${mkDigits(s.money)}.`, `יֵשׁ לָכֶם רַק ${mkDigits(s.money)}.`);
@@ -1210,7 +1287,8 @@ function mkOfferToTrader(item) {
   sc.item = item; mkMarkCard(item);
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
   const pay = typeof person.buyPay === "number" ? person.buyPay : 0.5;
-  sc.bid = Math.max(1, mkNice(item.price * pay * (1 + MK.moodStep * Math.max(0, mood))));
+  const friend = typeof mkHearts === "function" ? mkHearts(person.id) * 0.02 : 0;
+  sc.bid = Math.max(1, mkNice(item.price * pay * (1 + MK.moodStep * Math.max(0, mood) + friend)));
   sc.maxBid = Math.max(sc.bid, Math.round(item.price * Math.min(0.95, pay + 0.25)));
   sc.patience = typeof person.patience === "number" ? person.patience : 4;
   mkISay(mkPhrase("sell"));
@@ -1245,6 +1323,7 @@ function mkSoldToTrader(price) {
   mkMoney(price);
   const s = mkSave();
   s.stats.sold = (s.stats.sold || 0) + 1; s.stats.earned = (s.stats.earned || 0) + price;
+  if (typeof mkFriendAdd === "function") mkFriendAdd(sc.person, 10);
   mkStore();
   playSound("score");
   mkSay(mkTheir(sc.person, "thanks", { item: sc.item }), "laugh");
@@ -1305,26 +1384,55 @@ function mkOpenChat(person) {
 
 // ---------- My stall: customers ----------
 
+// What customers can buy: the things on my stall's tables and shelves (market-bag.js).
 function mkSellable() {
-  const s = mkSave();
-  return Object.keys(s.inv).map(mkItem).filter((it) => it && s.inv[it.id] > 0);
+  return mkDisplayItems();
 }
 
 function mkOpenStall() {
   const people = mkPeople();
   mk.scene = { kind: "mine", customer: null, mood: "calm", enterAt: 0, talkUntil: 0, step: "waiting", served: 0 };
   mkOpenSceneShell(people.stall ? people.stall.t : "⭐", people.stall ? people.stall.n : "");
+  const tabs = document.getElementById("mk-tabs");
+  for (const [mode, en, he] of [["sell", "🛎️ Sell", "🛎️ מוֹכְרִים"], ["arrange", "🧺 Arrange", "🧺 מְסַדְּרִים"]]) {
+    const b = mkNode("button", "mk-tab" + (mode === "sell" ? " on" : ""));
+    b.type = "button"; b.dataset.mode = mode;
+    setBilingual(b, en, he);
+    b.addEventListener("click", () => mkStallMode(mode));
+    tabs.append(b);
+  }
+  // nothing on display yet? Start by arranging.
+  mkStallMode(mkDisplayItems().length ? "sell" : "arrange");
+}
+
+// My stall: selling to customers, or arranging the tables and shelves (market-bag.js).
+function mkStallMode(mode) {
+  const sc = mk.scene;
+  if (!sc || sc.kind !== "mine") return;
+  for (const o of document.getElementById("mk-tabs").children) o.classList.toggle("on", o.dataset.mode === mode);
+  clearTimeout(sc.nextTimer);
+  sc.mode = mode;
+  document.getElementById("mk-picker").hidden = true;
+  document.getElementById("mk-mine-bubble").hidden = true;
+  mkList(null);
+  if (mode === "arrange") { sc.customer = null; sc.step = "arrange"; document.getElementById("mk-bubble").replaceChildren(); mkArrange(); return; }
+  sc.step = "waiting"; sc.customer = null;
   mkShowMyGoods();
   document.getElementById("mk-bubble").replaceChildren();
+  if (!mkDisplayItems().length) {
+    mkHintIn("Your tables are empty! Tap 🧺 Arrange and put things on them.", "הַשֻּׁלְחָנוֹת רֵיקִים! לוֹחֲצִים 🧺 מְסַדְּרִים וְשָׂמִים עֲלֵיהֶם דְּבָרִים.");
+    mkActions([{ english: "🚪 Close the stall", hebrew: "🚪 סוֹגְרִים אֶת הַדּוּכָן", cls: "mk-quiet", go: () => mkCloseScene(true) }]);
+    return;
+  }
   mkHintIn("Wait for a customer…", "מְחַכִּים לְלָקוֹחַ…");
   mkActions([{ english: "🚪 Close the stall", hebrew: "🚪 סוֹגְרִים אֶת הַדּוּכָן", cls: "mk-quiet", go: () => mkCloseScene(true) }]);
-  mk.scene.nextTimer = setTimeout(mkNextCustomer, 1200);
+  sc.nextTimer = setTimeout(mkNextCustomer, 1200);
 }
 
 function mkShowMyGoods() {
   const items = mkSellable().slice(0, 40);
   mkGoods(items, (it, card) => mkCustomerPick(it, card), {
-    tag: (it) => `×${mkCount(it.id)}`,
+    tag: (it) => `×${mkDisplayCount(it.id)}`,
     empty: ["Your stall is empty! Find things (✨) or buy some to sell.", "הַדּוּכָן רֵיק! מוֹצְאִים דְּבָרִים (✨) אוֹ קוֹנִים כְּדֵי לִמְכֹּר."],
   });
 }
@@ -1355,8 +1463,8 @@ function mkCustomerWants() {
   const roll = Math.random();
   let want;
   if (!pool.length || roll < 0.14) {
-    const other = mkItems().filter((it) => (c.wants || []).includes(it.cat) && !mkCount(it.id));
-    const it = mkPick(other.length ? other : mkItems().filter((x) => !mkCount(x.id)));
+    const other = mkItems().filter((it) => (c.wants || []).includes(it.cat) && !mkDisplayCount(it.id));
+    const it = mkPick(other.length ? other : mkItems().filter((x) => !mkDisplayCount(x.id)));
     want = { kind: "item", item: it, have: false };
   } else if (roll < 0.62) want = { kind: "item", item: mkPick(pool), have: true };
   else if (roll < 0.82) {
@@ -1403,7 +1511,7 @@ function mkCustomerPick(item) {
     sc.item = item; mkMarkCard(item);
     playSound("correct", 0.6);
     mkISay(mkPhrase("here"));
-    sc.max = item.price * (c.pay ? c.pay[0] + Math.random() * (c.pay[1] - c.pay[0]) : 1) * (c.kind === "collector" && item.album && item.rare >= 2 ? 1.2 : 1);
+    sc.max = item.price * (c.pay ? c.pay[0] + Math.random() * (c.pay[1] - c.pay[0]) : 1) * (c.kind === "collector" && item.album && item.rare >= 2 ? 1.2 : 1) * mkAppealPay();
     mkLater(1.1, () => { mkSay(mkTheir(c, "howmuch", { item }), "think"); sc.step = "price"; mkStallPriceChoices(); });
     return;
   }
@@ -1460,7 +1568,7 @@ function mkSoldToCustomer(price) {
   const sc = mk.scene;
   if (!sc || sc.kind !== "mine") return;
   const item = sc.item;
-  mkAdd(item.id, -1);
+  mkTakeFromDisplay(item.id);
   mkMoney(price);
   const s = mkSave();
   s.stats.sold = (s.stats.sold || 0) + 1; s.stats.earned = (s.stats.earned || 0) + price;
@@ -1481,7 +1589,7 @@ function mkCustomerGone() {
   sc.served++;
   mkActions([{ english: "🚪 Close the stall", hebrew: "🚪 סוֹגְרִים אֶת הַדּוּכָן", cls: "mk-quiet", go: () => mkCloseScene(true) }]);
   mkHintIn("Next customer coming…", "הַלָּקוֹחַ הַבָּא בַּדֶּרֶךְ…");
-  const wait = MK.customerWait[0] + Math.random() * (MK.customerWait[1] - MK.customerWait[0]);
+  const wait = (MK.customerWait[0] + Math.random() * (MK.customerWait[1] - MK.customerWait[0])) * mkAppealWait(); // (a nicer stall brings customers sooner)
   sc.nextTimer = setTimeout(() => { if (mk.scene === sc) { sc.enterAt = performance.now() + 99999; mkLater(0.1, mkNextCustomer); } }, wait * 1000);
 }
 
@@ -1504,7 +1612,8 @@ document.getElementById("mk-bubble").addEventListener("click", () => {
 });
 document.getElementById("mk-exit").addEventListener("click", mkLeave);
 document.getElementById("mk-scene-back").addEventListener("click", () => mkCloseScene());
-document.getElementById("mk-bag").addEventListener("click", mkOpenBag);
+document.getElementById("mk-bag").addEventListener("click", () => mkOpenBag());
+document.getElementById("mk-book").addEventListener("click", () => mkOpenBook()); // 📜 my tasks and my people (market-life.js)
 document.getElementById("mk-album").addEventListener("click", mkOpenAlbum);
 document.getElementById("mk-panel-close").addEventListener("click", mkClosePanel);
 const mkMute = document.getElementById("mk-mute");
