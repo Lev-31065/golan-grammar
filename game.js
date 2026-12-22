@@ -768,10 +768,15 @@ function showScreen(name) {
 const startButton = document.getElementById("start-button");
 const lobbyWait = document.getElementById("lobby-wait");
 
-document.getElementById("switch-team").addEventListener("click", () => {
-  const p = myPlayer();
-  if (p) sendToServer({ type: "team", team: otherTeam(p.team) });
-});
+// Capture the Flag: tap the blue or red box to join that team (Daniel 2026-12-22; it used to be a "Switch team" button).
+for (const box of document.querySelectorAll(".team[data-team]")) {
+  const join = () => {
+    const p = myPlayer();
+    if (p && p.team !== box.dataset.team) sendToServer({ type: "team", team: box.dataset.team });
+  };
+  box.addEventListener("click", join);
+  box.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); join(); } });
+}
 // Waiting in the room while a game is going on: tap to jump in (server.js: joinNow).
 const joinNowButton = document.getElementById("join-now-button");
 const joinNowNote = document.getElementById("join-now-note");
@@ -1155,6 +1160,9 @@ function renderLobby(hostId) {
   // The player lists: blue and red teams, or one list for a game without teams.
   const lists = game.teams === false ? [["racer-list", () => true]]
     : [["blue-list", (p) => p.team === "blue"], ["red-list", (p) => p.team === "red"]];
+  // My team's box is marked (a thick border, no "Tap to join"); the other box says "Tap to join".
+  const me = players[client.myId];
+  for (const box of lobbyEl.querySelectorAll(".team[data-team]")) box.classList.toggle("mine", Boolean(me) && me.team === box.dataset.team);
   for (const [listId, belongs] of lists) {
     const list = document.getElementById(listId);
     list.innerHTML = "";

@@ -1,6 +1,17 @@
 # Next session
 
-## Where we stopped (2026-12-22, evening)
+## Where we stopped (2026-12-22, night)
+Live: **v 2026-12-22d** (22c, the math courses, went up with it). Details in STATE.md "Latest".
+- 22d: rooms stay joinable (the host's room is re-listed on the matchmaking server after the phone sleeps or the host goes to WhatsApp; a room is no longer wiped when it comes back; joiners retry); Capture the Flag: tap the Blue / Red box to join that team; Gamla Tower: bigger text, nicer look, 2 normal floors between questions, all question floors built from the start (first question ready at once), a grassy ground with a checkered finish at the bottom, a depth meter on the right.
+
+## Next steps
+1. Daniel and his opponent try a PRIVATE room again (one hosts, sends the code by WhatsApp, the other types it). Does it join now? If it still fails: which message shows ("No room with that code" or "Couldn't connect to that room")? The second one = the phones can't reach each other (NAT); the fix would be our own TURN server (e.g. Cloudflare's, which needs an account).
+2. Daniel plays the new tower: is the bottom clear, is the text big enough, is the camera angle OK?
+3. Still open: the math courses on a phone (Auto start, pictures, voice); the lag test (22a).
+4. Later: a longer-question math add-on; a world leaderboard for the tower (on hold).
+
+
+## Earlier (2026-12-22, evening)
 Live: **v 2026-12-22c**. Details in STATE.md "Latest".
 - 22c: TWO MATH COURSES: `mh` (Hebrew) and `me` (English), 98 levels from 1 + 1 to derivatives, short one-sentence word problems, pictures (line graphs, points, shapes) at the side of the race / tower and inside the quiz popup.
 

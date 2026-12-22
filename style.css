@@ -308,7 +308,7 @@ button, select, input { touch-action: manipulation; }
 .team-racers ul { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .team-racers li { padding: 2px 8px; border-radius: 999px; background: #ffffff; font-size: 14px; max-width: 100%; }
 .team-racers h3 { font-size: 14px; }
-/* A row of smaller buttons side by side: the shop, and easy mode or switch team. */
+/* A row of smaller buttons side by side: the shop, or easy mode. */
 .lobby-row { display: flex; gap: 8px; }
 .lobby-row .secondary-button { flex: 1; min-width: 0; padding: 8px 6px; font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .lobby-row .secondary-button[hidden] { display: none; }
@@ -319,6 +319,15 @@ button, select, input { touch-action: manipulation; }
 .team li { padding: 3px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .team-blue { background: #dbeafe; }
 .team-red { background: #fee2e2; }
+/* Capture the Flag: tap a box to join that team (game.js). Mine has a thick border; the other says "Tap to join". */
+.team[data-team] { cursor: pointer; border: 3px solid transparent; transition: transform 0.1s, border-color 0.15s; -webkit-tap-highlight-color: transparent; }
+.team[data-team]:active { transform: scale(0.97); }
+.team-blue.mine { border-color: #2563eb; }
+.team-red.mine { border-color: #dc2626; }
+.team-join { margin: 6px 0 0; font-size: 13px; font-weight: 700; opacity: 0.75; display: flex; flex-direction: column; }
+.team-blue .team-join { color: #1d4ed8; }
+.team-red .team-join { color: #b91c1c; }
+.team.mine .team-join { display: none; }
 .racers { grid-template-columns: 1fr; }  /* the race: one list, not two teams */
 .team-racers { background: #e0f2fe; }
 .secondary-button {
@@ -1643,50 +1652,77 @@ body.site-solo #quick-private, body.site-solo #private-button { display: none !i
 }
 .tower-top > * { pointer-events: auto; }
 .tower-round {
-  width: 40px; height: 40px; border: none; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85); font-size: 19px; cursor: pointer;
+  width: 44px; height: 44px; border: none; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88); font-size: 21px; cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
-.tower-hearts { font-size: 17px; letter-spacing: 1px; }
+/* v 2026-12-22d (Daniel: "make the text bigger"): everything in the tower's top bar and question panel is bigger. */
+.tower-hearts { font-size: 22px; letter-spacing: 1px; white-space: nowrap; }
 .tower-score {
-  flex: 1; text-align: center; font-size: 30px; font-weight: 800; color: white;
+  flex: 1; text-align: center; font-size: 36px; font-weight: 800; color: white;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   font-variant-numeric: tabular-nums; /* (the clock's digits don't jiggle) */
   white-space: nowrap;
 }
 /* The end screen's fastest times (tower-game.js towerShowRecords); this game's time is gold. */
-#tower-over-score { font-size: 20px; font-weight: 800; color: #1f2937; }
-.tower-times { margin: 2px auto 10px; padding: 0 0 0 1.6em; width: max-content; text-align: left; font-size: 15px; font-variant-numeric: tabular-nums; }
+#tower-over-score { font-size: 24px; font-weight: 800; color: #1f2937; }
+.tower-over .panel-sub { font-size: 17px; }
+.tower-times { margin: 2px auto 10px; padding: 0 0 0 1.6em; width: max-content; text-align: left; font-size: 17px; font-variant-numeric: tabular-nums; }
 .tower-times li { padding: 1px 6px; border-radius: 6px; }
 .tower-times li.mine { background: #fde68a; font-weight: 700; }
-.tower-best { font-size: 15px; font-weight: 600; color: white; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); white-space: pre-line; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; }
-/* An upright phone: a smaller top bar, so the hearts, the clock and the best time fit on one row. */
-@media (max-width: 600px) {
-  .tower-top { gap: 5px; }
-  .tower-round { width: 34px; height: 34px; font-size: 16px; }
-  .tower-hearts { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
-  .tower-score { font-size: 22px; }
-  .tower-best { font-size: 12px; }
-}
+.tower-best { font-size: 18px; font-weight: 700; color: white; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); white-space: pre-line; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .tower-question {
-  position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
-  width: min(560px, calc(100% - 20px));
-  padding: 8px 12px 10px; border-radius: 14px;
-  background: rgba(17, 24, 39, 0.72); color: white; text-align: center;
+  position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+  width: min(640px, calc(100% - 20px));
+  padding: 8px 14px 12px; border-radius: 16px;
+  background: rgba(17, 24, 39, 0.75); color: white; text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   pointer-events: none;
 }
-.tower-ask { margin: 0; font-size: 13px; opacity: 0.85; }
+.tower-ask { margin: 0; font-size: 16px; opacity: 0.85; }
 .tower-ask .en { margin-left: 6px; }
-.tower-prompt { margin: 2px 0 6px; font-size: 24px; font-weight: 800; line-height: 1.15; }
-.tower-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tower-prompt { margin: 2px 0 8px; font-size: 34px; font-weight: 800; line-height: 1.15; }
+.tower-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tower-answer {
-  padding: 4px 11px; border-radius: 10px; font-size: 18px; font-weight: 700;
-  border: 2px solid rgba(255, 255, 255, 0.85);
+  padding: 5px 14px; border-radius: 12px; font-size: 25px; font-weight: 800;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+/* An upright phone: the top bar is 2 rows (✕, the clock, the voice and sound buttons; then the hearts and
+   the questions done), so everything can be big. The ::after is the line break between the rows. */
+@media (max-width: 600px) {
+  .tower-top { gap: 6px; flex-wrap: wrap; row-gap: 2px; }
+  .tower-top::after { content: ""; order: 5; flex-basis: 100%; height: 0; }
+  #tower-exit { order: 1; }
+  .tower-score { order: 2; font-size: 30px; }
+  #tower-voice { order: 3; }
+  #tower-mute { order: 4; }
+  .tower-hearts { order: 6; font-size: 17px; letter-spacing: 0; }
+  .tower-best { order: 7; margin-left: auto; font-size: 16px; white-space: nowrap; }
+  .tower-round { width: 40px; height: 40px; font-size: 19px; }
+  .tower-question { top: 78px; padding: 6px 10px 10px; }
+  .tower-ask { font-size: 14px; }
+  .tower-prompt { font-size: 27px; margin-bottom: 6px; }
+  .tower-answer { font-size: 21px; padding: 4px 11px; }
 }
 .tower-answer.wrong { background: #7b7b7b !important; text-decoration: line-through; text-decoration-color: #ff5a4f; opacity: 0.75; }
+/* The depth meter down the right side (tower-game.js: towerShowDepth): a dot per question floor, the ball, 🏁 = the ground. */
+.tower-depth {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-46%);
+  width: 12px; height: min(42vh, 320px);
+  border-radius: 8px; background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.tower-depth-dot, .tower-depth-ball { position: absolute; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; }
+.tower-depth-dot { width: 10px; height: 10px; background: #f6efe0; box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.45); }
+.tower-depth-dot.done { background: #3ccf5a; }
+.tower-depth-dot.now { background: #facc15; width: 13px; height: 13px; }
+.tower-depth-ball { width: 18px; height: 18px; background: #ff8a1f; border: 2px solid white; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); z-index: 1; }
+.tower-depth-goal { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); font-size: 22px; line-height: 1; }
 .tower-pop {
   position: absolute; left: 0; right: 0; top: 42%; margin: 0;
-  text-align: center; font-size: 34px; font-weight: 800; color: white;
+  text-align: center; font-size: 44px; font-weight: 800; color: white;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   opacity: 0; pointer-events: none;
 }
@@ -1699,7 +1735,7 @@ body.site-solo #quick-private, body.site-solo #private-button { display: none !i
 .tower-hint {
   position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%);
   width: max-content; max-width: calc(100% - 30px);
-  margin: 0; padding: 10px 16px; border-radius: 12px;
+  margin: 0; padding: 12px 18px; border-radius: 14px; font-size: 18px;
   background: rgba(17, 24, 39, 0.72); color: white; text-align: center; font-weight: 600;
   pointer-events: none;
 }

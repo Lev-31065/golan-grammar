@@ -15,6 +15,21 @@ const net = {
   hostConn: null,   // (joiners only) the line to the host
   clients: {},      // (host only) the lines to each joiner, by their id
   backlog: {},      // (host only) things that happened while a joiner's line was too busy for a snapshot, by id
+  watchdog: null,   // (host only) the timer that keeps the room listed on the matchmaking server
+  keepListed: null, // (host only) the function that does it
+};
+
+// The servers that help two phones find a way to each other (v 2026-12-22d). Phones on mobile data
+// or on school/home wifi are often hidden behind a "NAT"; STUN servers tell a phone its outside
+// address, and a TURN server passes the messages along when no direct way works. These are
+// PeerJS's own (its free TURN) + more free STUN servers, so one being down doesn't stop the game.
+const NET_CONFIG = {
+  iceServers: [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] },
+    { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" },
+  ],
+  sdpSemantics: "unified-plan",
 };
 
 // ---------- Big messages and busy lines (v 2026-12-22a: the lag fix) ----------
@@ -106,11 +121,12 @@ function peerLibraryLoaded(onError) {
 function hostRoom(handlers, fixedCode) {
   if (!peerLibraryLoaded(handlers.onError)) return;
   const code = fixedCode || makeRoomCode();
-  const peer = new Peer(ROOM_PREFIX + code);
+  const peer = new Peer(ROOM_PREFIX + code, { config: NET_CONFIG });
   net.peer = peer;
   let ready = false;
 
   peer.on("open", (id) => {
+    if (ready) return; // (back on the matchmaking server after a break: the room is the same, nothing to set up)
     ready = true;
     handlers.onReady(code, id);
   });
@@ -127,12 +143,25 @@ function hostRoom(handlers, fixedCode) {
     });
   });
 
-  // If we lose touch with the matchmaking server, reconnect so new players can still join.
-  peer.on("disconnected", () => {
-    if (!peer.destroyed) peer.reconnect();
-  });
+  // KEEP THE ROOM LISTED (v 2026-12-22d, Daniel: "I was not able to join my opponent's game even when
+  // we did the private room and I put in the room code"). The matchmaking server forgets a room whose
+  // phone stops talking to it: the phone slept, or the host went to WhatsApp to send the code (a phone
+  // pauses a page that isn't showing). The players already in the game keep playing (their lines go
+  // straight to the host), but nobody NEW can join with the code. It used to try to come back only
+  // once; now it keeps trying: soon after it drops, every few seconds, and when the page shows again.
+  const keepListed = () => {
+    if (net.peer !== peer || peer.destroyed || !ready || !peer.disconnected) return;
+    try { peer.reconnect(); } catch (error) { /* (it is still trying: the next check tries again) */ }
+  };
+  net.keepListed = keepListed;
+  clearInterval(net.watchdog);
+  net.watchdog = setInterval(keepListed, 4000);
+  peer.on("disconnected", () => setTimeout(keepListed, 1500));
 
   peer.on("error", (err) => {
+    // The code got taken while we were away from the matchmaking server (very rare). Keep our game
+    // going with the players already in it; don't throw it away for a new room.
+    if (err.type === "unavailable-id" && ready) return;
     if (err.type === "unavailable-id") {
       // That room code is already taken — try a different one.
       peer.destroy();
@@ -145,39 +174,73 @@ function hostRoom(handlers, fixedCode) {
 }
 
 // Join a room. handlers = { onConnected(myId), onMessage(msg), onClose(), onError(text) }
+// (v 2026-12-22d) More patient: "no room with that code" is tried again a few times (the host's phone may
+// be just coming back onto the matchmaking server), and a line that doesn't open is tried again once
+// before giving up (after 20 seconds, was 12).
 function joinRoom(code, handlers) {
   if (!peerLibraryLoaded(handlers.onError)) return;
-  const peer = new Peer();
+  const peer = new Peer({ config: NET_CONFIG });
   net.peer = peer;
-  let connected = false;
+  clearInterval(net.watchdog); // (a joiner keeps no room listed)
+  net.watchdog = null;
+  net.keepListed = null;
+  let connected = false, finished = false, myId = null, tries = 0, notThere = 0;
 
-  // Give up if nothing happens for 12 seconds.
-  const giveUpTimer = setTimeout(() => {
-    if (connected) return;
+  const fail = (english, hebrew) => {
+    if (connected || finished) return;
+    finished = true;
+    clearTimeout(giveUpTimer);
+    clearTimeout(retryTimer);
     peer.destroy();
-    handlers.onError("Couldn't connect to that room. Check the code and that you're online.", "לֹא הִצְלַחְנוּ לְהִתְחַבֵּר לַחֶדֶר. בּוֹדְקִים אֶת הַקּוֹד וְאֶת הַחִבּוּר לָאִינְטֶרְנֶט.");
-  }, 12000);
+    handlers.onError(english, hebrew);
+  };
+  // Give up if nothing works for 20 seconds.
+  const giveUpTimer = setTimeout(() => fail("Couldn't connect to that room. Check the code and that you're online.", "לֹא הִצְלַחְנוּ לְהִתְחַבֵּר לַחֶדֶר. בּוֹדְקִים אֶת הַקּוֹד וְאֶת הַחִבּוּר לָאִינְטֶרְנֶט."), 20000);
+  let retryTimer = null;
 
-  peer.on("open", (myId) => {
+  // Open a line to the host. (Called again if the first line doesn't open in 9 seconds.)
+  const tryConnect = () => {
+    if (connected || finished || peer.destroyed || peer.disconnected) return;
+    tries += 1;
     const conn = peer.connect(ROOM_PREFIX + code, { reliable: true, serialization: "json" });
     net.hostConn = conn;
     conn.on("open", () => {
+      if (connected || finished || net.hostConn !== conn) { conn.close(); return; }
       connected = true;
       clearTimeout(giveUpTimer);
+      clearTimeout(retryTimer);
       handlers.onConnected(myId);
     });
-    conn.on("data", netReceiver(handlers.onMessage));
+    conn.on("data", netReceiver((msg) => { if (net.hostConn === conn) handlers.onMessage(msg); }));
     conn.on("error", () => {});
-    conn.on("close", () => { if (connected) handlers.onClose(); });
+    conn.on("close", () => { if (connected && net.hostConn === conn) handlers.onClose(); });
+    clearTimeout(retryTimer);
+    if (tries < 2) retryTimer = setTimeout(() => { if (!connected) { try { conn.close(); } catch {} tryConnect(); } }, 9000);
+  };
+
+  peer.on("open", (id) => {
+    myId = id;
+    tryConnect();
   });
 
   peer.on("error", (err) => {
-    if (connected) return;
-    clearTimeout(giveUpTimer);
-    peer.destroy();
-    handlers.onError(...friendlyError(err));
+    if (connected || finished) return;
+    // "No room with that code": ask again a few times, 2.5 seconds apart, before saying so.
+    if (err.type === "peer-unavailable" && notThere < 3) {
+      notThere += 1;
+      tries = 0;
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(tryConnect, 2500);
+      return;
+    }
+    fail(...friendlyError(err));
   });
 }
+
+// Back on the page (from WhatsApp, or the phone woke up): get the room listed again right away.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && net.keepListed) net.keepListed();
+});
 
 // (Joiners) send a message to the host.
 function sendToHost(msg) {
@@ -213,6 +276,9 @@ function broadcastState(snapshot) {
 // Hang up everything.
 function disconnect() {
   if (net.peer) net.peer.destroy();
+  clearInterval(net.watchdog);
+  net.watchdog = null;
+  net.keepListed = null;
   net.peer = null;
   net.hostConn = null;
   net.clients = {};

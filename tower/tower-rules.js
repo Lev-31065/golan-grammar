@@ -44,10 +44,12 @@ const TOWER = {
   // ----- Questions -----
   questionsPerGame: 10,  // the game ENDS when this many questions are answered right, and shows your time (Daniel 2026-12-22)
   bestTimesKept: 5,      // how many of your fastest times are kept (and shown at the end)
-  questionGap: 2,        // a question floor every this many floors: normal, question, normal, question… The next question
-                         // shows up as soon as the last one is answered. (Daniel 2026-12-22: "the goal is not the points but
-                         // to learn, so no need to just fall a lot". This replaces questionEvery / questionBelow below.)
-  firstQuestionAt: 1,    // seconds into the game before the first question shows
+  questionGap: 3,        // a question floor every this many floors: normal, normal, question, normal, normal, question…
+                         // (Daniel 2026-12-22: "the goal is not the points but to learn", so 2; then v 2026-12-22d:
+                         // "add an extra platform between each question", so 3.) All the question floors are built from
+                         // the start, with their colored holes; the words go on the next one as soon as the last is answered.
+                         // Under the last question floor: the GROUND (a grassy base with a checkered finish), where the ball lands.
+  firstQuestionAt: 0,    // seconds into the game before the first question's words show (0 = right at the start)
   // (questionEvery and questionBelow are no longer used since v 2026-12-22b: questionGap above.)
   questionEvery: 3,     // seconds from answering one question until the next one shows up (was 10, then 5; 3 since the question shows earlier: questionBelow)
   questionBelow: 7,      // the question floor is put this many floors below the ball, so the question and answers show up
@@ -73,6 +75,9 @@ const TOWER = {
     ball: 0xff8a1f,
     fire: 0xff4d00,
     holes: ["#2f7de1", "#e2a80f", "#9b4fd6"], // the 3 answer holes (blue, yellow, purple)
+    question: 0xf6efe0,  // the solid part of a question floor (cream)
+    grass: 0x7cc456,     // the ground at the bottom of the tower
+    earth: 0x9b7653,     // and the earth under it
     right: 0x3ccf5a,
     wrong: 0xe0433a,
   },

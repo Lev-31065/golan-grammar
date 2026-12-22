@@ -163,7 +163,7 @@ Off-road: snow, trees, rocks | Todoterreno: nieve, árboles, rocas | Gelände: S
 Weight: light = longer jumps | Peso: ligero = saltos más largos | Gewicht: leicht = weitere Sprünge
 Joining in the middle? You ride a sled this race. Your pick is back for the next one. | ¿Entras a la mitad? En esta carrera vas en trineo. Tu elección vuelve en la próxima. | Mitten im Rennen dabei? Diesmal fährst du Schlitten. Deine Wahl gilt ab dem nächsten.
 🛍️ Shop | 🛍️ Tienda | 🛍️ Laden
-⇄ Switch team | ⇄ Cambiar de equipo | ⇄ Team wechseln
+Tap to join | Toca para unirte | Tippen zum Beitreten
 Start the battle! | ¡Que empiece la batalla! | Los geht die Schlacht!
 Start the race! | ¡Que empiece la carrera! | Los geht das Rennen!
 Waiting for the host to start… | Esperando a que el anfitrión empiece… | Warten, bis der Gastgeber startet…

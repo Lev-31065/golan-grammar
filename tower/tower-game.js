@@ -9,8 +9,11 @@
 //     YOU spin the tower (drag left / right, or the arrow keys), so a hole comes under the ball.
 //   • Drop through TOWER.fireballAfter floors in a row without bouncing = FIREBALL: the next floor
 //     you hit breaks, even a red slice.
-//   • Every TOWER.questionGap floors (2: normal, question, normal…) there is a QUESTION floor; each shows up
-//     as soon as the last one is answered. Points only for questions: the STREAK (TOWER "POINTS"). It has
+//   • Every TOWER.questionGap floors (3: normal, normal, question…) there is a QUESTION floor. All 10 are built
+//     from the start (their colored holes show); the next one's words pop on as soon as the last one is
+//     answered (the first one's at the start). Under the last one: the GROUND (kind "base"), a grassy base
+//     with a checkered finish and flags, so you can see where the tower ends; the meter on the right side
+//     (#tower-depth) shows how far down you are. Points only for questions: the STREAK (TOWER "POINTS"). It has
 //     3 holes, each with an answer floating over it (and the same 3 answers, in the same colors, in
 //     the panel at the top). Drop through the right one. A wrong hole costs a heart (TOWER.wrongHeart),
 //     turns red and closes, and the ball bounces: try another. No hearts left = game over.
@@ -53,8 +56,10 @@ const tower = {
   rightCount: 0,      // questions right on the first try (for the end screen)
   askedCount: 0,      // questions asked
   doneCount: 0,       // questions answered (right, on any try): TOWER.questionsPerGame of them = finished
-  lastQuestionFloor: 0, // the floor number of the last question floor (the next one is TOWER.questionGap below it)
-  streak: 0,          // right answers in a row, on the first try (carries on into the next game: progress.tower.streak)
+  finishing: false,   // the last question is answered: the clock stopped (endTime) and the ball falls to the ground
+  endTime: null,      // the time when the last question was answered (the game's time)
+  finishShowAt: null, // when the end screen shows (a moment after the ball lands on the ground)
+  streak: 0,         // right answers in a row, on the first try (carries on into the next game: progress.tower.streak)
   dragX: null,       // where the finger was last frame (null = no finger down)
   lastFrame: 0,
   frame: null,        // the requestAnimationFrame number
@@ -93,6 +98,19 @@ function towerBuild() {
   T3.pane = towerWedge(step, 0.07, 0);       // the thin colored "glass" in an answer hole
   T3.splatShape = new THREE.CircleGeometry(0.28, 14);
   T3.splatShape.rotateX(-Math.PI / 2);
+  T3.rim = towerRim(step * TOWER.holeSlices); // the colored lip round the outside of an answer hole
+
+  // The GROUND at the bottom of the tower (one, under the last question floor): a wide grassy top,
+  // the earth under it, a checkered "finish" circle round the pole, and little finish flags.
+  const R = TOWER.floorRadius;
+  T3.baseTop = new THREE.CylinderGeometry(R + 2.2, R + 2.5, 0.5, 48);
+  T3.baseTop.translate(0, -0.25, 0);
+  T3.baseEarth = new THREE.CylinderGeometry(R + 2.5, R + 3.8, 8, 48);
+  T3.baseEarth.translate(0, -4.5, 0);
+  T3.checker = new THREE.RingGeometry(TOWER.poleRadius, R + 0.6, 48, 1);
+  T3.checker.rotateX(-Math.PI / 2);
+  T3.checkerMat = new THREE.MeshLambertMaterial({ map: towerCheckerTexture() });
+  T3.flagMat = new THREE.SpriteMaterial({ map: towerFlagTexture(), transparent: true });
 
   // The pole: one piece per floor (from that floor up to the one above), with a stone-block picture,
   // so you can SEE it turn. Plus one tall piece above the first floor.
@@ -129,17 +147,96 @@ function towerWedge(angle, thick, bevel) {
   return geometry;
 }
 
-// The sky: blue at the top, a warm haze at the bottom (a small picture, stretched over the background).
+// The colored lip round the outside edge of an answer hole: a thin curved strip, a little higher than the floor.
+function towerRim(angle) {
+  const outer = TOWER.floorRadius + 0.08, inner = TOWER.floorRadius - 0.32;
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outer, 0, angle, false);
+  shape.absarc(0, 0, inner, angle, 0, true);
+  shape.closePath();
+  const tall = TOWER.floorThick + 0.14;
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: tall, bevelEnabled: false, curveSegments: 8 });
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, -TOWER.floorThick - 0.02, 0); // (from just under the floor to 0.12 above its top)
+  return geometry;
+}
+
+// The sky (v 2026-12-22d: nicer): blue at the top, a warm haze lower down, soft clouds, and far-off
+// hazy Golan hills (one with Gamla's camel hump) along the bottom. A still picture behind everything.
 function towerSkyTexture() {
   const canvas = document.createElement("canvas");
-  canvas.width = 4;
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  const hex = (c) => "#" + c.toString(16).padStart(6, "0");
+  const fade = ctx.createLinearGradient(0, 0, 0, 512);
+  fade.addColorStop(0, hex(TOWER.colors.sky));
+  fade.addColorStop(0.75, hex(TOWER.colors.skyLow));
+  fade.addColorStop(1, hex(TOWER.colors.skyLow));
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, 512, 512);
+  // Clouds: a few puffs each (always the same, so the picture never changes).
+  const clouds = [[70, 70, 1], [330, 40, 0.8], [440, 150, 1.1], [150, 200, 0.75], [300, 280, 0.6], [40, 320, 0.7]];
+  for (const [x, y, s] of clouds) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+    for (const [dx, dy, r] of [[0, 0, 22], [22, -8, 26], [46, 0, 20], [24, 8, 22]]) {
+      ctx.beginPath();
+      ctx.ellipse(x + dx * s, y + dy * s, r * s * 1.4, r * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // Two rows of far hills: the back row paler.
+  const hills = (base, color, bumps) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 512);
+    for (let x = 0; x <= 512; x += 8) {
+      let y = base;
+      for (const [cx, w, h] of bumps) y -= h * Math.exp(-((x - cx) ** 2) / (2 * w * w));
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(512, 512);
+    ctx.fill();
+  };
+  hills(470, "rgba(150, 160, 190, 0.45)", [[60, 60, 30], [220, 80, 45], [420, 70, 35]]);
+  hills(495, "rgba(120, 135, 150, 0.55)", [[120, 22, 26], [160, 22, 34], [330, 90, 30], [500, 50, 20]]); // (the camel hump: two bumps)
+  return new THREE.CanvasTexture(canvas);
+}
+
+// The checkered finish circle on the ground (black and white squares).
+function towerCheckerTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
-  const fade = ctx.createLinearGradient(0, 0, 0, 256);
-  fade.addColorStop(0, "#" + TOWER.colors.sky.toString(16).padStart(6, "0"));
-  fade.addColorStop(1, "#" + TOWER.colors.skyLow.toString(16).padStart(6, "0"));
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, 4, 256);
+  const n = 12, size = 256 / n;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      ctx.fillStyle = (x + y) % 2 ? "#2b2b2b" : "#fafafa";
+      ctx.fillRect(x * size, y * size, size, size);
+    }
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+// A little finish flag on a pole (a sprite: it always faces you).
+function towerFlagTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#6b4f2a";
+  ctx.fillRect(30, 10, 8, 116);
+  const size = 14;
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 5; x++) {
+      ctx.fillStyle = (x + y) % 2 ? "#222" : "#fff";
+      ctx.fillRect(38 + x * size, 12 + y * size, size, size);
+    }
+  }
+  ctx.strokeStyle = "#222";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(38, 12, size * 5, size * 4);
   return new THREE.CanvasTexture(canvas);
 }
 
@@ -178,8 +275,8 @@ function towerResize() {
   const halfWide = TOWER.floorRadius + 1.4;
   const tan = Math.tan((T3.camera.fov * Math.PI) / 360);
   T3.camDistance = Math.max(12, halfWide / (tan * T3.camera.aspect));
-  T3.scene.fog.near = T3.camDistance + 2;
-  T3.scene.fog.far = T3.camDistance + 26;
+  T3.scene.fog.near = T3.camDistance * 1.3 + 2; // (the camera is higher since v 2026-12-22d: further from the floors)
+  T3.scene.fog.far = T3.camDistance * 1.3 + 30;
   T3.camera.updateProjectionMatrix();
 }
 
@@ -232,8 +329,23 @@ function towerNormalSlices(index) {
   return slices;
 }
 
-// Make floor number `index` ("normal" or "question") and put it on the tower.
-function towerMakeFloor(index, kind = "normal") {
+// The floor number of question number n (0 = the first): floors questionGap - 1, then every questionGap.
+function towerQuestionFloor(n) {
+  return TOWER.questionGap - 1 + n * TOWER.questionGap;
+}
+// The ground: right under the last question floor.
+function towerBaseFloor() {
+  return towerQuestionFloor(TOWER.questionsPerGame - 1) + 1;
+}
+// What floor number `index` is: "question", "base" (the ground) or "normal".
+function towerFloorKind(index) {
+  if (index === towerBaseFloor()) return "base";
+  const n = (index - (TOWER.questionGap - 1)) / TOWER.questionGap;
+  return Number.isInteger(n) && n >= 0 && n < TOWER.questionsPerGame ? "question" : "normal";
+}
+
+// Make floor number `index` ("normal", "question" or "base") and put it on the tower.
+function towerMakeFloor(index, kind = towerFloorKind(index)) {
   const C = TOWER.colors;
   const n = TOWER.slices;
   const floor = {
@@ -251,36 +363,49 @@ function towerMakeFloor(index, kind = "normal") {
   };
   floor.group.position.y = floor.y;
   // Its own paints, so it can fade away by itself when it breaks.
-  floor.solidMat = new THREE.MeshLambertMaterial({ color: kind === "question" ? 0xf2ead8 : towerFloorColor(index) });
+  // Two shades, every other slice (v 2026-12-22d: nicer, and you can see the tower turn).
+  const color = kind === "question" ? C.question : kind === "base" ? C.grass : towerFloorColor(index);
+  floor.solidMat = new THREE.MeshLambertMaterial({ color });
+  floor.solidMat2 = new THREE.MeshLambertMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(kind === "question" ? 0xc9b48a : 0xffffff), kind === "question" ? 0.18 : 0.16) });
   floor.dangerMat = new THREE.MeshLambertMaterial({ color: C.danger, emissive: 0x5a0d08 });
 
-  if (kind === "question") {
+  if (kind === "base") {
     floor.slices = new Array(n).fill("solid");
-    // 3 holes, evenly round the tower, starting at a random slice.
+    towerBuildBase(floor);
+  } else if (kind === "question") {
+    floor.slices = new Array(n).fill("solid");
+    // 3 holes, evenly round the tower, starting at a random slice. Each has its color from the start
+    // (see-through colored glass and a colored lip round the outside); its answer goes on when it's asked.
     const start = towerRandom(n);
     const apart = Math.floor(n / 3);
     for (let k = 0; k < 3; k++) {
-      const hole = { slices: [], state: "open", pane: null, label: null, paneMat: null };
+      const hole = { slices: [], state: "open", pane: null, label: null, paneMat: null, rimMat: null };
       for (let s = 0; s < TOWER.holeSlices; s++) {
         const i = (start + k * apart + s) % n;
         floor.slices[i] = "hole";
         floor.holeOf[i] = k;
         hole.slices.push(i);
       }
+      const holeColor = new THREE.Color(C.holes[k]);
+      hole.rimMat = new THREE.MeshLambertMaterial({ color: holeColor, emissive: holeColor.clone().multiplyScalar(0.3) });
+      const rim = new THREE.Mesh(T3.rim, hole.rimMat);
+      rim.rotation.y = hole.slices[0] * T3.step;
+      floor.group.add(rim);
+      floor.pieces.push(rim);
       floor.holes.push(hole);
     }
   } else {
     floor.slices = towerNormalSlices(index);
   }
 
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n && kind !== "base"; i++) {
     const kindHere = floor.slices[i];
     if (kindHere === "gap") continue;
     if (kindHere === "hole") {
       // A thin see-through "glass" in the hole's color: the ball falls straight through it.
       const hole = floor.holes[floor.holeOf[i]];
       if (!hole.paneMat) {
-        hole.paneMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(C.holes[floor.holeOf[i]]), transparent: true, opacity: 0.35, depthWrite: false });
+        hole.paneMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(C.holes[floor.holeOf[i]]), transparent: true, opacity: 0.55, depthWrite: false });
       }
       const pane = new THREE.Mesh(T3.pane, hole.paneMat);
       pane.rotation.y = i * T3.step;
@@ -289,7 +414,7 @@ function towerMakeFloor(index, kind = "normal") {
       floor.pieces.push(pane);
       continue;
     }
-    const piece = new THREE.Mesh(T3.slice, kindHere === "danger" ? floor.dangerMat : floor.solidMat);
+    const piece = new THREE.Mesh(T3.slice, kindHere === "danger" ? floor.dangerMat : i % 2 ? floor.solidMat2 : floor.solidMat);
     piece.rotation.y = i * T3.step;
     if (kindHere === "danger") piece.position.y = 0.03; // (a hair higher, so its edge shows)
     floor.group.add(piece);
@@ -310,6 +435,25 @@ function towerMakeFloor(index, kind = "normal") {
   return floor;
 }
 
+// The ground under the last question floor: grass, earth under it, a checkered finish circle, and 4 flags.
+// (Its whole top is "solid": the ball lands on it. Its paints: the floor's own solidMat + the shared ones.)
+function towerBuildBase(floor) {
+  floor.earthMat = new THREE.MeshLambertMaterial({ color: TOWER.colors.earth });
+  floor.group.add(new THREE.Mesh(T3.baseTop, floor.solidMat));
+  floor.group.add(new THREE.Mesh(T3.baseEarth, floor.earthMat));
+  const finish = new THREE.Mesh(T3.checker, T3.checkerMat);
+  finish.position.y = 0.02;
+  floor.group.add(finish);
+  for (let k = 0; k < 4; k++) {
+    const a = (k + 0.5) * (Math.PI / 2);
+    const flag = new THREE.Sprite(T3.flagMat);
+    const r = TOWER.floorRadius + 1.5;
+    flag.position.set(Math.cos(a) * r, 0.75, -Math.sin(a) * r);
+    flag.scale.set(1.5, 1.5, 1);
+    floor.group.add(flag);
+  }
+}
+
 function towerSetFloor(floor) {
   const old = tower.floors.get(floor.index);
   if (old && old !== floor) towerRemoveFloor(old);
@@ -320,18 +464,21 @@ function towerSetFloor(floor) {
 function towerRemoveFloor(floor) {
   T3.group.remove(floor.group);
   floor.solidMat.dispose();
+  floor.solidMat2.dispose();
   floor.dangerMat.dispose();
+  if (floor.earthMat) floor.earthMat.dispose();
   for (const splat of floor.splatMats || []) splat.dispose();
   for (const hole of floor.holes) {
     if (hole.paneMat) hole.paneMat.dispose();
+    if (hole.rimMat) hole.rimMat.dispose();
     if (hole.label) { hole.label.material.map.dispose(); hole.label.material.dispose(); }
   }
   if (tower.floors.get(floor.index) === floor) tower.floors.delete(floor.index);
 }
 
-// Build floors below the ball, and throw away the ones far above it.
+// Build floors below the ball (down to the ground, never past it), and throw away the ones far above it.
 function towerKeepFloors() {
-  for (let i = tower.next; i <= tower.next + TOWER.floorsAhead; i++) {
+  for (let i = tower.next; i <= Math.min(towerBaseFloor(), tower.next + TOWER.floorsAhead); i++) {
     if (!tower.floors.has(i)) towerMakeFloor(i);
   }
   for (const [index, floor] of tower.floors) {
@@ -348,7 +495,9 @@ function towerBreakFloor(floor, hard) {
   floor.breakAt = tower.time;
   floor.hard = hard;
   floor.solidMat.transparent = true;
+  floor.solidMat2.transparent = true;
   floor.dangerMat.transparent = true;
+  for (const hole of floor.holes) if (hole.rimMat) hole.rimMat.transparent = true;
   for (const piece of floor.pieces) {
     const a = piece.rotation.y + T3.step / 2;
     const push = hard ? 9 : 5;
@@ -367,6 +516,17 @@ function towerUpdateBreaking(dt) {
       floor.group.scale.set(s, 1, s);
       if (t >= 1) floor.growAt = null;
     }
+    // A question's answer signs pop on (grow with a little bounce) when it is asked.
+    if (floor.labelPopAt != null) {
+      const t = Math.min(1, (tower.time - floor.labelPopAt) / 0.4);
+      const back = 1.70158, u = t - 1;
+      const s = Math.max(0.05, 1 + (back + 1) * u * u * u + back * u * u);
+      for (const hole of floor.holes) {
+        const size = hole.label && hole.label.userData.size;
+        if (size) hole.label.scale.set(size[0] * s, size[1] * s, 1);
+      }
+      if (t >= 1) floor.labelPopAt = null;
+    }
     if (floor.breakAt == null) continue;
     const t = tower.time - floor.breakAt;
     for (const piece of floor.pieces) {
@@ -378,7 +538,9 @@ function towerUpdateBreaking(dt) {
     }
     const fade = Math.max(0, 1 - t / 0.6);
     floor.solidMat.opacity = fade;
+    floor.solidMat2.opacity = fade;
     floor.dangerMat.opacity = fade;
+    for (const hole of floor.holes) if (hole.rimMat) hole.rimMat.opacity = fade;
     for (const hole of floor.holes) if (hole.paneMat) hole.paneMat.opacity = Math.min(hole.paneMat.opacity, 0.7 * fade);
     for (const splat of floor.splatMats || []) splat.opacity = 0.85 * fade;
     if (t > 0.65) towerRemoveFloor(floor);
@@ -437,23 +599,22 @@ function towerShortEnough(entry) {
   return middle <= TOWER.maxWords;
 }
 
-// Time for a question: turn the floor TOWER.questionGap below the last question floor into a question floor
-// (the very first one: floor questionGap - 1). So it goes normal, question, normal, question… (v 2026-12-22b)
+// Time for a question: put its words on the next question floor (already built, with its colored holes:
+// towerQuestionFloor). The first one is asked right at the start. (v 2026-12-22d)
 function towerAskQuestion() {
-  const index = Math.max(tower.next, tower.lastQuestionFloor + TOWER.questionGap);
-  tower.lastQuestionFloor = index;
+  const index = towerQuestionFloor(tower.askedCount);
   const entry = pickNextWord(null, towerShortEnough);
   const choices = towerChoices(entry);
-  if (choices.length < 3) return; // (a deck that's too small: no question this time)
-  const floor = towerMakeFloor(index, "question");
-  floor.growAt = tower.time;
-  floor.group.scale.set(0.3, 1, 0.3);
+  if (choices.length < 3) return; // (a deck that's too small: no question this time; its floor lets the ball through)
+  let floor = tower.floors.get(index);
+  if (!floor || floor.kind !== "question" || floor.breakAt != null) floor = towerMakeFloor(index, "question");
   tower.question = { floor, entry, choices, tries: 0 };
   tower.askedCount += 1;
   floor.holes.forEach((hole, k) => {
     hole.answer = choices[k];
     towerLabel(floor, hole, k);
   });
+  floor.labelPopAt = tower.time; // (the signs pop on)
   towerShowQuestion();
   playSound("item", 0.7);
   try { speakSteps([{ card: null, lines: [englishLine(entry)] }]); } catch (error) { reportProblem(error); }
@@ -512,10 +673,11 @@ function towerLabel(floor, hole, k) {
     hole.label.position.set(Math.cos(middle) * r, 1.05, -Math.sin(middle) * r);
     floor.group.add(hole.label);
   }
-  let tall = 0.7;
+  let tall = 0.95; // (v 2026-12-22d: bigger; was 0.7 and at most 3.6 wide)
   let wide = tall * (canvas.width / canvas.height);
-  if (wide > 3.6) { tall *= 3.6 / wide; wide = 3.6; } // (long sentences: a smaller sign)
+  if (wide > 4.6) { tall *= 4.6 / wide; wide = 4.6; } // (long sentences: a smaller sign)
   hole.label.scale.set(wide, tall, 1);
+  hole.label.userData.size = [wide, tall]; // (for the pop-on: towerUpdateBreaking)
 }
 
 // The question panel at the top: the question, and the 3 answers in their holes' colors.
@@ -578,9 +740,13 @@ function towerAnswer(k) {
     tower.question = null;
     tower.lastQuestionAt = tower.time;
     tower.doneCount += 1;
+    // The last one: the clock stops now, and the ball drops to the ground; the end screen shows when it lands.
+    if (tower.doneCount >= TOWER.questionsPerGame) {
+      tower.finishing = true;
+      tower.endTime = tower.time;
+    }
     towerShowQuestion();
     towerShowHud();
-    if (tower.doneCount >= TOWER.questionsPerGame) towerFinish(); // (the last one: done!)
     return true;
   }
   // Wrong: that hole closes (red glass, a ✗ on its sign) and the ball bounces. Try another.
@@ -643,11 +809,45 @@ function towerShowHud() {
   const best = towerRecords().list[0];
   document.getElementById("tower-best").textContent = `❓ ${Math.min(tower.doneCount, TOWER.questionsPerGame)}/${TOWER.questionsPerGame}` + (tower.streak > 0 ? ` 🔥${tower.streak}` : "") + (best ? "\n🏆 " + towerClock(best.t) : "");
   document.getElementById("tower-hearts").textContent = "❤️".repeat(Math.max(0, tower.hearts)) + "🤍".repeat(Math.max(0, TOWER.hearts - tower.hearts));
+  towerShowDepthDots();
+}
+
+// ---------- The depth meter (v 2026-12-22d: "the bottom of the tower should be obvious") ----------
+// A thin bar down the right side: a dot for each question floor (green = done, gold = the one now),
+// the ball going down it, and 🏁 (the ground) at the bottom.
+const towerDepthEl = document.getElementById("tower-depth");
+const towerDepthBall = document.getElementById("tower-depth-ball");
+// How far down height y is: 0 = the top (where the ball starts), 1 = the ground.
+function towerDepthOf(y) {
+  const top = 2.4, bottom = -towerBaseFloor() * TOWER.floorGap;
+  return Math.min(1, Math.max(0, (top - y) / (top - bottom)));
+}
+function towerMakeDepth() {
+  const marks = document.getElementById("tower-depth-marks");
+  marks.replaceChildren();
+  for (let n = 0; n < TOWER.questionsPerGame; n++) {
+    const dot = document.createElement("span");
+    dot.className = "tower-depth-dot";
+    dot.style.top = (towerDepthOf(-towerQuestionFloor(n) * TOWER.floorGap) * 100).toFixed(1) + "%";
+    marks.append(dot);
+  }
+  towerDepthBall.dataset.at = "";
+  towerShowDepth();
+}
+function towerShowDepth() {
+  const at = (towerDepthOf(tower.ballY) * 100).toFixed(1) + "%";
+  if (towerDepthBall.dataset.at !== at) { towerDepthBall.dataset.at = at; towerDepthBall.style.top = at; }
+}
+function towerShowDepthDots() {
+  [...document.getElementById("tower-depth-marks").children].forEach((dot, n) => {
+    dot.classList.toggle("done", n < tower.doneCount);
+    dot.classList.toggle("now", n === tower.doneCount && Boolean(tower.question));
+  });
 }
 
 const towerScoreEl = document.getElementById("tower-score");
 function towerShowClock() {
-  const text = "⏱ " + towerClock(tower.time);
+  const text = "⏱ " + towerClock(tower.endTime != null ? tower.endTime : tower.time);
   if (towerScoreEl.textContent !== text) towerScoreEl.textContent = text;
 }
 
@@ -679,7 +879,10 @@ function towerUpdateBall(dt) {
   const fire = tower.combo >= TOWER.fireballAfter;
 
   if (what === "gap") return towerDropThrough(floor, false);
+  if (floor.kind === "base") return towerLand(floor);
   if (floor.kind === "question") {
+    const asked = tower.question && tower.question.floor === floor;
+    if (what === "hole" && !asked) return towerDropThrough(floor, false); // (no words on it: only if a deck was too small)
     if (what === "hole" && towerAnswer(floor.holeOf[i])) return towerDropThrough(floor, false);
     return towerBounce(floor);
   }
@@ -705,6 +908,21 @@ function towerBounce(floor) {
   tower.combo = 0;
   towerSplat(floor);
   playSound("land", 0.35);
+}
+
+// The ball reached the ground at the bottom: smaller and smaller bounces; the end screen shows a moment later.
+function towerLand(floor) {
+  tower.ballY = floor.y + TOWER.ballRadius;
+  tower.ballV = tower.landed ? Math.max(0, tower.landedV * 0.5) : TOWER.bounce * 0.6;
+  tower.landedV = tower.ballV;
+  tower.squash = 1;
+  tower.combo = 0;
+  if (!tower.landed) {
+    tower.landed = true;
+    playSound("land", 0.6);
+    towerPop("🏁");
+    if (tower.finishing && tower.finishShowAt == null) tower.finishShowAt = tower.time + 1;
+  }
 }
 
 // Through a hole: the floor breaks, and we count it.
@@ -750,8 +968,14 @@ function towerUpdate(dt) {
   if (!tower.on || tower.over) return;
   towerUpdateBreaking(dt);
   towerShowClock();
-  // Question time? Right away after the last one was answered (the first one after a second), until the game's last one.
-  if (!tower.question && tower.askedCount < TOWER.questionsPerGame && tower.time >= TOWER.firstQuestionAt) towerAskQuestion();
+  towerShowDepth();
+  // The last question is done: the end screen, a moment after the ball lands on the ground (or after 6 seconds anyway).
+  if (tower.finishing && ((tower.finishShowAt != null && tower.time >= tower.finishShowAt) || tower.time > tower.endTime + 6)) {
+    towerFinish();
+    return;
+  }
+  // Question time? Right away after the last one was answered (the first one at the start), until the game's last one.
+  if (!tower.question && !tower.finishing && tower.askedCount < TOWER.questionsPerGame && tower.time >= TOWER.firstQuestionAt) towerAskQuestion();
   tower.squash = Math.max(0, tower.squash - dt * 6);
   // The camera only goes DOWN, following the ball (it stays put while the ball bounces).
   const want = Math.min(tower.camY, tower.ballY);
@@ -780,8 +1004,9 @@ function towerRender() {
   }
   // The camera: in front of the tower, a bit above the ball, looking down at the floor under it.
   const d = T3.camDistance;
-  T3.camera.position.set(0, tower.camY + d * 0.42, d + T3.ballZ);
-  T3.camera.lookAt(0, tower.camY - TOWER.floorGap * 0.75, 0);
+  T3.camera.position.set(0, tower.camY + d * 0.8, d + T3.ballZ); // (v 2026-12-22d: higher, looking more down, so the ball sits
+  // lower on the screen, under the bigger question panel, and you see more floors below it)
+  T3.camera.lookAt(0, tower.camY - d * (T3.camera.aspect > 1 ? 0.05 : 0.23), 0); // (a wide screen: the panel is lower down, so the ball goes lower too)
   T3.renderer.render(T3.scene, T3.camera);
 }
 
@@ -799,7 +1024,7 @@ function towerStart() {
   Object.assign(tower, {
     on: true, over: false, time: 0, angle: 0, ballV: 0, squash: 0, next: 0, combo: 0, score: 0,
     hearts: TOWER.hearts, safeUntil: 0, question: null, rightCount: 0, askedCount: 0, doneCount: 0, dragX: null,
-    lastQuestionFloor: TOWER.questionGap - 1 - TOWER.questionGap, // (so the first question floor is floor questionGap - 1)
+    finishing: false, endTime: null, finishShowAt: null, landed: false, landedV: 0,
     streak: towerRecords().streak || 0, // (the streak carries on from the last game)
     lastQuestionAt: 0,
   });
@@ -808,6 +1033,11 @@ function towerStart() {
   towerKeepFloors();
   document.getElementById("tower-over").hidden = true;
   document.getElementById("tower-question").hidden = true;
+  towerMakeDepth();
+  // The first question is there right away (Daniel 2026-12-22: "should be loaded when the game starts").
+  if (TOWER.firstQuestionAt <= 0) {
+    try { towerAskQuestion(); } catch (error) { reportProblem(error, "tower"); }
+  }
   towerShowHud();
   showScreen(null);
   towerEl.hidden = false;
@@ -865,7 +1095,7 @@ function towerFinish() {
   tower.question = null;
   towerShowQuestion();
   playSound("win");
-  const time = Math.round(tower.time * 10) / 10;
+  const time = Math.round((tower.endTime != null ? tower.endTime : tower.time) * 10) / 10;
   const records = towerRecords(), today = towerToday();
   const allTime = !records.list.length || time < records.list[0].t;
   const todayBest = records.day !== today || !records.dayBest || time < records.dayBest;

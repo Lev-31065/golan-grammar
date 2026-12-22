@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-22c">
+  <link rel="stylesheet" href="style.css?v=2026-12-22d">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -430,9 +430,10 @@
       <p id="join-now-note" class="panel-sub lobby-wait" hidden><span class="he" lang="he" dir="rtl">יֵשׁ מִשְׂחָק עַכְשָׁו. מִצְטָרְפִים כְּשֶׁמּוּכָנִים!</span><span class="en">A game is going on right now. Join whenever you're ready!</span></p>
       <button id="join-now-button" class="big-button" type="button" hidden><span class="he" lang="he" dir="rtl">מִצְטָרְפִים לַמִּשְׂחָק!</span><span class="en">🎮 Join the game!</span></button>
       <!-- Who is here. data-modes = which games show this part (game.js hides it for the others). -->
+      <!-- Capture the Flag: tap a team's box to join that team (game.js; Daniel 2026-12-22: no "Switch team" button). -->
       <div class="teams" data-modes="ctf">
-        <div class="team team-blue"><h3><span class="he" lang="he" dir="rtl">כָּחֹל</span><span class="en">🔵 Blue</span></h3><ul id="blue-list"></ul></div>
-        <div class="team team-red"><h3><span class="he" lang="he" dir="rtl">אָדֹם</span><span class="en">🔴 Red</span></h3><ul id="red-list"></ul></div>
+        <div class="team team-blue" data-team="blue" role="button" tabindex="0"><h3><span class="he" lang="he" dir="rtl">כָּחֹל</span><span class="en">🔵 Blue</span></h3><ul id="blue-list"></ul><p class="team-join"><span class="he" lang="he" dir="rtl">לוֹחֲצִים כְּדֵי לְהִצְטָרֵף</span><span class="en">👆 Tap to join</span></p></div>
+        <div class="team team-red" data-team="red" role="button" tabindex="0"><h3><span class="he" lang="he" dir="rtl">אָדֹם</span><span class="en">🔴 Red</span></h3><ul id="red-list"></ul><p class="team-join"><span class="he" lang="he" dir="rtl">לוֹחֲצִים כְּדֵי לְהִצְטָרֵף</span><span class="en">👆 Tap to join</span></p></div>
       </div>
       <!-- The race has no teams: one list of everyone racing, as little name tags side by side. -->
       <div class="teams racers" data-modes="race" hidden>
@@ -462,12 +463,11 @@
         <div class="vehicle-wheel"><div id="vehicle-strip" class="vehicle-strip"></div></div>
         <p id="vehicle-late" class="vehicle-late" hidden><span class="he" lang="he" dir="rtl">מִי שֶׁמִּצְטָרֵף בָּאֶמְצַע רוֹכֵב עַל מִזְחֶלֶת. הַבְּחִירָה שֶׁלָּכֶם תַּחֲזֹר בַּמֵּרוֹץ הַבָּא.</span><span class="en">Joining in the middle? You ride a sled this race. Your pick is back for the next one.</span></p>
       </div>
-      <!-- One row of smaller buttons: the shop (Capture the Flag only: the race has none here, Daniel 2026-12-14), and easy mode (the race) or switch team (Capture the Flag). -->
+      <!-- One row of smaller buttons: the shop (Capture the Flag only: the race has none here, Daniel 2026-12-14), and easy mode (the race). (Capture the Flag: tap a team box above to join it.) -->
       <div class="lobby-row">
         <button id="lobby-look-button" class="secondary-button" type="button" data-modes="ctf"><span class="he" lang="he" dir="rtl">חֲנוּת</span><span class="en">🛍️ Shop</span></button>
         <!-- The race only: easy mode on/off (the sled follows the path by itself; the arrows change lanes). A switch: race-game.js fills in the words and slides it on or off. -->
         <button id="easy-button" class="secondary-button easy-button" type="button" role="switch" aria-checked="false" data-modes="race" hidden><span id="easy-label"></span><span class="switch" aria-hidden="true"><span class="knob"></span></span></button>
-        <button id="switch-team" class="secondary-button" type="button" data-modes="ctf"><span class="he" lang="he" dir="rtl">הַחְלָפַת קְבוּצָה</span><span class="en">⇄ Switch team</span></button>
       </div>
       <button id="start-button" class="big-button" type="button" hidden><span class="he" lang="he" dir="rtl">מַתְחִילִים אֶת הַקְּרָב!</span><span class="en">Start the battle!</span></button>
       <p id="public-wait" class="panel-sub lobby-wait public-wait" hidden></p>
@@ -656,6 +656,8 @@
       <p id="tower-prompt" class="tower-prompt"></p>
       <div id="tower-answers" class="tower-answers"></div>
     </div>
+    <!-- How far down the tower you are: a dot per question floor, the ball, and 🏁 = the ground (tower-game.js: towerShowDepth). -->
+    <div id="tower-depth" class="tower-depth" aria-hidden="true"><div id="tower-depth-marks"></div><span id="tower-depth-ball" class="tower-depth-ball"></span><span class="tower-depth-goal">🏁</span></div>
     <p id="tower-pop" class="tower-pop"></p>
     <p id="tower-hint" class="tower-hint" hidden><span class="he" lang="he" dir="rtl">👆 גּוֹרְרִים יָמִינָה וּשְׂמֹאלָה כְּדֵי לְסוֹבֵב אֶת הַמִּגְדָּל</span><span class="en">👆 Drag left and right to spin the tower</span></p>
     <!-- Game over -->
@@ -693,50 +695,50 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-22c"></script>
-  <script src="rules.js?v=2026-12-22c"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-22c"></script>
-  <script src="racing/race-rules.js?v=2026-12-22c"></script>
-  <script src="tower/tower-rules.js?v=2026-12-22c"></script>
-  <script src="site.js?v=2026-12-22c"></script>
-  <script src="ui-text.js?v=2026-12-22c"></script>
-  <script src="course.js?v=2026-12-22c"></script>
-  <script src="sound.js?v=2026-12-22c"></script>
-  <script src="speech.js?v=2026-12-22c"></script>
-  <script src="levels-b.js?v=2026-12-22c"></script>
-  <script src="levels-c.js?v=2026-12-22c"></script>
-  <script src="levels-es.js?v=2026-12-22c"></script>
-  <script src="levels-de.js?v=2026-12-22c"></script>
-  <script src="levels-c-es.js?v=2026-12-22c"></script>
-  <script src="levels-c-de.js?v=2026-12-22c"></script>
-  <script src="levels-en.js?v=2026-12-22c"></script>
-  <script src="levels-more-he.js?v=2026-12-22c"></script>
-  <script src="levels-more-es.js?v=2026-12-22c"></script>
-  <script src="levels-more-de.js?v=2026-12-22c"></script>
-  <script src="levels-more-en.js?v=2026-12-22c"></script>
-  <script src="levels-math.js?v=2026-12-22c"></script>
-  <script src="words.js?v=2026-12-22c"></script>
-  <script src="progress.js?v=2026-12-22c"></script>
-  <script src="account.js?v=2026-12-22c"></script>
-  <script src="stats.js?v=2026-12-22c"></script>
-  <script src="decks.js?v=2026-12-22c"></script>
-  <script src="looks.js?v=2026-12-22c"></script>
-  <script src="math-pic.js?v=2026-12-22c"></script>
-  <script src="quiz.js?v=2026-12-22c"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-22c"></script>
-  <script src="racing/race-track.js?v=2026-12-22c"></script>
-  <script src="racing/race-draw.js?v=2026-12-22c"></script>
-  <script src="three.min.js?v=2026-12-22c"></script>
-  <script src="racing/race-3d.js?v=2026-12-22c"></script>
-  <script src="network.js?v=2026-12-22c"></script>
-  <script src="server.js?v=2026-12-22c"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-22c"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-22c"></script>
-  <script src="racing/race-server.js?v=2026-12-22c"></script>
-  <script src="game.js?v=2026-12-22c"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-22c"></script>
-  <script src="racing/race-game.js?v=2026-12-22c"></script>
-  <script src="tower/tower-game.js?v=2026-12-22c"></script>
-  <script src="farm.js?v=2026-12-22c"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-22d"></script>
+  <script src="rules.js?v=2026-12-22d"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-22d"></script>
+  <script src="racing/race-rules.js?v=2026-12-22d"></script>
+  <script src="tower/tower-rules.js?v=2026-12-22d"></script>
+  <script src="site.js?v=2026-12-22d"></script>
+  <script src="ui-text.js?v=2026-12-22d"></script>
+  <script src="course.js?v=2026-12-22d"></script>
+  <script src="sound.js?v=2026-12-22d"></script>
+  <script src="speech.js?v=2026-12-22d"></script>
+  <script src="levels-b.js?v=2026-12-22d"></script>
+  <script src="levels-c.js?v=2026-12-22d"></script>
+  <script src="levels-es.js?v=2026-12-22d"></script>
+  <script src="levels-de.js?v=2026-12-22d"></script>
+  <script src="levels-c-es.js?v=2026-12-22d"></script>
+  <script src="levels-c-de.js?v=2026-12-22d"></script>
+  <script src="levels-en.js?v=2026-12-22d"></script>
+  <script src="levels-more-he.js?v=2026-12-22d"></script>
+  <script src="levels-more-es.js?v=2026-12-22d"></script>
+  <script src="levels-more-de.js?v=2026-12-22d"></script>
+  <script src="levels-more-en.js?v=2026-12-22d"></script>
+  <script src="levels-math.js?v=2026-12-22d"></script>
+  <script src="words.js?v=2026-12-22d"></script>
+  <script src="progress.js?v=2026-12-22d"></script>
+  <script src="account.js?v=2026-12-22d"></script>
+  <script src="stats.js?v=2026-12-22d"></script>
+  <script src="decks.js?v=2026-12-22d"></script>
+  <script src="looks.js?v=2026-12-22d"></script>
+  <script src="math-pic.js?v=2026-12-22d"></script>
+  <script src="quiz.js?v=2026-12-22d"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-22d"></script>
+  <script src="racing/race-track.js?v=2026-12-22d"></script>
+  <script src="racing/race-draw.js?v=2026-12-22d"></script>
+  <script src="three.min.js?v=2026-12-22d"></script>
+  <script src="racing/race-3d.js?v=2026-12-22d"></script>
+  <script src="network.js?v=2026-12-22d"></script>
+  <script src="server.js?v=2026-12-22d"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-22d"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-22d"></script>
+  <script src="racing/race-server.js?v=2026-12-22d"></script>
+  <script src="game.js?v=2026-12-22d"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-22d"></script>
+  <script src="racing/race-game.js?v=2026-12-22d"></script>
+  <script src="tower/tower-game.js?v=2026-12-22d"></script>
+  <script src="farm.js?v=2026-12-22d"></script>
 </body>
 </html>
