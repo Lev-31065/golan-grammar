@@ -19,32 +19,27 @@ const net = {
   keepListed: null, // (host only) the function that does it
 };
 
-// The servers that help two phones find a way to each other (v 2026-12-22d). Phones on mobile data
-// or on school/home wifi are often hidden behind a "NAT"; STUN servers tell a phone its outside
-// address, and a TURN server passes the messages along when no direct way works. These are
-// PeerJS's own (its free TURN) + more free STUN servers, so one being down doesn't stop the game.
+// The servers that help two phones find a way to each other. Phones on mobile data or on school/home
+// wifi are often hidden behind a "NAT"; STUN servers tell a phone its outside address, and a TURN
+// server (a relay) passes the messages along when no direct way works.
+// OUR OWN RELAY (v 2026-12-22f): Daniel's free Metered account (metered.ca, credential "golan grammar
+// games general", 20 GB a month). Daniel's test of 22e said "Found the room, but the two phones can't
+// reach each other": that is exactly what a relay fixes. Four ways in: UDP and TCP on port 80, and
+// port 443 (plain and encrypted "turns"), which school and office wifi almost always lets through.
+// The password is visible to anyone who reads the page's code (any game like ours works so); if the
+// 20 GB ever runs out, make a new credential in Metered's dashboard and put it here.
+// PeerJS's own free relay stays as a spare.
+const METERED_TURN = { username: "5f2fb42e041d4521318ea4bb", credential: "/yF81Ql25SwzKpWT" };
 const NET_CONFIG = {
   iceServers: [
-    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] },
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
     { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: ["turn:standard.relay.metered.ca:80", "turn:standard.relay.metered.ca:80?transport=tcp"], ...METERED_TURN },
+    { urls: ["turn:standard.relay.metered.ca:443", "turns:standard.relay.metered.ca:443?transport=tcp"], ...METERED_TURN },
     { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" },
   ],
   sdpSemantics: "unified-plan",
 };
-
-// A BETTER RELAY (v 2026-12-22e). When two phones can't reach each other directly (mobile data, some wifi),
-// everything goes through a relay ("TURN") server. PeerJS's free one above is often down or full. Metered's
-// Open Relay (metered.ca, free, 20 GB a month, ports 80 and 443 so school wifi lets it through) hands out
-// its relay's passwords at a web address with our key in it. Put that address here (empty = not used):
-//   "https://<the app's name>.metered.live/api/v1/turn/credentials?apiKey=<the key>"
-// The page asks for them as soon as it opens and adds them to NET_CONFIG, before anyone hosts or joins.
-const TURN_CREDENTIALS_URL = "";
-if (TURN_CREDENTIALS_URL && typeof fetch === "function") {
-  fetch(TURN_CREDENTIALS_URL)
-    .then((answer) => answer.json())
-    .then((servers) => { if (Array.isArray(servers) && servers.length) NET_CONFIG.iceServers.unshift(...servers); })
-    .catch(() => {}); // (no relay list: PeerJS's own relay is still there)
-}
 
 // ---------- Big messages and busy lines (v 2026-12-22a: the lag fix) ----------
 // PeerJS QUIETLY THROWS AWAY any message bigger than about 16 KB. A race snapshot with bots on

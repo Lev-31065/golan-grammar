@@ -1,6 +1,15 @@
 # Next session
 
-## Where we stopped (2026-12-22, late night)
+## Where we stopped (2026-12-22, latest)
+Live: **v 2026-12-22f**: OUR OWN RELAY SERVER (Metered, Daniel's free account, 20 GB a month). Daniel's 22e test said "Found the room, but the two phones can't reach each other" = exactly what a relay fixes. Tested in headless Edge (relay-only line opens in ~1 s); not yet on 2 real phones.
+
+## Next steps
+1. Daniel and his opponent try the private room AGAIN (both phones reload first so they get 22f; the version shows under Privacy). Does it join? Any lag?
+2. If it still fails: which message? Check Metered's dashboard for usage (does it show any traffic?).
+3. Daniel plays the multiplying levels (22e): easy enough in your head now?
+4. Still open: the math courses' Auto start, pictures and voice on a phone; the lag test (22a).
+
+## Earlier (2026-12-22, late night)
 Live: **v 2026-12-22e**. Details in STATE.md "Latest".
 - Daniel: the tower "is much better"; the math course "is great", but some multiplying was too hard to do in your head → 22e: the 4 multiplying / dividing levels after "Times with tens" are mental-friendly now; the hard sums are a new LAST level "Big multiplying in your head".
 - Private room still failed with "Couldn't connect to that room" → 22e: the message now says which problem it was (host's phone didn't answer / phones can't reach each other). A slot for a better relay server is ready (`TURN_CREDENTIALS_URL` in network.js).
