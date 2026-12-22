@@ -3,11 +3,19 @@
 ## Where we stopped (2026-12-22, latest)
 Live: **v 2026-12-22f**: OUR OWN RELAY SERVER (Metered, Daniel's free account, 20 GB a month). Daniel's 22e test said "Found the room, but the two phones can't reach each other" = exactly what a relay fixes. Tested in headless Edge (relay-only line opens in ~1 s); not yet on 2 real phones.
 
+- **Daniel (2026-12-22): "The multiplayer works great which is amazing."** The relay fixed private rooms. Keep an eye on Metered's 20 GB a month.
+
 ## Next steps
-1. Daniel and his opponent try the private room AGAIN (both phones reload first so they get 22f; the version shows under Privacy). Does it join? Any lag?
-2. If it still fails: which message? Check Metered's dashboard for usage (does it show any traffic?).
-3. Daniel plays the multiplying levels (22e): easy enough in your head now?
-4. Still open: the math courses' Auto start, pictures and voice on a phone; the lag test (22a).
+1. Daniel plays the multiplying levels (22e): easy enough in your head now?
+2. Still open: the math courses' Auto start, pictures and voice on a phone; the lag test (22a).
+
+## Future plan: app store + ads (Daniel 2026-12-22: "probably in the future we could do app or website or both")
+Nothing decided or built. What was explained:
+- Today: a home-screen web app (manifest.json, no service worker yet). Hosting GitHub Pages; Supabase = logins, progress, decks, usage; PeerJS cloud = matchmaking; Metered = relay.
+- Google Play, easy way: a Trusted Web Activity (wraps the site, updates stay instant). Needs a $25 Play account, Digital Asset Links at the domain ROOT (so: own domain, or a `lev-31065.github.io` repo), a service worker, a maskable icon, store pictures; new personal accounts may need a closed test (~12 testers, 2 weeks: check the current rule); Families policy (kids).
+- Downloaded app (Capacitor, files inside): offline solo play, better chance on Apple's store; BUT every update goes through the store, and mixed versions in one room can break multiplayer; needs Node + Android Studio (Mac + Xcode for iPhone). Middle way: an app that downloads the newest files when online.
+- Ads: website = AdSense (needs own domain; child-directed = non-personalized; EU/UK consent banner from a certified CMP). App = AdMob (app-ads.txt on a developer site; rewarded ads, e.g. an extra heart in the tower). Kids' rules either way. The paid deck door / school licenses may fit better.
+- Suggested order: domain → Google Play → ads (rewarded first).
 
 ## Earlier (2026-12-22, late night)
 Live: **v 2026-12-22e**. Details in STATE.md "Latest".
