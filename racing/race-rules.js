@@ -142,9 +142,11 @@ const RACE = {
   // So the leader gets fewer speed boosts, and everyone behind gets many more penguins and pigeons, which go after the sleds in front.
   // The llama is no gift any more: llamas stand on the path, like the goats.)
   giftsInFront: { gas: 0.03, banana: 0.27, rimon: 0.25, mango: 0.05, orange: 0.06, date: 0.05, walnut: 0.29 }, // first place (nobody ahead to throw at: lots of things to leave BEHIND, few boosts)
-  giftsMiddle: { pigeon: 0.22, eagle: 0.22, gas: 0.03, banana: 0.06, rimon: 0.1, mango: 0.09, orange: 0.08, date: 0.06, walnut: 0.05, savta: 0.09 }, // (no penguins)
-  giftsRear: { pigeon: 0.19, eagle: 0.19, gas: 0.03, banana: 0.03, rimon: 0.07, mango: 0.07, orange: 0.14, date: 0.13, walnut: 0.03, savta: 0.12 }, // the last 4 places (but not the last 2): more speed boosts
-  giftsBack: { penguin: 0.6, pigeon: 0.09, eagle: 0.09, orange: 0.07, date: 0.06, gas: 0.02, rimon: 0.02, mango: 0.02, savta: 0.03 },
+  // (Daniel 2026-12-22: "make eagle, penguin, and grandma more common". Was: middle eagle 0.22, savta 0.09, no penguins;
+  // rear eagle 0.19, savta 0.12, no penguins; back eagle 0.09, savta 0.03. Each list adds up to 1.)
+  giftsMiddle: { pigeon: 0.16, eagle: 0.28, penguin: 0.08, gas: 0.02, banana: 0.04, rimon: 0.07, mango: 0.06, orange: 0.05, date: 0.04, walnut: 0.03, savta: 0.17 },
+  giftsRear: { pigeon: 0.12, eagle: 0.24, penguin: 0.14, gas: 0.02, banana: 0.02, rimon: 0.04, mango: 0.04, orange: 0.09, date: 0.08, walnut: 0.02, savta: 0.19 }, // the last 4 places (but not the last 2): more speed boosts
+  giftsBack: { penguin: 0.6, pigeon: 0.05, eagle: 0.15, orange: 0.03, date: 0.02, gas: 0.01, rimon: 0.01, mango: 0.01, savta: 0.12 },
   giftsBackPlaces: 2,     // the BACK = the last this many places (2: 6th and 7th of 7). (Never first place: in a race of 2, 2nd place is the back.)
   giftsRearPlaces: 4,     // the REAR = the last this many places, but not the back (4th and 5th of 7)
   pigeonSpeed: 9000,      // a PIGEON flies this much faster than the sled it is after (an eagle: eagleSpeed)…

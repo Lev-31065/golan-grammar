@@ -2476,7 +2476,22 @@ function raceResetTimers() {
   spinAt = -Infinity;
   itemUsedAt = -Infinity;
   for (const seen of otherSleds.values()) seen.spinAt = -Infinity;
-  forgetGates();
+  // (The clock jumped: a bounce or boost that was going on is over. But NOT the gates I passed:
+  // forgetting them made a gate behind me bounce me back to it, again and again. v 2026-12-22a)
+  gateFeedback = null;
+  boostUntil = -Infinity;
+  bounceAt = -Infinity;
+}
+
+// The referee just put my sled somewhere else (I joined again after my phone slept, or the race
+// started): every gate behind that spot counts as done, so none of them bounces me back.
+let mySpawnSeen = null;
+function raceCheckTeleport(me) {
+  if (!me || me.spawnCount === mySpawnSeen) return;
+  mySpawnSeen = me.spawnCount;
+  if (client.phase !== "playing") return;
+  for (const gate of TRACK.gates) if (gate.z < me.y - 1500 && gate.z > lastGateZ) lastGateZ = gate.z;
+  if (gateQuestion && gateQuestion.z <= lastGateZ) { gateQuestion = null; gateFeedback = null; }
 }
 
 // Forget the gate question, "Correct!" and any boost or bounce (a new race, or the clock jumped).
@@ -2523,6 +2538,7 @@ function raceApplySnapshot(snap) {
   raceInfo.thingsAt = gameTime; // (when we heard where the mangoes are)
   // Goats that somebody else bumped: they fly off on this phone too (with a bleat, if it was near me).
   const me = myPlayer();
+  raceCheckTeleport(me);
   for (const hit of raceInfo.goats || []) {
     const known = goatHits.get(hit.id);
     if (known && Math.abs(known.at - hit.at) < 3) continue;

@@ -1635,10 +1635,25 @@ body.site-solo #quick-private, body.site-solo #private-button { display: none !i
 }
 .tower-hearts { font-size: 17px; letter-spacing: 1px; }
 .tower-score {
-  flex: 1; text-align: center; font-size: 38px; font-weight: 800; color: white;
+  flex: 1; text-align: center; font-size: 30px; font-weight: 800; color: white;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums; /* (the clock's digits don't jiggle) */
+  white-space: nowrap;
 }
-.tower-best { font-size: 15px; font-weight: 600; color: white; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+/* The end screen's fastest times (tower-game.js towerShowRecords); this game's time is gold. */
+#tower-over-score { font-size: 20px; font-weight: 800; color: #1f2937; }
+.tower-times { margin: 2px auto 10px; padding: 0 0 0 1.6em; width: max-content; text-align: left; font-size: 15px; font-variant-numeric: tabular-nums; }
+.tower-times li { padding: 1px 6px; border-radius: 6px; }
+.tower-times li.mine { background: #fde68a; font-weight: 700; }
+.tower-best { font-size: 15px; font-weight: 600; color: white; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); white-space: pre-line; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; }
+/* An upright phone: a smaller top bar, so the hearts, the clock and the best time fit on one row. */
+@media (max-width: 600px) {
+  .tower-top { gap: 5px; }
+  .tower-round { width: 34px; height: 34px; font-size: 16px; }
+  .tower-hearts { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+  .tower-score { font-size: 22px; }
+  .tower-best { font-size: 12px; }
+}
 .tower-question {
   position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
   width: min(560px, calc(100% - 20px));

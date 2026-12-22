@@ -1183,11 +1183,20 @@ function applySnapshot(snap) {
   client.lastSnapshotAt = performance.now();
   client.mode = snap.mode || "ctf"; // which game this room is playing
 
-  // Keep our clock in step with the referee's clock.
-  const clockJump = Math.abs(snap.time - gameTime);
-  if (clockJump > 2) resetTimers(); // a new room, or back from sleep: old timers mean nothing now
-  if (clockJump > 0.3) gameTime = snap.time;
-  else gameTime += (snap.time - gameTime) * 0.1;
+  // Keep our clock in step with the referee's clock. (v 2026-12-22a, the lag fix: my clock never
+  // goes BACKWARDS any more. A late snapshot used to pull it back, so a gate's bounce, a spin-out…
+  // happened again, and a jump of 2 seconds made the race forget the gates I had passed.)
+  const ahead = snap.time - gameTime; // + = the referee's clock is ahead of mine
+  if (Math.abs(ahead) > 4) { // a new room, or back from sleep: old timers mean nothing now
+    resetTimers();
+    gameTime = snap.time;
+    client.clockHold = 0;
+  } else if (ahead >= 0) {
+    gameTime += ahead > 0.3 ? ahead : ahead * 0.1; // behind: catch up (timers just end a little sooner)
+    client.clockHold = 0;
+  } else {
+    client.clockHold = -ahead; // ahead of the referee: my clock runs a little slower until we match (loop)
+  }
 
   // Players: add new ones, update existing ones, remove ones who left.
   const stillHere = new Set();
@@ -1406,17 +1415,23 @@ function render() {
 let lastTime = performance.now();
 let lastBroadcast = 0;
 function loop(now) {
-  const dt = Math.min((now - lastTime) / 1000, 0.05); // cap it so a slow frame can't teleport you
+  // The CLOCK follows real time (so a slow frame on the host doesn't leave the referee's clock behind
+  // everyone else's: v 2026-12-22a). Movement uses dt, capped so a slow frame can't teleport you.
+  const realDt = Math.max(0, Math.min((now - lastTime) / 1000, 2));
+  const dt = Math.min(realDt, 0.05);
   lastTime = now;
-  gameTime += dt;
+  const hold = Math.min(client.clockHold || 0, realDt * 0.5); // (my clock is ahead of the referee's: run at half speed for a moment)
+  client.clockHold = (client.clockHold || 0) - hold;
+  gameTime += realDt - hold;
 
   if (client.isHost) {
+    server.time += realDt - dt; // (serverUpdate adds dt itself)
     serverUpdate(dt);
     // Send everyone (including this phone) a snapshot 20 times a second.
     if (now - lastBroadcast > 50) {
       lastBroadcast = now;
       const snapshot = serverSnapshot();
-      broadcast(snapshot);
+      broadcastState(snapshot);
       applySnapshot(snapshot);
     }
   }

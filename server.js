@@ -271,6 +271,24 @@ function serverUpdate(dt) {
   serverGame().update(dt);
 }
 
+// A number for a snapshot: 3 decimals is plenty (0.123456789 is 11 characters for nothing).
+function snapNumber(value) {
+  return typeof value === "number" && !Number.isInteger(value) && Number.isFinite(value) ? Math.round(value * 1000) / 1000 : value;
+}
+
+// A player for the snapshot: everything, except what only the referee needs (v 2026-12-22a, the lag fix:
+// a race bot's planned shortcut, `ride`, alone was 12 KB, sent 20 times a second to every phone).
+// A game lists its own referee-only things in `hidden` (a Set).
+const SNAP_HIDDEN = new Set(["lastSeen"]);
+function snapPlayer(p) {
+  const hidden = serverGame().hidden, out = {};
+  for (const key in p) {
+    if (SNAP_HIDDEN.has(key) || (hidden && hidden.has(key))) continue;
+    out[key] = snapNumber(p[key]);
+  }
+  return out;
+}
+
 // Pack up everything the phones need to draw the game.
 function serverSnapshot() {
   const snapshot = {
@@ -285,7 +303,7 @@ function serverSnapshot() {
     public: server.public,
     startIn: server.autoStartAt === null ? null : Math.max(0, Math.ceil(server.autoStartAt - server.time)), // (public rooms) seconds until the game starts by itself
 
-    players: Object.values(server.players).map((p) => ({ ...p })),
+    players: Object.values(server.players).map(snapPlayer),
     waiting: Object.keys(server.waiting), // (phones waiting to join a game that is going on)
     events: server.events,
   };

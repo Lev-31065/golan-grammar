@@ -1,6 +1,15 @@
 # Next session
 
-## Where we stopped (2026-12-21, late night)
+## Where we stopped (2026-12-22)
+Live: **v 2026-12-22a**. Everything is uploaded. Details in STATE.md "Latest".
+- Daniel loved Gamla Tower ("It looks great. I love the new game"). 22a: the tower ends after 10 questions and shows the time + today's best + all-time best (personal); race: more eagles, penguins and Savta; and THE LAG FIX (too-big snapshots were silently dropped; the clock went backwards; a clock jump made the race forget passed gates = the repeated bounce-backs).
+
+## Next steps
+1. Daniel plays a PUBLIC race and a Capture the Flag game with someone else hosting (2+ phones): is the lag gone? Any bounce-back at a gate that shouldn't happen? Any "Lost connection"? If it still lags on one wifi only, it may be PeerJS's relay server (see AGENTS.md "Network rules").
+2. Gamla Tower: are 10 questions the right length? Should there be a WORLDWIDE leaderboard (needs a Supabase table + Daniel running SQL; names = made-up animal names like public rooms?), or are personal records enough?
+3. Then: the MATH COURSE Daniel asked for (basic arithmetic, lots of multiplication, then algebra and beyond). Plan it first: as a 5th course (course.js `COURSES`) with generated questions (numbers made by code, not typed lists)? Answers are numbers, so wrong answers can be near misses (7×8 = 56 | 54 | 48 | 63).
+
+## Earlier (2026-12-21, late night)
 Live: **v 2026-12-21n**. Everything is uploaded. Details in STATE.md "Latest".
 - This session: a NEW third game, **Gamla Tower** (מִגְדַּל גַּמְלָא), https://lev-31065.github.io/golan-grammar/tower/ . Solo 3D: a ball bounces down a tower, drag left/right to spin it so the ball drops through the holes. A question floor with 3 narrow answer holes shows up 7 floors ahead (about every 3 s after an answer); a wrong hole costs 1 of 5 hearts. No red slices. Answers over ~8 words skipped. Daniel's first reaction: "ooooooh its so cool".
 - Also: a 📤 Share button beside ☰ on every home screen and the all-games page (+ a tile in the menu); it shares that page's short link (…/racing/, …/ctf/, …/tower/ or the main page).

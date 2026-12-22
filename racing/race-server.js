@@ -1268,7 +1268,7 @@ function raceSnapshot(snap) {
   snap.race = {
     startAt: race.startAt, finishers: race.finishers,
     // (An eagle that has caught a sled, or a penguin sliding its owner, also says whose: drag = that sled's id, dir = which way it pulls.)
-    things: race.things.map((thing) => ({ id: thing.id, kind: thing.kind, x: thing.x, y: thing.y, speed: thing.speed, vx: thing.vx ? Math.round(thing.vx * 100) / 100 : undefined, air: Math.round(thing.air || 0), at: thing.at, owner: thing.kind === "walnut" || thing.kind === "llama" ? thing.owner : undefined, drag: thing.drag ? thing.target : undefined, dir: thing.dir })),
+    things: race.things.map((thing) => ({ id: thing.id, kind: thing.kind, x: snapNumber(thing.x), y: snapNumber(thing.y), speed: snapNumber(thing.speed), vx: thing.vx ? Math.round(thing.vx * 100) / 100 : undefined, air: Math.round(thing.air || 0), at: snapNumber(thing.at), owner: thing.kind === "walnut" || thing.kind === "llama" ? thing.owner : undefined, drag: thing.drag ? thing.target : undefined, dir: thing.dir })),
     booms: race.booms.map((boom) => ({ id: boom.id, x: boom.x, y: boom.y })), // rimonim that blew up in the last moment
     goats: Object.keys(race.goats).filter((id) => server.time - race.goats[id].at < RACE.goatAway).map((id) => ({ id: Number(id), at: race.goats[id].at, dir: race.goats[id].dir })), // goats that are away right now
   };
@@ -1276,6 +1276,12 @@ function raceSnapshot(snap) {
 
 SERVER_GAMES.race = {
   teams: false, // no blue/red teams: everyone races for themselves
+  // What only the referee needs (bots' plans, timers no phone reads): left out of the snapshots
+  // (server.js snapPlayer). A bot's planned shortcut, `ride`, alone was 12 KB! (v 2026-12-22a)
+  // (Before hiding one more, check that no phone file reads it: race-game.js, race-3d.js, race-draw.js, race-track.js…)
+  hidden: new Set(["lastMoveAt", "oddMoves", "lastGiftGate", "safeUntil", "orangeUntil", "dateUntil", "dragUntil", "carryEnd", "carryOn", "dragEnd",
+    "skill", "right", "lead", "lane", "laneUntil", "gatesDone", "boostUntil", "backUntil", "gateTries", "spinUntil", "freeUntil", "forkSide", "plan", "ride",
+    "cutsSeen", "carveTime", "useAt", "crashAt", "bumpAt", "crashDir", "draftFor", "goatSeen", "spinFrom", "selfSpinAt", "lateLook"]),
   newRound: raceNewRound,
   newPlayer: raceNewPlayer,
   playerLeaving: () => {},

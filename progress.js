@@ -95,8 +95,25 @@ function mergeProgress(a, b) {
   merged.forgiven = Math.max(a.forgiven || 0, b.forgiven || 0);
   merged.paidV = Math.max(a.paidV || 0, b.paidV || 0) || undefined;
   merged.assist = a.assist !== undefined ? a.assist : b.assist; // assisted steering on or off (game.js setAssist)
+  merged.tower = mergeTowerTimes(a.tower, b.tower); // Gamla Tower's time records (tower-game.js towerRecords)
   return merged;
 }
+
+// Two copies of my Gamla Tower records: the fastest times from both (each game once), and the later day's best.
+function mergeTowerTimes(a, b) {
+  if (!a || !Array.isArray(a.list)) return b;
+  if (!b || !Array.isArray(b.list)) return a;
+  const seen = new Set(), list = [];
+  for (const run of [...a.list, ...b.list].sort((x, y) => x.t - y.t)) {
+    if (seen.has(run.at)) continue;
+    seen.add(run.at);
+    list.push(run);
+  }
+  const day = (a.day || "") >= (b.day || "") ? a.day : b.day;
+  const dayBests = [a, b].filter((copy) => copy.day === day && copy.dayBest).map((copy) => copy.dayBest);
+  return { list: list.slice(0, TOWER_TIMES_KEPT), day, dayBest: dayBests.length ? Math.min(...dayBests) : 0 };
+}
+const TOWER_TIMES_KEPT = 5; // (= TOWER.bestTimesKept: progress.js loads before tower-rules.js)
 
 // Two copies of my farm (farm.js): keep the one that was really USED most recently (food added or
 // points collected: `used`). A brand-new farm that was never used never wins over a used one, so a

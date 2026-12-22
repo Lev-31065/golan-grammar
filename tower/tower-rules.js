@@ -42,6 +42,8 @@ const TOWER = {
   fireballAfter: 3,
 
   // ----- Questions -----
+  questionsPerGame: 10,  // the game ENDS when this many questions are answered right, and shows your time (Daniel 2026-12-22)
+  bestTimesKept: 5,      // how many of your fastest times are kept (and shown at the end)
   questionEvery: 3,      // seconds from answering one question until the next one shows up (was 10, then 5; 3 since the question shows earlier: questionBelow)
   questionBelow: 7,      // the question floor is put this many floors below the ball, so the question and answers show up
                          // long before you get there and you can think (Daniel 2026-12-21: earlier; was 3). Keep under floorsAhead.

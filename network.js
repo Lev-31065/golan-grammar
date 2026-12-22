@@ -14,7 +14,57 @@ const net = {
   peer: null,       // our PeerJS connection
   hostConn: null,   // (joiners only) the line to the host
   clients: {},      // (host only) the lines to each joiner, by their id
+  backlog: {},      // (host only) things that happened while a joiner's line was too busy for a snapshot, by id
 };
+
+// ---------- Big messages and busy lines (v 2026-12-22a: the lag fix) ----------
+// PeerJS QUIETLY THROWS AWAY any message bigger than about 16 KB. A race snapshot with bots on
+// shortcuts used to grow to 30-40 KB, so phones got nothing for seconds: lag, and then "Lost
+// connection". Now a big message goes in pieces ("part" messages) and is put back together on
+// the other side. (An old copy of the game that doesn't know "part" just ignores them.)
+const NET_PIECE = 5000;       // characters per piece (at most 3 bytes each, so a piece stays under 16 KB)
+const NET_SMALL = 15000;      // bytes: anything smaller goes in one message, as before
+const NET_BUSY = 20000;       // bytes still waiting to go out on a line = it is busy: skip a snapshot, don't pile them up
+const NET_BACKLOG_MOST = 200; // (things kept for a busy line: at most this many)
+let netNextBig = 1;
+
+function sendMessage(conn, msg) {
+  if (!conn || !conn.open) return;
+  const text = JSON.stringify(msg);
+  if (text.length * 3 < NET_SMALL || new TextEncoder().encode(text).length < NET_SMALL) { conn.send(msg); return; }
+  const id = netNextBig++, pieces = [];
+  for (let at = 0; at < text.length;) {
+    let end = Math.min(text.length, at + NET_PIECE);
+    const code = text.charCodeAt(end - 1);
+    if (end < text.length && code >= 0xd800 && code <= 0xdbff) end -= 1; // (never cut an emoji in half)
+    pieces.push(text.slice(at, end));
+    at = end;
+  }
+  pieces.forEach((piece, n) => conn.send({ type: "part", id, n, of: pieces.length, text: piece }));
+}
+
+// Messages coming in: put pieces back together. deliver(msg) gets every whole message.
+function netReceiver(deliver) {
+  let big = null; // the big message being put together: { id, pieces, have }
+  return (msg) => {
+    if (!msg || msg.type !== "part") { deliver(msg); return; }
+    if (!big || big.id !== msg.id) big = { id: msg.id, pieces: [], have: 0 }; // (a new one: an unfinished older one is dropped)
+    if (big.pieces[msg.n] === undefined) big.have += 1;
+    big.pieces[msg.n] = msg.text;
+    if (big.have < msg.of) return;
+    const text = big.pieces.join("");
+    big = null;
+    let whole;
+    try { whole = JSON.parse(text); } catch (error) { return; }
+    deliver(whole);
+  };
+}
+
+// Is this line still busy sending older things? (A slow phone, or bad wifi for a moment.)
+function lineBusy(conn) {
+  const channel = conn.dataChannel;
+  return (conn.bufferSize || 0) > 0 || Boolean(channel && channel.bufferedAmount > NET_BUSY);
+}
 
 // Letters only, and no I or O, so nobody confuses them with 1 and 0.
 function makeRoomCode() {
@@ -68,9 +118,11 @@ function hostRoom(handlers, fixedCode) {
   // Someone is joining!
   peer.on("connection", (conn) => {
     conn.on("open", () => { net.clients[conn.peer] = conn; });
-    conn.on("data", (msg) => handlers.onMessage(conn.peer, msg));
+    conn.on("data", netReceiver((msg) => handlers.onMessage(conn.peer, msg)));
+    conn.on("error", () => {}); // (a message that couldn't go out: nothing to do, the next snapshot comes soon)
     conn.on("close", () => {
       delete net.clients[conn.peer];
+      delete net.backlog[conn.peer];
       handlers.onLeave(conn.peer);
     });
   });
@@ -114,7 +166,8 @@ function joinRoom(code, handlers) {
       clearTimeout(giveUpTimer);
       handlers.onConnected(myId);
     });
-    conn.on("data", handlers.onMessage);
+    conn.on("data", netReceiver(handlers.onMessage));
+    conn.on("error", () => {});
     conn.on("close", () => { if (connected) handlers.onClose(); });
   });
 
@@ -128,19 +181,32 @@ function joinRoom(code, handlers) {
 
 // (Joiners) send a message to the host.
 function sendToHost(msg) {
-  if (net.hostConn && net.hostConn.open) net.hostConn.send(msg);
+  sendMessage(net.hostConn, msg);
 }
 
 // (Host) send a message to one joiner.
 function sendTo(id, msg) {
-  const conn = net.clients[id];
-  if (conn && conn.open) conn.send(msg);
+  sendMessage(net.clients[id], msg);
 }
 
 // (Host) send a message to every joiner.
 function broadcast(msg) {
-  for (const conn of Object.values(net.clients)) {
-    if (conn.open) conn.send(msg);
+  for (const conn of Object.values(net.clients)) sendMessage(conn, msg);
+}
+
+// (Host) send the game's snapshot to every joiner. A joiner whose line is still busy with older
+// snapshots skips this one (piling them up made everything late: seconds of lag). What happened
+// meanwhile (its "events": hits, messages…) waits and goes out with the next snapshot it gets.
+function broadcastState(snapshot) {
+  for (const [id, conn] of Object.entries(net.clients)) {
+    if (!conn.open) continue;
+    const waiting = net.backlog[id];
+    if (lineBusy(conn)) {
+      if (snapshot.events.length) net.backlog[id] = (waiting || []).concat(snapshot.events).slice(-NET_BACKLOG_MOST);
+      continue;
+    }
+    delete net.backlog[id];
+    sendMessage(conn, waiting ? { ...snapshot, events: waiting.concat(snapshot.events) } : snapshot);
   }
 }
 
@@ -150,4 +216,5 @@ function disconnect() {
   net.peer = null;
   net.hostConn = null;
   net.clients = {};
+  net.backlog = {};
 }

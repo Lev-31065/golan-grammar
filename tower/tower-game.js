@@ -15,6 +15,9 @@
 //     turns red and closes, and the ball bounces: try another. No hearts left = game over.
 //     Only the FIRST try counts for your level and your words
 //     (like the race's gates).
+//   • TOWER.questionsPerGame (10) answered = FINISHED: the end screen shows the time it took, today's
+//     best and the all-time best (your own, saved with your progress: progress.tower, so it follows
+//     your account). The clock is tower.time (it only runs while the game does).
 //
 // It is a SOLO game: no rooms, no referee, no other phones. site.js lists it with solo: true, and the
 // ▶ button calls SOLO_GAMES.tower.start() (game.js) instead of opening the "public or private?" screen.
@@ -48,7 +51,8 @@ const tower = {
   lastQuestionAt: 0,  // when the last question was answered (time)
   rightCount: 0,      // questions right on the first try (for the end screen)
   askedCount: 0,      // questions asked
-  dragX: null,        // where the finger was last frame (null = no finger down)
+  doneCount: 0,       // questions answered (right, on any try): TOWER.questionsPerGame of them = finished
+  dragX: null,       // where the finger was last frame (null = no finger down)
   lastFrame: 0,
   frame: null,        // the requestAnimationFrame number
 };
@@ -560,7 +564,10 @@ function towerAnswer(k) {
     try { speakSteps([missedIt ? { card: q.entry, lines: [hebrewLine(q.entry), englishLine(q.entry), hebrewLine(q.entry)] } : { card: null, lines: [hebrewLine(q.entry)] }]); } catch (error) { reportProblem(error); }
     tower.question = null;
     tower.lastQuestionAt = tower.time;
+    tower.doneCount += 1;
     towerShowQuestion();
+    towerShowHud();
+    if (tower.doneCount >= TOWER.questionsPerGame) towerFinish(); // (the last one: done!)
     return true;
   }
   // Wrong: that hole closes (red glass, a ✗ on its sign) and the ball bounces. Try another.
@@ -604,10 +611,26 @@ function towerFlash(kind) {
   flash.className = "tower-flash " + kind;
 }
 
+// A time like 72.4 seconds as "1:12.4".
+function towerClock(seconds) {
+  const tenths = Math.max(0, Math.round(seconds * 10));
+  const minutes = Math.floor(tenths / 600), rest = (tenths % 600) / 10;
+  return `${minutes}:${rest < 10 ? "0" : ""}${rest.toFixed(1)}`;
+}
+
+// The top bar: hearts, the clock, how many questions are done, and my best time.
+// (The clock is written every frame: towerUpdate.)
 function towerShowHud() {
-  document.getElementById("tower-score").textContent = tower.score;
-  document.getElementById("tower-best").textContent = "🏆 " + Math.max(tower.best, tower.score);
+  towerShowClock();
+  const best = towerRecords().list[0];
+  document.getElementById("tower-best").textContent = `❓ ${Math.min(tower.doneCount, TOWER.questionsPerGame)}/${TOWER.questionsPerGame}` + (best ? "\n🏆 " + towerClock(best.t) : "");
   document.getElementById("tower-hearts").textContent = "❤️".repeat(Math.max(0, tower.hearts)) + "🤍".repeat(Math.max(0, TOWER.hearts - tower.hearts));
+}
+
+const towerScoreEl = document.getElementById("tower-score");
+function towerShowClock() {
+  const text = "⏱ " + towerClock(tower.time);
+  if (towerScoreEl.textContent !== text) towerScoreEl.textContent = text;
 }
 
 // always = true: costs a heart even in the safe moment after another hit (every wrong answer counts).
@@ -708,8 +731,9 @@ function towerUpdate(dt) {
   towerUpdateBall(dt);
   if (!tower.on || tower.over) return;
   towerUpdateBreaking(dt);
-  // Question time?
-  if (!tower.question && tower.time - tower.lastQuestionAt >= TOWER.questionEvery) towerAskQuestion();
+  towerShowClock();
+  // Question time? (Only until the last one of the game has been asked.)
+  if (!tower.question && tower.askedCount < TOWER.questionsPerGame && tower.time - tower.lastQuestionAt >= TOWER.questionEvery) towerAskQuestion();
   tower.squash = Math.max(0, tower.squash - dt * 6);
   // The camera only goes DOWN, following the ball (it stays put while the ball bounces).
   const want = Math.min(tower.camY, tower.ballY);
@@ -756,7 +780,7 @@ function towerStart() {
   tower.poles.clear();
   Object.assign(tower, {
     on: true, over: false, time: 0, angle: 0, ballV: 0, squash: 0, next: 0, combo: 0, score: 0,
-    hearts: TOWER.hearts, safeUntil: 0, question: null, rightCount: 0, askedCount: 0, dragX: null,
+    hearts: TOWER.hearts, safeUntil: 0, question: null, rightCount: 0, askedCount: 0, doneCount: 0, dragX: null,
     // (The first question comes a bit sooner than the rest.)
     lastQuestionAt: -(TOWER.questionEvery - 2),
   });
@@ -792,11 +816,80 @@ function towerGameOver() {
     tower.best = tower.score;
     try { localStorage.setItem("golan-tower-best", String(tower.best)); } catch {}
   }
-  setBilingual(document.getElementById("tower-over-title"), newBest ? "🏆 New best!" : "Game over", newBest ? "🏆 שִׂיא חָדָשׁ!" : "הַמִּשְׂחָק נִגְמַר");
-  setBilingual(document.getElementById("tower-over-score"), `Points: ${tower.score} · Floors: ${tower.next}`, `נְקֻדּוֹת: ${tower.score} · קוֹמוֹת: ${tower.next}`);
+  // (Out of hearts: no time record, since the 10 questions weren't done.)
+  setBilingual(document.getElementById("tower-over-title"), "Game over", "הַמִּשְׂחָק נִגְמַר");
+  setBilingual(document.getElementById("tower-over-score"), `Questions done: ${tower.doneCount} of ${TOWER.questionsPerGame} · Points: ${tower.score}`, `שְׁאֵלוֹת שֶׁעֲנִיתֶם: ${tower.doneCount} מִתּוֹךְ ${TOWER.questionsPerGame} · נְקֻדּוֹת: ${tower.score}`);
   setBilingual(document.getElementById("tower-over-right"), `Right the first time: ${tower.rightCount} of ${tower.askedCount}`, `נָכוֹן בַּפַּעַם הָרִאשׁוֹנָה: ${tower.rightCount} מִתּוֹךְ ${tower.askedCount}`);
+  towerShowRecords(null);
   document.getElementById("tower-over").hidden = false;
   towerShowHud();
+}
+
+// ---------- Time records (Daniel 2026-12-22: "display the time it took and track time records and all time records") ----------
+// Saved with my progress (progress.tower), so they follow my account (progress.js mergeProgress):
+//   list = my fastest finished games, fastest first: [{ t: seconds, at: when (ms) }], at most TOWER.bestTimesKept
+//   day / dayBest = today's date ("2026-12-22") and my fastest time that day
+function towerRecords() {
+  const saved = progress.tower;
+  if (!saved || !Array.isArray(saved.list)) progress.tower = { list: [], day: "", dayBest: 0 };
+  return progress.tower;
+}
+
+function towerToday() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+// All 10 questions done: stop, and show the time and the records.
+function towerFinish() {
+  tower.over = true;
+  tower.question = null;
+  towerShowQuestion();
+  playSound("win");
+  const time = Math.round(tower.time * 10) / 10;
+  const records = towerRecords(), today = towerToday();
+  const allTime = !records.list.length || time < records.list[0].t;
+  const todayBest = records.day !== today || !records.dayBest || time < records.dayBest;
+  if (todayBest) { records.day = today; records.dayBest = time; }
+  const mine = { t: time, at: Date.now() };
+  records.list = [...records.list, mine].sort((a, b) => a.t - b.t).slice(0, TOWER.bestTimesKept);
+  saveProgress();
+  if (tower.score > tower.best) { // (the points best is still kept, quietly)
+    tower.best = tower.score;
+    try { localStorage.setItem("golan-tower-best", String(tower.best)); } catch {}
+  }
+  setBilingual(document.getElementById("tower-over-title"),
+    allTime ? "🏆 New all-time record!" : todayBest ? "⭐ Best time today!" : "🏁 Finished!",
+    allTime ? "🏆 שִׂיא חָדָשׁ שֶׁל כָּל הַזְּמַנִּים!" : todayBest ? "⭐ הַזְּמַן הֲכִי טוֹב הַיּוֹם!" : "🏁 סִיַּמְתֶּם!");
+  setBilingual(document.getElementById("tower-over-score"), `⏱ Time: ${towerClock(time)}`, `⏱ זְמַן: ${towerClock(time)}`);
+  setBilingual(document.getElementById("tower-over-right"), `Right the first time: ${tower.rightCount} of ${tower.askedCount} · Points: ${tower.score}`, `נָכוֹן בַּפַּעַם הָרִאשׁוֹנָה: ${tower.rightCount} מִתּוֹךְ ${tower.askedCount} · נְקֻדּוֹת: ${tower.score}`);
+  towerShowRecords(mine);
+  document.getElementById("tower-over").hidden = false;
+  towerShowHud();
+}
+
+// The records on the end screen: today's best, the all-time best, and my fastest times (this game's is marked).
+function towerShowRecords(mine) {
+  const records = towerRecords(), box = document.getElementById("tower-over-records");
+  box.replaceChildren();
+  if (!records.list.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const line = document.createElement("p");
+  line.className = "panel-sub";
+  const dayText = records.day === towerToday() && records.dayBest ? towerClock(records.dayBest) : "–";
+  setBilingual(line, `Today's best: ${dayText} · All-time best: ${towerClock(records.list[0].t)}`, `הֲכִי טוֹב הַיּוֹם: ${dayText} · שִׂיא כָּל הַזְּמַנִּים: ${towerClock(records.list[0].t)}`);
+  box.append(line);
+  const list = document.createElement("ol");
+  list.className = "tower-times";
+  list.dir = "ltr";
+  for (const run of records.list) {
+    const item = document.createElement("li");
+    const date = new Date(run.at);
+    item.textContent = `${towerClock(run.t)}  ·  ${date.getDate()}/${date.getMonth() + 1}`;
+    if (mine && run.at === mine.at) item.classList.add("mine");
+    list.append(item);
+  }
+  box.append(list);
 }
 
 function towerLeave() {
