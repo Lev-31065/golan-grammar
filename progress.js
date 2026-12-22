@@ -69,6 +69,8 @@ function mergeProgress(a, b) {
     autoEs: ((a.autoEs && a.autoEs.updated) || 0) >= ((b.autoEs && b.autoEs.updated) || 0) ? a.autoEs : b.autoEs,
     autoDe: ((a.autoDe && a.autoDe.updated) || 0) >= ((b.autoDe && b.autoDe.updated) || 0) ? a.autoDe : b.autoDe,
     autoEn: ((a.autoEn && a.autoEn.updated) || 0) >= ((b.autoEn && b.autoEn.updated) || 0) ? a.autoEn : b.autoEn,
+    autoMh: ((a.autoMh && a.autoMh.updated) || 0) >= ((b.autoMh && b.autoMh.updated) || 0) ? a.autoMh : b.autoMh,
+    autoMe: ((a.autoMe && a.autoMe.updated) || 0) >= ((b.autoMe && b.autoMe.updated) || 0) ? a.autoMe : b.autoMe,
   };
   for (const [key, record] of Object.entries(b.words || {})) {
     const other = merged.words[key];
@@ -147,7 +149,7 @@ function switchProgressOwner(userId, accountData) {
     merged = mergeProgress(merged, guest);
     // But the account's own Auto level wins over one played as a guest (Daniel 2026-12-14: playing
     // a low level logged out, then logging in, had replaced his level). A new account takes the guest's.
-    for (const slot of ["auto", "autoEs", "autoDe", "autoEn"]) if (mine[slot]) merged[slot] = mine[slot];
+    for (const slot of ["auto", "autoEs", "autoDe", "autoEn", "autoMh", "autoMe"]) if (mine[slot]) merged[slot] = mine[slot];
     try { localStorage.removeItem(GUEST_PROGRESS_KEY); } catch {}
   }
   progress = merged;
@@ -286,7 +288,8 @@ function progressSummary() {
   };
   const mine = SPANISH_LEVELS ? "es" : HEBREW_SPEAKERS ? "de" : "he";
   // (German and English both have Hebrew questions: there, count only the words of this course's own levels.)
-  if (HEBREW_SPEAKERS && !ownWordKeys) {
+  // (Math: only the questions of the math levels count.)
+  if ((HEBREW_SPEAKERS || MATH_LEVELS) && !ownWordKeys) {
     ownWordKeys = new Set();
     for (const deck of DECKS) for (const word of deck.words) {
       ownWordKeys.add(wordKey(word));
@@ -294,7 +297,7 @@ function progressSummary() {
     }
   }
   const records = Object.entries(progress.words)
-    .filter(([key]) => course(key) === mine && (!ownWordKeys || ownWordKeys.has(key)))
+    .filter(([key]) => (MATH_LEVELS || course(key) === mine) && (!ownWordKeys || ownWordKeys.has(key)))
     .map(([, record]) => record);
   return {
     practiced: records.length,
@@ -398,8 +401,8 @@ function recordAnswer(entry, correct) {
 //   asked   = the "How much Hebrew do you know?" question was answered (game.js askLevelFirst)
 
 // Each course keeps its own Auto level: "auto" = the Hebrew course, "autoEs" = Spanish, "autoDe" = German,
-// "autoEn" = English.
-const AUTO_SLOT = SPANISH_LEVELS ? "autoEs" : GERMAN_LEVELS ? "autoDe" : ENGLISH_LEVELS ? "autoEn" : "auto";
+// "autoEn" = English, "autoMh" / "autoMe" = math in Hebrew / in English.
+const AUTO_SLOT = MATH_LEVELS ? (MATH_HEBREW ? "autoMh" : "autoMe") : SPANISH_LEVELS ? "autoEs" : GERMAN_LEVELS ? "autoDe" : ENGLISH_LEVELS ? "autoEn" : "auto";
 
 function autoState() {
   if (!progress[AUTO_SLOT] || !findDeck(progress[AUTO_SLOT].deckId)) {

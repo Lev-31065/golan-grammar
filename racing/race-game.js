@@ -2450,7 +2450,7 @@ function showRaceWinner() {
   const scoreEl = document.getElementById("winner-score");
   if (COURSE.id === "he") setBilingual(scoreEl, results.join(" · "), "הַתּוֹצָאוֹת");
   // (Other courses, course.js: "Results" in the language you learn, and the list under it.)
-  else setTwoLines(scoreEl, uiLearn("Results"), COURSE.learn, COURSE.native === "en" ? results.join(" · ") : uiOrdinals(results.join(" · ")), COURSE.native);
+  else setTwoLines(scoreEl, uiLearn("Results", "התוצאות"), MATH_COURSE ? COURSE.native : COURSE.learn, COURSE.native === "en" ? results.join(" · ") : uiOrdinals(results.join(" · ")), COURSE.native);
   raceWinnerEl.hidden = false;
   // Confetti in snowy colors.
   const layer = document.getElementById("confetti");

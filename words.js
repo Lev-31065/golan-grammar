@@ -900,10 +900,12 @@ if (typeof MORE_HE !== "undefined") {
 const SPANISH_LEVELS = COURSE.id === "es" && typeof LEVELS_ES !== "undefined" && LEVELS_ES.length > 0;
 const GERMAN_LEVELS = COURSE.id === "de" && typeof LEVELS_DE !== "undefined" && LEVELS_DE.length > 0;
 const ENGLISH_LEVELS = COURSE.id === "en" && typeof LEVELS_EN !== "undefined" && LEVELS_EN.length > 0;
-const OWN_LEVELS = SPANISH_LEVELS || GERMAN_LEVELS || ENGLISH_LEVELS; // (true = not the Hebrew levels)
+// The math courses (mh / me): their questions are made by code, in levels-math.js.
+const MATH_LEVELS = typeof MATH_ON !== "undefined" && MATH_ON && LEVELS_MATH.length > 0;
+const OWN_LEVELS = SPANISH_LEVELS || GERMAN_LEVELS || ENGLISH_LEVELS || MATH_LEVELS; // (true = not the Hebrew levels)
 // true = the players speak Hebrew (the German and English courses): level names are Hebrew first.
 const HEBREW_SPEAKERS = GERMAN_LEVELS || ENGLISH_LEVELS;
-const LEVELS = SPANISH_LEVELS ? LEVELS_ES : GERMAN_LEVELS ? LEVELS_DE : ENGLISH_LEVELS ? LEVELS_EN : LEVELS_HE;
+const LEVELS = MATH_LEVELS ? LEVELS_MATH : SPANISH_LEVELS ? LEVELS_ES : GERMAN_LEVELS ? LEVELS_DE : ENGLISH_LEVELS ? LEVELS_EN : LEVELS_HE;
 
 // ---------- Level names: A and B ----------
 // Every level has an A part (its new words) and, from level 2 on, a B part.
@@ -953,13 +955,13 @@ LEVELS.forEach((level, index) => {
 });
 
 // The review checkpoints: each one comes right after the B part of this level.
-const CHECKPOINTS = SPANISH_LEVELS ? CHECKPOINTS_ES : GERMAN_LEVELS ? CHECKPOINTS_DE : ENGLISH_LEVELS ? CHECKPOINTS_EN
+const CHECKPOINTS = MATH_LEVELS ? CHECKPOINTS_MATH : SPANISH_LEVELS ? CHECKPOINTS_ES : GERMAN_LEVELS ? CHECKPOINTS_DE : ENGLISH_LEVELS ? CHECKPOINTS_EN
   : ["level-5", "level-10", "level-12", "level-participles", "level-real-plans", "level-real-health", ...(typeof MORE_HE !== "undefined" ? MORE_HE.checkpoints : [])];
 // The B lists of this course (levels-b.js for Hebrew, levels-es.js for Spanish).
-const COURSE_B = SPANISH_LEVELS ? LEVEL_B_ES : GERMAN_LEVELS ? LEVEL_B_DE : ENGLISH_LEVELS ? LEVEL_B_EN : (typeof LEVEL_B !== "undefined" ? LEVEL_B : {});
+const COURSE_B = MATH_LEVELS ? {} : SPANISH_LEVELS ? LEVEL_B_ES : GERMAN_LEVELS ? LEVEL_B_DE : ENGLISH_LEVELS ? LEVEL_B_EN : (typeof LEVEL_B !== "undefined" ? LEVEL_B : {});
 // The C lists of this course: more forms of each level's words (levels-c.js for Hebrew, levels-c-es.js
 // for Spanish, levels-c-de.js for German, and the C parts inside levels-en.js for English).
-const COURSE_C = SPANISH_LEVELS ? (typeof LEVEL_C_ES !== "undefined" ? LEVEL_C_ES : {})
+const COURSE_C = MATH_LEVELS ? {} : SPANISH_LEVELS ? (typeof LEVEL_C_ES !== "undefined" ? LEVEL_C_ES : {})
   : GERMAN_LEVELS ? (typeof LEVEL_C_DE !== "undefined" ? LEVEL_C_DE : {})
   : ENGLISH_LEVELS ? LEVEL_C_EN
   : typeof buildLevelC === "function" ? Object.assign(buildLevelC(LEVELS.map((level) => level.id)), typeof MORE_HE !== "undefined" ? MORE_HE.C : {}) : {}; // (and the C parts of levels-more-he.js)

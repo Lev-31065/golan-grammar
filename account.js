@@ -131,7 +131,7 @@ function updateAccountUI() {
   document.getElementById("account-chip").hidden = !loggedIn; // (the ✅ in the farm's corner: it opens the menu, farm.js)
   if (loggedIn) {
     if (COURSE.id === "he") setBilingual(accountEmail, account.user.email, "✅ מְחֻבָּרִים");
-    else setTwoLines(accountEmail, "✅ " + uiLearn("Logged in"), COURSE.learn, account.user.email, "en"); // (course.js)
+    else setTwoLines(accountEmail, "✅ " + uiLearn("Logged in", "מחוברים"), MATH_COURSE ? COURSE.native : COURSE.learn, account.user.email, "en"); // (course.js)
   }
   if (typeof updateProgressSummary === "function") updateProgressSummary();
   if (typeof checkStatsOwner === "function") checkStatsOwner(); // the owner's "Usage" button (stats.js)

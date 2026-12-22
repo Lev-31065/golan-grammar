@@ -132,8 +132,10 @@ function showNewQuestion() {
   quizPrompt.lang = PROMPT_LANG; // (the German course asks in Hebrew: right-to-left)
   quizPrompt.dir = PROMPT_RTL ? "rtl" : "ltr";
   // The line above it: usually "How do you say this in Hebrew?"; the reading levels have their own.
-  const ask = quiz.entry.ask || ["How do you say this in Hebrew?", "אֵיךְ אוֹמְרִים אֶת זֶה בְּעִבְרִית?"];
+  const ask = quiz.entry.ask || (MATH_COURSE ? ["Choose the right answer", "בחרו את התשובה הנכונה"] : ["How do you say this in Hebrew?", "אֵיךְ אוֹמְרִים אֶת זֶה בְּעִבְרִית?"]);
   setBilingual(document.getElementById("quiz-ask"), ask[0], ask[1]);
+  // Math: a question with a picture (a graph, a shape) shows it under the question (math-pic.js).
+  if (typeof showQuizPic === "function") showQuizPic(quizPrompt, quiz.entry);
   // The hint (like the infinitive "לֶאֱכֹל"), if this word has one.
   quizHint.hidden = !quiz.entry.hint;
   quizHint.textContent = quiz.entry.hint ? `(${quiz.entry.hint})` : "";

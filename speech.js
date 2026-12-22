@@ -269,10 +269,15 @@ function speakText(line, finish, attempt = 0) {
 // entry.say = what the Hebrew voice reads for this one, whatever the screen shows: the NAME of a
 // letter ("אָלֶף": a voice can't say a lone letter right), or a word of the vowels level. words.js.)
 function englishLine(entry) {
+  // (Math: the signs read as words, "7 × 8" → "7 times 8": mathSay in levels-math.js.)
+  if (MATH_COURSE && typeof mathSay === "function") return { text: mathSay(entry.english, PROMPT_LANG), lang: PROMPT_LANG };
   if (entry.say) return { text: entry.say, lang: "he" };
   return entry.promptHe ? { text: entry.hebrew, lang: "he" } : { text: entry.english, lang: PROMPT_LANG }; // (Hebrew in the German course)
 }
-function hebrewLine(entry) { return { text: entry.say || entry.hebrew, lang: ANSWER_LANG, file: entry.audio }; } // (the answer: Spanish in the Spanish course)
+function hebrewLine(entry) {
+  if (MATH_COURSE && typeof mathSay === "function") return { text: mathSay(entry.hebrew, ANSWER_LANG), lang: ANSWER_LANG };
+  return { text: entry.say || entry.hebrew, lang: ANSWER_LANG, file: entry.audio }; // (the answer: Spanish in the Spanish course)
+}
 
 // The 🗣️ button: voice on or off.
 function toggleVoice() {

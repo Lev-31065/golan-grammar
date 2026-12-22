@@ -728,7 +728,7 @@ function drawBanner(ctx, w, seg, text, color) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(left, a.y - tall + bannerH * 0.06, right - left, bannerH * 0.06);
   ctx.fillRect(left, a.y - tall + bannerH * 0.88, right - left, bannerH * 0.06);
-  drawTextInBox(ctx, text, a.x, a.y - tall + bannerH * 0.5, right - left, bannerH * 0.8, 400, "#ffffff", COURSE.id === "he");
+  drawTextInBox(ctx, text, a.x, a.y - tall + bannerH * 0.5, right - left, bannerH * 0.8, 400, "#ffffff", COURSE.id === "he" || MATH_HEBREW);
 }
 
 // ---------- A sled, seen from behind (and a little from above) ----------
@@ -882,6 +882,13 @@ function drawSled(ctx, cx, bottom, size, color, turn, time, name) {
   // the other players' courses, so every sled flies mine. The 3D race shows each player's own.)
   if (COURSE.id === "es") { band(0, 1, "#c60b1e"); band(0.25, 0.75, "#ffc400"); }
   else if (COURSE.id === "de") { band(0, 0.34, "#000000"); band(0.33, 0.67, "#dd0000"); band(0.66, 1, "#ffce00"); }
+  else if (MATH_COURSE) { // (the math courses: purple, with a π)
+    band(0, 1, "#7c3aed");
+    ctx.save();
+    ctx.fillStyle = "#ffffff"; ctx.font = `bold ${Math.round(fh * 0.8)}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("π", fx - fw * 0.5, fy + fh * 0.55 + wave(0.5));
+    ctx.restore();
+  }
   else if (COURSE.id === "en") { // (the English course: red and white stripes, a blue corner)
     for (let k = 0; k < 7; k++) band(k / 7, (k + 1) / 7 + 0.01, k % 2 ? "#ffffff" : "#b22234");
     ctx.fillStyle = "#3c3b6e";
@@ -1103,7 +1110,14 @@ function drawGateFeedback(ctx, w, size, feedback) {
   else if (feedback.kind === "wrong") { he = "❌ לֹא נָכוֹן. נַסּוּ שׁוּב!"; en = `Not that one. Try again: ${e.english}`; }
   else { he = "↩ עוֹבְרִים דֶּרֶךְ הַשַּׁעַר!"; en = `Go THROUGH the gate: ${e.english}`; }
   let topRtl = true, bottomRtl = false;
-  if (COURSE.id !== "he") {
+  if (MATH_COURSE) {
+    // (Math: one language. The big line says right or wrong, the small one the question again.)
+    const H = MATH_HEBREW;
+    if (feedback.kind === "right") { he = (H ? "✅ נכון! " : "✅ Correct! ") + (H ? MATH_LRI + e.hebrew + MATH_PDI : e.hebrew); en = H ? "⚡ בוסט + 🎁 מתנה!" : "⚡ Boost + 🎁 gift!"; }
+    else if (feedback.kind === "wrong") { he = H ? "❌ לא נכון. נסו שוב!" : "❌ Not that one. Try again!"; en = e.english; }
+    else { he = H ? "↩ עוברים דרך השער!" : "↩ Go THROUGH the gate!"; en = e.english; }
+    topRtl = bottomRtl = H;
+  } else if (COURSE.id !== "he") {
     // (course.js: the big line in the language you learn. "Correct!" shows the right answer after it.)
     const big = { right: "✅ Correct!", wrong: "❌ Not that one. Try again: {}", }[feedback.kind] || "↩ Go THROUGH the gate: {}";
     const top = uiLearn(big.replace("{}", e.english)) + (feedback.kind === "right" ? " " + e.hebrew : "");

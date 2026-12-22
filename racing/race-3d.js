@@ -2778,7 +2778,7 @@ function makeSigns() {
     const board = pictureBoard(half * 2, 4.4, 1200, 100, (g, W, H) => {
       g.fillStyle = seg.line === "start" ? "#1d4ed8" : "#0e7490"; g.fillRect(0, 0, W, H);
       g.fillStyle = "#ffffff"; g.fillRect(0, 6, W, 6); g.fillRect(0, H - 12, W, 6);
-      drawTextInBox(g, text, W / 2, H / 2, W, H * 0.8, 400, "#ffffff", COURSE.id === "he");
+      drawTextInBox(g, text, W / 2, H / 2, W, H * 0.8, 400, "#ffffff", COURSE.id === "he" || MATH_HEBREW);
     });
     board.position.set(0, tall - 2.2, 0);
     group.add(board);
@@ -2817,6 +2817,12 @@ function makeFlagPicture(course) {
   }
   if (course === "de") {
     ["#000000", "#dd0000", "#ffce00"].forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * 22 - 1, 96, 23); });
+    return new THREE.CanvasTexture(c);
+  }
+  if (course === "mh" || course === "me") { // (the math courses: purple, with a π)
+    g.fillStyle = "#7c3aed"; g.fillRect(0, 0, 96, 64);
+    g.fillStyle = "#ffffff"; g.font = "bold 48px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("π", 48, 34);
     return new THREE.CanvasTexture(c);
   }
   if (course === "en") { // (the English course: red and white stripes, a blue corner with white dots)

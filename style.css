@@ -1339,9 +1339,21 @@ body[data-game="race"] .drop-button { top: 142px; }
 .course-words b { font-size: 18px; }
 .course-words small { font-size: 13px; color: #4b5563; }
 /* The deck dashboard is made for Hebrew decks: only in the Hebrew course for now. */
-body.course-es #teacher-button, body.course-de #teacher-button, body.course-en #teacher-button { display: none !important; }
-/* German has no "I want" for a boy and for a girl: no picker in the German course. */
-body.course-de .gender-picker { display: none !important; }
+body.course-es #teacher-button, body.course-de #teacher-button, body.course-en #teacher-button,
+body.course-mh #teacher-button, body.course-me #teacher-button { display: none !important; }
+/* German has no "I want" for a boy and for a girl: no picker in the German course (nor in math). */
+body.course-de .gender-picker, body.course-mh .gender-picker, body.course-me .gender-picker { display: none !important; }
+/* Math: the picture at the side of a question (math-pic.js): a line graph, a point, a shape. */
+#math-pic {
+  position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 40;
+  background: #ffffff; border: 3px solid #7c3aed; border-radius: 14px; padding: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); pointer-events: none;
+}
+#math-pic canvas { display: block; width: 180px; height: 180px; }
+#math-pic.low { top: auto; bottom: 10px; transform: none; }
+@media (max-width: 600px) { #math-pic canvas { width: 130px; height: 130px; } #math-pic { left: 6px; } }
+.quiz-pic { display: block; margin: 6px auto 0; width: 190px; height: 190px; border: 2px solid #7c3aed; border-radius: 12px; background: #fff; }
+.course-flag.math { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 30px; border-radius: 6px; background: #7c3aed; color: #fff; font-size: 24px; font-weight: bold; }
 
 /* ---------- Farm: shortcuts beside ☰, and points/food pinned on the barn and the feed bin (Daniel 2026-12-13) ---------- */
 .farm-quick { display: flex; gap: 6px; flex-wrap: wrap; max-width: 62%; }

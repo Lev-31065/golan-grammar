@@ -1,5 +1,5 @@
 // ===== COURSES: which language you learn, and in which language the game talks to you =====
-// (Daniel 2026-12-13; English added 2026-12-21.) Four courses:
+// (Daniel 2026-12-13; English added 2026-12-21; the two MATH courses mh / me 2026-12-22: see levels-math.js.) Four language courses:
 //   he = learn Hebrew from English  (the first course: the game was built for it)
 //   es = learn Spanish (Latin American) from English
 //   de = learn German from Hebrew   (for Hebrew speakers: NO English at all)
@@ -23,7 +23,12 @@ const COURSES = {
   es: { id: "es", learn: "es", native: "en", flag: "🇪🇸", learnName: "Español", nativeName: "Spanish" },
   de: { id: "de", learn: "de", native: "he", flag: "🇩🇪", learnName: "Deutsch", nativeName: "גרמנית" },
   en: { id: "en", learn: "en", native: "he", flag: "🇺🇸", learnName: "English", nativeName: "אנגלית" },
+  // The MATH courses (Daniel 2026-12-22): the same math, the game talks Hebrew (mh) or English (me).
+  // Questions are made by code: levels-math.js. learn: "math" = no second language: ONE line of text.
+  mh: { id: "mh", learn: "math", native: "he", flag: "🔢", learnName: "מתמטיקה", nativeName: "מתמטיקה" },
+  me: { id: "me", learn: "math", native: "en", flag: "🔢", learnName: "Math", nativeName: "Math" },
 };
+// (The ids are 2 letters on purpose: race-3d.js reads a player's course from the end of their look, "@mh".)
 
 // Can players pick a course yet? false = only testers (with ?courses in the address).
 const COURSES_OPEN = true; // (Daniel 2026-12-13: show the language switch to everyone for now)
@@ -46,6 +51,9 @@ function pickedCourse() {
 }
 
 const COURSE = COURSES[pickedCourse()] || COURSES.he;
+// A math course: the whole game in ONE language (Hebrew for mh, English for me), answers are math.
+const MATH_COURSE = COURSE.learn === "math";
+const MATH_HEBREW = MATH_COURSE && COURSE.native === "he";
 
 // ---------- Looking texts up in UI_TEXT ----------
 
@@ -152,7 +160,8 @@ function uiFind(english, depth = 0) {
 }
 
 // The learning-language version of an English text (or the English, if there is none).
-function uiLearn(english) {
+function uiLearn(english, hebrew) {
+  if (MATH_HEBREW && hebrew) return stripNikud(hebrew); // (a math course in Hebrew: the Hebrew, when the caller has it)
   const hit = UI_SWAP ? uiFind(english) : null;
   return hit ? hit.learn : english;
 }
@@ -168,6 +177,11 @@ function uiPair(english, hebrew) {
   english = english == null ? "" : String(english);
   hebrew = hebrew ? String(hebrew) : "";
   if (!UI_SWAP) return [hebrew, "he", english, "en"];
+  // (A math course: only the player's own language, one line. Hebrew without nikud, like the other courses for Hebrew speakers.)
+  if (MATH_COURSE) {
+    if (MATH_HEBREW && hebrew) return [stripNikud(hebrew), "he", "", "he"];
+    return [english || stripNikud(hebrew), english ? "en" : "he", "", "en"];
+  }
   const hit = uiFind(english);
   let top = hit ? hit.learn : "";
   // (The English course: the English the code wrote IS the top line; the Hebrew goes below, without nikud.)
@@ -196,8 +210,9 @@ const RTL_LANGS = new Set(["he"]);
 // ---------- The answers (the language you learn) ----------
 // The answers of the questions are in the course's levels: Spanish in the Spanish course (levels-es.js),
 // German in the German course (levels-de.js).
-const ANSWER_LANG = { es: "es", de: "de", en: "en" }[COURSE.id] || "he";
-const ANSWER_RTL = RTL_LANGS.has(ANSWER_LANG);
+// (Math: the answers are math, read out in the player's own language, and always written left to right.)
+const ANSWER_LANG = MATH_COURSE ? COURSE.native : { es: "es", de: "de", en: "en" }[COURSE.id] || "he";
+const ANSWER_RTL = !MATH_COURSE && RTL_LANGS.has(ANSWER_LANG);
 // The language of the questions (the prompt): English, but Hebrew in the German and English courses.
 // (A question's text is still called "english" in the code: in the German course it is Hebrew.)
 const PROMPT_LANG = COURSE.native === "he" ? "he" : "en";
@@ -229,7 +244,7 @@ if (COURSE.id === "de") {
     ["🐎", "Pferd"], ["🦔", "Igel"],
   ];
 }
-if (COURSE.id === "en") {
+if (COURSE.id === "en" || COURSE.id === "me") { // (math in English: English names too; math in Hebrew keeps the Hebrew ones)
   RACE.botNames = ["🤖 Emma", "🤖 Jack", "🤖 Lily", "🤖 Noah", "🤖 Grace", "🤖 Ben", "🤖 Ruby", "🤖 Sam", "🤖 Chloe"];
   CTF_BOTS.names = ["🤖 Max", "🤖 Ella", "🤖 Leo", "🤖 Zoe", "🤖 Adam", "🤖 Mia", "🤖 Owen", "🤖 Kate"];
   PUBLIC.animals = [
@@ -260,7 +275,7 @@ function langSpan(className, text, lang, html = false) {
 // other courses, swap them for this course's two lines. (Run once, when the page loads.)
 function translatePage() {
   if (!UI_SWAP) return;
-  document.documentElement.lang = COURSE.learn;
+  document.documentElement.lang = MATH_COURSE ? COURSE.native : COURSE.learn;
   for (const he of document.querySelectorAll("span.he")) {
     const en = he.nextElementSibling;
     if (!en || !en.matches("span.en")) continue;
@@ -275,9 +290,10 @@ function translatePage() {
     "room-code": ["CÓDIGO · CODE", "CODE · קוֹד", "CODE · קוֹד"],
   };
   const which = { es: 0, de: 1, en: 2 }[COURSE.id]; // (Spanish, German, English course)
+  const mathLines = { nickname: MATH_HEBREW ? "לדוגמה: דני" : "e.g. Dani", "room-code": MATH_HEBREW ? "קוד" : "CODE" };
   for (const [id, both] of Object.entries(lines)) {
     const box = document.getElementById(id);
-    if (box) box.placeholder = stripNikud(both[which]);
+    if (box) box.placeholder = MATH_COURSE ? mathLines[id] : stripNikud(both[which]);
   }
 }
 

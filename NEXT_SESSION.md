@@ -1,6 +1,15 @@
 # Next session
 
-## Where we stopped (2026-12-22, later)
+## Where we stopped (2026-12-22, evening)
+Live: **v 2026-12-22c**. Details in STATE.md "Latest".
+- 22c: TWO MATH COURSES: `mh` (Hebrew) and `me` (English), 98 levels from 1 + 1 to derivatives, short one-sentence word problems, pictures (line graphs, points, shapes) at the side of the race / tower and inside the quiz popup.
+
+## Next steps
+1. Daniel plays both math courses on a phone: is Auto's starting point right (everyone starts at "Adding up to 10" and climbs fast)? Are the pictures readable at the side of the race? Is the voice OK reading math?
+2. Ideas Daniel mentioned for later: a LONGER-question math course (real word problems) as an add-on for a special game; a world leaderboard for the tower (on hold).
+3. Still open: Daniel's phone test of the lag fix (22a).
+
+## Earlier (2026-12-22, later)
 Live: **v 2026-12-22b**. Everything is uploaded. Details in STATE.md "Latest".
 - 22a: THE LAG FIX (too-big snapshots were silently dropped; the clock went backwards; a clock jump made the race forget passed gates = the repeated bounce-backs); tower ends after 10 questions with time records; more eagles / penguins / Savta.
 - 22b: tower = a question every 2 floors, points only for questions = the streak (carries over between games, longest streak saved); German course: der/die/das note under the word card (a tester didn't know the difference).
@@ -11,7 +20,7 @@ Live: **v 2026-12-22b**. Everything is uploaded. Details in STATE.md "Latest".
 2. Daniel plays the new tower (question every 2 floors, streak). Ask the German tester whether the der/die/das note helps.
 3. Build the MATH COURSE once Daniel answers the open questions below.
 
-## The math course: the plan (2026-12-22, waiting for Daniel's answers)
+## The math course: the first plan (2026-12-22; built as 22c, see above)
 - A 5th course in course.js `COURSES` (`math`), so all 3 games, Auto (placement + ladder), spaced repetition, checkpoints and farm points work unchanged. A question = { english: "7 × 8", hebrew: "56", wrong: [...] } like any other.
 - Questions made BY CODE (levels-math.js), not typed lists: each level = a small generator; finite facts (all of 0–12 × 0–12, addition / subtraction within 20) are listed fully; bigger ones (2-digit × 1-digit, equations) = a FIXED seeded set of ~40 per level, so spaced repetition can follow each question. Wrong answers = believable mistakes, made by rules: neighbour table facts (7×8 → 49, 63, 48), off by one / ten, + instead of ×, digit swap, sign mistake (algebra), forgetting to carry.
 - Read out loud as words ("7 times 8" / "7 כפול 8"), not symbols.
