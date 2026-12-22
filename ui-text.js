@@ -395,6 +395,9 @@ Type the word, letter by letter · {} letters | Escribe la palabra, letra por le
 Fill all {} boxes first | Primero llena las {} casillas | Füll zuerst alle {} Kästchen
 Not this time. Here it is: | Esta vez no. Aquí está: | Diesmal nicht. Hier ist es:
 🎯 First try! | 🎯 ¡Al primer intento! | 🎯 Beim ersten Versuch!
+Type the sentence · {} words | Escribe la frase · {} palabras | Schreib den Satz · {} Wörter
+Level {} · 🏦 {} | Nivel {} · 🏦 {} | Level {} · 🏦 {}
+✓ Try | ✓ Probar | ✓ Prüfen
 ✅ Got it in {} tries | ✅ Lo lograste en {} intentos | ✅ Geschafft in {} Versuchen
 Tap for the next word › | Toca para la siguiente palabra › | Tippe für das nächste Wort ›
 🏦 My word bank: {} words | 🏦 Mi banco de palabras: {} palabras | 🏦 Meine Wortbank: {} Wörter

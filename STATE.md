@@ -1,6 +1,14 @@
 # State
 
-## Latest (2026-12-22k, live): WORD BY WORD: FINAL LETTERS + A REAL KEYBOARD
+## Latest (2026-12-22l): WORD BY WORD FOLLOWS YOUR LEVEL, SHORT SENTENCES, A PHONE KEYBOARD
+- Daniel (with a picture of his Android Hebrew keyboard): "move the try button above the keyboard and try to make everything line up like a real keyboard so that when they switch over they aren't thrown off … use all of the levels and use the word number filter out questions more than 3 [words]. The problem is it doesn't get harder. If there are not enough words as the levels go up you should just add words to each level … And you can actually do short sentences … the "wrong" letters should be shown underneath the columns for each word instead of judging all of the words collectively."
+- **Keyboard = his Gboard**: ' - ק ר א ט ו ן ם פ / ש ד ג כ ע י ח ל ך ף / ז ס ב ה נ מ צ ת ץ ⌫ / space ↵, rows lined up on a half-key grid (`WB_KEYBOARDS[lang] = { halves, rows }`; Latin ones like a phone's too). **Try = a wide green bar above the keyboard.**
+- **Questions = your Auto level** (a new player gets "How much Hebrew do you know?" first), answers of ≤ 3 words and 2–13 letters; a level with < 12 borrows from the levels just before it; the 300 everyday words are mixed in up to level 6B. Getting it in ≤ 3 tries counts as right for your level.
+- **Sentences**: one group of boxes per word, each word judged on its own; each word's gray letters show in a strip under that word; the keys stay plain for sentences.
+- **`levels-short-he.js`: 540 new short questions** for the 53 Hebrew levels that had under 12 (written by 4 AI agents, each with 3 tricky wrong answers; checked by script: every one is in its level, 3 different wrong answers; 16 come out over 13 letters in everyday spelling, so only the other games ask those). Now every Hebrew level has ≥ 12 except the 3 reading basics (they use the everyday words). They are ordinary questions: every game asks them.
+- Tested in headless Edge: the whole game (word + sentence: per-word scoring, miss strip, space mid-word shakes, level moves), screenshots at 360 and 412 px wide and sideways.
+
+## Before (2026-12-22k): WORD BY WORD: FINAL LETTERS + A REAL KEYBOARD
 - Daniel: "add final letters and do an actual keyboard layout, this is for learning spelling". word/word-rules.js `WB_KEYBOARDS.he` = the Israeli keyboard: ק ר א ט ו ן ם פ ⌫ / ש ד ג כ ע י ח ל ך ף Try / ז ס ב ה נ מ צ ת ץ (Latin keyboards: ⌫ and Try moved to the same places). The final letters are their own letters now (no more auto-final in the last box): typing נ where the word needs ן is a wrong letter. 293 of the 951 Hebrew words end in a final letter; none has one in the wrong place. Computer keys follow the Israeli positions incl. finals.
 - Tested in headless Edge (whole game, מימ vs מים = ✓✓✗, screenshots upright + sideways).
 

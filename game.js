@@ -374,7 +374,7 @@ document.getElementById("play-game-button").addEventListener("click", () => {
   // (First time? "How much Hebrew do you know?" first, like the other games.)
   if (SITE_GAME && SOLO_GAMES[SITE_GAME]) {
     const solo = SOLO_GAMES[SITE_GAME];
-    if (solo.noLevelAsk) solo.start(); // (Word by Word doesn't use the Auto level)
+    if (solo.noLevelAsk) solo.start(); // (a solo game that doesn't use the Auto level can skip the question)
     else askLevelFirst(() => solo.start());
     return;
   }

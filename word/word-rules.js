@@ -1,24 +1,26 @@
-// word-rules.js — every setting for WORD BY WORD (מִלָּה בְּמִלָּה), the word-guessing game in Golan Times.
+// word-rules.js — every setting for WORD BY WORD (מִלָּה בְּמִלָּה), the spelling game in Golan Times.
 //
-// The game in one breath (Daniel 2026-12-22): you see ONE word in English. Under it, 6 rows of boxes,
-// one box per letter of the answer. Type the answer in Hebrew on the keyboard on the screen and tap Try.
-// Each letter turns: GREEN = right letter in the right place, YELLOW = in the word but somewhere else,
-// GRAY = not in the word (and its key on the keyboard turns gray too). Got it, or out of rows? The wrong
-// rows dissolve, the English and the Hebrew (with nikud) show, the voice reads them, and the next word
-// slides in. Every word you meet goes into your WORD BANK (on the game's home screen).
+// The game in one breath (Daniel 2026-12-22): a clue in English. Under it, 6 rows of boxes, one box per letter
+// of the answer: a word or a short sentence (each word its own group of boxes). Type the Hebrew on the keyboard
+// on the screen and tap Try. Each letter turns: GREEN = right letter in the right place, YELLOW = in this word but
+// somewhere else, GRAY = not in this word. Got it, or out of rows? The wrong rows dissolve, the English and the
+// Hebrew (with nikud) show, the voice reads them, and the next one slides in. The questions come from YOUR
+// level (Auto), so it gets harder as you go. Every word you meet goes into your WORD BANK (the game's home screen).
 // It is a SOLO game: no rooms. word-game.js does everything.
 
 const WB = {
-  rows: 6,               // how many tries a word gets
-  shortest: 2,           // answers with fewer letters than this are skipped
-  longest: 8,            // …and with more than this (8 boxes still fit on an upright phone)
+  rows: 6,               // how many tries a question gets
 
-  // ----- Which word comes next (word-game.js wbPickNext) -----
-  // New words come in the course's own order (easy first), so you go through MANY words.
-  // A word you already met comes back when the flashcard review says it is due (progress.js isDue).
-  reviewShare: 0.3,      // when a met word is due: the chance it comes now instead of a new word
-  knewIt: 3,             // got it in this many tries or fewer = it counts as RIGHT for the flashcard review
-                         // (and farm points); more tries, or not at all = it comes back soon
+  // ----- Which questions (word-game.js wbAnswer, wbLevelPool) -----
+  // Daniel 2026-12-22: "use all of the levels and filter out questions more than 3 [words] … you can actually do
+  // short sentences written as well!"
+  maxWords: 3,           // answers of at most this many words
+  maxLetters: 13,        // …and at most this many letters in all (more don't fit on an upright phone)
+  shortest: 2,           // …and at least this many
+  enough: 12,            // a level with fewer short questions than this borrows from the levels just before it
+  extraUntil: "review-6",// the 300 everyday words (word-extra-he.js) are mixed in up to this level (Hebrew course)
+  knewIt: 3,             // got it in this many tries or fewer = RIGHT (your Auto level, the flashcard review and
+                         // farm points); more tries, or not at all = wrong (it comes back soon)
 
   // ----- Timing (seconds) -----
   flipGap: 0.17,         // the letters of a try are checked one after another, this far apart
@@ -26,36 +28,53 @@ const WB = {
   winPause: 0.7,         // after the last letter of a RIGHT try: the row bounces, then the wrong rows go
   dissolveTime: 0.8,     // the wrong rows dissolve
   cardPause: 0.45,       // then the board fades and the card with the English and the Hebrew shows
-  afterVoice: 0.9,       // once the voice is done: wait this long, then the next word slides in
+  afterVoice: 0.9,       // once the voice is done: wait this long, then the next one slides in
   longestWait: 14,       // never wait longer than this for the voice (a phone that forgets to say "done")
-  slideTime: 0.45,       // the slide to the next word
+  slideTime: 0.45,       // the slide to the next one
 
   // Read the Hebrew and then the English once if you got it in this many tries or fewer, else twice
   // (Daniel 2026-12-22: "once if it took 1 or 2 tries, and repeat twice if it took more tries").
   sayOnceUpTo: 2,
-
-  // ----- Colors (also in style.css: .wb-…) -----
-  colors: { right: "#3f9b5a", near: "#d4a72c", miss: "#6b7280" },
 };
 
-// The keyboards on the screen, one row per line. "enter" = the Try button, "back" = delete.
-// The keys sit where they are on a real computer keyboard (Daniel 2026-12-22: "add final letters and do an
-// actual keyboard layout, this is for learning spelling"): ⌫ at the end of the top row, Try (= Enter) at
-// the end of the middle row.
-// Hebrew = the Israeli keyboard: ק ר א ט ו ן ם פ / ש ד ג כ ע י ח ל ך ף / ז ס ב ה נ מ צ ת ץ.
-// The final letters ך ם ן ף ץ are their own keys and count as their own letters: מ where the word needs ם
-// is a spelling mistake (gray or yellow, like any other wrong letter).
+// The keyboards on the screen, laid out like a PHONE's own keyboard (Daniel 2026-12-22, with a picture of his
+// Android Hebrew keyboard: "make everything line up like a real keyboard so that when they switch over they
+// aren't thrown off"). Each row is a grid of HALF-key columns (`halves` per row), so the rows line up:
+//   a letter = 2 halves (one key) · "_3" = an empty gap 3 halves wide · "back:2" = ⌫, 2 halves wide ·
+//   "space:8" = the space bar (4 keys wide) · "enter:4" = ↵ (does the same as the Try bar above the keyboard).
+// Hebrew: ' - ק ר א ט ו ן ם פ / ש ד ג כ ע י ח ל ך ף / ז ס ב ה נ מ צ ת ץ ⌫ / space ↵.
+// The final letters ך ם ן ף ץ are their own keys and letters: מ where the word needs ם is a spelling mistake.
 const WB_KEYBOARDS = {
-  he: [["ק", "ר", "א", "ט", "ו", "ן", "ם", "פ", "back"], ["ש", "ד", "ג", "כ", "ע", "י", "ח", "ל", "ך", "ף", "enter"], ["ז", "ס", "ב", "ה", "נ", "מ", "צ", "ת", "ץ"]],
-  en: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "back"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "enter"], ["z", "x", "c", "v", "b", "n", "m"]],
-  es: [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "back"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ", "enter"], ["z", "x", "c", "v", "b", "n", "m"]],
-  de: [["q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü", "back"], ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä", "enter"], ["y", "x", "c", "v", "b", "n", "m", "ß"]],
+  he: { halves: 20, rows: [
+    ["'", "-", "ק", "ר", "א", "ט", "ו", "ן", "ם", "פ"],
+    ["ש", "ד", "ג", "כ", "ע", "י", "ח", "ל", "ך", "ף"],
+    ["ז", "ס", "ב", "ה", "נ", "מ", "צ", "ת", "ץ", "back:2"],
+    ["_6", "space:8", "_2", "enter:4"],
+  ] },
+  en: { halves: 20, rows: [
+    ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+    ["_1", "a", "s", "d", "f", "g", "h", "j", "k", "l", "_1"],
+    ["_3", "z", "x", "c", "v", "b", "n", "m", "back:3"],
+    ["_6", "space:8", "_2", "enter:4"],
+  ] },
+  es: { halves: 20, rows: [
+    ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
+    ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"],
+    ["_3", "z", "x", "c", "v", "b", "n", "m", "back:3"],
+    ["_6", "space:8", "_2", "enter:4"],
+  ] },
+  de: { halves: 22, rows: [
+    ["q", "w", "e", "r", "t", "z", "u", "i", "o", "p", "ü"],
+    ["a", "s", "d", "f", "g", "h", "j", "k", "l", "ö", "ä"],
+    ["_3", "y", "x", "c", "v", "b", "n", "m", "ß", "back:3"],
+    ["_6", "space:8", "_4", "enter:4"],
+  ] },
 };
 
 // A computer keyboard set to English can still type Hebrew: each key gives the Hebrew letter that
-// sits in the same place on an Israeli keyboard (e → ק, i → ן, l → ך, . → ץ…).
+// sits in the same place on an Israeli keyboard (e → ק, i → ן, l → ך, . → ץ, w → '…).
 const WB_QWERTY_HEBREW = {
-  e: "ק", r: "ר", t: "א", y: "ט", u: "ו", i: "ן", o: "ם", p: "פ",
+  w: "'", e: "ק", r: "ר", t: "א", y: "ט", u: "ו", i: "ן", o: "ם", p: "פ",
   a: "ש", s: "ד", d: "ג", f: "כ", g: "ע", h: "י", j: "ח", k: "ל", l: "ך", ";": "ף",
   z: "ז", x: "ס", c: "ב", v: "ה", b: "נ", n: "מ", m: "צ", ",": "ת", ".": "ץ",
 };

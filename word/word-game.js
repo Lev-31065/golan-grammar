@@ -1,25 +1,28 @@
-// word-game.js — WORD BY WORD (מִלָּה בְּמִלָּה): guess the Hebrew word, letter by letter (Daniel 2026-12-22).
+// word-game.js — WORD BY WORD (מִלָּה בְּמִלָּה): spell the Hebrew, letter by letter (Daniel 2026-12-22).
 // The first game of Golan Times, the grown-up section.
 //
 // How it plays (settings in word-rules.js: WB):
-//   • One word in English at the top. Under it WB.rows (6) rows of boxes, one box per letter of the answer.
-//   • Type the answer on the keyboard on the screen (or a computer's keyboard) and tap Try. A row must be full.
+//   • One clue in English at the top. Under it WB.rows (6) rows of boxes, one box per letter of the answer.
+//     The answer is a word or a SHORT SENTENCE (up to WB.maxWords (3) words): each word is its own group of boxes.
+//   • Type it on the keyboard on the screen (laid out like a phone's own keyboard, so nothing changes when you
+//     switch: WB_KEYBOARDS) or a computer's, and tap Try (the bar above the keyboard, or ↵). A row must be full.
 //   • The letters are checked one after another, each with a click: GREEN = right letter, right place;
-//     YELLOW = the word has it, somewhere else; GRAY = not in the word. The keyboard's keys take the
-//     same colors, so the gray letters are easy to skip.
+//     YELLOW = this word has it, somewhere else; GRAY = not in this word. Each word is judged on its own.
+//     One word: the keyboard's keys take the colors too. A sentence: the keys stay plain (a letter can be wrong
+//     in one word and right in another), and the gray letters of each word show UNDER that word's boxes.
 //   • Got it (or out of rows): the wrong rows dissolve, then the board, and a card shows the English and the
 //     Hebrew WITH nikud. The voice reads the Hebrew, then the English: once if you got it in 1 or 2 tries,
-//     twice if it took more (or you didn't get it). Then the next word slides in. Tap the card to skip ahead.
+//     twice if it took more (or you didn't get it). Then the next one slides in. Tap the card to skip ahead.
 //   • Every word you meet goes into your WORD BANK (progress.wb, so it follows your account), shown on the
 //     game's home screen (🏦). Tap a word there to hear it again.
-//   • Which word: new words in the course's order (easy first), plus the ones you met that the flashcard
-//     review says are due (progress.js isDue). Got it in WB.knewIt (3) tries or fewer = "right" for the review.
+//   • Which question: from YOUR LEVEL (Auto, like the other games: it climbs as you get them right), only the
+//     short ones (wbAnswer). A level with too few short ones borrows from the levels just before it.
+//     Got it in WB.knewIt (3) tries or fewer = "right" (for your level and the flashcard review).
 //
 // Letters: nikud doesn't count (it isn't typed). The Hebrew final letters ך ם ן ף ץ are letters of their own, with
 // their own keys (Daniel 2026-12-22: "this is for learning spelling"): מ where the word needs ם is a wrong letter.
-// The keyboard is laid out like a real Israeli keyboard (WB_KEYBOARDS, word-rules.js).
-// Spanish: á é í ó ú ü count as a e i o u. It works in the Hebrew, Spanish, German and English courses
-// (the answer's language); not in the math courses.
+// ' (geresh) and - (maqaf) have keys too. Spanish: á é í ó ú ü count as a e i o u.
+// It works in the Hebrew, Spanish, German and English courses (the answer's language); not in the math courses.
 //
 // It is a SOLO game (site.js: solo: true): ▶ on its page calls SOLO_GAMES.word.start().
 
@@ -28,15 +31,15 @@ const wbEl = document.getElementById("wb");
 const wb = {
   on: false,
   phase: "typing",   // "typing" (your turn), "checking" (the letters are flipping), "done" (the word is over)
-  entry: null,       // the word being guessed (a question from the course: { english, hebrew, hint? })
-  answer: [],        // its letters (no nikud; final letters as they are spelled)
+  entry: null,       // the question (from the course: { english, hebrew, hint? })
+  words: [],         // its answer, word by word: [["א","נ","י"], ["ר","ו","צ","ה"]] (no nikud; finals as spelled)
+  answer: [],        // the same letters in one list
+  wordOf: [],        // for each box: which word it belongs to
   row: 0,            // the row being typed in
   typed: [],         // the letters typed in that row so far
-  keys: {},          // letter → "right" / "near" / "miss" (the best that letter got: colors its key)
-  pool: [],          // every word this game can ask, in the course's order (wbBuildPool)
+  keys: {},          // letter → "right" / "near" / "miss" (one-word answers: colors its key)
+  misses: [],        // sentences: for each word, the letters known NOT to be in it (shown under its boxes)
   timers: [],        // waiting setTimeouts (cleared when you leave)
-  played: 0,         // words played since ▶
-  solvedNow: 0,      // …and how many of them you got
 };
 
 // ---------- Letters ----------
@@ -47,16 +50,23 @@ function wbLang() {
 }
 
 const WB_PLAIN_VOWELS = { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u" };
+const WB_NOT_KEYS = new Set(["back", "enter", "space"]);
 
 // The keys of this course's keyboard (letters only).
+const wbKeySets = {};
 function wbKeySet(lang = wbLang()) {
-  return new Set((WB_KEYBOARDS[lang] || []).flat().filter((k) => k !== "enter" && k !== "back"));
+  if (!wbKeySets[lang]) {
+    wbKeySets[lang] = new Set((WB_KEYBOARDS[lang] ? WB_KEYBOARDS[lang].rows : []).flat()
+      .map((token) => token.split(":")[0]).filter((k) => k && !k.startsWith("_") && !WB_NOT_KEYS.has(k)));
+  }
+  return wbKeySets[lang];
 }
 
 // One typed character as a letter of this course's keyboard (or null).
 function wbLetter(char, lang = wbLang()) {
   let c = String(char || "");
-  if (lang !== "he") {
+  if (lang === "he") c = { "\u05BE": "-", "׳": "'", "’": "'" }[c] || c; // (maqaf → -, geresh → ')
+  else {
     c = c.toLowerCase();
     if (lang === "es") c = c === "ü" ? "u" : WB_PLAIN_VOWELS[c] || c;
     else if (lang === "en") c = WB_PLAIN_VOWELS[c] || c;
@@ -64,18 +74,36 @@ function wbLetter(char, lang = wbLang()) {
   return wbKeySet(lang).has(c) ? c : null;
 }
 
-// An answer as its plain letters, or null if it isn't ONE word made only of the keyboard's letters.
-function wbLetters(text, lang = wbLang()) {
-  if (!lang) return null;
-  const clean = String(text || "").replace(/[\u0591-\u05C7]/g, "").trim(); // (no nikud)
-  if (!clean) return null;
-  const letters = [];
-  for (const char of clean) {
-    const letter = wbLetter(char, lang);
-    if (!letter) return null; // (a space, a dash, a ' or a letter the keyboard doesn't have)
-    letters.push(letter);
+// The answer of a question, word by word ({ words, flat }), or null if it doesn't fit this game:
+// more than WB.maxWords words, more than WB.maxLetters letters, or a letter the keyboard doesn't have.
+// Sentence marks (. , ? ! : ; quotes) are left out: they aren't typed.
+const wbAnswers = new WeakMap(); // (worked out once per question)
+function wbAnswer(entry, lang = wbLang()) {
+  if (!entry || !lang) return null;
+  if (wbAnswers.has(entry)) return wbAnswers.get(entry);
+  let result = null;
+  if (!entry.ask && !entry.say && !entry.promptHe && entry.english) {
+    let text = String(entry.hebrew || "").replace(/[.,?!:;"״…¿¡()]/g, " ");
+    if (lang === "he") text = wbEverydayText(text, entry.english);
+    const words = text.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, "").trim().split(/\s+/).filter(Boolean).map((word) => {
+      const letters = [];
+      for (const char of word) {
+        const letter = wbLetter(char, lang);
+        if (!letter) return null;
+        letters.push(letter);
+      }
+      return letters;
+    });
+    const flat = words.every(Boolean) ? words.flat() : [];
+    if (words.length && words.length <= WB.maxWords && flat.length >= WB.shortest && flat.length <= WB.maxLetters) {
+      result = { words, flat };
+    }
   }
-  return letters;
+  wbAnswers.set(entry, result);
+  return result;
+}
+function wbFits(entry) {
+  return Boolean(wbAnswer(entry));
 }
 
 // ---------- The everyday spelling (Hebrew) ----------
@@ -129,14 +157,15 @@ function wbEveryday(pointed, english) {
   return out;
 }
 
-// The answer's letters for the boxes: the everyday spelling (Hebrew), plain letters.
-function wbAnswerLetters(entry, lang = wbLang()) {
-  return wbLetters(lang === "he" ? wbEveryday(entry.hebrew, entry.english) : entry.hebrew, lang);
+// A whole answer (one or more words, maybe joined by a maqaf) in its everyday spelling.
+function wbEverydayText(pointed, english) {
+  return String(pointed || "").trim().split(/\s+/).map((word, w) =>
+    word.split("\u05BE").map((part, p) => wbEveryday(part, w === 0 && p === 0 ? english : "")).join("\u05BE")).join(" ");
 }
 
-// The answer as it is typed (with the final letter form), like "שולחן".
+// The answer as it is typed, like "אני רוצה".
 function wbAnswerTyped() {
-  return wb.answer.map((letter) => wbShow(letter)).join("");
+  return wb.words.map((word) => word.map(wbShow).join("")).join(" ");
 }
 
 // How a letter shows in a box: Hebrew as it is (final letters are their own keys); others as capitals.
@@ -145,37 +174,7 @@ function wbShow(letter) {
   return letter === "ß" ? "ß" : letter.toUpperCase();
 }
 
-// ---------- The words ----------
-
-// Every word this game can ask, in order: the course's levels (easy first), one word each (2–8 letters),
-// each answer only once, and (Hebrew) the extra everyday words of word-extra-he.js mixed in.
-// Left out: the letter and reading levels (their question isn't an English word: entry.ask / say / promptHe).
-function wbBuildPool() {
-  const lang = wbLang();
-  if (!lang) return [];
-  const seen = new Set(), list = [];
-  const fits = (w) => {
-    if (!w || w.ask || w.say || w.promptHe || !w.english) return false;
-    const letters = wbAnswerLetters(w, lang);
-    if (!letters || letters.length < WB.shortest || letters.length > WB.longest) return false;
-    const answer = "a:" + letters.join(""), question = "q:" + (w.english + "|" + (w.hint || "")).toLowerCase();
-    if (seen.has(answer) || seen.has(question)) return false; // (each answer once; each question once)
-    seen.add(answer);
-    seen.add(question);
-    return true;
-  };
-  const course = DECKS.filter((deck) => !deck.checkpoint && !deck.custom)
-    .flatMap((deck) => deck.words.map(forMyGender)).filter(fits);
-  const extra = (lang === "he" && typeof WB_EXTRA_HE !== "undefined" ? WB_EXTRA_HE : []).filter(fits);
-  // The first WB_EXTRA_START course words, then one extra word after each course word, then whatever is left.
-  const WB_EXTRA_START = 20;
-  for (let i = 0, j = 0; i < course.length || j < extra.length; ) {
-    if (i < course.length) list.push(course[i++]);
-    if (i > WB_EXTRA_START && j < extra.length) list.push(extra[j++]);
-    else if (i >= course.length && j < extra.length) list.push(extra[j++]);
-  }
-  return list;
-}
+// ---------- Which question ----------
 
 // My word bank (saved with my progress, so it follows my account: progress.js mergeWordBank).
 //   words = { wordKey → { e: english, h: hebrew (with nikud), n: times played, best: fewest tries (0 = never got it),
@@ -185,27 +184,47 @@ function wbBank() {
   return progress.wb;
 }
 
-// The clue shown for a word (a clearer one from WB_PROMPTS, word-rules.js, if it has one).
+// The clue shown for a question (a clearer one from WB_PROMPTS, word-rules.js, if it has one).
 function wbPrompt(entry) {
   return WB_PROMPTS[entry.hebrew] || entry.english;
 }
 
-// The next word: a met word that is due again (sometimes), else the next new word in order.
-function wbPickNext() {
-  const bank = wbBank().words;
-  const lastKey = wb.entry ? wordKey(wb.entry) : null;
-  const levelOf = (w) => (progress.words[wordKey(w)] ? progress.words[wordKey(w)].level : 0);
-  const met = wb.pool.filter((w) => bank[wordKey(w)] && wordKey(w) !== lastKey);
-  const due = met.filter((w) => !progress.words[wordKey(w)] || isDue(progress.words[wordKey(w)]));
-  const fresh = wb.pool.find((w) => !bank[wordKey(w)] && wordKey(w) !== lastKey);
-  const weakest = (list) => {
-    const low = Math.min(...list.map(levelOf));
-    return randomItem(list.filter((w) => levelOf(w) === low));
+// The questions to pick from: the short ones of the level I'm playing (WORDS, words.js: my Auto level).
+// Too few (under WB.enough)? Add the short ones of the levels just before it, nearest first.
+// In the first levels (up to WB.extraUntil), the 300 everyday words (word-extra-he.js) are mixed in too.
+function wbLevelPool() {
+  const seen = new Set(), pool = [];
+  const add = (list) => {
+    for (const word of list) {
+      const answer = wbAnswer(word);
+      if (!answer) continue;
+      const key = answer.flat.join("") + "|" + answer.words.length;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      pool.push(word);
+    }
   };
-  if (due.length && (!fresh || Math.random() < WB.reviewShare)) return weakest(due);
-  if (fresh) return fresh;
-  if (met.length) return weakest(met);
-  return wb.pool[0];
+  add(WORDS);
+  const ladder = autoLadder();
+  const at = ladder.findIndex((deck) => deck.id === currentDeckId);
+  const extraAt = ladder.findIndex((deck) => deck.id === WB.extraUntil);
+  if (wbLang() === "he" && typeof WB_EXTRA_HE !== "undefined" && at !== -1 && extraAt !== -1 && at <= extraAt) add(WB_EXTRA_HE);
+  for (let i = (at === -1 ? ladder.length : at) - 1; i >= 0 && pool.length < WB.enough; i--) {
+    if (!ladder[i].checkpoint) add(ladder[i].words.map(forMyGender));
+  }
+  if (!pool.length) for (const deck of ladder) add(deck.words.map(forMyGender)); // (nothing near: anything)
+  return pool;
+}
+
+// The next question: while Auto is still finding my level, a new one from the level it's trying; after
+// that the flashcard way (due ones first, then new ones). Never the same one twice in a row.
+function wbPickNext() {
+  const pool = wbLevelPool();
+  const fresh = pool.filter((w) => wordKey(w) !== lastAskedKey);
+  const list = fresh.length ? fresh : pool;
+  const choice = placementPick(list) || flashcardPick(list);
+  lastAskedKey = wordKey(choice);
+  return choice;
 }
 
 // ---------- Timers (all cleared when you leave) ----------
@@ -231,26 +250,43 @@ const wbStage = document.getElementById("wb-stage");
 const wbCard = document.getElementById("wb-card");
 const wbKeysEl = document.getElementById("wb-keys");
 
-// The keyboard (made again for each game: the course decides which one).
+// The keyboard (made again for each game: the course decides which one). Each row is a grid of
+// HALF-key columns (WB_KEYBOARDS[lang].halves), so the rows line up like a real keyboard:
+// a letter = 2 halves; "_3" = an empty gap 3 halves wide; "space:8" = the space bar, 8 halves wide.
 function wbMakeKeyboard() {
   const lang = wbLang();
+  const board = WB_KEYBOARDS[lang];
   wbKeysEl.replaceChildren();
   wbKeysEl.dir = "ltr"; // (a keyboard is always laid out left to right, even a Hebrew one)
-  for (const row of WB_KEYBOARDS[lang]) {
+  wbKeysEl.style.setProperty("--wb-halves", board.halves);
+  for (const row of board.rows) {
     const line = document.createElement("div");
     line.className = "wb-krow";
-    for (const key of row) {
+    for (const token of row) {
+      const [key, wide] = token.split(":");
+      if (key.startsWith("_")) {
+        const gap = document.createElement("span");
+        gap.style.gridColumn = `span ${Number(key.slice(1)) || 1}`;
+        line.append(gap);
+        continue;
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.className = "wb-key";
       button.dataset.k = key;
+      button.style.gridColumn = `span ${Number(wide) || 2}`;
       if (key === "enter") {
-        button.classList.add("wb-key-wide", "wb-key-enter");
-        setBilingual(button, "Try", "בְּדִיקָה");
+        button.classList.add("wb-key-dark");
+        button.textContent = "↵";
+        button.setAttribute("aria-label", "Try · בְּדִיקָה");
       } else if (key === "back") {
-        button.classList.add("wb-key-wide");
+        button.classList.add("wb-key-dark");
         button.textContent = "⌫";
         button.setAttribute("aria-label", "Delete · מְחִיקָה");
+      } else if (key === "space") {
+        button.classList.add("wb-key-space");
+        button.textContent = COURSE.learnName || "";
+        button.setAttribute("aria-label", "Space · רֶוַח");
       } else {
         button.textContent = wbShow(key);
         if (lang === "he") button.lang = "he";
@@ -262,75 +298,116 @@ function wbMakeKeyboard() {
 }
 
 function wbColorKeys() {
+  const color = wb.words.length === 1; // (a sentence: the keys stay plain, see the top)
   for (const button of wbKeysEl.querySelectorAll(".wb-key")) {
-    const state = wb.keys[button.dataset.k];
+    const state = color ? wb.keys[button.dataset.k] : null;
     button.classList.toggle("right", state === "right");
     button.classList.toggle("near", state === "near");
     button.classList.toggle("miss", state === "miss");
   }
 }
 
-// The empty board for a new word: WB.rows rows of boxes.
+// The empty board for a new question: WB.rows rows; in each, one group of boxes per word.
+// A sentence also gets a strip under the rows: each word's gray letters, under that word.
 function wbMakeBoard() {
   wbBoard.replaceChildren();
   wbBoard.dir = wbLang() === "he" ? "rtl" : "ltr"; // (Hebrew fills from the right)
   wbBoard.classList.remove("fade");
+  wbBoard.classList.toggle("sentence", wb.words.length > 1);
   for (let r = 0; r < WB.rows; r++) {
     const row = document.createElement("div");
     row.className = "wb-row";
-    for (let i = 0; i < wb.answer.length; i++) {
-      const tile = document.createElement("span");
-      tile.className = "wb-tile";
-      if (wbLang() === "he") tile.lang = "he";
-      const face = document.createElement("span");
-      face.className = "wb-face";
-      tile.append(face);
-      row.append(tile);
+    for (const word of wb.words) {
+      const group = document.createElement("span");
+      group.className = "wb-word";
+      for (let i = 0; i < word.length; i++) {
+        const tile = document.createElement("span");
+        tile.className = "wb-tile";
+        if (wbLang() === "he") tile.lang = "he";
+        const face = document.createElement("span");
+        face.className = "wb-face";
+        tile.append(face);
+        group.append(tile);
+      }
+      row.append(group);
     }
     wbBoard.append(row);
+  }
+  if (wb.words.length > 1) {
+    const strip = document.createElement("div");
+    strip.className = "wb-row wb-miss-row";
+    for (const word of wb.words) {
+      const group = document.createElement("span");
+      group.className = "wb-word wb-miss";
+      group.style.width = `calc(${word.length} * var(--wb-tile) + ${word.length - 1} * var(--wb-gap))`;
+      if (wbLang() === "he") group.lang = "he";
+      strip.append(group);
+    }
+    wbBoard.append(strip);
   }
   wbFit();
 }
 
-// The boxes: as big as fit (up to 64 px), so 8 letters still fit on an upright phone.
+// All the boxes of one row, in order (the first word's first, as typed).
+function wbTiles(r) {
+  const row = wbBoard.children[r];
+  return row ? [...row.querySelectorAll(".wb-tile")] : [];
+}
+
+// The boxes: as big as fit (up to 64 px). Words are WB.wordGap apart.
 function wbFit() {
   if (!wb.answer.length) return;
   const area = document.getElementById("wb-board-area");
-  const gap = 6;
-  const wide = (area.clientWidth - 8 - gap * (wb.answer.length - 1)) / wb.answer.length;
-  const tall = (area.clientHeight - 8 - gap * (WB.rows - 1)) / WB.rows;
-  const size = Math.max(22, Math.floor(Math.min(64, wide, tall)));
+  const n = wb.answer.length, groups = wb.words.length;
+  const gap = n > 9 ? 3 : n > 6 ? 4 : 6;
+  const wordGap = groups > 1 ? Math.max(10, gap * 3) : 0;
+  const wide = (area.clientWidth - 10 - gap * (n - groups) - wordGap * (groups - 1)) / n;
+  const strip = groups > 1 ? 34 : 0;
+  const tall = (area.clientHeight - 8 - strip - 6 * WB.rows) / WB.rows;
+  const size = Math.max(16, Math.floor(Math.min(64, wide, tall)));
   wbBoard.style.setProperty("--wb-tile", size + "px");
+  wbBoard.style.setProperty("--wb-gap", gap + "px");
+  wbBoard.style.setProperty("--wb-word-gap", wordGap + "px");
 }
 
 // The row being typed: its letters so far.
 function wbDrawTyping() {
-  const row = wbBoard.children[wb.row];
-  if (!row) return;
-  [...row.children].forEach((tile, i) => {
+  wbTiles(wb.row).forEach((tile, i) => {
     const letter = wb.typed[i];
     tile.firstChild.textContent = letter ? wbShow(letter) : "";
     tile.classList.toggle("filled", Boolean(letter));
   });
 }
 
+// A sentence: each word's gray letters, under that word.
+function wbDrawMisses() {
+  const strip = wbBoard.querySelector(".wb-miss-row");
+  if (!strip) return;
+  [...strip.children].forEach((group, w) => {
+    group.textContent = [...(wb.misses[w] || [])].map(wbShow).join(" ");
+  });
+}
+
 function wbShowTop() {
   const count = Object.keys(wbBank().words).length;
-  setBilingual(document.getElementById("wb-bank-top"), `🏦 ${count} words`, `🏦 ${count} מִלִּים`);
+  const deck = findDeck(currentDeckId);
+  const level = deck ? deck.number : "";
+  const levelHe = deck ? deck.numberHe : "";
+  setBilingual(document.getElementById("wb-bank-top"), `Level ${level} · 🏦 ${count}`, `רָמָה ${levelHe} · 🏦 ${count}`);
 }
 
 // ---------- Playing ----------
 
 function wbStart() {
-  wb.pool = wbBuildPool();
-  if (!wb.pool.length) {
+  if (!wbLang()) {
     showToast("Word by Word is for the language courses. Pick one with 🌐.", "מִלָּה בְּמִלָּה הוּא לְקוּרְסֵי הַשָּׂפוֹת. בּוֹחֲרִים אֶחָד בַּ־🌐.");
     return;
   }
+  // Which questions: my own level (Auto), like the other games.
+  roomDeckId = AUTO;
+  try { useDeck(playedDeckId()); } catch (error) { reportProblem(error); }
   wbClearTimers();
   wb.on = true;
-  wb.played = 0;
-  wb.solvedNow = 0;
   wb.entry = null;
   wbMakeKeyboard();
   showScreen(null);
@@ -344,11 +421,15 @@ function wbStart() {
 
 function wbNewWord() {
   const entry = wbPickNext();
+  const answer = wbAnswer(entry);
   wb.entry = entry;
-  wb.answer = wbAnswerLetters(entry);
+  wb.words = answer.words;
+  wb.answer = answer.flat;
+  wb.wordOf = answer.words.flatMap((word, w) => word.map(() => w));
   wb.row = 0;
   wb.typed = [];
   wb.keys = {};
+  wb.misses = answer.words.map(() => new Set());
   wb.phase = "typing";
   wbCard.hidden = true;
   const prompt = document.getElementById("wb-prompt");
@@ -359,7 +440,9 @@ function wbNewWord() {
   hint.textContent = entry.hint || "";
   hint.dir = "auto";
   hint.hidden = !entry.hint;
-  setBilingual(document.getElementById("wb-ask"), `Type the word, letter by letter · ${wb.answer.length} letters`, `כִּתְבוּ אֶת הַמִּלָּה, אוֹת אַחַר אוֹת · ${wb.answer.length} אוֹתִיּוֹת`);
+  const n = wb.words.length;
+  if (n > 1) setBilingual(document.getElementById("wb-ask"), `Type the sentence · ${n} words`, `כִּתְבוּ אֶת הַמִּשְׁפָּט · ${n} מִלִּים`);
+  else setBilingual(document.getElementById("wb-ask"), `Type the word, letter by letter · ${wb.answer.length} letters`, `כִּתְבוּ אֶת הַמִּלָּה, אוֹת אַחַר אוֹת · ${wb.answer.length} אוֹתִיּוֹת`);
   wbMakeBoard();
   wbColorKeys();
   wbShowTop();
@@ -379,15 +462,31 @@ function wbBack() {
   wbDrawTyping();
 }
 
+// Space: between two words it is fine (the boxes jump to the next word by themselves anyway).
+// In the middle of a word it means the word is spelled too short: that word's boxes shake.
+function wbSpace() {
+  if (!wb.on || wb.phase !== "typing") return;
+  const at = wb.typed.length;
+  const between = at > 0 && (at >= wb.answer.length || wb.wordOf[at] !== wb.wordOf[at - 1]);
+  if (between || at === 0) { playSound("key", 0.6); return; }
+  const group = wbBoard.children[wb.row].children[wb.wordOf[at]];
+  wbShake(group);
+  playSound("bump", 0.4);
+}
+
+function wbShake(element) {
+  if (!element) return;
+  element.classList.remove("shake");
+  void element.offsetWidth; // (start the shake again)
+  element.classList.add("shake");
+}
+
 function wbEnter() {
   if (!wb.on) return;
-  if (wb.phase === "done") { wbNext(); return; } // (Enter on the card = the next word now)
+  if (wb.phase === "done") { wbNext(); return; } // (Enter on the card = the next one now)
   if (wb.phase !== "typing") return;
   if (wb.typed.length < wb.answer.length) {
-    const row = wbBoard.children[wb.row];
-    row.classList.remove("shake");
-    void row.offsetWidth; // (start the shake again)
-    row.classList.add("shake");
+    wbShake(wbBoard.children[wb.row]);
     playSound("bump", 0.5);
     showToast(`Fill all ${wb.answer.length} boxes first`, `קֹדֶם מְמַלְּאִים אֶת כָּל ${wb.answer.length} הַמִּשְׁבָּצוֹת`);
     return;
@@ -395,7 +494,7 @@ function wbEnter() {
   wbCheck();
 }
 
-// Green / yellow / gray for each letter of a try (a letter that is in the word ONCE turns yellow only once).
+// Green / yellow / gray for each letter of ONE word (a letter that is in the word once turns yellow only once).
 function wbScore(guess, answer) {
   const result = guess.map(() => "miss");
   const left = {};
@@ -409,15 +508,25 @@ function wbScore(guess, answer) {
   return result;
 }
 
+// The whole try, word by word (each word judged on its own).
+function wbScoreAll(guess) {
+  const result = [];
+  let at = 0;
+  for (const word of wb.words) {
+    result.push(...wbScore(guess.slice(at, at + word.length), word));
+    at += word.length;
+  }
+  return result;
+}
+
 const WB_RANK = { miss: 1, near: 2, right: 3 };
 
 // Check the row: the letters flip one after another, each with its own click.
 function wbCheck() {
   wb.phase = "checking";
   const guess = [...wb.typed];
-  const result = wbScore(guess, wb.answer);
-  const row = wbBoard.children[wb.row];
-  [...row.children].forEach((tile, i) => {
+  const result = wbScoreAll(guess);
+  wbTiles(wb.row).forEach((tile, i) => {
     wbLater(i * WB.flipGap, () => {
       tile.style.setProperty("--wb-flip", WB.flipTime + "s");
       tile.classList.add("flip");
@@ -431,8 +540,12 @@ function wbCheck() {
   wbLater((guess.length - 1) * WB.flipGap + WB.flipTime + 0.05, () => {
     guess.forEach((letter, i) => {
       if ((WB_RANK[result[i]] || 0) > (WB_RANK[wb.keys[letter]] || 0)) wb.keys[letter] = result[i];
+      // (a sentence: a gray letter is not in THIS word, unless it also came out green or yellow in it)
+      const w = wb.wordOf[i];
+      if (result[i] === "miss" && !wb.words[w].includes(letter)) wb.misses[w].add(letter);
     });
     wbColorKeys();
+    wbDrawMisses();
     const tries = wb.row + 1;
     if (result.every((r) => r === "right")) { wbFinish(true, tries); return; }
     if (tries >= WB.rows) { wbFinish(false, tries); return; }
@@ -442,13 +555,12 @@ function wbCheck() {
   });
 }
 
-// The word is over: got it in `tries`, or not at all.
+// The question is over: got it in `tries`, or not at all.
 function wbFinish(solved, tries) {
   wb.phase = "done";
-  wb.played += 1;
-  if (solved) wb.solvedNow += 1;
-  // My word bank, and the flashcard review (right = got it in WB.knewIt tries or fewer).
+  // My word bank, my level and the flashcard review (right = got it in WB.knewIt tries or fewer).
   const entry = wb.entry;
+  const right = solved && tries <= WB.knewIt;
   const bank = wbBank().words, key = wordKey(entry);
   const had = bank[key];
   bank[key] = {
@@ -458,14 +570,14 @@ function wbFinish(solved, tries) {
     last: solved ? tries : 0,
     at: Date.now(),
   };
-  try { recordAnswer(entry, solved && tries <= WB.knewIt); } catch (error) { reportProblem(error); }
+  try { autoLevelAnswer(right, entry); } catch (error) { reportProblem(error); }
+  try { recordAnswer(entry, right); } catch (error) { reportProblem(error); }
   saveProgress(); // (recordAnswer saves too; this one is for the bank if it failed)
   wbShowTop();
 
-  const rows = [...wbBoard.children];
+  const rows = [...wbBoard.querySelectorAll(".wb-row:not(.wb-miss-row)")];
   if (solved) {
-    const winRow = rows[wb.row];
-    winRow.classList.add("win");
+    rows[wb.row].classList.add("win");
     playSound("correct");
   } else {
     playSound("wrong");
@@ -477,6 +589,8 @@ function wbFinish(solved, tries) {
       if (r > wb.row) row.classList.add("gone"); // (the empty rows just go)
       else row.classList.add("dissolve");
     });
+    const strip = wbBoard.querySelector(".wb-miss-row");
+    if (strip) strip.classList.add("gone");
     wbLater(WB.dissolveTime, () => {
       wbBoard.classList.add("fade");
       wbLater(WB.cardPause, () => wbShowCard(solved, tries));
@@ -484,7 +598,7 @@ function wbFinish(solved, tries) {
   });
 }
 
-// The card: the English, the Hebrew with nikud, and how it went. Then the voice, then the next word.
+// The card: the English, the Hebrew with nikud, and how it went. Then the voice, then the next one.
 function wbShowCard(solved, tries) {
   const entry = wb.entry;
   const english = document.getElementById("wb-card-english");
@@ -495,15 +609,16 @@ function wbShowCard(solved, tries) {
   answer.textContent = entry.hebrew;
   answer.lang = ANSWER_LANG;
   answer.dir = ANSWER_RTL ? "rtl" : "ltr";
+  answer.classList.toggle("long", wb.answer.length > 8);
   // Without nikud it is written with more letters (שֻׁלְחָן → שולחן)? Say so under it: that's what was typed.
   const plain = document.getElementById("wb-card-plain");
   const typedForm = wbAnswerTyped();
-  const differs = wbLang() === "he" && typedForm !== String(entry.hebrew).replace(/[\u0591-\u05C7]/g, "");
+  const differs = wbLang() === "he" && typedForm !== String(entry.hebrew).replace(/[\u0591-\u05C7]/g, "").replace(/[.,?!:;"״…]/g, "").replace(/\s+/g, " ").trim();
   plain.hidden = !differs;
   if (differs) setBilingual(plain, `Without nikud: ${typedForm}`, `בְּלִי נִקּוּד: ${typedForm}`);
   const line = document.getElementById("wb-card-line");
   line.className = "wb-card-line " + (solved ? "yes" : "no");
-  if (!solved) setBilingual(line, "Not this time. Here it is:", "הַפַּעַם לֹא. הִנֵּה הִיא:");
+  if (!solved) setBilingual(line, "Not this time. Here it is:", "הַפַּעַם לֹא. הִנֵּה הַתְּשׁוּבָה:");
   else if (tries === 1) setBilingual(line, "🎯 First try!", "🎯 בַּנִּסָּיוֹן הָרִאשׁוֹן!");
   else setBilingual(line, `✅ Got it in ${tries} tries`, `✅ נִמְצָא בְּ־${tries} נִסְיוֹנוֹת`);
   wbCard.hidden = false;
@@ -524,7 +639,7 @@ function wbShowCard(solved, tries) {
   wbLater(WB.longestWait, moveOn); // (a phone that never says the voice is done)
 }
 
-// Slide to the next word. (Hebrew reads right to left, so the next word comes in from the left.)
+// Slide to the next one. (Hebrew reads right to left, so the next one comes in from the left.)
 function wbNext() {
   if (!wb.on || wb.phase !== "done") return;
   wb.phase = "sliding";
@@ -552,6 +667,7 @@ function wbLeave() {
   wbStage.classList.remove("sliding");
   wbStage.style.transform = "";
   document.body.classList.remove("wb-on");
+  roomDeckId = null;
   try { stopSpeech(); } catch {}
   showScreen("home");
   wbShowBankCount();
@@ -608,14 +724,16 @@ wbKeysEl.addEventListener("click", (event) => {
   const key = button.dataset.k;
   if (key === "enter") wbEnter();
   else if (key === "back") wbBack();
+  else if (key === "space") wbSpace();
   else wbType(key);
 });
+document.getElementById("wb-try").addEventListener("click", wbEnter);
 
 window.addEventListener("keydown", (event) => {
   if (!wb.on || wbEl.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === "Enter") { event.preventDefault(); wbEnter(); return; }
   if (event.key === "Backspace") { event.preventDefault(); wbBack(); return; }
-  if (event.key === " " && wb.phase === "done") { event.preventDefault(); wbNext(); return; }
+  if (event.key === " ") { event.preventDefault(); if (wb.phase === "done") wbNext(); else wbSpace(); return; }
   if (event.key.length !== 1) return;
   let letter = wbLetter(event.key);
   if (!letter && wbLang() === "he") letter = WB_QWERTY_HEBREW[event.key.toLowerCase()] || null; // (an English keyboard)
@@ -635,6 +753,6 @@ document.getElementById("wb-bank-close").addEventListener("click", () => { docum
 window.addEventListener("resize", () => { if (wb.on) wbFit(); });
 wbShowBankCount();
 
-// ▶ on Word by Word's page starts it (game.js asks SOLO_GAMES, site.js). No "How much Hebrew do you know?"
-// first: this game doesn't use the Auto level.
-SOLO_GAMES.word = { start: wbStart, noLevelAsk: true };
+// ▶ on Word by Word's page starts it (game.js asks SOLO_GAMES, site.js). It plays my Auto level, so a new
+// player gets "How much Hebrew do you know?" first, like the other games.
+SOLO_GAMES.word = { start: wbStart };

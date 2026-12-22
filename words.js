@@ -966,6 +966,28 @@ const COURSE_C = MATH_LEVELS ? {} : SPANISH_LEVELS ? (typeof LEVEL_C_ES !== "und
   : ENGLISH_LEVELS ? LEVEL_C_EN
   : typeof buildLevelC === "function" ? Object.assign(buildLevelC(LEVELS.map((level) => level.id)), typeof MORE_HE !== "undefined" ? MORE_HE.C : {}) : {}; // (and the C parts of levels-more-he.js)
 
+// More SHORT questions (answers of 1–3 words) for the Hebrew course's levels (levels-short-he.js, for Word by
+// Word: Daniel 2026-12-22). "level-…" ones join their level's A part, "review-…" ones its B part, before
+// DECKS is built: so they are in the B reviews and the checkpoints too, like every other question.
+if (!MATH_LEVELS && !SPANISH_LEVELS && !GERMAN_LEVELS && !ENGLISH_LEVELS && typeof SHORT_HE !== "undefined") {
+  for (const [id, words] of Object.entries(SHORT_HE)) {
+    const levelId = id.replace(/^(review|forms)-/, "level-");
+    const level = LEVELS.find((each) => each.id === levelId);
+    if (!level) continue;
+    if (id.startsWith("forms-")) {
+      if (COURSE_C[levelId]) COURSE_C[levelId].push(...words); // (its C part: more forms of its words)
+    } else if (id === levelId) {
+      level.words.push(...words);
+      rememberHome(words, level);
+    } else if (COURSE_B[levelId] && COURSE_B[levelId].length) {
+      COURSE_B[levelId].push(...words); // (the B deck remembers them as its own when it is made, below)
+    } else {
+      level.words.push(...words); // (a level with no B list yet: its B part asks its A words, so they go there)
+      rememberHome(words, level);
+    }
+  }
+}
+
 // DECKS = every level in order: 1, 2A, 2B, 2C, 3A, 3B, 3C ... with the checkpoints in between.
 const DECKS = [];
 const wordsSoFar = []; // one list per level so far (its A + B words), for the checkpoints

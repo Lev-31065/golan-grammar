@@ -1,6 +1,15 @@
 # Next session
 
 ## Where we stopped (2026-12-22, latest of all)
+Live: **v 2026-12-22l** = **Word by Word (מִלָּה בְּמִלָּה)** rebuilt from Daniel's notes: the keyboard is laid out like his phone's (Gboard), Try is a bar above it, the questions follow YOUR level (up to 3 words, so short sentences too, with each word's wrong letters under that word), and 540 new short questions in `levels-short-he.js` fill the levels that had too few. https://lev-31065.github.io/golan-grammar/word/ . Details in STATE.md "Latest" and AGENTS.md "Word by Word".
+
+## Next steps
+1. Daniel plays Word by Word on his phone: does the keyboard feel like his own? Are sentences fun or too long (`WB.maxWords`, `WB.maxLetters` in word/word-rules.js)? Is the timing OK?
+2. Have a Hebrew speaker look over `levels-short-he.js` (540 questions written by AI, now in every game) and word/word-extra-he.js (300 words).
+3. Spanish / German / English courses: their short levels borrow from earlier ones; add short questions there too if Daniel wants.
+4. More Golan Times ideas from Daniel.
+
+## Where we stopped (2026-12-22k)
 Live: **v 2026-12-22k** (22k: final letters are their own keys, on a real Israeli keyboard layout: "this is for learning spelling") = **Word by Word (מִלָּה בְּמִלָּה)**, the first Golan Times game: https://lev-31065.github.io/golan-grammar/word/ . Daniel's idea (a word-guessing game that goes through many words, green / yellow / gray, the voice, a word bank). Details in STATE.md "Latest" and AGENTS.md "Word by Word".
 - Hebrew ~950 words (the course's single words + 300 new everyday words in word/word-extra-he.js). The boxes use the everyday spelling (שולחן, not שלחן); the card shows both.
 

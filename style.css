@@ -1868,28 +1868,49 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .wb-card-english { margin-top: 8px !important; font-family: Georgia, "Times New Roman", serif; font-size: 26px; font-weight: 700; }
 .wb-card-hebrew { font-size: clamp(44px, 13vw, 64px); font-weight: 800; line-height: 1.25; color: #1e3a8a; }
 .wb-card-next { margin-top: 6px !important; font-size: 13px; opacity: 0.6; display: flex; flex-direction: column; }
-/* The keyboard on the screen. */
-.wb-keys { display: flex; flex-direction: column; gap: 6px; padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)); }
-.wb-krow { display: flex; justify-content: center; gap: 4px; }
+/* Try (a wide bar above the keyboard) and the keyboard on the screen: a grid of half-key columns per row
+   (word-rules.js WB_KEYBOARDS), so the rows line up like a phone's own keyboard. */
+.wb-input { display: flex; flex-direction: column; gap: 6px; padding: 4px 4px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.wb-try {
+  height: 46px; border: none; border-radius: 10px; cursor: pointer; touch-action: manipulation;
+  background: #3f9b5a; color: #fff; font: inherit; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.wb-try .he { font-size: 19px; }
+.wb-try .en { font-size: 15px; opacity: 0.9; }
+.wb-try:active { transform: translateY(1px); box-shadow: none; }
+.wb-keys { display: flex; flex-direction: column; gap: 7px; }
+.wb-krow { display: grid; grid-template-columns: repeat(var(--wb-halves, 20), minmax(0, 1fr)); column-gap: 5px; }
 .wb-key {
-  flex: 0 1 44px; min-width: 0; height: 52px; border: none; border-radius: 7px; padding: 0;
-  background: #dfe3ee; color: #172554; font: inherit; font-size: clamp(16px, 5.2vw, 22px); font-weight: 700; cursor: pointer;
+  min-width: 0; height: 50px; border: none; border-radius: 7px; padding: 0;
+  background: #dfe3ee; color: #172554; font: inherit; font-size: clamp(17px, 5.4vw, 24px); font-weight: 600; cursor: pointer;
   touch-action: manipulation; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 .wb-key:active { transform: translateY(1px); box-shadow: none; }
-.wb-key-wide { flex-basis: 66px; font-size: 20px; }
-.wb-key-enter { background: #f8f5ea; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
-.wb-key-enter .he { font-size: 15px; }
-.wb-key-enter .en { font-size: 11px; font-weight: 600; }
+.wb-key-dark { background: #9aa3b8; color: #172554; font-size: clamp(18px, 5vw, 22px); }
+.wb-key-space { font-size: 14px; font-weight: 500; color: #4b5563; }
 .wb-key.right { background: #3f9b5a; color: #fff; }
 .wb-key.near { background: #d4a72c; color: #fff; }
 .wb-key.miss { background: #4b5563; color: #9ca3af; }
+/* A sentence: the words are groups of boxes, a gap apart; under the rows, each word's gray letters. */
+.wb-row { gap: var(--wb-word-gap, 6px); }
+.wb-word { display: flex; gap: var(--wb-gap, 6px); }
+.wb-miss-row { margin-top: 4px; }
+.wb-miss {
+  min-height: 26px; padding: 2px 4px; border-radius: 6px; background: rgba(255, 255, 255, 0.06);
+  color: #9ca3af; font-size: 17px; font-weight: 700; line-height: 1.3; text-align: center;
+  letter-spacing: 1px; text-decoration: line-through; overflow-wrap: anywhere;
+}
+.wb-word.shake { animation: wb-shake 0.35s; }
+.wb-card-hebrew.long { font-size: clamp(32px, 9vw, 48px); }
 /* A phone held sideways: the keyboard goes to the right of the board. */
 @media (orientation: landscape) and (max-height: 560px) {
   .wb-main { flex-direction: row; }
-  .wb-stage { flex: 1 1 55%; }
-  .wb-keys { flex: 0 0 45%; justify-content: center; padding: 4px 8px 8px 0; }
-  .wb-key { height: 44px; font-size: 19px; }
+  .wb-stage { flex: 1 1 52%; }
+  .wb-input { flex: 0 0 48%; justify-content: center; padding: 4px 8px 8px 0; }
+  .wb-key { height: 40px; font-size: 19px; }
+  .wb-try { height: 38px; }
+  .wb-keys { gap: 5px; }
   .wb-prompt { font-size: 26px; }
   .wb-ask { display: none; }
 }
