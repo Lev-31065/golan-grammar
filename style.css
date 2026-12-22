@@ -1878,7 +1878,17 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 }
 .wb-try .he { font-size: 19px; }
 .wb-try .en { font-size: 15px; opacity: 0.9; }
-.wb-try:active { transform: translateY(1px); box-shadow: none; }
+.wb-try:active, .wb-skip:active { transform: translateY(1px); box-shadow: none; }
+/* Skip (Daniel 2026-12-22): a small gray button beside Try. */
+.wb-actions { display: flex; gap: 6px; }
+.wb-actions .wb-try { flex: 1 1 auto; }
+.wb-skip {
+  flex: 0 0 auto; height: 46px; padding: 0 14px; border: none; border-radius: 10px; cursor: pointer; touch-action: manipulation;
+  background: #9aa3b8; color: #172554; font: inherit; font-weight: 700; display: flex; align-items: center; gap: 6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.wb-skip .he { font-size: 16px; }
+.wb-skip .en { font-size: 13px; }
 .wb-keys { display: flex; flex-direction: column; gap: 7px; }
 .wb-krow { display: grid; grid-template-columns: repeat(var(--wb-halves, 20), minmax(0, 1fr)); column-gap: 5px; }
 .wb-key {
@@ -1909,7 +1919,7 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
   .wb-stage { flex: 1 1 52%; }
   .wb-input { flex: 0 0 48%; justify-content: center; padding: 4px 8px 8px 0; }
   .wb-key { height: 40px; font-size: 19px; }
-  .wb-try { height: 38px; }
+  .wb-try, .wb-skip { height: 38px; }
   .wb-keys { gap: 5px; }
   .wb-prompt { font-size: 26px; }
   .wb-ask { display: none; }

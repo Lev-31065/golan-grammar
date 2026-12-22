@@ -430,6 +430,7 @@ function wbNewWord() {
   wb.typed = [];
   wb.keys = {};
   wb.misses = answer.words.map(() => new Set());
+  wb.skipped = false;
   wb.phase = "typing";
   wbCard.hidden = true;
   const prompt = document.getElementById("wb-prompt");
@@ -492,6 +493,19 @@ function wbEnter() {
     return;
   }
   wbCheck();
+}
+
+// Skip (Daniel 2026-12-22): show the answer now, like running out of tries (the card, the voice, then the next
+// one). It counts as NOT known: it comes back soon in the review, and for your level it is a wrong answer
+// (so skipping the hard ones doesn't push your level up). On the card, Skip = the next one now.
+function wbSkip() {
+  if (!wb.on) return;
+  if (wb.phase === "done") { if (!wbCard.hidden) wbNext(); return; } // (a quick double tap still shows the answer)
+  if (wb.phase !== "typing") return;
+  wb.skipped = true;
+  wb.typed = [];
+  wbDrawTyping();
+  wbFinish(false, wb.row);
 }
 
 // Green / yellow / gray for each letter of ONE word (a letter that is in the word once turns yellow only once).
@@ -580,7 +594,7 @@ function wbFinish(solved, tries) {
     rows[wb.row].classList.add("win");
     playSound("correct");
   } else {
-    playSound("wrong");
+    playSound(wb.skipped ? "swish" : "wrong", wb.skipped ? 0.6 : 1);
   }
   // The wrong rows dissolve (all of them, if you didn't get it), then the board fades and the card shows.
   wbLater(solved ? WB.winPause : 0.5, () => {
@@ -618,7 +632,8 @@ function wbShowCard(solved, tries) {
   if (differs) setBilingual(plain, `Without nikud: ${typedForm}`, `בְּלִי נִקּוּד: ${typedForm}`);
   const line = document.getElementById("wb-card-line");
   line.className = "wb-card-line " + (solved ? "yes" : "no");
-  if (!solved) setBilingual(line, "Not this time. Here it is:", "הַפַּעַם לֹא. הִנֵּה הַתְּשׁוּבָה:");
+  if (wb.skipped) setBilingual(line, "⏭ Skipped. Here it is:", "⏭ דִּלַּגְתֶּם. הִנֵּה הַתְּשׁוּבָה:");
+  else if (!solved) setBilingual(line, "Not this time. Here it is:", "הַפַּעַם לֹא. הִנֵּה הַתְּשׁוּבָה:");
   else if (tries === 1) setBilingual(line, "🎯 First try!", "🎯 בַּנִּסָּיוֹן הָרִאשׁוֹן!");
   else setBilingual(line, `✅ Got it in ${tries} tries`, `✅ נִמְצָא בְּ־${tries} נִסְיוֹנוֹת`);
   wbCard.hidden = false;
@@ -728,6 +743,7 @@ wbKeysEl.addEventListener("click", (event) => {
   else wbType(key);
 });
 document.getElementById("wb-try").addEventListener("click", wbEnter);
+document.getElementById("wb-skip").addEventListener("click", wbSkip);
 
 window.addEventListener("keydown", (event) => {
   if (!wb.on || wbEl.hidden || event.ctrlKey || event.metaKey || event.altKey) return;

@@ -1,7 +1,7 @@
 # Next session
 
 ## Where we stopped (2026-12-22, end of session)
-Live: **v 2026-12-22l** at https://lev-31065.github.io/golan-grammar/ . Details of every version are in STATE.md.
+Live: **v 2026-12-22m** (22m: a ⏭ Skip button in Word by Word) at https://lev-31065.github.io/golan-grammar/ . Details of every version are in STATE.md.
 - This session: Golan Times (the grown-ups' section) got its first game, **Word by Word (מִלָּה בְּמִלָּה)**, https://lev-31065.github.io/golan-grammar/word/ (22j, 22k, 22l). Daniel: "its great".
   - English clue → type the Hebrew in boxes, 6 tries, green / yellow / gray, then the card + the voice, then the next one slides in. A 🏦 word bank on its home screen.
   - 22k: final letters are their own keys. 22l: the keyboard matches Daniel's phone (Gboard), Try is a bar above it, questions follow your Auto level, answers up to 3 words (short sentences: each word judged on its own, wrong letters under each word).

@@ -398,6 +398,8 @@ Not this time. Here it is: | Esta vez no. Aquí está: | Diesmal nicht. Hier ist
 Type the sentence · {} words | Escribe la frase · {} palabras | Schreib den Satz · {} Wörter
 Level {} · 🏦 {} | Nivel {} · 🏦 {} | Level {} · 🏦 {}
 ✓ Try | ✓ Probar | ✓ Prüfen
+⏭ Skip | ⏭ Saltar | ⏭ Überspringen
+⏭ Skipped. Here it is: | ⏭ Saltada. Aquí está: | ⏭ Übersprungen. Hier ist es:
 ✅ Got it in {} tries | ✅ Lo lograste en {} intentos | ✅ Geschafft in {} Versuchen
 Tap for the next word › | Toca para la siguiente palabra › | Tippe für das nächste Wort ›
 🏦 My word bank: {} words | 🏦 Mi banco de palabras: {} palabras | 🏦 Meine Wortbank: {} Wörter

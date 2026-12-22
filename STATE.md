@@ -1,6 +1,9 @@
 # State
 
-## Latest (2026-12-22l, live): WORD BY WORD FOLLOWS YOUR LEVEL, SHORT SENTENCES, A PHONE KEYBOARD
+## Latest (2026-12-22m): WORD BY WORD SKIP BUTTON
+- Daniel: "add a skip button for the word/sentence on word by word". A small gray ⏭ Skip (דַּלֵּג) left of the Try bar (`wbSkip`): shows the answer card + the voice like running out of tries ("⏭ Skipped. Here it is:"), counts as NOT known (bank best stays 0, review brings it back soon, a wrong answer for the Auto level, so skipping hard ones doesn't push your level up). On the card, Skip = the next one now (only once the card shows, so a double tap still shows the answer).
+
+## Before (2026-12-22l): WORD BY WORD FOLLOWS YOUR LEVEL, SHORT SENTENCES, A PHONE KEYBOARD
 - Daniel after playing it: "its great". Uploaded and checked live. An AI reviewer read the 540 new questions first: 7 fixes (a wrong answer that was also right, one nikud, 5 clues needing "(m.)" or "(but we don't)").
 - Daniel (with a picture of his Android Hebrew keyboard): "move the try button above the keyboard and try to make everything line up like a real keyboard so that when they switch over they aren't thrown off … use all of the levels and use the word number filter out questions more than 3 [words]. The problem is it doesn't get harder. If there are not enough words as the levels go up you should just add words to each level … And you can actually do short sentences … the "wrong" letters should be shown underneath the columns for each word instead of judging all of the words collectively."
 - **Keyboard = his Gboard**: ' - ק ר א ט ו ן ם פ / ש ד ג כ ע י ח ל ך ף / ז ס ב ה נ מ צ ת ץ ⌫ / space ↵, rows lined up on a half-key grid (`WB_KEYBOARDS[lang] = { halves, rows }`; Latin ones like a phone's too). **Try = a wide green bar above the keyboard.**
