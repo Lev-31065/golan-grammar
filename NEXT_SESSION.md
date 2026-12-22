@@ -5,8 +5,10 @@ Live: **v 2026-12-22f**: OUR OWN RELAY SERVER (Metered, Daniel's free account, 2
 
 - **Daniel (2026-12-22): "The multiplayer works great which is amazing."** The relay fixed private rooms. Keep an eye on Metered's 20 GB a month.
 
+- **v 2026-12-22g:** multiplying beyond the times table moved to AFTER algebra (part 5B, levels 80–83); every level before that stays inside the times table (details in STATE.md).
+
 ## Next steps
-1. Daniel plays the multiplying levels (22e): easy enough in your head now?
+1. Daniel keeps climbing the math course: anything else too hard to do in your head? (Rig: t-mathhard.js lists sums beyond the table.)
 2. Still open: the math courses' Auto start, pictures and voice on a phone; the lag test (22a).
 
 ## Future plan: app store + ads (Daniel 2026-12-22: "probably in the future we could do app or website or both")

@@ -1,6 +1,10 @@
 # State
 
-## Latest (2026-12-22f, live): OUR OWN RELAY SERVER (rooms should join now)
+## Latest (2026-12-22g, live): BIGGER MULTIPLYING MOVED TO AFTER ALGEBRA
+- Daniel (at about level 30 of the math course): "multiplying is still hard… move most multiplying that's above 10's and random hard numbers to after algebra at least." levels-math.js: the 4 levels `mul-2x1`, `mul-2x2`, `mul-3x1`, `div-long` (still the friendly 22e versions) are now PART 5B, right after algebra (levels 80–83 of 99) with their own checkpoint. `mul-big` stays the last level. Auto keeps places by level id, so nobody moved.
+- Before part 5B everything stays inside the times table (up to 10): remainders q ≤ 10; common multiple answers ≤ 72 (g 2–6, x ≤ 4, y ≤ 4); two-step word problems prices ≤ 10; Pythagoras only 3-4-5 (and × 2, 3, 4, 5, 10), 5-12-13, 9-12-15; volume sides 2–5, cubes up to 5; area, triangle, formulas sides ≤ 10; equations x ≤ 10. Rig test t-mathhard.js flags any × or ÷ beyond the table before part 5B.
+
+## Before (2026-12-22f): OUR OWN RELAY SERVER (rooms should join now)
 - Daniel's private-room test of 22e showed "Found the room, but the two phones can't reach each other" = the phones need a relay (TURN). Daniel made a free Metered account (metered.ca, credential "golan grammar games general", 20 GB a month). network.js `METERED_TURN` + 2 entries in `NET_CONFIG.iceServers` (UDP/TCP port 80, port 443 plain + "turns"); PeerJS's free relay stays as a spare. The `TURN_CREDENTIALS_URL` slot of 22e is gone (not needed with a fixed credential).
 - Tested in headless Edge: the password works on all ports (the picture's "Ql25" is a lowercase L); the game's NET_CONFIG with relay ONLY (`iceTransportPolicy: "relay"`) opened a PeerJS line in 1.2 s and messages went both ways. Daniel tried it on 2 real phones: "The multiplayer works great which is amazing."
 

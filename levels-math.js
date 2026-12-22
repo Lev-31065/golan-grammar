@@ -390,64 +390,9 @@ mathLevel("mul-tens", "Times with tens", "כפל עם עשרות", (h) => {
   });
 });
 
-// IN YOUR HEAD (v 2026-12-22e, Daniel: "some of the numbers it asks me to multiply are hard… everything is done
-// in the head with this course… for kids it's gotta be much harder"). The 4 levels below only ask sums you can
-// split in your head (34 × 3 = 90 + 12; 11 × 34 = 340 + 34; 207 × 3 = 600 + 21). The hard ones (87 × 9, 47 × 38,
-// 489 × 8, 744 ÷ 8) moved to the last level of the course, "Big multiplying in your head" (mul-big).
-// The 4 kinds of sum, so mul-big can make the hard ones the same way:
-function mathMul2x1(h, a, b) {
-  if (a % 10 === 0) return;
-  const noCarry = Math.floor(a / 10) * b * 10 + ((a % 10) * b) % 10; // (forgot to carry)
-  h.add(eq(`${a} × ${b}`), a * b, [noCarry, a * b + 10, a * b - b, a * b + b]);
-}
-function mathMul2x2(h, a, b) {
-  if (a % 10 === 0 || b % 10 === 0) return;
-  const forgot = a * (b % 10) + a * Math.floor(b / 10); // (forgot the 0 of the tens)
-  h.add(eq(`${a} × ${b}`), a * b, [forgot, a * b + 10, a * b - a, a * b + 100]);
-}
-function mathMul3x1(h, a, b) { h.add(eq(`${a} × ${b}`), a * b, [a * b + 100, a * b - 10, a * b + b, a * b - b]); }
-function mathDivide(h, d, q) { h.add(eq(`${d * q} ÷ ${d}`), q, [q + 1, q - 1, q + 10, q - 10]); }
-
-mathLevel("mul-2x1", "2-digit times 1-digit", "דו־ספרתי כפול חד־ספרתי", (h) => {
-  // (Times 2 to 5 only; answers up to about 150.)
-  h.many(36, () => { const b = h.ri(2, 5); mathMul2x1(h, b <= 3 ? h.ri(12, 49) : h.ri(12, 29), b); });
-});
-
-mathLevel("mul-2x2", "2-digit times 2-digit", "דו־ספרתי כפול דו־ספרתי", (h) => {
-  // (Only the friendly ones: 11 × anything, 12 to 15 × teens, 21 × teens, 25 × multiples of 4.)
-  const pairs = [];
-  for (let b = 12; b <= 45; b++) pairs.push([11, b]);
-  for (let b = 12; b <= 19; b++) pairs.push([12, b]);
-  for (let b = 11; b <= 15; b++) pairs.push([13, b], [14, b]);
-  for (let b = 11; b <= 16; b++) pairs.push([15, b]);
-  for (let b = 11; b <= 19; b++) pairs.push([21, b]);
-  for (const b of [12, 16, 24, 28, 32, 36, 44]) pairs.push([25, b]);
-  h.many(40, () => { const [x, y] = h.pick(pairs); if (h.R() < 0.5) mathMul2x2(h, x, y); else mathMul2x2(h, y, x); });
-});
-
-mathLevel("mul-3x1", "3-digit times 1-digit", "תלת־ספרתי כפול חד־ספרתי", (h) => {
-  h.many(30, () => {
-    const b = h.ri(2, 4), kind = h.ri(0, 2);
-    let a;
-    if (kind === 0) { const top = Math.floor(9 / b); a = h.ri(1, top) * 100 + h.ri(0, top) * 10 + h.ri(1, top); } // (no carrying: 312 × 3)
-    else if (kind === 1) a = h.ri(1, 4) * 100 + h.ri(1, 9); // (hundreds and ones: 207 × 3)
-    else a = h.pick([120, 125, 130, 140, 150, 160, 175, 225, 250]); // (friendly numbers: 125 × 4)
-    mathMul3x1(h, a, b);
-  });
-});
-
-mathLevel("div-long", "Dividing bigger numbers", "חילוק מספרים גדולים", (h) => {
-  // (Divide by 2 to 5; numbers up to about 125: 84 ÷ 4, 78 ÷ 3.)
-  h.many(36, () => {
-    const d = h.ri(2, 5), q = d <= 3 ? h.ri(12, 40) : h.ri(11, 25);
-    if (q % 10 === 0) return;
-    mathDivide(h, d, q);
-  });
-});
-
 mathLevel("remainder", "Remainders", "שארית", (h) => {
   h.many(36, () => {
-    const d = h.ri(3, 9), q = h.ri(2, 12), r = h.ri(1, d - 1), n = d * q + r;
+    const d = h.ri(3, 9), q = h.ri(2, 10), r = h.ri(1, d - 1), n = d * q + r; // (v 2026-12-22g: inside the times table)
     h.add(T(`The remainder of ${n} ÷ ${d}?`, `מה השארית של ${mx(`${n} ÷ ${d}`)}?`), r, [q, r + 1, d - r, r - 1]);
   });
 });
@@ -470,7 +415,7 @@ mathLevel("factors", "Factors and prime numbers", "מחלקים ומספרים �
 
 mathLevel("gcd-lcm", "Common factors and multiples", "מחלק משותף וכפולה משותפת", (h) => {
   h.many(36, () => {
-    const g = h.ri(2, 9), x = h.ri(1, 5), y = h.ri(2, 6);
+    const g = h.ri(2, 6), x = h.ri(1, 4), y = h.ri(2, 4); // (v 2026-12-22g: smaller, the answer at most 72)
     if (x === y || gcd(x, y) !== 1) return;
     const a = g * x, b = g * y, lcm = g * x * y;
     if (h.R() < 0.5) h.add(T(`The greatest common factor of ${a} and ${b}?`, `המחלק המשותף הגדול ביותר של ${a} ו-${b}?`), g, [lcm, a * b, g * 2, Math.min(a, b)]);
@@ -493,9 +438,9 @@ mathLevel("wp-two", "Word problems: two steps", "בעיות מילוליות: ש
   h.many(30, () => {
     const a = h.ri(2, 6), b = h.ri(3, 9), c = h.ri(1, 5), kind = h.ri(0, 3);
     if (kind === 0) h.add(T(`${a} packs of ${b} pens, ${c} get lost. How many are left?`, `${a} חבילות של ${b} עטים, ${c} אבדו. כמה נשארו?`), a * b - c, [a * b + c, a * b, b > c ? (b - c) * a : undefined, a * b - c + 1]);
-    else if (kind === 1) { const p = h.ri(8, 25), q = h.ri(3, 12); h.add(T(`${a} shirts at ${money(p)} and a hat at ${money(q)}. Total?`, `${a} חולצות ב-${money(p)} וכובע ב-${money(q)}. כמה ביחד?`), a * p + q, [p + q, a * (p + q), a * p]); }
+    else if (kind === 1) { const p = h.ri(4, 10), q = h.ri(3, 12); h.add(T(`${a} shirts at ${money(p)} and a hat at ${money(q)}. Total?`, `${a} חולצות ב-${money(p)} וכובע ב-${money(q)}. כמה ביחד?`), a * p + q, [p + q, a * (p + q), a * p]); }
     else if (kind === 2) h.add(T(`${a * b} apples in ${a} bags, then ${c} more in each. How many in a bag?`, `${a * b} תפוחים ב-${a} שקיות, ואז עוד ${c} בכל שקית. כמה בשקית?`), b + c, [b, b + c * a, a * b + c]);
-    else { const pay = 100, p = h.ri(6, 15); h.add(T(`${a} tickets at ${money(p)}. Change from ${money(pay)}?`, `${a} כרטיסים ב-${money(p)}. כמה עודף מ-${money(pay)}?`), pay - a * p, [pay - p, a * p, pay - a * p + 10]); }
+    else { const pay = 100, p = h.ri(5, 10); h.add(T(`${a} tickets at ${money(p)}. Change from ${money(pay)}?`, `${a} כרטיסים ב-${money(p)}. כמה עודף מ-${money(pay)}?`), pay - a * p, [pay - p, a * p, pay - a * p + 10]); }
   });
 });
 mathCheckpoint();
@@ -744,7 +689,7 @@ mathLevel("angles", "Angles", "זוויות", (h) => {
 
 mathLevel("area", "Area and perimeter", "שטח והיקף", (h) => {
   h.many(40, () => {
-    const w = h.ri(2, 12), l = h.ri(2, 12), kind = h.ri(0, 3);
+    const w = h.ri(2, 10), l = h.ri(2, 10), kind = h.ri(0, 3);
     if (kind === 0) h.add(T("The area of the rectangle?", "מה שטח המלבן?"), w * l, [2 * (w + l), w + l, w * l + w], { pic: { kind: "rect", w: l, h: w } });
     else if (kind === 1) h.add(T("The perimeter of the rectangle?", "מה היקף המלבן?"), 2 * (w + l), [w * l, w + l, 2 * w + l], { pic: { kind: "rect", w: l, h: w } });
     else if (kind === 2) h.add(T(`Area ${w * l}. The missing side?`, `השטח ${w * l}. מה הצלע החסרה?`), w, [w * l - l, l, w + 1], { pic: { kind: "rect", w: l, h: "?", realH: w } });
@@ -754,14 +699,14 @@ mathLevel("area", "Area and perimeter", "שטח והיקף", (h) => {
 
 mathLevel("tri-area", "Area of a triangle", "שטח משולש", (h) => {
   h.many(32, () => {
-    const b = h.ri(2, 12), ht = h.ri(2, 12);
+    const b = h.ri(2, 10), ht = h.ri(2, 10);
     if ((b * ht) % 2) return;
     h.add(T("The area of the triangle?", "מה שטח המשולש?"), b * ht / 2, [b * ht, b + ht, b * ht / 4 === Math.floor(b * ht / 4) ? b * ht / 4 : b * ht + 2], { pic: { kind: "tri", b, h: ht } });
   });
 });
 
 mathLevel("pythagoras", "Pythagoras", "משפט פיתגורס", (h) => {
-  const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [12, 16, 20], [9, 40, 41], [15, 20, 25], [20, 21, 29]];
+  const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [12, 16, 20], [15, 20, 25], [30, 40, 50]]; // (v 2026-12-22g: only ones you can do in your head: 3-4-5 made bigger, and 5-12-13)
   for (const [a, b, c] of triples) {
     h.add(T("The longest side (hypotenuse)?", "מה אורך היתר?"), c, [a + b, c + 1, b + 1 === c ? c + 2 : b + 1], { pic: { kind: "right", a, b, c: "?" } });
     h.add(T("The missing side?", "מה אורך הצלע החסרה?"), a, [c - b === a ? c + b : c - b, a + 1, b], { pic: { kind: "right", a: "?", b, c } });
@@ -777,10 +722,10 @@ mathLevel("circle", "Circles", "מעגל ועיגול", (h) => {
 
 mathLevel("volume", "Volume", "נפח", (h) => {
   h.many(28, () => {
-    const l = h.ri(2, 8), w = h.ri(2, 6), ht = h.ri(2, 6);
+    const l = h.ri(2, 5), w = h.ri(2, 5), ht = h.ri(2, 5); // (v 2026-12-22g: was up to 8 × 6 × 6)
     h.add(T("The volume of the box?", "מה נפח התיבה?"), l * w * ht, [l + w + ht, l * w + ht, 2 * (l * w + w * ht + l * ht)], { pic: { kind: "box", l, w, h: ht } });
   });
-  for (let s = 2; s <= 6; s++) h.add(T(`A cube with side ${s}. Its volume?`, `קובייה שצלעה ${s}. מה הנפח?`), s ** 3, [s * s, 3 * s, 6 * s * s]);
+  for (let s = 2; s <= 5; s++) h.add(T(`A cube with side ${s}. Its volume?`, `קובייה שצלעה ${s}. מה הנפח?`), s ** 3, [s * s, 3 * s, 6 * s * s]);
 });
 
 mathLevel("coords", "Points on a grid", "נקודות במערכת צירים", (h) => {
@@ -821,7 +766,7 @@ mathLevel("like-terms", "Like terms", "כינוס איברים", (h) => {
 
 mathLevel("eq1", "Equations: one step", "משוואות: צעד אחד", (h) => {
   h.many(40, () => {
-    const x = h.ri(2, 15), a = h.ri(2, 9), kind = h.ri(0, 3);
+    const x = h.ri(2, 10), a = h.ri(2, 9), kind = h.ri(0, 3); // (v 2026-12-22g: was up to 15: 9x = 135)
     const solve = (e) => T(`Solve: ${mx(e)}`, `פתרו: ${mx(e)}`);
     if (kind === 0) h.add(solve(`x + ${a} = ${x + a}`), `x = ${x}`, [`x = ${x + 2 * a}`, `x = ${x + 1}`, `x = ${a}`]);
     else if (kind === 1) h.add(solve(`x − ${a} = ${x - a}`), `x = ${x}`, [`x = ${num(x - 2 * a)}`, `x = ${x - 1}`, `x = ${a}`]);
@@ -832,7 +777,7 @@ mathLevel("eq1", "Equations: one step", "משוואות: צעד אחד", (h) => 
 
 mathLevel("eq2", "Equations: two steps", "משוואות: שני צעדים", (h) => {
   h.many(40, () => {
-    const x = h.ri(-6, 12), a = h.ri(2, 9), b = h.ri(1, 20), plus = h.R() < 0.6;
+    const x = h.ri(-6, 10), a = h.ri(2, 9), b = h.ri(1, 20), plus = h.R() < 0.6;
     const c = plus ? a * x + b : a * x - b;
     const shown = `${a}x ${plus ? "+" : "−"} ${b} = ${num(c)}`;
     const forgot = plus ? c - b : c + b;
@@ -867,7 +812,7 @@ mathLevel("eq-both", "Equations: x on both sides", "משוואות: x בשני �
 
 mathLevel("wp-eq", "Word problems: equations", "בעיות מילוליות: משוואות", (h) => {
   h.many(40, () => {
-    const n = h.ri(2, 15), a = h.ri(2, 9), kind = h.ri(0, 4);
+    const n = h.ri(2, 10), a = h.ri(2, 9), kind = h.ri(0, 4);
     if (kind === 0) h.add(T(`A number plus ${a} is ${n + a}. The number?`, `מספר ועוד ${a} שווה ${n + a}. מהו המספר?`), n, [n + 2 * a, a, n + 1]);
     else if (kind === 1) h.add(T(`${a} times a number is ${a * n}. The number?`, `פי ${a} ממספר הוא ${a * n}. מהו המספר?`), n, [a * n - a, a * n * a, n + a]);
     else if (kind === 2) h.add(T(`A number times ${a}, minus ${n}, is ${a * n - n}. The number?`, `מספר כפול ${a}, פחות ${n}, שווה ${a * n - n}. מהו המספר?`), n, [a * n - 2 * n, n + 1, a]);
@@ -889,10 +834,10 @@ mathLevel("ineq", "Inequalities", "אי־שוויונים", (h) => {
 mathLevel("formulas", "Using formulas", "שימוש בנוסחאות", (h) => {
   h.many(36, () => {
     const kind = h.ri(0, 4);
-    if (kind === 0) { const a = h.ri(2, 12), b = h.ri(2, 12); h.add(T(`P = 2(a + b), a = ${a}, b = ${b}. P = ?`, `${mx("P = 2(a + b)")}, ${mx(`a = ${a}`)}, ${mx(`b = ${b}`)}. כמה P?`), 2 * (a + b), [2 * a + b, a * b, a + b]); }
+    if (kind === 0) { const a = h.ri(2, 10), b = h.ri(2, 10); h.add(T(`P = 2(a + b), a = ${a}, b = ${b}. P = ?`, `${mx("P = 2(a + b)")}, ${mx(`a = ${a}`)}, ${mx(`b = ${b}`)}. כמה P?`), 2 * (a + b), [2 * a + b, a * b, a + b]); }
     else if (kind === 1) { const v = h.pick([40, 50, 60, 80, 90]), t = h.ri(2, 5); h.add(T(`d = v × t, v = ${v}, t = ${t}. d = ?`, `${mx("d = v × t")}, ${mx(`v = ${v}`)}, ${mx(`t = ${t}`)}. כמה d?`), v * t, [v + t, v / t, v * t * 2]); }
     else if (kind === 2) { const c = h.pick([0, 10, 20, 30, 40, 100]); h.add(T(`F = 1.8C + 32, C = ${c}. F = ?`, `${mx("F = 1.8C + 32")}, ${mx(`C = ${c}`)}. כמה F?`), 1.8 * c + 32, [1.8 * c, c + 32, 1.8 * (c + 32)]); }
-    else if (kind === 3) { const b = h.ri(2, 12), ht = h.ri(2, 12); if ((b * ht) % 2) return; h.add(T(`A = bh ÷ 2, b = ${b}, h = ${ht}. A = ?`, `${mx("A = bh ÷ 2")}, ${mx(`b = ${b}`)}, ${mx(`h = ${ht}`)}. כמה A?`), b * ht / 2, [b * ht, b + ht, (b + ht) / 2 === b * ht / 2 ? b * ht + 1 : (b + ht) / 2]); }
+    else if (kind === 3) { const b = h.ri(2, 10), ht = h.ri(2, 10); if ((b * ht) % 2) return; h.add(T(`A = bh ÷ 2, b = ${b}, h = ${ht}. A = ?`, `${mx("A = bh ÷ 2")}, ${mx(`b = ${b}`)}, ${mx(`h = ${ht}`)}. כמה A?`), b * ht / 2, [b * ht, b + ht, (b + ht) / 2 === b * ht / 2 ? b * ht + 1 : (b + ht) / 2]); }
     else { const m = h.ri(2, 6), x = h.ri(1, 6), b = h.ri(1, 9); h.add(T(`y = mx + b, m = ${m}, x = ${x}, b = ${b}. y = ?`, `${mx("y = mx + b")}, ${mx(`m = ${m}`)}, ${mx(`x = ${x}`)}, ${mx(`b = ${b}`)}. כמה y?`), m * x + b, [m * (x + b), m + x + b, m * x * b]); }
   });
 });
@@ -1012,6 +957,69 @@ mathLevel("abs", "Absolute value", "ערך מוחלט", (h) => {
     else { const k = Math.abs(a), c = h.ri(-5, 5); const shown = c ? `|x ${c > 0 ? "−" : "+"} ${Math.abs(c)}| = ${k}` : `|x| = ${k}`; h.add(T(`Solve: ${mx(shown)}`, `פתרו: ${mx(shown)}`), c ? `x = ${num(Math.min(c - k, c + k))}, ${num(Math.max(c - k, c + k))}` : `x = ±${k}`, [c ? `x = ${num(c + k)}` : `x = ${k}`, c ? `x = ${num(Math.min(-c - k, -c + k))}, ${num(Math.max(-c - k, -c + k))}` : `x = ±${k * k}`, `x = ${num(k - c)}`]); }
   });
 });
+mathCheckpoint();
+
+// =====================================================================================================
+// PART 5B: BIGGER MULTIPLYING IN YOUR HEAD (v 2026-12-22g, Daniel: "multiplying is still hard… move most multiplying
+// that's above 10's and random hard numbers to after algebra at least"). These 4 levels were in part 2.
+// =====================================================================================================
+
+// IN YOUR HEAD (v 2026-12-22e, Daniel: "some of the numbers it asks me to multiply are hard… everything is done
+// in the head with this course… for kids it's gotta be much harder"). The 4 levels below only ask sums you can
+// split in your head (34 × 3 = 90 + 12; 11 × 34 = 340 + 34; 207 × 3 = 600 + 21). The hard ones (87 × 9, 47 × 38,
+// 489 × 8, 744 ÷ 8) moved to the last level of the course, "Big multiplying in your head" (mul-big).
+// The 4 kinds of sum, so mul-big can make the hard ones the same way:
+function mathMul2x1(h, a, b) {
+  if (a % 10 === 0) return;
+  const noCarry = Math.floor(a / 10) * b * 10 + ((a % 10) * b) % 10; // (forgot to carry)
+  h.add(eq(`${a} × ${b}`), a * b, [noCarry, a * b + 10, a * b - b, a * b + b]);
+}
+function mathMul2x2(h, a, b) {
+  if (a % 10 === 0 || b % 10 === 0) return;
+  const forgot = a * (b % 10) + a * Math.floor(b / 10); // (forgot the 0 of the tens)
+  h.add(eq(`${a} × ${b}`), a * b, [forgot, a * b + 10, a * b - a, a * b + 100]);
+}
+function mathMul3x1(h, a, b) { h.add(eq(`${a} × ${b}`), a * b, [a * b + 100, a * b - 10, a * b + b, a * b - b]); }
+function mathDivide(h, d, q) { h.add(eq(`${d * q} ÷ ${d}`), q, [q + 1, q - 1, q + 10, q - 10]); }
+
+mathLevel("mul-2x1", "2-digit times 1-digit", "דו־ספרתי כפול חד־ספרתי", (h) => {
+  // (Times 2 to 5 only; answers up to about 150.)
+  h.many(36, () => { const b = h.ri(2, 5); mathMul2x1(h, b <= 3 ? h.ri(12, 49) : h.ri(12, 29), b); });
+});
+
+mathLevel("mul-2x2", "2-digit times 2-digit", "דו־ספרתי כפול דו־ספרתי", (h) => {
+  // (Only the friendly ones: 11 × anything, 12 to 15 × teens, 21 × teens, 25 × multiples of 4.)
+  const pairs = [];
+  for (let b = 12; b <= 45; b++) pairs.push([11, b]);
+  for (let b = 12; b <= 19; b++) pairs.push([12, b]);
+  for (let b = 11; b <= 15; b++) pairs.push([13, b], [14, b]);
+  for (let b = 11; b <= 16; b++) pairs.push([15, b]);
+  for (let b = 11; b <= 19; b++) pairs.push([21, b]);
+  for (const b of [12, 16, 24, 28, 32, 36, 44]) pairs.push([25, b]);
+  h.many(40, () => { const [x, y] = h.pick(pairs); if (h.R() < 0.5) mathMul2x2(h, x, y); else mathMul2x2(h, y, x); });
+});
+
+mathLevel("mul-3x1", "3-digit times 1-digit", "תלת־ספרתי כפול חד־ספרתי", (h) => {
+  h.many(30, () => {
+    const b = h.ri(2, 4), kind = h.ri(0, 2);
+    let a;
+    if (kind === 0) { const top = Math.floor(9 / b); a = h.ri(1, top) * 100 + h.ri(0, top) * 10 + h.ri(1, top); } // (no carrying: 312 × 3)
+    else if (kind === 1) a = h.ri(1, 4) * 100 + h.ri(1, 9); // (hundreds and ones: 207 × 3)
+    else a = h.pick([120, 125, 130, 140, 150, 160, 175, 225, 250]); // (friendly numbers: 125 × 4)
+    mathMul3x1(h, a, b);
+  });
+});
+
+mathLevel("div-long", "Dividing bigger numbers", "חילוק מספרים גדולים", (h) => {
+  // (Divide by 2 to 5; numbers up to about 125: 84 ÷ 4, 78 ÷ 3.)
+  h.many(36, () => {
+    const d = h.ri(2, 5), q = d <= 3 ? h.ri(12, 40) : h.ri(11, 25);
+    if (q % 10 === 0) return;
+    mathDivide(h, d, q);
+  });
+});
+
+
 mathCheckpoint();
 
 // =====================================================================================================
