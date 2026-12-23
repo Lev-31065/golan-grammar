@@ -114,7 +114,9 @@ function mergeMarket(a, b) {
     const album = { ...((older.c[id] && older.c[id].album) || {}), ...((newer.c[id] && newer.c[id].album) || {}) };
     c[id] = { ...c[id], album };
   }
-  return { at: Math.max(a.at || 0, b.at || 0), c };
+  // (who I am, market-me.js: the one changed last)
+  const me = !a.me ? b.me : !b.me ? a.me : (a.me.at || 0) >= (b.me.at || 0) ? a.me : b.me;
+  return me ? { at: Math.max(a.at || 0, b.at || 0), c, me } : { at: Math.max(a.at || 0, b.at || 0), c };
 }
 
 // Two copies of my Gamla Tower records: the fastest times from both (each game once), and the later day's best.

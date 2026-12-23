@@ -320,7 +320,9 @@ function mkStart() {
   mkGoTo(s.zone && mkZoneList().includes(s.zone) ? s.zone : "market", null); // (Jerusalem's old "streets" / "town" are part of "market" now)
   mkShowMoney();
   playSound("ready");
-  if (!s.welcomed) mkLater(0.6, mkWelcome);
+  if (typeof mkShowMeButton === "function") mkShowMeButton(); // (my face on the 👤 button: market-me.js)
+  // the first time: who am I? (the character maker, market-me.js), then the welcome
+  mkLater(0.6, () => { if (typeof mkMeFirst === "function" && mkMeFirst()) return; if (!s.welcomed) mkWelcome(); else if (typeof mkNewStartNews === "function") mkNewStartNews(); });
   mk.last = performance.now();
   requestAnimationFrame(mkFrame);
 }
@@ -666,7 +668,7 @@ function mkPanel(icon, english, hebrew) {
   const panel = document.getElementById("mk-panel");
   const title = document.getElementById("mk-panel-title");
   setBilingual(title, `${icon} ${english}`, `${icon} ${hebrew}`);
-  panel.classList.remove("mk-wide");
+  panel.classList.remove("mk-wide", "mk-first");
   const body = panel.querySelector(".mk-panel-body");
   body.replaceChildren();
   panel.hidden = false;
@@ -980,7 +982,7 @@ function mkDrawMap() {
     ctx.fillText("💬", l.x + t * 0.25, l.y - t * 1.05 + bob); ctx.textAlign = "start";
   } });
   for (const w of mk.crowd) sprites.push({ y: w.y, draw: () => mkDrawWalker(ctx, w.x, w.y, t * 0.9, w.look, w.dir, w.path.length && w.wait <= 0 ? w.step : null) });
-  const myLook = { g: myGender, age: "teen", skin: "s2", hair: myGender === "f" ? "ponytail" : "short", hairColor: "brown", shirt: "#f2b134", pants: "#2b4a6f" };
+  const myLook = typeof mkMyLook === "function" ? mkMyLook() : { g: myGender, age: "teen", skin: "s2", hair: myGender === "f" ? "ponytail" : "short", hairColor: "brown", shirt: "#f2b134", pants: "#2b4a6f" }; // (my character: market-me.js)
   const dance = typeof mkNightMe === "function" ? mkNightMe() : null; // dancing at a party (market-night.js)
   sprites.push({ y: mk.me.y, draw: () => mkDrawWalker(ctx, mk.me.x, mk.me.y + (dance ? dance.dy : 0), t, myLook, dance ? dance.dir : mk.me.dir, mk.me.moving ? mk.me.step : dance ? dance.step : null, (c, h) => {
     c.fillStyle = "#8b5a2b"; mkRoundRect(c, -h * 0.2, -h * 0.62, h * 0.4, h * 0.26, h * 0.06); // a backpack
@@ -1020,6 +1022,7 @@ function mkDrawMap() {
   ctx.direction = "ltr"; ctx.textAlign = "start";
   if (typeof mkDrawHomeDoor === "function") mkDrawHomeDoor(ctx); // 🏠 my house's door (market-minimap.js)
   if (typeof mkDrawMarkers === "function") mkDrawMarkers(ctx); // ❗ a favor to ask, ✅ an order is ready (market-life.js)
+  if (typeof mkDrawMyName === "function") mkDrawMyName(ctx); // my name over my head (market-me.js)
   if (typeof mkDrawNav === "function") mkDrawNav(ctx); // 🧭 the trail to a shop (market-world.js)
   if (typeof mkDrawWeekOver === "function") mkDrawWeekOver(ctx); // Friday chatter over the crowd (market-week.js)
 

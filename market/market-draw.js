@@ -630,7 +630,7 @@ const mkPpLooks = new WeakMap();
 function mkLookColors(look) {
   look = look || {};
   const key = [look.g, look.age, look.skin, look.hair, look.hairColor, look.shirt, look.apron, look.hat, look.hatColor,
-    look.extra, look.beard, look.eyes, look.pants, look.top, look.scarfColor, look.glasses].join("|");
+    look.extra, look.beard, look.eyes, look.pants, look.top, look.scarfColor, look.glasses, look.skirt, look.graphic].join("|");
   const had = mkPpLooks.get(look);
   if (had && had.key === key) return had;
   const r = mkRand(key);
@@ -662,9 +662,9 @@ function mkLookColors(look) {
   c.eyes = isHex(look.eyes) ? look.eyes : pick(lightSkin ? ["#5a3a22", "#4a7aa8", "#5f8a4a", "#7a5a2a", "#3d2516", "#6a8094"] : ["#4a2c1a", "#3d2516", "#5a3a22", "#6b4423"]);
   c.top = look.top || pick(young ? ["hoodie", "tee", "tee", "collar"] : fem ? (old ? ["blouse", "cardigan", "scoop"] : ["scoop", "vneck", "blouse", "tee"]) : (old ? ["collar", "cardigan", "collar"] : ["collar", "tee", "vneck", "collar"]));
   c.inner = pick(["#f4efe4", "#ffffff", "#e9e1cf"]);
-  c.graphic = young ? pick(["stripe", "star", "none"]) : "none";
+  c.graphic = look.graphic || (young ? pick(["stripe", "star", "none"]) : "none");
   c.pants = isHex(look.pants) ? look.pants : pick(["#3b5b85", "#2f3440", "#7d6b4f", "#4b3b30", "#55606e"]);
-  c.skirt = fem && (look.hat === "tichel" || r() < 0.4) ? pick(["#2f3a56", "#6b2f3a", "#3f5a3a", "#5a4a6a", "#8a6a3a"]) : null;
+  c.skirt = look.skirt !== undefined ? (isHex(look.skirt) ? look.skirt : null) : fem && (look.hat === "tichel" || r() < 0.4) ? pick(["#2f3a56", "#6b2f3a", "#3f5a3a", "#5a4a6a", "#8a6a3a"]) : null;
   c.skirtLong = !!c.skirt && (look.hat === "tichel" || old);
   c.shoes = young ? pick(["#f1f1f1", "#d04a3a", "#2a2a2e"]) : pick(["#3a2a22", "#2a2a2e", "#6b4a32"]);
   c.glassShape = fem && old ? pick(["cat", "round"]) : pick(["round", "rect", "rect"]);
@@ -741,9 +741,13 @@ function mkDrawPortrait(ctx, cx, cy, s, look, mood = "calm", talk = 0, blink = f
   };
 
   // ---- sizes ----
-  const W = kid ? 0.88 : 0.85;                                     // half the face width
-  const chin = kid ? 0.84 : teen ? 0.9 : fem ? 0.93 : 0.98;
-  const jaw = kid ? 0.5 : fem || teen ? 0.4 : 0.56;                // wider = a squarer jaw
+  let W = kid ? 0.88 : 0.85;                                       // half the face width
+  let chin = kid ? 0.84 : teen ? 0.9 : fem ? 0.93 : 0.98;
+  let jaw = kid ? 0.5 : fem || teen ? 0.4 : 0.56;                  // wider = a squarer jaw
+  // the face's shape (the character maker, Market Traders 4: round / oval / long / square; oval = as it was)
+  if (look.face === "round") { W *= 1.06; chin *= 0.92; jaw += 0.16; }
+  else if (look.face === "long") { W *= 0.92; chin *= 1.08; jaw -= 0.05; }
+  else if (look.face === "square") { W *= 1.02; jaw += 0.3; chin *= 0.97; }
   const SW = kid ? 1.25 : teen ? 1.45 : fem ? 1.58 : old ? 1.72 : 1.85;   // half the shoulder width
   const neckW = kid ? 0.25 : fem || teen ? 0.28 : 0.34;
   const nY = 1.12;                                                 // where the neck meets the shoulders
@@ -885,6 +889,20 @@ function mkDrawPortrait(ctx, cx, cy, s, look, mood = "calm", talk = 0, blink = f
       ctx.fillStyle = "#ffffff"; ctx.beginPath();
       for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 0.13 : 0.3; ctx.lineTo(-0.15 + Math.cos(a) * rr, 2.5 + Math.sin(a) * rr); }
       ctx.closePath(); ctx.fill();
+    }
+    // dirty clothes (Market Traders 4: you start out grubby; new clothes are clean): mud and food stains, a patch
+    if (look.dirty) {
+      const k = Math.max(0.2, Math.min(1, look.dirty === true ? 1 : look.dirty));
+      const rr = mkRand("dirt" + c.key);
+      for (let i = 0; i < 7; i++) {
+        const dx = (rr() * 2 - 1) * SW * 0.85, dy = 1.55 + rr() * 1.9, r0 = 0.09 + rr() * 0.16;
+        ell(dx, dy, r0 * 1.3, r0, rr() * 3); fill(`rgba(${90 + Math.round(rr() * 30)},${62 + Math.round(rr() * 20)},30,${(0.28 + rr() * 0.22) * k})`);
+        if (i % 2) { ell(dx + r0, dy - r0 * 0.6, r0 * 0.35, r0 * 0.3); fill(`rgba(95,70,35,${0.3 * k})`); }
+      }
+      ctx.save(); ctx.translate(SW * 0.45, 2.75); ctx.rotate(-0.12);
+      ctx.beginPath(); ctx.rect(-0.22, -0.18, 0.44, 0.36); fill(mkPpMix(c.shirt, "#8a7a5a", 0.5));
+      ctx.setLineDash([0.04, 0.035]); line("#5a4a30", 0.022); ctx.setLineDash([]);
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -1331,6 +1349,24 @@ function mkDrawPortrait(ctx, cx, cy, s, look, mood = "calm", talk = 0, blink = f
     ell(fx, fy, 0.06, 0.06); fill("#ffd166");
   }
 
+  // messy hair (Market Traders 4: you need a haircut): tufts sticking out all over the top of the head
+  if (look.messy && hairStyle !== "bald" && !wrapped) {
+    const rr = mkRand("messy" + c.key);
+    for (let i = 0; i < 13; i++) {
+      const a = Math.PI * (1.02 + (i / 12) * 0.96) + (rr() - 0.5) * 0.1;
+      const bx = Math.cos(a) * (W + 0.04), by = -0.12 + Math.sin(a) * 0.98;
+      const len = 0.16 + rr() * 0.2, bend = (rr() - 0.5) * 0.5;
+      const ex = bx + Math.cos(a + bend) * len, ey = by + Math.sin(a + bend) * len;
+      ctx.beginPath(); ctx.moveTo(bx - Math.sin(a) * 0.07, by + Math.cos(a) * 0.07);
+      ctx.quadraticCurveTo(bx + Math.cos(a) * len * 0.6, by + Math.sin(a) * len * 0.6 + 0.03, ex, ey);
+      ctx.quadraticCurveTo(bx + Math.cos(a) * len * 0.5, by + Math.sin(a) * len * 0.5 - 0.03, bx + Math.sin(a) * 0.07, by - Math.cos(a) * 0.07);
+      ctx.closePath(); fill(i % 3 ? c.hair : c.hairDark); line(c.hairLine, 0.02);
+    }
+    for (const sd of [-0.25, 0.18]) { // two strands falling over the forehead
+      ctx.beginPath(); ctx.moveTo(sd, -0.78); ctx.quadraticCurveTo(sd + 0.12, -0.55, sd - 0.04, -0.4); line(c.hairDark, 0.05);
+    }
+  }
+
   // ================= MOOD EXTRAS =================
   if (M.hand) { // a hand on the chin, thinking
     ctx.save(); ctx.translate(-0.1, -0.1);
@@ -1727,6 +1763,9 @@ function mkDrawWalker(ctx, x, y, h, look, dir = "down", step = null, extra = nul
   if (c.apron && back) { ctx.strokeStyle = c.apron; ctx.lineWidth = 0.03; ctx.beginPath(); ctx.moveTo(-bw, bTop + 0.24); ctx.lineTo(bw, bTop + 0.24); ctx.stroke(); }
   if (c.top === "cardigan" && !back && !side) { ctx.fillStyle = c.inner; ctx.beginPath(); ctx.moveTo(-0.05, bTop); ctx.lineTo(0.05, bTop); ctx.lineTo(0, bTop + 0.17); ctx.fill(); }
   if (c.graphic === "stripe") { ctx.fillStyle = mkAlpha(c.shirtLight, 0.9); ctx.fillRect(-bw, bTop + 0.15, bw * 2, 0.045); }
+  if (look.dirty) { // dirty clothes (Market Traders 4): stains
+    for (const [sx, sy, sr] of [[-0.08, bTop + 0.12, 0.05], [0.07, bTop + 0.22, 0.04], [-0.02, bTop + 0.3, 0.035], [0.1, bTop + 0.06, 0.03]]) { ell(sx, sy, sr * 1.3, sr); ctx.fillStyle = "rgba(100,70,35,0.5)"; ctx.fill(); }
+  }
   ctx.restore();
   ctx.lineWidth = LW; ctx.strokeStyle = OL; body(); ctx.stroke();
   if (c.apron && back) { // the apron's bow at the back
@@ -1775,9 +1814,10 @@ function mkDrawWalker(ctx, x, y, h, look, dir = "down", step = null, extra = nul
 
   // the head itself
   if (!side) for (const k of [-1, 1]) { ell(k * hr * 0.98, hy + 0.02, 0.04, 0.055); fo(k > 0 ? c.skinShadow : c.skin); }
-  ell(hx, hy, hr * 1.02, hr); ctx.fillStyle = c.skinShadow; ctx.fill();
-  ell(hx - hr * 0.08, hy - hr * 0.06, hr * 0.92, hr * 0.92); ctx.fillStyle = c.skin; ctx.fill();
-  ell(hx, hy, hr * 1.02, hr); ctx.stroke();
+  const [fsx, fsy] = { round: [1.07, 0.97], long: [0.92, 1.07], square: [1.05, 1] }[look.face] || [1, 1]; // (the face's shape: the character maker)
+  ell(hx, hy, hr * 1.02 * fsx, hr * fsy); ctx.fillStyle = c.skinShadow; ctx.fill();
+  ell(hx - hr * 0.08, hy - hr * 0.06, hr * 0.92 * fsx, hr * 0.92 * fsy); ctx.fillStyle = c.skin; ctx.fill();
+  ell(hx, hy, hr * 1.02 * fsx, hr * fsy); ctx.stroke();
   if (side) { ell(-fx * hr * 0.15, hy + 0.02, 0.04, 0.055); fo(c.skinShadow); }
 
   // the face
@@ -1852,6 +1892,13 @@ function mkDrawWalker(ctx, x, y, h, look, dir = "down", step = null, extra = nul
     }
     // a shiny highlight
     ctx.beginPath(); ctx.ellipse(hx - hr * 0.25, hy - hr * 0.62, hr * 0.32, hr * 0.12, -0.35, 0, TAU); ctx.fillStyle = mkAlpha(c.hairLight, 0.55); ctx.fill();
+    if (look.messy) { // messy hair (Market Traders 4): tufts sticking out
+      for (let k = 0; k < 7; k++) {
+        const a = Math.PI * (1.05 + k * 0.15), bx = hx + Math.cos(a) * hr * 1.02, by = hy - 0.01 + Math.sin(a) * hr * 1.02;
+        const ex = bx + Math.cos(a + (k % 2 ? 0.5 : -0.4)) * 0.08, ey = by + Math.sin(a + (k % 2 ? 0.5 : -0.4)) * 0.08;
+        ctx.beginPath(); ctx.moveTo(bx - 0.025, by); ctx.lineTo(ex, ey); ctx.lineTo(bx + 0.025, by + 0.01); ctx.closePath(); fo(k % 3 ? hairC : c.hairDark);
+      }
+    }
   }
   if (!wrapped && hairStyle === "ponytail" && back) {
     const sway = swing * 0.04;

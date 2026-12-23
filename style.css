@@ -1970,7 +1970,7 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-place b { font-size: 15px; }
 .mk-place small { font-size: 11px; opacity: 0.7; }
 /* 🎯 🎒 📜 📖 (Market Traders 4, step 1): sideways = top right, beside the money; upright = a row at the bottom */
-.mk-top { padding-right: 196px; }
+.mk-top { padding-right: 244px; }
 .mk-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
 .mk-tools [hidden] { display: none; }
 .mk-look { background: #ffd60a; }
@@ -2300,6 +2300,46 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-bigmap-tabs .mk-tab { flex: 0 1 180px; color: #4a3520; }
 .mk-shop-names > *, .mk-shops-head > * { align-self: flex-start; }
 .mk-shop-names .mk-t, .mk-shops-head .mk-t { text-align: start; }
+
+/* ===== Market Traders 4, step 2 (market-me.js): who I am ===== */
+.mk-btn {
+  border: none; border-radius: 14px; padding: 10px 14px; background: #2f7d4f; color: #fff; box-shadow: 0 2px 0 #1e5233;
+  display: flex; flex-direction: column; align-items: center; line-height: 1.15; cursor: pointer; font-size: 16px; font-weight: 700;
+}
+.mk-btn .en { font-size: 12px; opacity: 0.85; font-weight: 400; }
+.mk-btn.mk-quiet { background: #efe4d0; color: #2b1d10; box-shadow: 0 2px 0 #d8c3a0; }
+.mk-btn:disabled { opacity: 0.45; cursor: default; }
+.mk-btn:active { transform: translateY(1px); }
+.mk-me { padding: 0; overflow: hidden; background: #ffe9a8; }
+.mk-me-face { width: 100%; height: 100%; display: block; }
+.mk-panel.mk-first #mk-panel-close { display: none; }
+.mk-maker { display: flex; flex-direction: column; gap: 10px; }
+.mk-maker-pics { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+.mk-maker-face { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff6dc, #f2d9a6); box-shadow: inset 0 0 0 3px #e2cfae; }
+.mk-maker-walker { width: 62px; height: 140px; }
+.mk-maker-label { display: flex; flex-direction: column; font-weight: 700; font-size: 14px; color: #4a3520; line-height: 1.15; }
+.mk-maker-label .en { font-size: 11px; font-weight: 400; opacity: 0.75; }
+.mk-maker-name { display: flex; flex-direction: column; gap: 4px; }
+.mk-maker-input { font: inherit; font-size: 20px; padding: 8px 12px; border-radius: 12px; border: 2px solid #e2cfae; background: #fff; text-align: center; }
+.mk-maker-input:focus { outline: none; border-color: #f2b134; }
+.mk-maker-msg { display: flex; flex-direction: column; font-size: 12px; color: #7a6650; text-align: center; }
+.mk-maker-msg .en { font-size: 10.5px; }
+.mk-maker-msg.mk-bad { color: #c0392b; font-weight: 700; }
+.mk-maker-row { display: flex; flex-direction: column; gap: 5px; }
+.mk-maker-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-maker-chip { border: 2px solid #e2cfae; background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 15px; }
+.mk-maker-chip .en { font-size: 10.5px; opacity: 0.7; }
+.mk-maker-chip.on { background: #f2b134; border-color: #c98a1d; }
+.mk-swatch { width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #e2cfae; cursor: pointer; }
+.mk-swatch.on { box-shadow: 0 0 0 3px #c98a1d, 0 0 0 6px #ffe27a; }
+.mk-maker-done { margin-top: 4px; font-size: 18px; }
+.mk-me-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.mk-me-side { display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px; }
+.mk-me-sec { margin-top: 12px; border-top: 2px dashed #ead9bb; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.mk-me-sec h3 { margin: 0; display: flex; flex-direction: column; font-size: 16px; line-height: 1.15; }
+.mk-me-sec h3 .en { font-size: 12px; opacity: 0.7; font-weight: 400; }
+.mk-me-line { margin: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.2; }
+.mk-me-line .en { font-size: 11.5px; opacity: 0.75; }
 
 /* Market Traders on an upright phone (Market Traders 4, step 1): 🎯 🎒 📜 📖 = a row at the bottom, easy for a thumb.
    (At the end of the file so it wins over the market's other rules.) */
