@@ -1252,7 +1252,9 @@ function mkOpenTrader(id) {
   const s = mkSave();
   mk.scene = { kind: "trader", person, trader: person, mood: "happy", enterAt: 0, talkUntil: 0, mode: "buy", step: "browse" };
   mkOpenSceneShell(person.stall ? person.stall[0] : person.name[0], person.stall ? person.stall[1] : person.name[1]);
-  // tabs: buy (always), sell and swap (only some traders)
+  // tabs: buy (always), sell (what they need: market-supply.js), chat; ✅ pick up an old order (2026-12-24: no more
+  // 🛠️ make, 🔁 swap or 🎁 gift: Daniel wants a network of supplies instead)
+  const oldOrders = (s.orders || []).some((o) => o.by === person.id);
   const tabs = document.getElementById("mk-tabs");
   const addTab = (mode, en, he) => {
     const b = mkNode("button", "mk-tab" + (mode === "buy" ? " on" : ""));
@@ -1261,18 +1263,16 @@ function mkOpenTrader(id) {
     b.addEventListener("click", () => { for (const o of tabs.children) o.classList.toggle("on", o === b); mkTraderMode(mode); });
     tabs.append(b);
   };
-  if (person.crafts) addTab("make", "🛠️ Make", "🛠️ מַזְמִינִים");
+  if (oldOrders) addTab("make", "✅ Pick up", "✅ לוֹקְחִים");
   addTab("buy", "🛍️ Buy", "🛍️ קוֹנִים");
-  if (person.buys && person.buys.length) addTab("sell", "💰 Sell", "💰 מוֹכְרִים");
-  if (person.swap) addTab("swap", "🔁 Swap", "🔁 מַחְלִיפִים");
-  addTab("gift", "🎁 Gift", "🎁 מַתָּנָה");
+  if ((person.buys && person.buys.length) || (typeof mkSupplyOf === "function" && mkSupplyOf(person.id).length)) addTab("sell", "💰 Sell", "💰 מוֹכְרִים");
   addTab("chat", "💬 Chat", "💬 שִׂיחָה");
-  if (person.crafts) { for (const o of tabs.children) o.classList.toggle("on", o.dataset.mode === "make"); }
+  if (oldOrders) { for (const o of tabs.children) o.classList.toggle("on", o.dataset.mode === "make"); }
   const hello = (typeof mkFridayHello === "function" && mkFridayHello()) || mkTheir(person, "hello", { name: person.name }); // (Friday: market-week.js)
   mkSay(hello, "happy");
   void s;
   if (typeof mkTraderOpened === "function") mkTraderOpened(person); // friendship, a favor to ask, jealousy (market-life.js)
-  mkTraderMode(person.crafts ? "make" : "buy");
+  mkTraderMode(oldOrders ? "make" : "buy");
 }
 
 function mkTraderGoods() {
@@ -1287,15 +1287,16 @@ function mkStartPrice(person, item) {
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
   const place = { market: 1, streets: 0.94, town: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id] || 1; // (the side streets are a bit cheaper)
   const markup = typeof person.markup === "number" ? person.markup : 1.3;
-  const friend = typeof mkHearts === "function" ? Math.min(0.15, mkHearts(person.id) * MK.heartDiscount) : 0; // friends pay less
-  const ask = mkNice(item.price * markup * place * (1 - MK.moodStep * mood - friend));
+  const friend = typeof mkDealBonus === "function" ? mkDealBonus(person.id) : 0; // regular partners pay less (🤝 market-supply.js)
+  const scarce = typeof mkScarce === "function" ? mkScarce(person, item) : 1; // (dearer when its materials run low)
+  const ask = mkNice(item.price * markup * place * scarce * (1 - MK.moodStep * mood - friend));
   const floor = Math.min(ask, Math.max(1, Math.round(item.price * (typeof person.floor === "number" ? person.floor : 0.9) * place * (1 - MK.moodStep * Math.max(0, mood)))));
   return { ask: Math.max(1, ask), floor };
 }
 
 function mkTraderMode(mode) {
   const sc = mk.scene;
-  sc.mode = mode; sc.step = "browse"; sc.item = null; sc.craft = null;
+  sc.mode = mode; sc.step = "browse"; sc.item = null; sc.craft = null; sc.qty = 0; sc.supply = null;
   document.getElementById("mk-picker").hidden = true;
   document.getElementById("mk-wallet").hidden = true;
   for (const o of document.getElementById("mk-tabs").children) o.classList.toggle("on", o.dataset.mode === mode);
@@ -1303,7 +1304,8 @@ function mkTraderMode(mode) {
   if (typeof mkTraderMode2 === "function" && mkTraderMode2(mode)) return; // make, gift, chat (market-craft.js, market-life.js)
   const person = sc.person;
   if (mode === "buy") {
-    mkGoods(mkTraderGoods(), (it, card) => mkAskPrice(it, card), { tag: mkFixed(person) ? (it) => mkDigits(mkStartPrice(person, it).ask) + mkPerUnit(it) : null });
+    mkGoods(mkTraderGoods(), (it, card) => mkAskPrice(it, card), { tag: typeof mkBuyTag === "function" ? (it) => mkBuyTag(person, it) : mkFixed(person) ? (it) => mkDigits(mkStartPrice(person, it).ask) + mkPerUnit(it) : null });
+    for (const card of document.querySelectorAll("#mk-goods .mk-good")) { const it = mkItem(card.dataset.id); if (it && typeof mkOutOf === "function" && mkOutOf(person, it)) card.classList.add("mk-off"); }
     mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
     mkHintIn("Tap something to ask its price.", "לוֹחֲצִים עַל מַשֶּׁהוּ כְּדֵי לִשְׁאֹל כַּמָּה הוּא עוֹלֶה.");
   } else if (mode === "sell") {
@@ -1472,6 +1474,7 @@ function mkPicker(start, onSay, kind) {
 
 function mkPay(price) {
   const sc = mk.scene;
+  if (typeof mkBuyQty === "function" && mkBuyQty(price)) return; // how many? (market-supply.js; then it pays the total)
   sc.step = "pay";
   const s = mkSave();
   const c = MK_COUNTRIES[mk.country];
@@ -1515,7 +1518,7 @@ function mkPay(price) {
     if (typeof mkBought === "function") mkBought(sc.person, paid - change); // friendship (market-life.js)
     // an order for a craftsman, or a beach ticket, instead of a thing to take (market-craft.js)
     if (typeof mkPaidSpecial === "function" && mkPaidSpecial(sc, change)) { mkStore(); return; }
-    const fresh = mkAdd(sc.item.id, 1);
+    const fresh = mkAdd(sc.item.id, sc.qty || 1);
     mkStore();
     playSound("grab");
     mkGiveBonus(); // (what they promised on top, if anything)
@@ -1553,7 +1556,7 @@ function mkOfferToTrader(item) {
   sc.item = item; mkMarkCard(item);
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
   const pay = typeof person.buyPay === "number" ? person.buyPay : 0.5;
-  const friend = typeof mkHearts === "function" ? mkHearts(person.id) * 0.02 : 0;
+  const friend = typeof mkDealBonus === "function" ? mkDealBonus(person.id) : 0; // (🤝 regular partners)
   sc.bid = Math.max(1, mkNice(item.price * pay * (1 + MK.moodStep * Math.max(0, mood) + friend)));
   sc.maxBid = Math.max(sc.bid, Math.round(item.price * Math.min(0.95, pay + 0.25)));
   sc.patience = typeof person.patience === "number" ? person.patience : 4;

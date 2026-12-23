@@ -2384,6 +2384,18 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
   .mk-needs-bar { width: 34px; }
 }
 
+/* Market Traders 4, step 6: the supply network (market-supply.js): a thing they need that I don't have (faded), one
+   they're running low on (an orange ring), the two-line tag (price 🔥 / 📦 stock · 🎒 mine), the 🤝 partner badge. */
+.mk-good.mk-off { opacity: 0.5; filter: grayscale(0.5); }
+.mk-good.mk-hot { box-shadow: inset 0 0 0 2px #e8833a; }
+.mk-stockbar { display: block; flex: none; width: 58px; height: 6px; margin: 1px 0 2px; background: rgba(0, 0, 0, 0.18); border-radius: 3px; overflow: hidden; }
+.mk-stockbar > i { display: block; height: 100%; background: #3f9b5a; }
+.mk-stockbar.low > i { background: #e8833a; }
+.mk-good .mk-have { position: absolute; top: 40px; left: 0; background: #2f6fb5; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 8px; }
+.mk-deal { display: inline-block; margin-inline-start: 6px; font-size: 12px; padding: 0 6px; border-radius: 9px; background: rgba(0, 0, 0, 0.08); opacity: 0.7; }
+.mk-deal.on { background: #f2c94c; opacity: 1; font-weight: 700; }
+.mk-low-box { margin-bottom: 10px; }
+
 /* Market Traders on an upright phone (Market Traders 4, step 1): 🎯 🎒 📜 📖 = a row at the bottom, easy for a thumb.
    (At the end of the file so it wins over the market's other rules.) */
 @media (orientation: portrait) {

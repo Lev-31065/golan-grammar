@@ -326,7 +326,8 @@ function mkmMarket(c, zoneId, joined) {
   B.point({ kind: "mine", est: J ? "shuk" : "market", x: mx + 2, y: 12, box: [mx, 9, 5, 3], goods: [mx + 0.3, 10.96, 4.4, 0.42],
     keeper: { x: mx + 2.5, y: 11.28, dir: "down", clip: 10.92 }, label: [mx + 2.5, 9.05] });
   B.noFind(mx, 12, 5, 1);
-  [8, 14, 20, 26].forEach((x) => B.block("heap", x, 9, 1, 3, { island: true }));
+  // (between the middle stalls: walk through, 2026-12-24)
+  [8, 14, 20, 26].forEach((x) => B.deco(r() < 0.5 ? "drain" : "leaves", x, 10));
   if (J) {
     // the bottom: rooftops (my house is on the left: mkmJerusalem)
     B.block("roofs", 8, 16, 26, H - 16, {});
@@ -374,8 +375,11 @@ function mkmStreets(c, zoneId, joined) {
   B.shop(roster[2], 17, 5, 6, { sign: "#7a5230", kind: "wood" });
   B.shop(roster[3], J ? 25 : 26, 5, J ? 7 : 6, { sign: "#3e4a7a", kind: "tailor" });
   // the block in the middle: roofs toward Agripas, shops toward the Nachlaot alley; an arched passage through it
-  B.block("bld", 0, 9, 16, 4, { face: 2.4, floors: 2, tone: 2, nach: true, roofTop: true });
-  B.block("bld", 18, 9, 14, 4, { face: 2.4, floors: 2, tone: 3, nach: true, roofTop: true });
+  // (Daniel 2026-12-24: "why can I only cross … at certain points?": narrow lanes between the houses, at 0–1, 8 and 25)
+  B.block("bld", 2, 9, 6, 4, { face: 2.4, floors: 2, tone: 2, nach: true, roofTop: true });
+  B.block("bld", 9, 9, 7, 4, { face: 2.4, floors: 2, tone: 1, nach: true, roofTop: true });
+  B.block("bld", 18, 9, 7, 4, { face: 2.4, floors: 2, tone: 3, nach: true, roofTop: true });
+  B.block("bld", 26, 9, 6, 4, { face: 2.4, floors: 2, tone: 4, nach: true, roofTop: true });
   B.thing("passage", 16, 9, 2, 4, { face: 2.4, lantern: true });
   B.shop(roster[4], 2, 13, 6, { sign: "#5b6770", kind: "silver" });
   B.shop(roster[5], 9, 13, 6, { sign: "#3a8a5a", kind: "pets" });
@@ -449,9 +453,12 @@ function mkmOldCity(c, zoneId, joined) {
   B.block("fountain", 15, 8, 2, 2, { look: "trough" });
   B.prop("olivepot", 3, 9); B.prop("olivepot", 27, 9); B.prop("bench", 20, 9, { w2: true }); B.prop("lamppost", 12, 6); B.prop("lamppost", 25, 6);
   // the souk: a block of old houses with an arched passage, then the covered alley with shops
-  B.block("bld", 0, 12, 13, 4, { face: 2.5, floors: 2, tone: 1, souk: true, roofTop: true });
+  // (Daniel 2026-12-24: more ways through: lanes at 6–7 and 23–24 besides the arch)
+  B.block("bld", 0, 12, 6, 4, { face: 2.5, floors: 2, tone: 1, souk: true, roofTop: true });
+  B.block("bld", 8, 12, 5, 4, { face: 2.5, floors: 2, tone: 2, souk: true, roofTop: true });
   B.thing("passage", 13, 12, 3, 4, { face: 2.5, wide: true });
-  B.block("bld", 16, 12, 16, 4, { face: 2.5, floors: 2, tone: 3, souk: true, roofTop: true });
+  B.block("bld", 16, 12, 7, 4, { face: 2.5, floors: 2, tone: 3, souk: true, roofTop: true });
+  B.block("bld", 25, 12, 7, 4, { face: 2.5, floors: 2, tone: 0, souk: true, roofTop: true });
   B.thing("soukroof", 0, 16, 32, 4, {});
   B.block("bld", 0, 20, 32, H - 20, { face: 0.9, floors: 0, tone: 2, low: true });
   B.prop("carpets", 4, 16); B.prop("lamps", 9, 16); B.prop("spicesacks", 20, 16); B.prop("ceramics", 26, 16);

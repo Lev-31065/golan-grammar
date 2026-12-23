@@ -2,7 +2,11 @@
 
 **Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
 
-## Latest (2026-12-23h): MARKET TRADERS 4, STEP 5: HIRING
+## Latest (2026-12-24a): MARKET TRADERS 4, STEP 6: THE SUPPLY NETWORK + MORE WAYS THROUGH JERUSALEM
+- Daniel: no gifts, no "trade my materials for the thing I buy"; a big network where shops need materials and I can be a big supplier; more deals with a shop = better prices; one shared world (when Nachlaot's houses run out: more house-only streets); walk between the shuk, Nachlaot and the Old City anywhere (flower beds, not walls).
+- Shops have a stock of each material (it goes down by itself; others bring some); out = ❌ sold out. 💰 Sell shows what they need with a stock bar and the pay (emptier = more). Buy or sell many at once (5+ / 10+ cheaper). 🤝 partner levels (5% per level). 📋 "🔥 Running low". The 🎁 / 🔁 / 🛠️ tabs are gone. More lanes through the middle of Jerusalem. Tested: rig t-supply.js (data in all 4 countries, sell 17 logs, buy 5 falafel, sold out, board, pictures), t-lanes.js, the older tests.
+
+## Before (2026-12-23h): MARKET TRADERS 4, STEP 5: HIRING
 - With a stall: 📌 post a hiring notice at the 📋 board; 3 people answer (new / steady / star seller, each keeps a share); the worker sells from my tables every 3 minutes while I'm away (also with the game closed, up to 8 h); the till waits at my stall. Hebrew lines use the worker's real gender (no "מָכַר/ה"). Tested: rig t-hire.js (post, wait, hire, 10 minutes of sales, collect, 👤, away sales + toast, picture).
 
 ## Before (2026-12-23g): MARKET TRADERS 4, STEPS 2–4: ME, THE NEW START, SHOPS AND HOUSES FOR SALE
