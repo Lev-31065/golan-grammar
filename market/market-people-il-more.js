@@ -174,7 +174,7 @@ MK_PEOPLE.il.traders.push(
         ["זֶה? {price}. בַּצֶּבַע הַזֶּה אַתָּה תִּהְיֶה כּוֹכָב!", "This? {price}. In this color you'll be a star!", "זֶה? {price}. בַּצֶּבַע הַזֶּה אַתְּ תִּהְיִי כּוֹכֶבֶת!"]
       ],
       counter: [
-        ["{offer}? אוֹי, בּוּבָּה, הַבַּד הַזֶּה הִגִּיעַ מֵהֹדּוּ! {price}.", "{offer}? Oh, doll, this fabric came all the way from India! {price}."],
+        ["{offer}? אוֹי, בּוּבָּה, תִּרְאֶה אֵיזוֹ אֵיכוּת! {price}.", "{offer}? Oh, doll, look at the quality! {price}.", "{offer}? אוֹי, בּוּבָּה, תִּרְאִי אֵיזוֹ אֵיכוּת! {price}."],
         ["{offer}? בִּשְׁבִיל הָעֵינַיִם הַיָּפוֹת שֶׁלְּךָ... {price}.", "{offer}? For your pretty eyes... {price}.", "{offer}? בִּשְׁבִיל הָעֵינַיִם הַיָּפוֹת שֶׁלָּךְ... {price}."],
         ["{offer}? בּוֹא נַחְתֹּךְ בָּאֶמְצַע, כְּמוֹ בַּד. {price}?", "{offer}? Let's cut it down the middle, like fabric. {price}?", "{offer}? בּוֹאִי נַחְתֹּךְ בָּאֶמְצַע, כְּמוֹ בַּד. {price}?"]
       ],
@@ -554,7 +554,7 @@ MK_PEOPLE.il.traders.push(
       ],
       counter: [
         ["{offer}? בְּנִי, פִילִיגְרָן לֹא עוֹשִׂים מַהֵר. {price}.", "{offer}? My son, filigree isn't made fast. {price}.", "{offer}? בִּתִּי, פִילִיגְרָן לֹא עוֹשִׂים מַהֵר. {price}."],
-        ["{offer}? הַכֶּסֶף לְבַד עוֹלֶה יוֹתֵר. {price}.", "{offer}? The silver alone costs more. {price}."],
+        ["{offer}? הַחֳמָרִים לְבַד עוֹלִים יוֹתֵר. {price}.", "{offer}? The materials alone cost more. {price}."],
         ["{offer}? נוּ, {price}, וְאֶת הַבְּרָכָה אֲנִי מוֹסִיף בְּחִנָּם.", "{offer}? Well, {price}, and I add the blessing for free."]
       ],
       accept: [
@@ -563,7 +563,7 @@ MK_PEOPLE.il.traders.push(
       ],
       final: [
         ["{price}. זֶה הַמְּחִיר שֶׁל הַיָּדַיִם וְשֶׁל הַזְּמַן.", "{price}. That's the price of the hands and of the time."],
-        ["{price}, בְּנִי. כֶּסֶף נָקִי, מְחִיר נָקִי.", "{price}, my son. Pure silver, an honest price.", "{price}, בִּתִּי. כֶּסֶף נָקִי, מְחִיר נָקִי."]
+        ["{price}, בְּנִי. עֲבוֹדַת יָד, מְחִיר נָקִי.", "{price}, my son. Handmade, an honest price.", "{price}, בִּתִּי. עֲבוֹדַת יָד, מְחִיר נָקִי."]
       ],
       refuse: [
         ["לֹא, בְּנִי. אֲבָל תָּמִיד מֻתָּר לְהִסְתַּכֵּל.", "No, my son. But you're always welcome to look.", "לֹא, בִּתִּי. אֲבָל תָּמִיד מֻתָּר לְהִסְתַּכֵּל."],
@@ -685,7 +685,7 @@ MK_PEOPLE.il.traders.push(
       counter: [
         ["{offer}? אֶמְ... סַבְתָּא תִּכְעַס עָלַי. {price}?", "{offer}? Um... Grandma will be mad at me. {price}?"],
         ["{offer}? אוּף, אֲנִי גְּרוּעָה בְּמַשָּׂא וּמַתָּן. {price}, טוֹב?", "{offer}? Ugh, I'm bad at haggling. {price}, okay?"],
-        ["{offer}? אֹכֶל לַחֲתוּלִים עוֹלֶה לָנוּ הַרְבֵּה! {price}.", "{offer}? Cat food costs us a lot! {price}."]
+        ["{offer}? הַחַיּוֹת פֹּה אוֹכְלוֹת הַמּוֹן, וְזֶה עוֹלֶה לָנוּ! {price}.", "{offer}? The animals here eat loads, and that costs us! {price}."]
       ],
       accept: [
         ["{offer}? סַבָּבָה! רַק אַל תַּגִּיד לְסַבְתָּא.", "{offer}? Cool! Just don't tell Grandma.", "{offer}? סַבָּבָה! רַק אַל תַּגִּידִי לְסַבְתָּא."],
@@ -1297,7 +1297,7 @@ MK_PEOPLE.il.traders.push(
         ["לֹא, סְלִיחָה. אֲבָל אַתָּה רוֹצֶה לִרְאוֹת בֹּץ בַּמִּיקְרוֹסְקוֹפּ?", "No, sorry. But do you want to see mud under the microscope?", "לֹא, סְלִיחָה. אֲבָל אַתְּ רוֹצָה לִרְאוֹת בֹּץ בַּמִּיקְרוֹסְקוֹפּ?"]
       ],
       insult: [
-        ["{offer}?! זֶה פָּחוֹת מֵהַמְּחִיר שֶׁל הַצִּנְצֶנֶת!", "{offer}?! That's less than the price of the jar!"],
+        ["{offer}?! זֶה פָּחוֹת מֵהַמְּחִיר שֶׁל הַחֳמָרִים!", "{offer}?! That's less than the price of the ingredients!"],
         ["{offer}? אֲפִילוּ סִיוָן לֹא הָיְתָה מוֹכֶרֶת בִּמְחִיר כָּזֶה. וְהִיא מוֹכֶרֶת הַכֹּל!", "{offer}? Not even Sivan would sell at that price. And she sells anything!"]
       ],
       confused: [

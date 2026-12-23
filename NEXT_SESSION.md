@@ -1,7 +1,8 @@
 # Next session
 
 ## Where we stopped (2026-12-23, second session)
-Live: **v 2026-12-23c** at https://lev-31065.github.io/golan-grammar/ (after the push). Details in STATE.md.
+Live: **v 2026-12-23d** at https://lev-31065.github.io/golan-grammar/ (after the push). Details in STATE.md.
+- **23d**: Maya the pet shop girl no longer says "Cat food costs us a lot!" while haggling over any item (his sister's report); 3 more traders' lines that named one kind of thing now fit everything they sell.
 - **23c**: a customer whose thing you don't have says a friendly goodbye, not "too expensive" (his sister's report).
 - **23b: Market Traders 3b** from his sister's feedback ("its a good improvement"): the shuk, Nachlaot and the Old City are ONE map; my house is a walk-in room (no roof) at the bottom between Nachlaot and the shuk; my stall moved next to it (Uzi took my old place) with the bus stop above it; shekels on the ground go into your purse; people finish their sentence before the next one, each in their own voice.
 - Next for 23b: ask his sister how the one map and the walk-in house feel (too big? the house easy to find?). Maybe walk-in houses for Mexico City / Seattle / Berlin too.

@@ -2,7 +2,10 @@
 
 **Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
 
-## Latest (2026-12-23c): A FRIENDLY GOODBYE WHEN I DON'T HAVE IT
+## Latest (2026-12-23d): BARGAINING LINES THAT FIT EVERY ITEM
+- His sister: "the pet store lady always says cat food costs us 230 shekels no matter what item im bargaining on" → one of Maya's 3 `counter` lines was "Cat food costs us a lot! {price}" (the 230 was just that item's price). Now "The animals here eat loads, and that costs us! {price}". Same kind of slip fixed in market-people-il-more.js: Margalit (fabric) "this fabric came from India" → "look at the quality!" (she also sells backpacks, beads…); the silversmith "the silver alone costs more" / "Pure silver" → "the materials alone…" / "Handmade" (gold, copper too); the cosmetics lab "less than the price of the jar" → "…of the ingredients". Rule: a trader's price / counter / final / insult lines must fit EVERY item they sell (or use {item}). Test: rig t-haggle.js.
+
+## Before (2026-12-23c): A FRIENDLY GOODBYE WHEN I DON'T HAVE IT
 - His sister: "why does it say its too expensive when i say i dont have something? needs different ending message" → customers used their "leave" lines (written for walking off over the price) when you rightly said you don't have it. Now they say a friendly goodbye ("Okay, thanks anyway! Bye!": `MK_SAY[lang].noneBye`); after you show the wrong thing twice: "Never mind, I'll look somewhere else." (`wrongBye`). In he / es / de / en. Test: rig t-bye.js (`&wrong=1`).
 
 ## Latest (2026-12-23b): ONE JERUSALEM, A WALK-IN HOUSE, SHEKELS = MONEY, VOICES
