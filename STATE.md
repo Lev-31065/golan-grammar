@@ -1,6 +1,16 @@
 # State
 
-**Session 2026-12-23: 23a = Market Traders 3 (his sister's wishes: all pets kept, a home, night life, one big map with a shop list, Friday) + no sound buttons in any game.**
+**Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
+
+## Latest (2026-12-23b): ONE JERUSALEM, A WALK-IN HOUSE, SHEKELS = MONEY, VOICES
+- His sister: "its a good improvement." Then:
+- "the shuk, nachlaot, and old city sections need to be blended together, or like basically all combined into one map" → Jerusalem is ONE place (100 × 23 squares): the Old City, Agripas & Nachlaot and the shuk side by side, no edges between them. The name at the top changes as you walk from part to part; prices, finds, street people and night parties stay per part.
+- "My house should be at the bottom about between the nachlaot area and the shuk. It should be regular walking there just like the shuk instead of the weird house layout" → the house is a room on the map with no roof (seen from above like everything else): you walk in through its door, between the sofa, the fish tank and your pets. Tap a "+" place to put something there; tap a pet to play. Inside: 🐾 pets, 🛍️ where to buy, 🏠 cozy hearts.
+- "My shop should be swapped locations with zatim vchamutzim uzi so its near the house. The bus stop should be above my shop … move the shops in the shuk in the top row closer together so that there is space for the street" → done: a street with a zebra crossing comes in from the top, the bus stop sits above my stall, Uzi's olives took my old place.
+- "Finding shekels on the ground should be new shekels which add to how much money someone has" → a shekel on the ground goes straight into your purse ("💰 You found money!").
+- "the audio when a buyer talks gets cut off and moves onto the next thing they say before they finish. Maybe the speed or voice of speech could vary between characters" → a person's next line waits until the last one is said (and the speech bubble changes with the voice); every person has their own pitch and speed (men lower, women higher, kids highest; a different phone voice when the phone has several).
+- Ground finds: 3 per part (9 in Jerusalem). Night parties: each part keeps its own (shuk DJ, Nachlaot folk, Old City light show), moved off my stall and house.
+- Tested in headless Edge: the joined map (paths everywhere, every trader reachable, an old save in "streets"), the house (inside, furniture blocks, taps on wall / floor / door / pet, night), big map, voice queue; Mexico / Seattle / Berlin unchanged.
 
 ## Latest (2026-12-23a): MARKET TRADERS 3: HOME, NIGHT LIFE, ONE BIG MAP, FRIDAY + no sound buttons
 - Daniel (for his sister): "when my sister got a cat her previous cat was removed" → every pet is kept (up to 8; 4 walk with you, the rest wait at home; her old cat came back).

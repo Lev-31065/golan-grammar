@@ -308,13 +308,13 @@ function mkDrawBigMap(canvas, box) {
   const night = typeof mkNight === "function" ? mkNight() : 0;
   if (night > 0.02) { ctx.fillStyle = `rgba(18,26,64,${0.3 * night})`; ctx.fillRect(0, 0, cssW, cssH); }
   // each place's name, big and see-through, at its middle
-  for (const q of parts) {
-    const n = MK_COUNTRIES[mk.country].zones[q.z.id] || [q.z.id];
+  for (const q of parts) for (const A of q.z.areas || [{ id: q.z.id, x: 0, y: 0, w: q.z.w, h: q.z.h }]) { // (Jerusalem: each of its parts)
+    const n = MK_COUNTRIES[mk.country].zones[A.id] || [A.id];
     ctx.font = `900 ${Math.max(13, Math.min(24, cssW / 40))}px Rubik, sans-serif`;
     ctx.textAlign = "center"; ctx.direction = mkRtl() ? "rtl" : "ltr";
     ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 4;
-    const lx = X(q, q.z.w / 2), ly = Y(q, q.z.h) - 10;
-    ctx.strokeText(`${MK_ZONE_ICONS[q.z.id] || ""} ${n[0]}`, lx, ly); ctx.fillText(`${MK_ZONE_ICONS[q.z.id] || ""} ${n[0]}`, lx, ly);
+    const lx = X(q, A.x + A.w / 2), ly = Y(q, A.y + A.h) - 10;
+    ctx.strokeText(`${MK_ZONE_ICONS[A.id] || ""} ${n[0]}`, lx, ly); ctx.fillText(`${MK_ZONE_ICONS[A.id] || ""} ${n[0]}`, lx, ly);
     ctx.direction = "ltr";
   }
   const labels = [];

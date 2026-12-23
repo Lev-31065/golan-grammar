@@ -458,7 +458,7 @@ function mkSetPetHome(pet, atHome) {
 function mkActivePet() { return mkPetsWithMe()[0] || null; }
 const MK_PET_FOOD = { cat: ["petfood", "fish"], dog: ["petfood"], hyrax: ["produce", "petfood"], rabbit: ["produce", "petfood"], tortoise: ["produce", "petfood"], hedgehog: ["petfood"], parrot: ["petfood", "spice"] };
 function mkFeedable(it, pet) {
-  if (!pet) return mkPetsWithMe().some((p) => mkFeedable(it, p)) || (Boolean(mk.home) && mkPetsAtHome().some((p) => mkFeedable(it, p)));
+  if (!pet) return mkPetsWithMe().some((p) => mkFeedable(it, p)) || ((Boolean(mk.home) || (typeof mkInHouse === "function" && mkInHouse())) && mkPetsAtHome().some((p) => mkFeedable(it, p)));
   if (!it) return false;
   if (it.cat === "petfood") return !it.pet || it.pet.includes(pet.kind);
   if (pet.kind === "parrot") return it.id === "garinim" || it.id === "bird-seeds";
@@ -482,8 +482,8 @@ function mkArrive(z) {
   const s = mkSave();
   const kind = z.id === "nature" ? "hyrax" : z.id === "hills" ? "dog" : z.id === "beach" ? null : "cat";
   mk.strays = [];
-  if (kind) (z.petSpots || []).forEach(([x, y], i) => {
-    const key = `${mk.country}-${z.id}-${i}`;
+  if (kind) (z.petSpots || []).forEach(([x, y, part], i) => {
+    const key = part ? `${mk.country}-${part}` : `${mk.country}-${z.id}-${i}`; // (a big place's spot keeps its old part's key: mkmJoin)
     if (s.strays[key] === "home") return;
     mk.strays.push({ key, x: (x + 0.5) * MK.tile, y: (y + 0.8) * MK.tile, pet: mkStrayLook(key, kind), phase: Math.random() * 9, baby: kind === "dog" });
   });
@@ -530,14 +530,15 @@ function mkMovePet(dt) {
     mk.petGiftAt = mk.time + MK.petGiftEvery[0] + Math.random() * (MK.petGiftEvery[1] - MK.petGiftEvery[0]);
     const pet = mkPick(pets);
     const fed = Date.now() - (pet.fed || 0) < MK.petHungry * 60000;
-    const pool = mkItems().filter((it) => (it.found || []).includes(mk.zone.id) && (it.rare || 0) <= 1);
+    const here = typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id; // (the part of a big place I'm in)
+    const pool = mkItems().filter((it) => (it.found || []).includes(here) && (it.rare || 0) <= 1 && !it.cash);
     const it = mkPick(pool);
     if (fed && (pet.love || 0) >= 2 && it && mkBagRoom(it.id) && !mk.busy) {
       const fresh = mkAdd(it.id, 1);
       mkStore();
       playSound(pet.kind === "parrot" ? "squawk" : "item", 0.7);
       showToast(`🐾 ${pet.name} brought you ${mkEnName(it)}!${fresh ? " 📖" : ""}`, `🐾 ${pet.name} הֵבִיא לָכֶם ${it.t}!${fresh ? " 📖" : ""}`);
-      if (pet.kind === "parrot") mkSpeak(it.t); // (the parrot says its name: in the language you learn)
+      if (pet.kind === "parrot") mkSpeak(it.t, null, { id: "parrot" + pet.name, look: { age: "kid" } }); // (the parrot says its name: in the language you learn)
     }
   }
 }
@@ -679,7 +680,7 @@ function mkAdoptNames(pet, stray) {
 
 // Feed one of my pets (from the bag): the hungriest one with me (or at home, when I'm in my house) that eats it.
 function mkFeedPet(it) {
-  const pool = [...mkPetsWithMe(), ...(mk.home ? mkPetsAtHome() : [])].filter((p) => mkFeedable(it, p));
+  const pool = [...mkPetsWithMe(), ...(mk.home || (typeof mkInHouse === "function" && mkInHouse()) ? mkPetsAtHome() : [])].filter((p) => mkFeedable(it, p));
   const pet = pool.sort((a, b) => (a.fed || 0) - (b.fed || 0))[0];
   if (!pet) return;
   mkAdd(it.id, -1);
@@ -695,7 +696,7 @@ function mkFeedPet(it) {
 const MK_SCENE_KINDS = { carpenter: "workwood", tailor: "workcloth", silversmith: "workjewel", cosmetics: "beauty", gate: "booth", lumberjack: "forest", farmstand: "forest", kiosk: "kiosk", deadsea: "kiosk", lifeguard: "sea" };
 function mkBackdropKind(sc) {
   if (sc.kind === "mine") return "mine";
-  const zone = mk.zone ? mk.zone.id : "market";
+  const zone = mk.zone ? (typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id) : "market"; // (the part of a big place I'm in)
   if (sc.kind === "pet" || sc.kind === "chat") return { streets: "street", hills: "forest", nature: "sea", beach: "sea", town: "street" }[zone] || "stall";
   const id = sc.person && sc.person.id;
   if (MK_SCENE_KINDS[id]) return MK_SCENE_KINDS[id];
@@ -712,14 +713,14 @@ function mkDrawScene2(ctx, W, H, now) {
   if (sc.kind === "mine" && sc.mode === "arrange") { mkDrawArrange(ctx, W, H); return true; }
   const night = Math.round(mkNight() * 4) / 4;
   const kind = mkBackdropKind(sc);
-  const key = [kind, sc.person ? sc.person.id : sc.kind, W, H, night, mk.country, mk.home && sc.kind === "pet" ? "home" : ""].join("|");
+  const key = [kind, sc.person ? sc.person.id : sc.kind, W, H, night, mk.country, (mk.home || (typeof mkInHouse === "function" && mkInHouse())) && sc.kind === "pet" ? "home" : ""].join("|");
   // the backdrop is drawn once and kept (it can have many things on its shelves)
   if (!mk.backdrop || mk.backdrop.key !== key) {
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const items = sc.kind === "trader" ? mkTraderGoods() : sc.kind === "mine" ? mkDisplayItems() : [];
     try {
-      if (mk.home && sc.kind === "pet" && typeof mkHomeBackdrop === "function") mkHomeBackdrop(c.getContext("2d"), W, H);
+      if ((mk.home || (typeof mkInHouse === "function" && mkInHouse())) && sc.kind === "pet" && typeof mkHomeBackdrop === "function") mkHomeBackdrop(c.getContext("2d"), W, H);
       else mkDrawBackdrop(c.getContext("2d"), W, H, { country: mk.country, kind, awning: sc.kind === "mine" ? ["#f2b134", "#fff7e0"] : (sc.person && sc.person.awning) || ["#c0392b", "#f5efe0"], items, night, seed: key });
       if (typeof mkDrawCounter === "function" && sc.kind !== "pet") mkDrawCounter(c.getContext("2d"), W, H, { country: mk.country, kind });
     } catch (error) { reportProblem(error, "market backdrop"); }

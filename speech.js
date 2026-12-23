@@ -31,7 +31,7 @@ if (canSpeak) {
 }
 
 // Find a voice for a language. "he" = Hebrew (some older Androids call it "iw"), "en" = English.
-function pickVoice(lang) {
+function pickVoice(lang, pick) {
   if (voices.length === 0) loadVoices(); // the list may have arrived late
   // (VOICE_CODES in course.js: the codes to look for, best first. Spanish: Mexico, then US Spanish, then any.)
   const codes = (VOICE_CODES[lang] || VOICE_CODES.en).prefer;
@@ -41,6 +41,8 @@ function pickVoice(lang) {
   // Prefer voices that live ON the phone. Online voices can fail without a sound.
   const onPhone = all.filter((v) => v.localService);
   const matching = onPhone.length > 0 ? onPhone : all;
+  // (pick = a number: each market person keeps "their" voice when the phone has several for the language)
+  if (typeof pick === "number" && matching.length > 1) return matching[pick % matching.length];
   if (lang === "en") {
     // Prefer the phone's usual English voice, then an American one.
     return matching.find((v) => v.default) || matching.find((v) => /en-us/i.test(v.lang)) || matching[0];
@@ -229,9 +231,12 @@ function speakText(line, finish, attempt = 0) {
   const text = attempt >= 2 && line.lang === "he" ? withoutNikud(line.text) : line.text;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = (VOICE_CODES[line.lang] || VOICE_CODES.en).lang;
-  const voice = attempt === 0 ? pickVoice(line.lang) : null;
+  const voice = attempt === 0 ? pickVoice(line.lang, line.pick) : null;
   if (voice) utterance.voice = voice;
   utterance.rate = attempt >= 2 ? 1 : line.lang === ANSWER_LANG ? VOICE.hebrewRate : VOICE.englishRate; // (the language you learn: a little slower)
+  // A person's own voice (market people, 2026-12-23b): higher or lower, a little faster or slower.
+  if (attempt < 2 && line.rate) utterance.rate *= line.rate;
+  if (attempt < 2 && line.pitch) utterance.pitch = line.pitch;
   let started = false;
   const token = speechToken;
   let failed = false; // this try failed (a retry, if any, keeps its own watch)

@@ -167,11 +167,52 @@ function mkTheir(person, key, v, fallback) {
 }
 
 // Read a line out loud (in the learning language) and move the mouth meanwhile.
-function mkSpeak(text, onDone) {
-  if (!text) return;
-  const lang = mkLang();
-  try { speakSteps([{ card: null, lines: [{ text: lang === "he" ? text : text, lang }] }], onDone); } catch (error) { reportProblem(error, "market voice"); }
-  if (mk.scene) mk.scene.talkUntil = performance.now() + 500 + String(text).length * 65;
+// Daniel's sister (2026-12-23b): "the audio when a buyer talks gets cut off and moves onto the next thing they say
+// before they finish. Maybe the speed or voice of speech could vary between characters."
+// So a person's line (who = the person) waits until the line before it is said; onStart runs when it starts (the
+// bubble changes then, with the voice). A tap on 🔊 (no who) speaks at once. Each person has their own voice.
+const mkVoiceQ = { busy: false, list: [], n: 0 };
+function mkSpeak(text, onDone, who, onStart) {
+  if (!text) { if (onStart) onStart(); return; }
+  const item = { text: String(text), onDone, onStart, voice: mkVoiceOf(who) };
+  if (who && mkVoiceQ.busy) {
+    mkVoiceQ.list.push(item);
+    while (mkVoiceQ.list.length > 2) { const old = mkVoiceQ.list.shift(); if (old.onStart) old.onStart(); } // (never fall far behind)
+    return;
+  }
+  for (const old of mkVoiceQ.list.splice(0)) if (old.onStart) old.onStart();
+  mkSpeakNow(item);
+}
+function mkSpeakNow(item) {
+  const token = ++mkVoiceQ.n;
+  mkVoiceQ.busy = true;
+  if (item.onStart) item.onStart();
+  const done = () => {
+    if (token !== mkVoiceQ.n) return;
+    mkVoiceQ.busy = false; mkVoiceQ.n++;
+    if (item.onDone) item.onDone();
+    if (!mk.on) { mkVoiceQ.list = []; return; }
+    const next = mkVoiceQ.list.shift();
+    if (next) mkSpeakNow(next);
+  };
+  try { speakSteps([{ card: null, lines: [{ text: item.text, lang: mkLang(), ...(item.voice || {}) }] }], done); } catch (error) { reportProblem(error, "market voice"); }
+  if (mk.scene) mk.scene.talkUntil = performance.now() + 500 + item.text.length * 65;
+  setTimeout(done, 3500 + item.text.length * 170); // (a phone that never says "done" doesn't stop the next line)
+}
+// A person's voice, the same every time: men lower, women higher, kids highest; a little faster or slower.
+function mkVoiceOf(who) {
+  if (!who) return null;
+  if (who.plain) return {}; // (me: the usual voice)
+  const look = who.look || {};
+  const id = String(who.id || (who.name && who.name[0]) || who.n || "") + (look.skin || "") + (look.hair || "");
+  let h = 7;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const r = (shift) => ((h >>> shift) & 255) / 255;
+  let pitch = look.age === "kid" ? 1.45 : look.g === "f" ? 1.18 : 0.84;
+  if (look.age === "old") pitch -= 0.08; else if (look.age === "teen") pitch += 0.07;
+  pitch += (r(0) - 0.5) * 0.22;
+  const rate = 0.92 + r(8) * 0.16 - (look.age === "old" ? 0.05 : 0);
+  return { pitch: Math.max(0.5, Math.min(1.8, pitch)), rate, pick: h % 7 };
 }
 
 // ---------- Timers ----------
@@ -228,12 +269,20 @@ function mkShowMoney() {
   const s = mkSave();
   for (const el of document.querySelectorAll(".mk-money")) el.textContent = mkDigits(s.money, mk.country);
 }
+// Which name the top shows: "home" (in my house), or the part of the place I'm in (a big place has parts: mkAreaAt).
+function mkPlaceKey() {
+  if (mk.home || (typeof mkInHouse === "function" && mkInHouse())) return "home";
+  return typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id;
+}
 function mkShowPlace() {
-  // (inside my house: the house's name, market-home.js)
-  const name = mk.home && typeof mkHomePlaceName === "function" ? mkHomePlaceName() : MK_COUNTRIES[mk.country].zones[mk.zone.id];
+  // (inside my house: the house's name, market-home.js; in Jerusalem's big place: the part I'm walking in)
+  const key = mkPlaceKey();
+  mk.shownPlace = key;
+  const zones = MK_COUNTRIES[mk.country].zones;
+  const name = key === "home" && typeof mkHomePlaceName === "function" ? mkHomePlaceName() : zones[key] || zones[mk.zone.id];
   const el = document.getElementById("mk-place");
   el.replaceChildren();
-  const t = mkNode("b", null, `${mk.home ? "🏠" : MK_ZONE_ICONS[mk.zone.id]} ${name[0]}`);
+  const t = mkNode("b", null, `${key === "home" ? "🏠" : MK_ZONE_ICONS[key] || MK_ZONE_ICONS[mk.zone.id]} ${name[0]}`);
   t.lang = mkLang(); t.dir = mkRtl() ? "rtl" : "ltr";
   el.append(t);
   if (mkGlossLang() && name[1] !== name[0]) { const n = mkNode("small", null, name[1]); n.dir = "auto"; el.append(n); }
@@ -268,7 +317,7 @@ function mkStart() {
   document.body.classList.add("mk-on");
   enterFullscreen();
   const s = mkSave();
-  mkGoTo(s.zone && MK_THEMES[mk.country][s.zone] ? s.zone : "market", null);
+  mkGoTo(s.zone && mkZoneList().includes(s.zone) ? s.zone : "market", null); // (Jerusalem's old "streets" / "town" are part of "market" now)
   mkShowMoney();
   playSound("ready");
   if (!s.welcomed) mkLater(0.6, mkWelcome);
@@ -318,8 +367,8 @@ function mkWelcome() {
 function mkZone(id) {
   if (!mk.zones[id]) {
     const z = mkMakeZone(mk.country, id);
-    // (big places get a less sharp picture, so phones don't run out of memory)
-    const k = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1), 4200 / (z.w * MK.tile));
+    // (big places get a less sharp picture, so phones don't run out of memory: at most ~10 million pixels a picture)
+    const k = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1), Math.sqrt(10e6 / (z.w * MK.tile * z.h * MK.tile)));
     z.picture = mkRenderZone(z, k, mkItems());
     z.over = typeof mkRenderZoneOver === "function" ? mkRenderZoneOver(z, k) : null;
     z.pictureK = k;
@@ -352,7 +401,7 @@ function mkGoTo(zoneId, from) {
   mk.me.path = []; mk.me.then = null; mk.me.moving = false;
   mkMakeCrowd();
   mk.spots = []; mk.respawns = [];
-  for (let i = 0; i < MK.findSpots; i++) mkNewSpot();
+  for (let i = 0; i < MK.findSpots * ((z.areas || [0]).length); i++) mkNewSpot(); // (Jerusalem: 3 parts, 3 times as many)
   if (typeof mkArrive === "function") mkArrive(z); // (my pet comes along; stray animals; market-life.js)
   mkShowPlace();
   mkResize();
@@ -377,7 +426,7 @@ function mkRandomLook(rand = Math.random) {
 function mkMakeCrowd() {
   const z = mk.zone;
   mk.crowd = [];
-  const n = Math.round((z.id === "market" ? MK.crowd : 4) * (typeof mkFridayCrowd === "function" ? mkFridayCrowd() : 1)); // (more on Friday)
+  const n = Math.round((z.id === "market" ? MK.crowd + 4 * ((z.areas || [0]).length - 1) : 4) * (typeof mkFridayCrowd === "function" ? mkFridayCrowd() : 1)); // (more on Friday)
   const customers = mkPeople().customers || [];
   for (let i = 0; i < n; i++) {
     const [tx, ty] = z.walkTiles[Math.floor(Math.random() * z.walkTiles.length)];
@@ -385,8 +434,15 @@ function mkMakeCrowd() {
     mk.crowd.push({ x: (tx + 0.5) * MK.tile, y: (ty + 0.5) * MK.tile, path: [], look, dir: "down", step: Math.random(), wait: Math.random() * 3, speed: 1.6 + Math.random() * 1.2 });
   }
   // the people standing around (to chat with)
-  const street = (mkPeople().street || []).filter((p) => p.zone === z.id);
-  mk.locals = street.slice(0, (z.people || []).length).map((p, i) => ({ person: p, x: (z.people[i][0] + 0.5) * MK.tile, y: (z.people[i][1] + 0.5) * MK.tile, phase: Math.random() * 6 }));
+  // (a big place made of parts: each spot is [x, y, part], and gets that part's people: mkmJerusalem)
+  const street = mkPeople().street || [], used = {};
+  mk.locals = [];
+  for (const [x, y, part] of z.people || []) {
+    const zid = part || z.id, i = used[zid] || 0;
+    const person = street.filter((p) => p.zone === zid)[i];
+    used[zid] = i + 1;
+    if (person) mk.locals.push({ person, x: (x + 0.5) * MK.tile, y: (y + 0.5) * MK.tile, phase: Math.random() * 6 });
+  }
 }
 
 function mkMoveCrowd(dt) {
@@ -427,8 +483,19 @@ function mkTraderSpot(point) {
 
 function mkNewSpot() {
   const z = mk.zone;
-  const pool = mkItems().filter((it) => (it.found || []).includes(z.id));
-  if (!pool.length || !z.findTiles.length) return;
+  if (!z.findTiles.length) return;
+  // where first (in a big place made of parts, what can be found depends on the part: mkAreaAt)
+  const mx = Math.floor(mk.me.x / MK.tile), my = Math.floor(mk.me.y / MK.tile);
+  let at = null;
+  for (let tries = 0; tries < 30 && !at; tries++) {
+    const [x, y] = z.findTiles[Math.floor(Math.random() * z.findTiles.length)];
+    if (mk.spots.some((s) => s.x === x && s.y === y) || Math.abs(mx - x) + Math.abs(my - y) < 2) continue;
+    at = [x, y];
+  }
+  if (!at) return;
+  const area = typeof mkAreaAt === "function" ? mkAreaAt(z, at[0], at[1]) : z.id;
+  const pool = mkItems().filter((it) => (it.found || []).includes(area));
+  if (!pool.length) return;
   // how rare: common most of the time
   const roll = Math.random() * 100;
   let rare = 0, sum = 0;
@@ -437,14 +504,7 @@ function mkNewSpot() {
   for (let r = rare; !choices.length && r >= 0; r--) choices = pool.filter((it) => (it.rare || 0) === r);
   if (!choices.length) choices = pool;
   const item = choices[Math.floor(Math.random() * choices.length)];
-  for (let tries = 0; tries < 30; tries++) {
-    const [x, y] = z.findTiles[Math.floor(Math.random() * z.findTiles.length)];
-    if (mk.spots.some((s) => s.x === x && s.y === y)) continue;
-    const mx = Math.floor(mk.me.x / MK.tile), my = Math.floor(mk.me.y / MK.tile);
-    if (Math.abs(mx - x) + Math.abs(my - y) < 2) continue;
-    mk.spots.push({ x, y, item, born: mk.time, phase: Math.random() * 6 });
-    return;
-  }
+  mk.spots.push({ x: at[0], y: at[1], item, born: mk.time, phase: Math.random() * 6 });
 }
 
 function mkPickUp(spot) {
@@ -476,7 +536,41 @@ function mkPickUp(spot) {
   }, 400);
 }
 
+// Money on the ground IS money (Daniel's sister, 2026-12-23: "Finding shekels on the ground should be new shekels which
+// add to how much money someone has"). An item with `cash` (today's coins: the shekel, the peso) goes straight into my
+// purse, never into the bag: a real coin of the country, mostly small ones (MK_CASH_FINDS).
+const MK_CASH_FINDS = { il: [1, 1, 1, 1, 2, 2, 2, 5, 5, 10], mx: [1, 1, 1, 2, 2, 5, 5, 10], us: [1], de: [1, 2] };
+const MK_CASH_LINE = {
+  he: ["מָצָאתִי {price} עַל הָרִצְפָּה!", "I found {price} on the ground!"],
+  es: ["¡Encontré {price} en el suelo!", "I found {price} on the ground!"],
+  de: ["Ich habe {price} auf dem Boden gefunden!", "מצאתי {price} על הרצפה!"],
+  en: ["I found {price} on the ground!", "מצאתי {price} על הרצפה!"],
+};
+function mkCashFound(item) {
+  const n = typeof item.cash === "number" && item.cash > 1 ? item.cash : mkPick(MK_CASH_FINDS[mk.country] || [1]);
+  const s = mkSave();
+  mkMoney(n);
+  s.stats.found = (s.stats.found || 0) + 1;
+  s.stats.cash = (s.stats.cash || 0) + n;
+  if (item.album && !s.album[item.id]) s.album[item.id] = Date.now(); // (it still counts in the album)
+  mkStore();
+  playSound("score");
+  const panel = mkPanel("💰", "You found money!", "מְצָאתֶם כֶּסֶף!");
+  const body = panel.querySelector(".mk-panel-body");
+  const card = mkNode("div", "mk-found");
+  card.append(mkItemPic(item, "mk-found-pic"));
+  card.append(mkNode("div", "mk-found-cash", `+${mkDigits(n)}`));
+  const note = mkNode("p", "mk-found-value");
+  setBilingual(note, `It went into your purse: you have ${mkDigits(s.money)} now.`, `זֶה נִכְנַס לָאַרְנָק: יֵשׁ לָכֶם עַכְשָׁו ${mkDigits(s.money)}.`);
+  card.append(note);
+  body.append(card);
+  const said = mkFill(MK_CASH_LINE[mkLang()] || MK_CASH_LINE.en, { price: n });
+  body.append(mkTwo(mkNode("p", "mk-found-say"), said));
+  mkSpeak(said.t);
+}
+
 function mkFound(item) {
+  if (item && item.cash) { mkCashFound(item); return; }
   const fresh = mkAdd(item.id, 1);
   const s = mkSave();
   s.stats.found = (s.stats.found || 0) + 1;
@@ -705,6 +799,8 @@ function mkTap(wx, wy) {
   if (typeof mkNightTap === "function" && mkNightTap(wx, wy)) return;
   // a tree, mud, salt, the beach gate, an animal? (market-craft.js, market-life.js)
   if (typeof mkTapWorld === "function" && mkTapWorld(wx, wy, tx, ty)) return;
+  // a place in my house (a picture, the dresser, the floor) or a pet at home? (market-house.js)
+  if (typeof mkHouseTap === "function" && mkHouseTap(wx, wy, tx, ty)) return;
   // a person standing around?
   const local = (mk.locals || []).find((l) => Math.hypot(l.x - wx, l.y - (wy + t * 0.3)) < t * 0.7);
   if (local) {
@@ -722,7 +818,7 @@ function mkTap(wx, wy) {
     if (p.kind === "trader") { mkWalkTo(p.x, p.y, () => { mk.me.dir = mk.zone.things.find((th) => th.trader === p.id && th.face === "up") ? "down" : "up"; mkOpenTrader(p.id); }); return; }
     if (p.kind === "mine") { mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; mkOpenStall(); }); return; }
     if (p.kind === "stop") { mkWalkTo(p.x, p.y, mkOpenTravel); return; }
-    if (p.kind === "home") { mkWalkTo(p.x, p.y, () => { if (typeof mkOpenHome === "function") mkOpenHome(); }); return; } // my house (market-home.js)
+    if (p.kind === "home") { mkWalkTo(p.x, p.y, () => { if (!p.walkin && typeof mkOpenHome === "function") mkOpenHome(); }); return; } // my house (market-home.js; walkin = a house on the map you just walk into: market-house.js)
     if (p.kind === "exit") { mkWalkTo(p.x, p.y); return; }
   }
   // behind the Dead Sea gate without a ticket?
@@ -796,9 +892,11 @@ function mkFrame(now) {
   try {
     if (typeof mkTick === "function") mkTick(dt); // the clock, my pet, orders (market-life.js)
     if (typeof mkMinimapFrame === "function") mkMinimapFrame(); // the mini-map in the corner (market-minimap.js)
+    if (typeof mkHouseTick === "function") { try { mkHouseTick(dt); } catch (error) { reportProblem(error, "market house"); } } // my house on the map (market-house.js)
     if (mk.scene) { mkDrawScene(now); return; }
     if (mk.home && typeof mkDrawHome === "function") { mkDrawHome(dt); return; } // inside my house (market-home.js)
     if (!mk.busy) mkMoveMe(dt);
+    if (mk.zone.areas && mkPlaceKey() !== mk.shownPlace) mkShowPlace(); // (walked into another part, or my house)
     if (typeof mkNightTick === "function") { try { mkNightTick(dt); } catch (error) { reportProblem(error, "market night"); } } // night life (market-night.js)
     if (typeof mkWeekTick === "function") { try { mkWeekTick(dt); } catch (error) { reportProblem(error, "market week"); } } // Friday (market-week.js)
     mkMoveCrowd(dt);
@@ -822,8 +920,8 @@ function mkDrawMap() {
   ctx.fillStyle = "#1d2a33"; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(s, 0, 0, s, -cx * s, -cy * s);
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(z.picture, 0, 0, z.picture.width, z.picture.height, 0, 0, mapW, mapH);
   const view = { x: cx, y: cy, w: vw, h: vh };
+  mkDrawPicPart(ctx, z.picture, mapW, mapH, view); // (only the part on the screen: Jerusalem's place is 100 squares wide)
   if (typeof mkDrawNeighbors === "function") mkDrawNeighbors(ctx, view, "ground"); // the places next door (market-world.js)
   if (typeof mkDrawAmbient === "function") { try { mkDrawAmbient(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient"); } }
 
@@ -843,6 +941,8 @@ function mkDrawMap() {
     }
   }
 
+  // my house: the back wall, the window, the dresser, rugs (market-house.js)
+  if (typeof mkDrawHouseBack === "function") { try { mkDrawHouseBack(ctx); } catch (error) { reportProblem(error, "market house back"); } }
   // the finds: the real thing lying on the ground, glowing (under the people's feet)
   mkDrawFinds(ctx);
 
@@ -864,6 +964,7 @@ function mkDrawMap() {
   if (typeof mkGatherSprites === "function") mkGatherSprites(sprites, ctx);
   if (typeof mkMyStallSprites === "function") mkMyStallSprites(sprites, ctx);
   if (typeof mkPetSprites === "function") mkPetSprites(sprites, ctx);
+  if (typeof mkHouseSprites === "function") { try { mkHouseSprites(sprites, ctx); } catch (error) { reportProblem(error, "market house things"); } } // my furniture and my pets at home
   if (typeof mkNeighborSprites === "function") mkNeighborSprites(sprites, ctx); // the shopkeepers next door
   if (typeof mkNightSprites === "function") { try { mkNightSprites(sprites, ctx); } catch (error) { reportProblem(error, "market night people"); } } // night life (market-night.js)
   for (const l of mk.locals || []) sprites.push({ y: l.y, draw: () => {
@@ -883,7 +984,7 @@ function mkDrawMap() {
   for (const sp of sprites) { if (sp.x !== undefined && (sp.x < cx - t * 3 || sp.x > cx + vw + t * 3)) continue; sp.draw(); }
   // the Dead Sea gate's barrier, then what's above people's heads (tree tops, awnings, arches…)
   if (typeof mkDrawGateBar === "function" && z.points.some((p) => p.kind === "gate")) { try { mkDrawGateBar(ctx, z, Boolean(mk.gateOpen), mk.time); } catch (error) { reportProblem(error, "market gate"); } }
-  if (z.over) ctx.drawImage(z.over, 0, 0, z.over.width, z.over.height, 0, 0, mapW, mapH);
+  if (z.over) mkDrawPicPart(ctx, z.over, mapW, mapH, view);
   if (typeof mkDrawNeighbors === "function") mkDrawNeighbors(ctx, view, "over");
   if (typeof mkDrawAmbientOver === "function") { try { mkDrawAmbientOver(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient over"); } }
   if (typeof mkDrawDaylight === "function") mkDrawDaylight(ctx, z, view);
@@ -930,6 +1031,16 @@ function mkDrawMap() {
     ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 2;
     mkEllipse(ctx, (ex + 0.5) * t, (ey + 0.8) * t, t * 0.25, t * 0.1); ctx.stroke();
   }
+}
+
+// Draw the part of a place's picture that is on the screen (view = map units).
+function mkDrawPicPart(ctx, pic, mapW, mapH, view) {
+  if (!pic) return;
+  const k = pic.width / mapW, kh = pic.height / mapH;
+  const x0 = Math.max(0, Math.floor(view.x - 4)), y0 = Math.max(0, Math.floor(view.y - 4));
+  const x1 = Math.min(mapW, Math.ceil(view.x + view.w + 4)), y1 = Math.min(mapH, Math.ceil(view.y + view.h + 4));
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.drawImage(pic, x0 * k, y0 * kh, (x1 - x0) * k, (y1 - y0) * kh, x0, y0, x1 - x0, y1 - y0);
 }
 
 // MY stall stands out (Daniel 2026-12-23: "the shop of the player should be more obvious"): a gold outline round it
@@ -1032,7 +1143,7 @@ function mkOpenSceneShell(title, subtitle) {
 function mkCloseScene(quiet) {
   if (!mk.scene) return;
   const sc = mk.scene;
-  if (!quiet && sc.kind === "trader") { const bye = mkTheir(sc.person, "bye", {}, "noThanks"); mkSpeak(bye.t); }
+  if (!quiet && sc.kind === "trader") { const bye = mkTheir(sc.person, "bye", {}, "noThanks"); mkSpeak(bye.t, null, sc.person); }
   if (!quiet && sc.kind === "mine" && sc.customer && sc.step !== "gone") { /* (they just walk off) */ }
   clearTimeout(sc.nextTimer);
   mk.scene = null;
@@ -1046,17 +1157,20 @@ function mkSay(line, mood) {
   const sc = mk.scene;
   if (!sc) return;
   if (mood) sc.mood = mood;
-  const bubble = document.getElementById("mk-bubble");
-  mkTwo(bubble, line);
-  const s = mkSave();
-  const gloss = bubble.querySelector(".mk-n");
-  if (gloss) {
-    if ((s.seen || 0) < MK.translateFirst || mkSave().alwaysGloss) gloss.classList.add("show");
-    else bubble.append(mkNode("span", "mk-peek", "👁"));
-  }
-  s.seen = (s.seen || 0) + 1;
-  bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop");
-  mkSpeak(line.t);
+  const show = () => { // (when the voice starts this line: the one before it is said to the end first)
+    if (mk.scene !== sc) return;
+    const bubble = document.getElementById("mk-bubble");
+    mkTwo(bubble, line);
+    const s = mkSave();
+    const gloss = bubble.querySelector(".mk-n");
+    if (gloss) {
+      if ((s.seen || 0) < MK.translateFirst || mkSave().alwaysGloss) gloss.classList.add("show");
+      else bubble.append(mkNode("span", "mk-peek", "👁"));
+    }
+    s.seen = (s.seen || 0) + 1;
+    bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop");
+  };
+  mkSpeak(line.t, null, (sc.kind === "mine" ? sc.customer : sc.person) || { id: sc.kind }, show);
   mkNoteBonus(line); // (a promised extra: "…and a free sample!")
 }
 // What I say (my own bubble, low on the screen).
@@ -1065,7 +1179,7 @@ function mkISay(line) {
   mkTwo(el, line);
   el.hidden = false;
   el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
-  mkSpeak(line.t);
+  mkSpeak(line.t, null, { id: "me", plain: true }); // (my own lines wait for theirs too)
 }
 
 // Action buttons: [{ line?, english, hebrew, go, cls }]
@@ -1152,7 +1266,7 @@ function mkFixed(person) { return person.style === "fixed"; }
 // The asking price for an item at this stall (their markup, my friendship with them, and where we are).
 function mkStartPrice(person, item) {
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
-  const place = { market: 1, streets: 0.94, town: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[mk.zone.id] || 1; // (the side streets are a bit cheaper)
+  const place = { market: 1, streets: 0.94, town: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id] || 1; // (the side streets are a bit cheaper)
   const markup = typeof person.markup === "number" ? person.markup : 1.3;
   const friend = typeof mkHearts === "function" ? Math.min(0.15, mkHearts(person.id) * MK.heartDiscount) : 0; // friends pay less
   const ask = mkNice(item.price * markup * place * (1 - MK.moodStep * mood - friend));

@@ -18,7 +18,9 @@
 
 const MK_ROSTER = {
   il: {
-    market: ["rocks", "produce", "spices", "sweets", "deli", "jewelry", "crafts", "flowers"],
+    // (since 2026-12-23b Jerusalem's shuk, Agripas & Nachlaot and the Old City are ONE place, "market": mkmJerusalem.
+    // Its parts ("areas") keep their own lists: shuk / streets / town.)
+    shuk: ["rocks", "produce", "spices", "sweets", "deli", "jewelry", "crafts", "flowers"],
     streets: ["makolet", "fabric", "carpenter", "tailor", "silversmith", "petshop", "secondhand", "falafel"],
     town: ["antiques", "souvenirs", "kaak"],
     hills: ["lumberjack", "farmstand"],
@@ -29,10 +31,12 @@ const MK_ROSTER = {
   us: { market: ["rocks", "produce", "fish", "flowers", "bakery", "honey", "crafts", "spices"], town: ["antiques", "books", "cart"], nature: ["gift"], beach: ["kiosk", "surf"] },
   de: { market: ["rocks", "antiques", "vinyl", "clothes", "toys", "books", "imbiss", "obst"], town: ["spaeti", "baeckerei", "doener"], nature: ["kiosk"], beach: ["bernstein", "fisch"] },
 };
+// Everyone who stands in Jerusalem's one big place.
+MK_ROSTER.il.market = [...MK_ROSTER.il.shuk, ...MK_ROSTER.il.streets, ...MK_ROSTER.il.town];
 
-// The places of each country, in order.
+// The places of each country, in order. (Jerusalem: the shuk, Agripas & Nachlaot and the Old City are all "market".)
 const MK_ZONE_LIST = {
-  il: ["market", "streets", "town", "hills", "nature", "beach"],
+  il: ["market", "hills", "nature", "beach"],
   mx: ["market", "town", "nature", "beach"],
   us: ["market", "town", "nature", "beach"],
   de: ["market", "town", "nature", "beach"],
@@ -181,15 +185,108 @@ function mkmBuilder(country, zoneId, w, h) {
         z.findTiles.push([x, y]);
       }
       z.things.forEach((th, i) => { th.n = i; });
+      z._noFind = noFind; z._noWalk = noWalk; // (for mkmJoin)
       return z;
     },
   };
   return B;
 }
 
+// ---------- One big place made of parts (Jerusalem, 2026-12-23b) ----------
+// Daniel's sister: "the shuk, nachlaot, and old city sections need to be blended together, or like basically all
+// combined into one map." Each part is still built by its own function (in its own squares), then copied into the big
+// place at its offset (ox, oy): its solid squares, things, points, ground, lamps… The big place remembers its parts in
+// z.areas = [{ id, x, y, w, h, theme }]: prices, finds, the night's music, the street people and the name at the top
+// follow the part I'm standing in (mkAreaAt).
+
+// A point moved by (dx, dy) squares (with its box, the keeper's spot, the label…).
+function mkmShiftPoint(p, dx, dy) {
+  const q = { ...p, x: p.x + dx, y: p.y + dy };
+  const four = (a) => [a[0] + dx, a[1] + dy, ...a.slice(2)];
+  for (const key of ["box", "goods", "label", "door", "stand"]) if (Array.isArray(p[key])) q[key] = four(p[key]);
+  if (p.keeper) q.keeper = { ...p.keeper, x: p.keeper.x + dx, y: p.keeper.y + dy, clip: typeof p.keeper.clip === "number" ? p.keeper.clip + dy : p.keeper.clip };
+  return q;
+}
+
+// Copy a finished part (sub) into the builder B's place at (ox, oy).
+function mkmJoin(B, sub, ox, oy) {
+  const z = B.z;
+  for (let y = 0; y < sub.h; y++) for (let x = 0; x < sub.w; x++) {
+    const X = x + ox, Y = y + oy;
+    if (X < 0 || Y < 0 || X >= z.w || Y >= z.h) continue;
+    const i = y * sub.w + x;
+    z.solid[Y * z.w + X] = sub.solid[i];
+    if (sub._noFind && sub._noFind[i]) B.noFind(X, Y);
+    if (sub._noWalk && sub._noWalk[i]) B.noWalk(X, Y);
+  }
+  const P = (a) => [a[0] + ox, a[1] + oy, ...a.slice(2)];
+  for (const th of sub.things) {
+    const q = { ...th, x: th.x + ox, y: th.y + oy, area: sub.id };
+    if (typeof th.sx === "number") q.sx = th.sx + ox;
+    for (const key of ["base", "y0", "y1"]) if (typeof th[key] === "number") q[key] = th[key] + oy;
+    z.things.push(q);
+  }
+  for (const p of sub.points) z.points.push(mkmShiftPoint(p, ox, oy));
+  for (const g of sub.ground.slice(sub.baseGround ? 1 : 0)) z.ground.push(g.pts ? { ...g, pts: g.pts.map(P) } : { ...g, r: P(g.r) });
+  for (const d of sub.decals) z.decals.push({ ...d, x: d.x + ox, y: d.y + oy });
+  // (the street people stand by part: [x, y, part]; the strays keep their old save key: [x, y, "part-i"])
+  for (const p of sub.people) z.people.push([p[0] + ox, p[1] + oy, sub.id]);
+  sub.petSpots.forEach((p, i) => z.petSpots.push([p[0] + ox, p[1] + oy, `${sub.id}-${i}`]));
+  for (const l of sub.lamps) z.lamps.push(P(l));
+}
+
+// Which part of the place is square x, y in? → its id ("market", "streets", "town"), or the place's own id.
+function mkAreaAt(z, x, y) {
+  if (!z || !z.areas) return z ? z.id : "market";
+  const a = z.areas.find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+  return a ? a.id : z.id;
+}
+// The part I'm standing in now.
+function mkAreaHere() {
+  if (typeof mk === "undefined" || !mk.zone) return "market";
+  return mkAreaAt(mk.zone, Math.floor(mk.me.x / MK.tile), Math.floor(mk.me.y / MK.tile));
+}
+
+// ----- Jerusalem: the Old City, Agripas & Nachlaot and the shuk, side by side as ONE place (100 × 23) -----
+// Between Nachlaot and the shuk a street comes in from the top, with the bus stop right above my stall; my house is at
+// the bottom between them (market-house.js draws its inside and what's in it).
+const MKM_JERUSALEM = {
+  w: 100, h: 23,
+  parts: [["town", 0], ["streets", 32], ["market", 66]],
+  house: { x: 58, y: 15, w: 16, h: 8, door: [71, 2] }, // the walls' outside (market-house.js mkmMyHouse); door = [x, width] in the top wall
+};
+function mkmJerusalem(c, zoneId) {
+  const J = MKM_JERUSALEM;
+  const B = mkmBuilder(c, zoneId, J.w, J.h), z = B.z;
+  z.areas = [];
+  // one paving under the streets and the shuk (no seam where they meet), the Old City's big slabs fading into it
+  B.ground("bigslab", [0, 0, 33, J.h]);
+  B.ground("slab", [32, 0, J.w - 32, J.h], { soft: true });
+  for (const [id, ox] of J.parts) {
+    const make = { town: mkmOldCity, streets: mkmStreets, market: mkmMarket }[id];
+    const sub = make(c, id, true);
+    z.areas.push({ id, x: ox, y: 0, w: sub.w, h: sub.h, theme: sub.theme });
+    mkmJoin(B, sub, ox, 0);
+  }
+  // the street corner between Nachlaot and the shuk: a road comes in from the top; the bus stop is above my stall
+  B.ground("sidewalk", [64, 0, 12, 5], { soft: true });
+  B.ground("asphalt", [66, 0, 8, 3]);
+  B.solid(66, 0, 8, 1); // (the road goes on, off the map)
+  B.z.decals.push({ k: "crossing", x: 66, y: 2, w: 8 });
+  B.block("shelter", 67, 3, 4, 1, { look: c });
+  B.stop(71, 3, c);
+  B.prop("bin", 75, 3);
+  B.prop("lamppost", 64, 3);
+  B.lamp(64.5, 2.6); B.lamp(74.5, 2.6);
+  // my house
+  if (typeof mkmMyHouse === "function") mkmMyHouse(B, J.house);
+  return B.finish();
+}
+
 // Make a place: mkMakeZone("il", "market") → its squares, things and points.
 function mkMakeZone(country, zoneId) {
   const c = MK_THEMES[country] ? country : "il";
+  if (c === "il" && (zoneId === "market" || zoneId === "streets" || zoneId === "town")) return mkmJerusalem(c, "market"); // (one big place)
   const make = {
     market: mkmMarket, streets: mkmStreets, town: c === "il" ? mkmOldCity : mkmTown, hills: mkmHills,
     nature: c === "il" ? mkmDeadSea : mkmNature, beach: mkmBeach,
@@ -198,104 +295,147 @@ function mkMakeZone(country, zoneId) {
 }
 
 // ----- The market: two covered alleys, 8 stalls facing you, MY stall in the middle (34 × 20) -----
-function mkmMarket(c, zoneId) {
-  const B = mkmBuilder(c, zoneId, 34, 20), z = B.z, r = B.rand;
-  const roster = MK_ROSTER[c].market;
-  B.ground(z.theme.pave, [0, 0, 34, 20]);
-  // the houses along the top (their fronts face the alley)
-  [[0, 7], [7, 6], [13, 7], [20, 7], [27, 7]].forEach(([x, w], i) => B.block("bld", x, 0, w, 3, { face: 2.2, floors: 2, tone: i, shut: true, band: true }));
-  // the first row of stalls, against the houses
-  [2, 10, 19, 27].forEach((x, k) => B.stall(roster[k], x, 3, 5, 2));
-  // between them: crates, sacks, a juice stand, a doorway
-  const gapA = [[0, 2], [7, 3], [15, 4], [24, 3], [32, 2]];
-  gapA.forEach(([x, w]) => B.block("heap", x, 3, w, 2, { top: true }));
-  // the island of stalls in the middle (their backs face the first alley)
-  [3, 9, 21, 27].forEach((x, k) => B.stall(roster[k + 4], x, 9, 5, 3, { island: true }));
-  B.block("mine", 15, 9, 5, 3, { island: true });
-  B.point({ kind: "mine", x: 17, y: 12, box: [15, 9, 5, 3], goods: [15.3, 10.96, 4.4, 0.42],
-    keeper: { x: 17.5, y: 11.28, dir: "down", clip: 10.92 }, label: [17.5, 9.05] });
-  B.noFind(15, 12, 5, 1);
-  [8, 14, 20, 26].forEach((x) => B.block("heap", x, 9, 1, 3, { island: true }));
-  // the bottom: rooftops, and (on the right) the street with the light rail / bus stop
-  B.block("roofs", 0, 16, 28, 4, {});
-  if (c === "il" || c === "us" || c === "mx") {
-    B.ground("asphalt", [28, 17, 6, 3]);
-    B.block("rail", 28, 18, 6, 2, { look: c });
-    B.stop(31, 16, c);
-    B.block("shelter", 29, 17, 4, 1, { look: c });
-    B.prop("bin", 28, 17);
+// joined = Jerusalem's shuk as a part of the big place (mkmJerusalem, 34 × 23): the top row's stalls stand closer
+// together, so the street with the bus stop comes in at the top left (built by mkmJerusalem); MY stall swapped places
+// with Uzi's olives (Daniel's sister, 2026-12-23: "so its near the house"); my house is at the bottom left.
+function mkmMarket(c, zoneId, joined) {
+  const J = Boolean(joined && c === "il");
+  const H = J ? MKM_JERUSALEM.h : 20;
+  const B = mkmBuilder(c, zoneId, 34, H), z = B.z, r = B.rand;
+  const roster = c === "il" ? MK_ROSTER.il.shuk : MK_ROSTER[c].market;
+  B.ground(z.theme.pave, [0, 0, 34, H]);
+  z.baseGround = J; // (joined: mkmJerusalem lays one paving under everything instead)
+  if (J) {
+    // the houses along the top (their fronts face the alley); the corner on the left is the street
+    [[10, 6], [16, 6], [22, 6], [28, 6]].forEach(([x, w], i) => B.block("bld", x, 0, w, 3, { face: 2.2, floors: 2, tone: i + 1, shut: true, band: true }));
+    [10, 16, 22, 28].forEach((x, k) => B.stall(roster[k], x, 3, 5, 2));
+    [15, 21, 27].forEach((x) => B.block("heap", x, 3, 1, 2, { top: true }));
   } else {
-    B.ground("grass", [28, 16, 6, 4]);
-    B.block("trees", 28, 18, 6, 2, { kind: "linden" });
-    B.stop(31, 16, c);
+    // the houses along the top (their fronts face the alley)
+    [[0, 7], [7, 6], [13, 7], [20, 7], [27, 7]].forEach(([x, w], i) => B.block("bld", x, 0, w, 3, { face: 2.2, floors: 2, tone: i, shut: true, band: true }));
+    // the first row of stalls, against the houses
+    [2, 10, 19, 27].forEach((x, k) => B.stall(roster[k], x, 3, 5, 2));
+    // between them: crates, sacks, a juice stand, a doorway
+    const gapA = [[0, 2], [7, 3], [15, 4], [24, 3], [32, 2]];
+    gapA.forEach(([x, w]) => B.block("heap", x, 3, w, 2, { top: true }));
   }
-  B.solid(33, 3, 1, 13); B.thing("edge", 33, 3, 1, 13, { side: "right" });
-  B.exit(0, 6, c === "il" ? "streets" : "town", "left");
+  // the island of stalls in the middle (their backs face the first alley); my stall
+  const mx = J ? 3 : 15;
+  (J ? [15, 9, 21, 27] : [3, 9, 21, 27]).forEach((x, k) => B.stall(roster[k + 4], x, 9, 5, 3, { island: true }));
+  B.block("mine", mx, 9, 5, 3, { island: true });
+  B.point({ kind: "mine", x: mx + 2, y: 12, box: [mx, 9, 5, 3], goods: [mx + 0.3, 10.96, 4.4, 0.42],
+    keeper: { x: mx + 2.5, y: 11.28, dir: "down", clip: 10.92 }, label: [mx + 2.5, 9.05] });
+  B.noFind(mx, 12, 5, 1);
+  [8, 14, 20, 26].forEach((x) => B.block("heap", x, 9, 1, 3, { island: true }));
+  if (J) {
+    // the bottom: rooftops (my house is on the left: mkmJerusalem)
+    B.block("roofs", 8, 16, 26, H - 16, {});
+    B.solid(33, 3, 1, 13); B.thing("edge", 33, 3, 1, 13, { side: "right" });
+  } else {
+    // the bottom: rooftops, and (on the right) the street with the light rail / bus stop
+    B.block("roofs", 0, 16, 28, 4, {});
+    if (c === "il" || c === "us" || c === "mx") {
+      B.ground("asphalt", [28, 17, 6, 3]);
+      B.block("rail", 28, 18, 6, 2, { look: c });
+      B.stop(31, 16, c);
+      B.block("shelter", 29, 17, 4, 1, { look: c });
+      B.prop("bin", 28, 17);
+    } else {
+      B.ground("grass", [28, 16, 6, 4]);
+      B.block("trees", 28, 18, 6, 2, { kind: "linden" });
+      B.stop(31, 16, c);
+    }
+    B.solid(33, 3, 1, 13); B.thing("edge", 33, 3, 1, 13, { side: "right" });
+    B.exit(0, 6, c === "il" ? "streets" : "town", "left");
+  }
   // little things in the alleys you can walk past (and finds can't sit on)
-  for (const [x, y] of [[6, 8], [13, 8], [24, 8], [30, 8], [2, 12], [10, 15], [25, 15], [31, 12]]) B.deco(r() < 0.5 ? "drain" : "leaves", x, y);
-  z.people = [[16, 6], [24, 14]];
+  for (const [x, y] of [[6, 8], [13, 8], [24, 8], [30, 8], [J ? 9 : 2, 12], [10, 15], [25, 15], [31, 12]]) B.deco(r() < 0.5 ? "drain" : "leaves", x, y);
+  z.people = [[J ? 19 : 16, 6], [24, 14]];
   z.petSpots = [[8, 13]];
   for (let x = 4; x < 33; x += 6.5) { B.lamp(x, 6.4); B.lamp(x + 1.5, 13.4); }
   return B.finish();
 }
 
 // ----- Agripas St. & Nachlaot: little shops in old stone houses, a narrow alley with steps and cats (34 × 22) -----
-function mkmStreets(c, zoneId) {
-  const B = mkmBuilder(c, zoneId, 34, 22), z = B.z, r = B.rand;
+// joined = a part of Jerusalem's big place (mkmJerusalem): open on both sides; on the right the street with the bus
+// stop comes in from the top, and my house stands at the bottom right.
+function mkmStreets(c, zoneId, joined) {
+  const J = Boolean(joined);
+  const H = J ? MKM_JERUSALEM.h : 22;
+  const B = mkmBuilder(c, zoneId, 34, H), z = B.z, r = B.rand;
   const roster = MK_ROSTER.il.streets;
-  B.ground("slab", [0, 0, 34, 22]);
+  B.ground("slab", [0, 0, 34, H]);
+  z.baseGround = J;
   B.ground("street", [0, 6, 34, 3]);
   // the houses along Agripas (their shops face the street)
-  [[0, 8], [8, 8], [16, 9], [25, 9]].forEach(([x, w], i) => B.block("bld", x, 0, w, 5, { face: 2.9, floors: 2, tone: i + 1, band: true, nach: true }));
+  [[0, 8], [8, 8], [16, 9], [25, J ? 7 : 9]].forEach(([x, w], i) => B.block("bld", x, 0, w, 5, { face: 2.9, floors: 2, tone: i + 1, band: true, nach: true }));
   B.shop(roster[0], 1, 5, 6, { sign: "#2f6f9a", kind: "grocer" });
   B.shop(roster[1], 9, 5, 6, { sign: "#a23b5a", kind: "fabric" });
   B.shop(roster[2], 17, 5, 6, { sign: "#7a5230", kind: "wood" });
-  B.shop(roster[3], 26, 5, 6, { sign: "#3e4a7a", kind: "tailor" });
+  B.shop(roster[3], J ? 25 : 26, 5, J ? 7 : 6, { sign: "#3e4a7a", kind: "tailor" });
   // the block in the middle: roofs toward Agripas, shops toward the Nachlaot alley; an arched passage through it
   B.block("bld", 0, 9, 16, 4, { face: 2.4, floors: 2, tone: 2, nach: true, roofTop: true });
   B.block("bld", 18, 9, 14, 4, { face: 2.4, floors: 2, tone: 3, nach: true, roofTop: true });
-  B.thing("passage", 16, 9, 2, 4, { face: 2.4 });
+  B.thing("passage", 16, 9, 2, 4, { face: 2.4, lantern: true });
   B.shop(roster[4], 2, 13, 6, { sign: "#5b6770", kind: "silver" });
   B.shop(roster[5], 9, 13, 6, { sign: "#3a8a5a", kind: "pets" });
   B.shop(roster[6], 19, 13, 6, { sign: "#8a5a2a", kind: "junk" });
   B.shop(roster[7], 26, 13, 5, { sign: "#d8742a", kind: "falafel" });
   // MY HOUSE (market-home.js, 2026-12-23): a door in the old stone wall between the pet shop row and the falafel shop
-  B.point({ kind: "home", x: 25, y: 13, box: [25, 11, 1, 3], door: [25, 13] });
+  // (joined: a real house you walk into, at the bottom right: mkmJerusalem / market-house.js)
+  if (!J) B.point({ kind: "home", x: 25, y: 13, box: [25, 11, 1, 3], door: [25, 13] });
   // a stair lane on the right between the street and the alley
   B.thing("steps", 32, 9, 2, 4, {});
   B.noFind(32, 9, 2, 4);
   // Nachlaot's low houses at the bottom, with courtyards, a fig tree and laundry
-  B.block("bld", 0, 17, 9, 5, { face: 1.9, floors: 1, tone: 4, nach: true, red: true });
-  B.block("court", 9, 17, 6, 5, { tree: "fig" });
-  B.block("bld", 15, 17, 10, 5, { face: 1.9, floors: 1, tone: 0, nach: true });
-  B.block("court", 25, 17, 4, 5, { tree: "lemon" });
-  B.block("bld", 29, 17, 5, 5, { face: 1.9, floors: 1, tone: 2, nach: true, red: true });
+  if (J) {
+    // (on the left a lane goes down to the Old City's souk; on the right is my house)
+    B.block("bld", 3, 17, 6, H - 17, { face: 1.9, floors: 1, tone: 4, nach: true, red: true });
+    B.block("bld", 0, 20, 3, H - 20, { face: 1.2, floors: 1, tone: 1, nach: true });
+    B.block("court", 9, 17, 6, H - 17, { tree: "fig" });
+    B.block("bld", 15, 17, 8, H - 17, { face: 1.9, floors: 1, tone: 0, nach: true });
+    B.block("court", 23, 17, 3, H - 17, { tree: "lemon" });
+  } else {
+    B.block("bld", 0, 17, 9, 5, { face: 1.9, floors: 1, tone: 4, nach: true, red: true });
+    B.block("court", 9, 17, 6, 5, { tree: "fig" });
+    B.block("bld", 15, 17, 10, 5, { face: 1.9, floors: 1, tone: 0, nach: true });
+    B.block("court", 25, 17, 4, 5, { tree: "lemon" });
+    B.block("bld", 29, 17, 5, 5, { face: 1.9, floors: 1, tone: 2, nach: true, red: true });
+  }
   // the alley's little things: plants, a backgammon table, steps, a bench, cats' bowls
   B.prop("sheshbesh", 12, 16);
-  B.prop("pots", 1, 16); B.prop("pots", 8, 16); B.prop("bench", 17, 16, { w2: true }); B.prop("pots", 30, 16);
+  if (!J) B.prop("pots", 1, 16);
+  B.prop("pots", 8, 16); B.prop("bench", 17, 16, { w2: true });
+  if (!J) { B.prop("pots", 30, 16); B.prop("planter", 32, 16); }
   B.deco("catbowl", 23, 16);
-  B.prop("planter", 32, 16);
   B.thing("laundry", 9, 18, 6, 1, { y0: 17.35, y1: 17.55 });
-  B.thing("laundry", 25, 18, 4, 1, { y0: 17.5, y1: 17.35 });
+  if (J) B.thing("laundry", 23, 18, 3, 1, { y0: 17.5, y1: 17.35 });
+  else B.thing("laundry", 25, 18, 4, 1, { y0: 17.5, y1: 17.35 });
   // Agripas: a scooter, bins, a lamp post; the left end is closed by a parked delivery tricycle
   B.prop("scooter", 15, 5); B.prop("bin", 24, 5); B.prop("bin", 7, 5);
   B.prop("lamppost", 8, 8); B.prop("lamppost", 24, 8);
-  B.block("van", 0, 5, 1, 4, {});
-  B.exit(33, 6, "market", "right");
-  B.exit(0, 14, "town", "left");
-  B.solid(33, 13, 1, 4); B.thing("edge", 33, 13, 1, 4, { side: "right" });
-  B.solid(33, 5, 1, 1); B.solid(33, 8, 1, 1);
+  if (!J) {
+    B.block("van", 0, 5, 1, 4, {});
+    B.exit(33, 6, "market", "right");
+    B.exit(0, 14, "town", "left");
+    B.solid(33, 13, 1, 4); B.thing("edge", 33, 13, 1, 4, { side: "right" });
+    B.solid(33, 5, 1, 1); B.solid(33, 8, 1, 1);
+  }
   z.people = [[22, 16], [13, 16], [12, 7]];
-  z.petSpots = [[5, 16], [18, 15], [29, 7], [31, 15]];
+  z.petSpots = [[5, 16], [18, 15], [29, 7], J ? [24, 15] : [31, 15]];
   for (const [x, y] of [[8, 7.2], [24, 7.2], [5, 14.2], [16.9, 13.4], [24.5, 14.2], [31.5, 14.2]]) B.lamp(x, y);
   return B.finish();
 }
 
 // ----- The Old City: the wall, Jaffa Gate and the Tower of David; the souk's arched alley below (32 × 22) -----
-function mkmOldCity(c, zoneId) {
-  const B = mkmBuilder(c, zoneId, 32, 22), z = B.z;
+// joined = a part of Jerusalem's big place: its square and the souk's alley open onto Agripas & Nachlaot on the right.
+function mkmOldCity(c, zoneId, joined) {
+  const J = Boolean(joined);
+  const H = J ? MKM_JERUSALEM.h : 22;
+  const B = mkmBuilder(c, zoneId, 32, H), z = B.z;
   const roster = MK_ROSTER.il.town;
-  B.ground("bigslab", [0, 0, 32, 22]);
+  B.ground("bigslab", [0, 0, 32, H]);
+  z.baseGround = J;
   B.block("wall", 0, 0, 32, 5, { gate: 13, tower: 24 });
   // two shops built into the wall's arches
   B.block("niche", 2, 4, 6, 1, { trader: roster[0] });
@@ -313,11 +453,12 @@ function mkmOldCity(c, zoneId) {
   B.thing("passage", 13, 12, 3, 4, { face: 2.5, wide: true });
   B.block("bld", 16, 12, 16, 4, { face: 2.5, floors: 2, tone: 3, souk: true, roofTop: true });
   B.thing("soukroof", 0, 16, 32, 4, {});
-  B.block("bld", 0, 20, 32, 2, { face: 0.9, floors: 0, tone: 2, low: true });
+  B.block("bld", 0, 20, 32, H - 20, { face: 0.9, floors: 0, tone: 2, low: true });
   B.prop("carpets", 4, 16); B.prop("lamps", 9, 16); B.prop("spicesacks", 20, 16); B.prop("ceramics", 26, 16);
-  B.exit(31, 7, "streets", "right");
+  if (!J) B.exit(31, 7, "streets", "right");
   B.solid(0, 5, 1, 7); B.thing("edge", 0, 5, 1, 7, { side: "left" });
-  B.solid(0, 16, 1, 4); B.solid(31, 16, 1, 4);
+  B.solid(0, 16, 1, 4);
+  if (!J) B.solid(31, 16, 1, 4);
   z.people = [[19, 7], [14, 18]];
   z.petSpots = [[6, 18], [23, 18]];
   for (const [x, y] of [[12, 6], [25, 6], [3.5, 17.3], [10, 17.3], [16.5, 17.3], [23, 17.3], [29, 17.3]]) B.lamp(x, y);
@@ -952,6 +1093,9 @@ function mkmPaintDecal(ctx, d, R) {
   } else if (d.k === "parking") {
     ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 2;
     for (let k = 0; k <= d.w; k += 3) { ctx.beginPath(); ctx.moveTo(x + k * t, y); ctx.lineTo(x + k * t, y + t * 1.3); ctx.stroke(); }
+  } else if (d.k === "crossing") { // a zebra crossing across a road (d.w squares wide)
+    ctx.fillStyle = "rgba(245,245,240,0.85)";
+    for (let k = 0.15; k < d.w; k += 0.55) ctx.fillRect(x + k * t, y + t * 0.12, t * 0.3, t * 0.76);
   }
 }
 
@@ -3008,7 +3152,7 @@ function mkmPassageOver(ctx, th, R) {
   ctx.restore();
   ctx.strokeStyle = "rgba(40,25,15,0.45)"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(ax, base); ctx.lineTo(ax, base - ah + aw / 2); ctx.arc(ax + aw / 2, base - ah + aw / 2, aw / 2, Math.PI, 0); ctx.lineTo(ax + aw, base); ctx.stroke();
-  if (th.wide || R.z.id === "streets") mkmLantern(ctx, ax + aw / 2, base - ah + 4, 5, "#d9a92e");
+  if (th.wide || th.lantern || R.z.id === "streets") mkmLantern(ctx, ax + aw / 2, base - ah + 4, 5, "#d9a92e");
 }
 
 // A walled courtyard with a fig or lemon tree (its top is in the "over" picture).
@@ -3306,7 +3450,12 @@ function mkRenderZoneOver(z, k) {
   const R = mkmR(z, []);
   const safe = (what, fn) => { try { ctx.save(); fn(); } catch (error) { if (typeof reportProblem === "function") reportProblem(error, "market map over " + what); } finally { ctx.restore(); } };
   for (const th of overs.sort((a, b) => (a.y + a.h) - (b.y + b.h))) safe(th.kind, () => MKM_KINDS[th.kind].over(ctx, th, R));
-  if (roof) safe("roof", () => mkmMarketOver(ctx, z, R));
+  if (roof) safe("roof", () => {
+    // (Jerusalem's big place: the shuk's roof only over the shuk part)
+    const a = z.areas && z.areas.find((q) => q.id === "market");
+    if (a) { ctx.translate(a.x * t, a.y * t); mkmMarketOver(ctx, { ...z, w: a.w, h: a.h, joined: true }, R); }
+    else mkmMarketOver(ctx, z, R);
+  });
   return canvas;
 }
 
@@ -3328,13 +3477,15 @@ function mkmMarketOver(ctx, z, R) {
   };
   if (kind === "ironroof" || kind === "beams") {
     const iron = kind === "ironroof" ? "#3f4c49" : "#5a3d28";
+    // (Jerusalem's joined shuk: the top left corner is the street with the bus stop, so the top row starts at 10)
+    const J = Boolean(z.joined), X0 = J ? 10 * t : 0;
     // the roof's edge over the houses: a truss and see-through roof sheets
-    ctx.fillStyle = kind === "ironroof" ? "rgba(215,228,222,0.38)" : "rgba(90,60,40,0.35)"; ctx.fillRect(0, 0, W, t * 0.95);
+    ctx.fillStyle = kind === "ironroof" ? "rgba(215,228,222,0.38)" : "rgba(90,60,40,0.35)"; ctx.fillRect(X0, 0, W - X0, t * 0.95);
     ctx.strokeStyle = kind === "ironroof" ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.25)"; ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, t * 0.95); ctx.stroke(); }
-    ctx.fillStyle = iron; ctx.fillRect(0, t * 0.92, W, 5); ctx.fillRect(0, t * 0.2, W, 3);
+    for (let x = X0; x < W; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, t * 0.95); ctx.stroke(); }
+    ctx.fillStyle = iron; ctx.fillRect(X0, t * 0.92, W - X0, 5); ctx.fillRect(X0, t * 0.2, W - X0, 3);
     ctx.strokeStyle = iron; ctx.lineWidth = 1.8;
-    for (let x = 0; x < W; x += t * 0.5) { ctx.beginPath(); ctx.moveTo(x, t * 0.22); ctx.lineTo(x + t * 0.25, t * 0.93); ctx.lineTo(x + t * 0.5, t * 0.22); ctx.stroke(); }
+    for (let x = X0; x < W; x += t * 0.5) { ctx.beginPath(); ctx.moveTo(x, t * 0.22); ctx.lineTo(x + t * 0.25, t * 0.93); ctx.lineTo(x + t * 0.5, t * 0.22); ctx.stroke(); }
     // iron columns standing in the gaps between stalls (4 squares tall), with a beam across their tops and hanging lamps
     const column = (gx, foot, top) => {
       const x = gx * t, fy = foot * t, ty = top * t;
@@ -3360,10 +3511,11 @@ function mkmMarketOver(ctx, z, R) {
       ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(0, y - 2, W, 1.2);
     };
     beam(t * 8.05);
-    for (const gx of [8.5, 17, 25.5]) column(gx, 5.0, 0.95);
+    for (const gx of J ? [15.5, 21.5, 27.5] : [8.5, 17, 25.5]) column(gx, 5.0, 0.95);
     for (const gx of [8.5, 14.5, 20.5, 26.5]) column(gx, 12.05, 8.05);
     // strings of bulbs high over the stalls
-    for (const [a, b] of [[0.3, 8.5], [8.5, 16.5], [16.5, 25.5], [25.5, 33.7]]) { bulbs(a * t, t * 2.55, b * t, t * 2.55, t * 0.25); bulbs(a * t, t * 8.55, b * t, t * 8.55, t * 0.2); }
+    for (const [a, b] of [[0.3, 8.5], [8.5, 16.5], [16.5, 25.5], [25.5, 33.7]]) bulbs(a * t, t * 8.55, b * t, t * 8.55, t * 0.2);
+    for (const [a, b] of J ? [[10.2, 15.5], [15.5, 21.5], [21.5, 27.5], [27.5, 33.7]] : [[0.3, 8.5], [8.5, 16.5], [16.5, 25.5], [25.5, 33.7]]) bulbs(a * t, t * 2.55, b * t, t * 2.55, t * 0.25);
     if (kind === "beams") { // Pike Place's big red sign and clock
       const sx = W * 0.5;
       ctx.fillStyle = "#2b2b2b"; mkRoundRect(ctx, sx - t * 3.6, t * 0.18, t * 7.2, t * 0.78, 6); ctx.fill();
@@ -3373,7 +3525,8 @@ function mkmMarketOver(ctx, z, R) {
       ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx + t * 4.3, t * 0.58); ctx.lineTo(sx + t * 4.3, t * 0.36); ctx.moveTo(sx + t * 4.3, t * 0.58); ctx.lineTo(sx + t * 4.45, t * 0.62); ctx.stroke();
       ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
     } else {
-      // the shuk's sign over the entrance
+      // the shuk's sign over the entrance (Jerusalem's joined shuk: by the street corner, past the bus stop)
+      if (J) ctx.translate(t * 6.9, 0);
       ctx.fillStyle = "#2f5a4a"; mkRoundRect(ctx, t * 0.2, t * 4.35, t * 2.4, t * 0.5, 5); ctx.fill();
       ctx.strokeStyle = "#e9c46a"; ctx.lineWidth = 1.5; mkRoundRect(ctx, t * 0.3, t * 4.42, t * 2.2, t * 0.36, 4); ctx.stroke();
       ctx.fillStyle = "#f6efe0"; ctx.font = `700 ${Math.round(t * 0.24)}px Rubik, "Segoe UI", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -3437,13 +3590,17 @@ function mkmAmbientList(z) {
   }
   // pigeons in Jerusalem's stone streets, butterflies in the hills, birds over everything
   if (["market", "streets", "town"].includes(z.id)) {
-    for (let i = 0; i < 6; i++) { const tile = z.walkTiles[Math.floor(rand() * z.walkTiles.length)]; if (tile) list.push({ k: "pigeon", x: (tile[0] + rand()) * t, y: (tile[1] + 0.5 + rand() * 0.4) * t, ph: rand() * 10 }); }
+    for (let i = 0; i < 6 * (z.areas ? z.areas.length : 1); i++) { const tile = z.walkTiles[Math.floor(rand() * z.walkTiles.length)]; if (tile) list.push({ k: "pigeon", x: (tile[0] + rand()) * t, y: (tile[1] + 0.5 + rand() * 0.4) * t, ph: rand() * 10 }); }
   }
   if (z.id === "hills" || z.id === "nature") for (let i = 0; i < 5; i++) list.push({ k: "butterfly", x: rand() * z.w * t, y: (5 + rand() * (z.h - 7)) * t, ph: rand() * 10, c: ["#f2c230", "#ffffff", "#e98bb0", "#8ac4f2"][i % 4], over: true });
   list.push({ k: "birds", ph: rand() * 100, over: true });
-  if (z.id === "market" && (z.theme.over === "ironroof" || z.theme.over === "beams")) for (const gx of [4.5, 12.5, 21, 29.5]) list.push({ k: "ray", x: gx * t, y: t, over: true, ph: rand() * 6 });
-  if (z.id === "town" && z.country === "il") for (const gx of [5, 17, 27]) list.push({ k: "ray", x: gx * t, y: 13 * t, over: true, ph: rand() * 6, short: true });
-  if (z.id === "hills" || z.id === "streets") for (let i = 0; i < 8; i++) list.push({ k: "leaf", x: rand() * z.w * t, y: rand() * z.h * t, ph: rand() * 20, over: true, petal: z.id === "hills" && i % 2 === 0 });
+  // (a big place made of parts: each part's own bits, at its spot: mkmJerusalem)
+  for (const a of z.areas || [{ id: z.id, x: 0, y: 0, w: z.w, h: z.h, theme: z.theme }]) {
+    const ox = a.x * t, oy = a.y * t;
+    if (a.id === "market" && (a.theme.over === "ironroof" || a.theme.over === "beams")) for (const gx of [4.5, 12.5, 21, 29.5]) list.push({ k: "ray", x: ox + gx * t, y: oy + t, over: true, ph: rand() * 6 });
+    if (a.id === "town" && z.country === "il") for (const gx of [5, 17, 27]) list.push({ k: "ray", x: ox + gx * t, y: oy + 13 * t, over: true, ph: rand() * 6, short: true });
+    if (a.id === "hills" || a.id === "streets") for (let i = 0; i < 8; i++) list.push({ k: "leaf", x: ox + rand() * a.w * t, y: oy + rand() * a.h * t, ph: rand() * 20, over: true, petal: z.id === "hills" && i % 2 === 0 });
+  }
   z._amb = list;
   return list;
 }

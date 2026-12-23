@@ -210,7 +210,7 @@ MK_ITEMS.il = [
     art: { art: "shell", shape: "clam", c: ["#c9a07a", "#5a3a28", "#f0e0c8"], pat: "stripes" } },
 
   // ════════ ALBUM: coins & banknotes ════════
-  { id: "shekel-coin", emoji: "🪙", t: "מַטְבֵּעַ שֶׁל שֶׁקֶל", n: "one-shekel coin", ask: "מַטְבֵּעַ שֶׁל שֶׁקֶל", cat: "coin", price: 1, color: "silver", found: ["market", "town"], album: true },
+  { id: "shekel-coin", emoji: "🪙", t: "מַטְבֵּעַ שֶׁל שֶׁקֶל", n: "one-shekel coin", ask: "מַטְבֵּעַ שֶׁל שֶׁקֶל", cat: "coin", price: 1, color: "silver", found: ["market", "streets", "town"], album: true, cash: true }, // (cash: found = into my purse, mkCashFound)
   { id: "old-shekel", emoji: "🪙", t: "שֶׁקֶל יָשָׁן", n: "old shekel coin (1980s)", ask: "שֶׁקֶל יָשָׁן", cat: "coin", price: 5, color: "silver", sold: ["flea"], found: ["town"], album: true },
   { id: "lira-note", emoji: "💵", t: "שְׁטַר לִירָה", n: "old Israeli lira banknote", ask: "שְׁטַר לִירָה", cat: "coin", price: 20, color: "green", sold: ["flea"], album: true },
   { id: "asimon", emoji: "🪙", t: "אֲסִימוֹן", n: "payphone token (asimon)", ask: "אֲסִימוֹן", cat: "coin", price: 12, color: "gold", rare: 1, sold: ["flea"], found: ["town"], album: true },

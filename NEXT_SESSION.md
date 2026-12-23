@@ -1,7 +1,12 @@
 # Next session
 
-## Where we stopped (2026-12-23)
-Live: **v 2026-12-23a** at https://lev-31065.github.io/golan-grammar/ . Details of every version are in STATE.md.
+## Where we stopped (2026-12-23, second session)
+Live: **v 2026-12-23b** at https://lev-31065.github.io/golan-grammar/ (after the push). Details in STATE.md.
+- **23b: Market Traders 3b** from his sister's feedback ("its a good improvement"): the shuk, Nachlaot and the Old City are ONE map; my house is a walk-in room (no roof) at the bottom between Nachlaot and the shuk; my stall moved next to it (Uzi took my old place) with the bus stop above it; shekels on the ground go into your purse; people finish their sentence before the next one, each in their own voice.
+- Next for 23b: ask his sister how the one map and the walk-in house feel (too big? the house easy to find?). Maybe walk-in houses for Mexico City / Seattle / Berlin too.
+
+## Before (2026-12-23, first session)
+Live then: **v 2026-12-23a** (commit 618f6c3).
 - **23a: Market Traders 3** for his sister: every adopted pet kept (4 walk with you, the rest at 🏠 home); a home to furnish (Agripas street / Old City); party nights with music, tips, dancing; fewer, glowing ground finds that look like the real thing; a gold glowing "my stall"; mini-map + big map joined into one continuous Jerusalem, 🏪 shop list with ⭐ favorites and 🧭 directions; walking across streets without arrows; Friday (weekday on the clock, Shabbat / Friday talk, a bigger crowd with bubbles); a 1-shekel price sells; promised extras (za'atar…) really arrive. No 🔇/🗣️ buttons in any game: a "turn your volume up" note instead.
 - Next for 23a: ask what his sister thinks (the house, parties, the map, Friday). Mexico / Seattle / Berlin have no home door yet (only il streets + town have a `home` point in market-map.js). A Hebrew speaker could check the new lines in market-week.js, market-night.js, market-home.js.
 
@@ -15,6 +20,8 @@ Daniel: "my sister absolutely loves the trading game and my mom absolutely loves
 - **22q: Market Traders 2** for his sister: every item drawn in code, new faces / pets / backdrops / maps; Jerusalem = 6 places (+ Agripas & Nachlaot streets, the Jerusalem Forest, the Dead Sea with a ticket gate); craftsmen (🛠️ Make), friendships with hearts, gifts, favors, gossip; pets to adopt; a 📜 notebook; arranging your stall (furniture, boxes, appeal); a bag with groups, ⭐ and 🔒; a day / night clock. See AGENTS.md "Market Traders 2".
 
 ## Next steps
+0. Market Traders 3b (23b): how do the one Jerusalem map and the walk-in house feel to his sister? Is the 2-second wait between a person's lines OK? Then:
+0b. Market Traders 3 (23a): what does his sister think of the house, the party nights, the one big map with ⭐ shops / 🧭 directions, and Fridays? Build homes (and continuous streets) for Mexico City / Seattle / Berlin if wanted. A Hebrew speaker checks the new Hebrew in market-week.js, market-night.js and market-home.js (written by Claude / helper agents, unchecked).
 1. Market Traders 2: what does his sister think? Is crafting worth it, is the stall arranging fun or a chore, are pets / friendships clear? Too much at once for a new player (a short guided first day?)? Mexico / Seattle / Berlin have the new looks, bag, stall, friends and pets, but no streets / hills / craftsmen yet: build them if she (or other players) want. Weaker drawings to polish: croissant, steak, falafel, tiara, sandals, oil lamp; missing art kinds: feather, octopus, camel, ice pop, game console.
 2. Word by Word: ask what his mom would like next (more words, topics, a daily challenge?).
 3. More Golan Times ideas (his mom is a real player now).
@@ -46,7 +53,7 @@ Nothing decided or built. Suggested order: own domain → Google Play (a Trusted
 - Never upload the `supabase` folder (Daniel's local `usage.sql` has his email in it). Never write his email into a project file.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
 - Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Compare first (`diff -rq --strip-trailing-cr -x .git -x supabase`), copy, `git add` NEW files by name, commit as Lev-31065, push, then wait until the live rules.js shows the new version. The push needs Daniel's OK each session (the auto-mode check blocks it): end the turn with the push as the last call. STATE.md, NEXT_SESSION.md and AGENTS.md are in that repo too: copy them with each upload.
-- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (74 now).
+- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (80 now).
 - Test rig (scratchpad `rig/`, rebuild from the newest old scratchpad if gone): `./run.sh <test.js> <budget ms> "?game=…"` with `C=<course>` (he / es / de / en / mh / me), `SHOT=<png>`, `SIZE=W,H`, `WIDE`, `LINES_MAX`. Word by Word tests: t-word.js (whole game), t-sent.js (a sentence), t-short.js (checks levels-short-he.js), t-wshot3.js (screenshots), t-wpick.js (share of single words), t-es.js (other courses). Market: t-mk.js. Home screen: t-home.js. Others: t-tower4.js, t-load.js (every game loads).
 - New question lists: writers make plain text parts, put together with `cat` (levels-short-he.js = head + short-he-0..3.txt + tail). Check them with a script, then have a reviewer read them.
 - New interface text? Add a line to `UI_TEXT` in ui-text.js (English | Spanish | German). Never declare a global another file already has.

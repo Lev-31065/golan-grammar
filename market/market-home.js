@@ -1649,6 +1649,11 @@ function mkHomeDrawRoom(ctx, V, n, scene, still) {
 
 // A picture of my room filling a W × H canvas (for the pet scene's backdrop while I'm at home). Returns false if not home.
 function mkHomeBackdrop(ctx, W, Hh) {
+  // (in my house on the map, market-house.js: the room picture, for a moment)
+  if (!mk.home && typeof mkInHouse === "function" && mkInHouse()) {
+    mk.home = { t: 0, pets: new Map(), bed: null };
+    try { return mkHomeBackdrop(ctx, W, Hh); } finally { mk.home = null; }
+  }
   if (!mk.home) return false;
   const L = MK_HOME_LAYOUTS.wide;
   const k = Math.max(W / (L.W - 2 * L.b), Hh / (L.H * 0.8));            // (fill it: cut a little at the sides or the bottom)

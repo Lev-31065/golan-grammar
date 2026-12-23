@@ -85,8 +85,8 @@ MK_ITEMS.mx = [
   { id: "comic", emoji: "📖", t: "la historieta", n: "comic book", ask: "una historieta", cat: "book", price: 35, color: "multi", sold: ["books"] },
 
   // ── Monedas y billetes (coins) ──
-  { id: "coin-1-peso", emoji: "🪙", t: "la moneda de un peso", n: "one-peso coin", ask: "una moneda de un peso", cat: "coin", price: 1, color: "silver", found: ["market", "town", "nature"], album: true },
-  { id: "coin-10-pesos", emoji: "🪙", t: "la moneda de diez pesos", n: "ten-peso coin", ask: "una moneda de diez pesos", cat: "coin", price: 10, color: "gold", found: ["market", "town", "nature"], album: true },
+  { id: "coin-1-peso", emoji: "🪙", t: "la moneda de un peso", n: "one-peso coin", ask: "una moneda de un peso", cat: "coin", price: 1, color: "silver", found: ["market", "town", "nature"], album: true, cash: true },
+  { id: "coin-10-pesos", emoji: "🪙", t: "la moneda de diez pesos", n: "ten-peso coin", ask: "una moneda de diez pesos", cat: "coin", price: 10, color: "gold", found: ["market", "town", "nature"], album: true, cash: 10 },
   { id: "coin-20-commemorative", emoji: "🪙", t: "la moneda conmemorativa", n: "commemorative 20-peso coin", ask: "una moneda conmemorativa", cat: "coin", price: 40, color: "gold", rare: 1, sold: ["antiques"], found: ["town"], album: true },
   { id: "silver-peso", emoji: "🪙", t: "el peso de plata", n: "old silver peso (1950s)", ask: "un peso de plata", cat: "coin", price: 150, color: "silver", rare: 1, sold: ["antiques"], album: true },
   { id: "eight-reales", emoji: "🪙", t: "el real de a ocho", n: "Spanish silver piece of eight (1700s)", ask: "un real de a ocho", cat: "coin", price: 4500, color: "silver", rare: 3, sold: ["antiques"], album: true },

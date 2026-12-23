@@ -297,6 +297,19 @@ const MK_NIGHT_PLANS = {
 
 // ---------- Building a place's night (once per place) ----------
 
+// Jerusalem is one place now (2026-12-23b): the shuk's left end is the street with the bus stop and my stall, and my
+// house is below them, so the shuk's lights start after them and no tables go there. Nachlaot's steps at its right
+// end are gone (the street is there now).
+MK_NIGHT_PLANS.il.market.joinedActs = [
+  { k: "lights", pts: mknZig(9.6, 33, 5.15, 8.4, 2.6) },
+  { k: "lights", pts: mknZig(8.6, 33, 12.4, 15.7, 2.6) },
+  ...MK_NIGHT_PLANS.il.market.acts.filter((a) => a.k !== "lights" && !(a.k === "table" && a.x < 8)),
+];
+MK_NIGHT_PLANS.il.streets.joinedActs = [
+  { k: "lights", pts: mknZig(0.6, 25.4, 13.2, 16.7, 2.4) }, // (it ends before my house)
+  ...MK_NIGHT_PLANS.il.streets.acts.filter((a) => a.k !== "sit" && !(a.k === "lights" && a.pts.length > 6)),
+];
+
 const mkn = { plans: {}, toasts: {}, music: { next: 0, step: 0 }, bubble: null, dance: null, glow: {} };
 
 // Squares to keep free: traders' and my stall's fronts, the bus stop, exits, my home's door, people, pets…
@@ -310,6 +323,7 @@ function mknReserved(z) {
     if (p.kind === "exit") { add(p.x + (p.x === 0 ? 1 : -1), p.y); }
   }
   for (const [x, y] of z.people || []) add(x, y);
+  if (z.house) { const H = z.house; for (let y = H.y - 1; y < H.y + H.h; y++) for (let x = H.x; x < H.x + H.w; x++) add(x, y); } // (my house, and in front of its door)
   return set;
 }
 // The nearest free square to (x, y) (in squares, keeps the part after the point); null = none near.
@@ -345,9 +359,11 @@ function mknPlan(z) {
   if (mkn.plans[key]) return mkn.plans[key];
   const N = { ents: [], tables: [], fires: [], foods: [], djs: [], scopes: [], wires: [], bulbs: [], show: null, flies: [], stars: [], seats: [], sources: [], spots: [] };
   mkn.plans[key] = N;
-  const plan = (MK_NIGHT_PLANS[z.country] || {})[z.id];
-  if (!plan) return N;
-  N.music = plan.music; N.msg = plan.msg;
+  const parts = mknParts(z);
+  if (!parts.length) return N;
+  N.music = parts[0].plan.music; N.msg = parts[0].plan.msg;
+  N.areaMusic = {}; N.areaMsg = {};
+  for (const P of parts) { N.areaMusic[P.area] = P.plan.music; N.areaMsg[P.area] = P.plan.msg; }
   const t = MK.tile;
   const rand = mkRand(`night-${key}`);
   const reserved = mknReserved(z);
@@ -358,7 +374,17 @@ function mknPlan(z) {
     N.ents.push(e);
     return e;
   };
-  for (const a of plan.acts) {
+  const acts = [];
+  for (const P of parts) for (const a of P.acts) acts.push({ a: mknShiftAct(a, P.dx, P.dy), area: P.area });
+  for (const { a, area } of acts) {
+    const s0 = N.sources.length;
+    mknAct(a);
+    for (let i = s0; i < N.sources.length; i++) N.sources[i].area = area; // (whose music is heard there)
+  }
+  N.ents.sort((a, b) => a.y - b.y);
+  return N;
+
+  function mknAct(a) {
     if (a.k === "lights") {
       const lines = a.from ? a.to.map((p) => [a.from, p]) : [a.pts];
       for (const pts of lines) mknAddLights(N, pts, a.style || "bulbs", a.colors, rand, a.from ? 0.55 : 0.32);
@@ -394,7 +420,7 @@ function mknPlan(z) {
       if (a.k === "dance") N.spots.push({ x: a.x, y: a.y, icon: "💃" });
     } else if (a.k === "table") {
       const at = free(a.x, a.y);
-      if (!at) continue;
+      if (!at) return;
       const table = { kind: "table", x: at[0] * t, y: at[1] * t, style: a.style || "bar", seats: [], n: count++ };
       // (people behind the table face you; people at its ends face each other)
       const places = a.n >= 4 ? [[-0.3, -0.36, "down"], [0.3, -0.36, "down"], [-0.62, 0.02, "right"], [0.62, 0.02, "left"]] : a.n === 3 ? [[0, -0.36, "down"], [-0.62, 0.02, "right"], [0.62, 0.02, "left"]] : [[-0.62, 0.02, "right"], [0.62, 0.02, "left"]];
@@ -456,8 +482,31 @@ function mknPlan(z) {
       if (a.milky) N.milky = { x: a.x * t, y: a.y * t, w: a.w * t, h: a.h * t };
     }
   }
-  N.ents.sort((a, b) => a.y - b.y);
-  return N;
+}
+
+// The night plans to use here, with how far to move each: one place, or (Jerusalem) each of its parts.
+function mknParts(z) {
+  const all = MK_NIGHT_PLANS[z.country] || {};
+  if (!z.areas) return all[z.id] ? [{ plan: all[z.id], acts: all[z.id].acts, dx: 0, dy: 0, area: z.id }] : [];
+  return z.areas.filter((A) => all[A.id]).map((A) => {
+    const plan = all[A.id];
+    return { plan, acts: plan.joinedActs || plan.acts, dx: A.x, dy: A.y || 0, area: A.id };
+  });
+}
+// An act moved by (dx, dy) squares.
+function mknShiftAct(a, dx, dy) {
+  if (!dx && !dy) return a;
+  const P = (p) => [p[0] + dx, p[1] + dy, ...p.slice(2)];
+  const b = { ...a };
+  if (typeof a.x === "number") b.x = a.x + dx;
+  if (typeof a.y === "number") b.y = a.y + dy;
+  if (a.pts) b.pts = a.pts.map(P);
+  if (a.from) b.from = P(a.from);
+  if (a.to) b.to = a.to.map(P);
+  if (a.spots) b.spots = a.spots.map(P);
+  if (typeof a.tower === "number") b.tower = a.tower + dx;
+  if (typeof a.gate === "number") b.gate = a.gate + dx;
+  return b;
 }
 
 // String lights along a line of points: the wire sags between each two points; bulbs every ~0.45 squares.
@@ -1337,7 +1386,7 @@ function mknLine(key) {
 function mknSay(e, key) {
   const line = mknLine(key);
   mkn.bubble = { who: e, t: line.t, n: line.n, at: mk.time, until: mk.time + MK_NIGHT.bubbleSeconds };
-  mkSpeak(line.t);
+  mkSpeak(line.t, null, e); // (in their own voice)
 }
 
 // A coin's clink (made with code).
@@ -1437,10 +1486,12 @@ function mkNightTick(dt) {
   if (!N.ents.length) return;
   if (mk.scene || mk.busy) return;
   // "There's a party at the shuk tonight!" (once per night in each place)
-  const key = `${mk.country}-${mkNightEvening()}-${mk.zone.id}`;
-  if (!mkn.toasts[key] && fade > 0.3) {
+  const here = mk.zone.areas ? mkAreaHere() : mk.zone.id; // (in Jerusalem: each part has its own party)
+  const key = `${mk.country}-${mkNightEvening()}-${mk.zone.id}-${here}`;
+  const msgId = N.areaMsg && N.areaMsg[here] !== undefined ? N.areaMsg[here] : mk.zone.areas ? null : N.msg;
+  if (msgId && !mkn.toasts[key] && fade > 0.3) {
     mkn.toasts[key] = true;
-    const msg = MK_NIGHT_MSG[N.msg];
+    const msg = MK_NIGHT_MSG[msgId];
     if (msg) { showToast(msg[0], msg[1]); try { melody([523, 659, 784, 1047], 0.09, { type: "triangle", volume: 0.07 }); } catch {} }
   }
   try { mknMusic(fade); } catch (error) { reportProblem(error, "market night music"); }
@@ -1556,8 +1607,8 @@ const MKN_MUSIC = {
 };
 
 // The night's tune for a place (always the same on the same night): 32 steps of notes (scale steps) and rests (-1).
-function mknSong(style) {
-  const key = `${mk.country}-${mk.zone.id}-${mkNightEvening()}`;
+function mknSong(style, area) {
+  const key = `${mk.country}-${mk.zone.id}${area && area !== mk.zone.id ? "-" + area : ""}-${mkNightEvening()}`;
   if (mkn.songKey === key && mkn.song) return mkn.song;
   const r = mkRand("song-" + key);
   const len = 32, out = [];
@@ -1574,18 +1625,21 @@ function mknSong(style) {
 
 function mknMusic(fade) {
   if (typeof audioCtx === "undefined" || !audioCtx || audioCtx.state !== "running") return;
-  const N = mknPlan(mk.zone), style = MKN_MUSIC[N.music];
-  if (!style || !N.sources.length) return;
+  const N = mknPlan(mk.zone);
+  if (!N.sources.length) return;
   const t = MK.tile;
-  let d = Infinity;
-  for (const e of N.sources) d = Math.min(d, Math.hypot(e.x - mk.me.x, e.y - mk.me.y) / t);
+  let d = Infinity, src = null;
+  for (const e of N.sources) { const dd = Math.hypot(e.x - mk.me.x, e.y - mk.me.y) / t; if (dd < d) { d = dd; src = e; } }
+  const music = src && src.area && N.areaMusic ? N.areaMusic[src.area] : N.music; // (the nearest band's kind of music)
+  const style = MKN_MUSIC[music];
+  if (!style) return;
   const near = Math.max(0, 1 - d / MK_NIGHT.musicRange);
   const m = mkn.music, now = audioCtx.currentTime;
   if (near <= 0.01) { m.next = 0; return; }
   const v = MK_NIGHT.musicVolume * fade * Math.pow(near, 1.4) * (mkn.flourishUntil > mk.time ? 1.15 : 1);
   const stepSec = 60 / style.bpm / 2;
-  if (!m.next || m.next < now - 0.1 || m.style !== N.music) { m.next = now + 0.06; m.style = N.music; }
-  const song = style.scale ? mknSong(style) : null;
+  if (!m.next || m.next < now - 0.1 || m.style !== music) { m.next = now + 0.06; m.style = music; }
+  const song = style.scale ? mknSong(style, src && src.area) : null;
   while (m.next < now + 0.35) {
     const swing = style.swing && m.step % 2 === 1 ? stepSec * 0.33 : 0;
     style.play(m.step, Math.max(0, m.next - now + swing), v, song);
