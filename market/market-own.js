@@ -27,6 +27,12 @@ const MK_ESTATE = {
     { id: "n-red", kind: "house", price: 2200, name: ["הַבַּיִת הָאָדֹם בְּנַחְלָאוֹת", "The red house in Nachlaot"], box: [35, 17, 6, 6], door: [38, 16] },
     { id: "n-long", kind: "house", price: 2800, name: ["הַבַּיִת הָאָרֹךְ בְּנַחְלָאוֹת", "The long house in Nachlaot"], box: [47, 17, 8, 6], door: [51, 16] },
     { id: "big", kind: "house", price: 4000, name: ["הַבַּיִת הַגָּדוֹל לְיַד הַשּׁוּק", "The big house by the shuk"], walkin: true },
+    // the lane down from Nachlaot (2026-12-24, market-map.js mkmNachlaotLane): 4 houses on each side, the door on the
+    // front path below the house (up = the door is above where you stand)
+    ...[0, 1, 2, 3].flatMap((i) => [
+      { id: `lane-${i * 2 + 1}`, kind: "house", price: 1200 + i * 200, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 1}`, `A house in the lane, number ${i * 2 + 1}`], box: [36, 23 + i * 4, 6, 3], door: [39, 26 + i * 4] },
+      { id: `lane-${i * 2 + 2}`, kind: "house", price: 1300 + i * 200, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 2}`, `A house in the lane, number ${i * 2 + 2}`], box: [45, 23 + i * 4, 6, 3], door: [47, 26 + i * 4] },
+    ]),
   ],
   mx: [{ id: "market", kind: "shop", price: 1000, name: ["Un puesto en el mercado", "A stall in the market"] },
     { id: "home", kind: "house", price: 2500, name: ["La casa al final de la calle", "The house at the end of the street"] }],
@@ -61,7 +67,7 @@ MK_ZONE_EXTRAS.push((z) => {
       z.points.push({ kind: "space", est: e.id, x: bx + 2, y: by + 3, box: [bx, by, 5, 3], goods: [bx + 0.3, by + 1.96, 4.4, 0.42],
         keeper: { x: bx + 2.5, y: by + 2.28, dir: "down", clip: by + 1.92 }, label: [bx + 2.5, by + 0.05] });
     } else if (e.box) { // a house in Nachlaot: tap its roof, you go to its door
-      z.points.push({ kind: "house", est: e.id, x: e.door[0], y: e.door[1], box: e.box, door: [e.door[0], e.door[1] + 1] });
+      z.points.push({ kind: "house", est: e.id, x: e.door[0], y: e.door[1], box: e.box, door: [e.door[0], e.door[1] + (e.up ? -1 : 1)] });
       mkNoFindAt(z, e.door[0], e.door[1]);
     }
   }

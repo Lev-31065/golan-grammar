@@ -1,9 +1,9 @@
 # Next session
 
 ## Where we stopped (2026-12-24)
-Live: **v 2026-12-24a** (after the push). Daniel tried steps 2–5 and asked for: no gifts and no swapping materials for the thing you buy; a big supply network (shops need materials, I can be a big supplier, more deals = better prices); ONE shared world (when the Nachlaot houses run out, add house-only streets in Nachlaot); walking between the shuk, Nachlaot and the Old City anywhere ("if you need a barrier just make flower bed or something").
+Live: **v 2026-12-24b** (after the push). **24b**: a lane going DOWN from the Nachlaot street with 8 houses for sale (Daniel: "maybe vertical street in nachlaot going up or down would be better"); in the shared world, more lanes like it can open when every house is owned. Daniel tried steps 2–5 and asked for: no gifts and no swapping materials for the thing you buy; a big supply network (shops need materials, I can be a big supplier, more deals = better prices); ONE shared world (when the Nachlaot houses run out, add house-only streets in Nachlaot); walking between the shuk, Nachlaot and the Old City anywhere ("if you need a barrier just make flower bed or something").
 - **24a = step 6**: the supply network (market-supply.js, see AGENTS.md) + more lanes through the middle of Jerusalem.
-- Next: Daniel / his sister try 24a (are the prices fun? does stock run out too fast or too slow? see `MK_SUP`). Then **step 7 = the shared world**: Daniel must turn on Supabase anonymous sign-ins (Authentication → Sign In / Providers → Anonymous sign-ins); then Claude writes the SQL (who owns which stall / house, shop stocks on the server, players' positions) for him to run. The house-only Nachlaot streets open when every house is owned.
+- Next: Daniel / his sister try 24b (are the prices fun? does stock run out too fast or too slow? see `MK_SUP`). Then **step 7 = the shared world**: Daniel must turn on Supabase anonymous sign-ins (Authentication → Sign In / Providers → Anonymous sign-ins); then Claude writes the SQL (who owns which stall / house, shop stocks on the server, players' positions) for him to run. The house-only Nachlaot streets open when every house is owned.
 
 ## Before (2026-12-23, fourth session)
 Live then: **v 2026-12-23h**. Daniel tried step 1 ("I like it a lot, do the rest"). Done since:

@@ -250,22 +250,26 @@ function mkAreaHere() {
 // ----- Jerusalem: the Old City, Agripas & Nachlaot and the shuk, side by side as ONE place (100 × 23) -----
 // Between Nachlaot and the shuk a street comes in from the top, with the bus stop right above my stall; my house is at
 // the bottom between them (market-house.js draws its inside and what's in it).
+// Below the old bottom edge (Daniel 2026-12-24: "maybe vertical street in nachlaot going up or down would be better"): a
+// lane goes DOWN from the Nachlaot street (x 42–44) with houses for sale on both sides (MK_ESTATE.il lane-1…8), each
+// with a little front path; the rest of the new rows are Jerusalem rooftops. (lane: x, width; houses: 4 rows each)
 const MKM_JERUSALEM = {
-  w: 100, h: 23,
+  w: 100, h: 23, below: 16, lane: [42, 3],
   parts: [["town", 0], ["streets", 32], ["market", 66]],
   house: { x: 58, y: 15, w: 16, h: 8, door: [71, 2] }, // the walls' outside (market-house.js mkmMyHouse); door = [x, width] in the top wall
 };
 function mkmJerusalem(c, zoneId) {
   const J = MKM_JERUSALEM;
-  const B = mkmBuilder(c, zoneId, J.w, J.h), z = B.z;
+  const H = J.h + J.below;
+  const B = mkmBuilder(c, zoneId, J.w, H), z = B.z;
   z.areas = [];
   // one paving under the streets and the shuk (no seam where they meet), the Old City's big slabs fading into it
-  B.ground("bigslab", [0, 0, 33, J.h]);
-  B.ground("slab", [32, 0, J.w - 32, J.h], { soft: true });
+  B.ground("bigslab", [0, 0, 33, H]);
+  B.ground("slab", [32, 0, J.w - 32, H], { soft: true });
   for (const [id, ox] of J.parts) {
     const make = { town: mkmOldCity, streets: mkmStreets, market: mkmMarket }[id];
     const sub = make(c, id, true);
-    z.areas.push({ id, x: ox, y: 0, w: sub.w, h: sub.h, theme: sub.theme });
+    z.areas.push({ id, x: ox, y: 0, w: sub.w, h: H, theme: sub.theme }); // (the rows below belong to the part above them)
     mkmJoin(B, sub, ox, 0);
   }
   // the street corner between Nachlaot and the shuk: a road comes in from the top; the bus stop is above my stall
@@ -280,7 +284,26 @@ function mkmJerusalem(c, zoneId) {
   B.lamp(64.5, 2.6); B.lamp(74.5, 2.6);
   // my house
   if (typeof mkmMyHouse === "function") mkmMyHouse(B, J.house);
+  mkmNachlaotLane(B, J);
   return B.finish();
+}
+
+// The lane down from Nachlaot: rooftops left and right, 4 houses on each side facing a front path, a bench at the end.
+function mkmNachlaotLane(B, J) {
+  const top = J.h, H = J.h + J.below, [lx, lw] = J.lane;
+  B.block("roofs", 0, top, lx - 6, J.below, {});
+  B.block("roofs", lx + lw + 6, top, J.w - (lx + lw + 6), J.below, {});
+  for (let i = 0; i < 4; i++) {
+    const y = top + i * 4;
+    B.block("bld", lx - 6, y, 6, 3, { face: 1.8, floors: 1, tone: i, nach: true, red: i === 1 });
+    B.block("bld", lx + lw, y, 6, 3, { face: 1.8, floors: 1, tone: (i + 2) % 5, nach: true, red: i === 3 });
+    B.noFind(lx - 6, y + 3, 6, 1); B.noFind(lx + lw, y + 3, 6, 1);
+    B.deco(i % 2 ? "leaves" : "drain", lx + 1, y + 1);
+    B.lamp(lx + 0.2, y + 2.6);
+  }
+  // cats' bowls along the lane (things you walk past, so nothing blocks a front path)
+  for (let y = top + 1; y < H - 1; y += 5) B.deco("catbowl", lx + lw - 1, y);
+  B.z.people.push([lx + 1, top + 6, "streets"]);
 }
 
 // Make a place: mkMakeZone("il", "market") → its squares, things and points.
@@ -396,7 +419,9 @@ function mkmStreets(c, zoneId, joined) {
     // (on the left a lane goes down to the Old City's souk; on the right is my house)
     B.block("bld", 3, 17, 6, H - 17, { face: 1.9, floors: 1, tone: 4, nach: true, red: true });
     B.block("bld", 0, 20, 3, H - 20, { face: 1.2, floors: 1, tone: 1, nach: true });
-    B.block("court", 9, 17, 6, H - 17, { tree: "fig" });
+    // (2026-12-24: the fig courtyard became the top of a lane going down, with more houses: mkmJerusalem)
+    B.block("court", 9, 17, 1, H - 17, {});
+    B.block("court", 13, 17, 2, H - 17, { tree: "fig" });
     B.block("bld", 15, 17, 8, H - 17, { face: 1.9, floors: 1, tone: 0, nach: true });
     B.block("court", 23, 17, 3, H - 17, { tree: "lemon" });
   } else {
@@ -407,7 +432,7 @@ function mkmStreets(c, zoneId, joined) {
     B.block("bld", 29, 17, 5, 5, { face: 1.9, floors: 1, tone: 2, nach: true, red: true });
   }
   // the alley's little things: plants, a backgammon table, steps, a bench, cats' bowls
-  B.prop("sheshbesh", 12, 16);
+  B.prop("sheshbesh", J ? 14 : 12, 16);
   if (!J) B.prop("pots", 1, 16);
   B.prop("pots", 8, 16); B.prop("bench", 17, 16, { w2: true });
   if (!J) { B.prop("pots", 30, 16); B.prop("planter", 32, 16); }

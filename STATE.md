@@ -1,8 +1,11 @@
 # State
 
-**Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
+**Session 2026-12-24: 24a = Market Traders 4 step 6 (the supply network, more ways through Jerusalem), 24b = a lane of 8 houses going down from Nachlaot. Live on GitHub after the push.**
 
-## Latest (2026-12-24a): MARKET TRADERS 4, STEP 6: THE SUPPLY NETWORK + MORE WAYS THROUGH JERUSALEM
+## Latest (2026-12-24b): A LANE OF HOUSES GOING DOWN FROM NACHLAOT
+- Daniel: "maybe vertical street in nachlaot going up or down would be better" (for more houses in the shared world). Jerusalem's map is now 100 × 39: the fig courtyard on the Nachlaot street became the top of a lane (x 42–44) going down 16 rows, with 4 houses on each side (each with a front path; `MK_ESTATE.il` lane-1…8, ₪1,200–1,900, `up: true` = the door is above where you stand); rooftops fill the rest (market-map.js `mkmNachlaotLane`). The picture of the map gets a little less sharp on phones (10 million pixel cap). Tested: rig t-lane2.js (all 8 houses reachable from the bus stop), buying lane-3, the walk-in house, a picture.
+
+## Before (2026-12-24a): MARKET TRADERS 4, STEP 6: THE SUPPLY NETWORK + MORE WAYS THROUGH JERUSALEM
 - Daniel: no gifts, no "trade my materials for the thing I buy"; a big network where shops need materials and I can be a big supplier; more deals with a shop = better prices; one shared world (when Nachlaot's houses run out: more house-only streets); walk between the shuk, Nachlaot and the Old City anywhere (flower beds, not walls).
 - Shops have a stock of each material (it goes down by itself; others bring some); out = ❌ sold out. 💰 Sell shows what they need with a stock bar and the pay (emptier = more). Buy or sell many at once (5+ / 10+ cheaper). 🤝 partner levels (5% per level). 📋 "🔥 Running low". The 🎁 / 🔁 / 🛠️ tabs are gone. More lanes through the middle of Jerusalem. Tested: rig t-supply.js (data in all 4 countries, sell 17 logs, buy 5 falafel, sold out, board, pictures), t-lanes.js, the older tests.
 
