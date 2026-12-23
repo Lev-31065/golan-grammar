@@ -54,7 +54,7 @@ function mkNewDay() {
   const traders = (mkPeople().traders || []).filter((p) => p.id !== "gate" && mkZoneList().some((z) => ((typeof MK_ROSTER !== "undefined" && MK_ROSTER[mk.country][z]) || []).includes(p.id)));
   const busy = new Set(s.tasks.map((task) => task.by));
   const pool = shuffle(traders.filter((p) => !busy.has(p.id))).sort((a, b) => mkHearts(b.id) - mkHearts(a.id) + (Math.random() - 0.5) * 4);
-  for (const p of pool.slice(0, MK.requestsPerDay)) {
+  for (const p of pool.slice(0, typeof mkRequestsToday === "function" ? mkRequestsToday() : MK.requestsPerDay)) { // (more while I have no shop: market-needs.js)
     const want = mkRequestItem(p);
     if (want) s.offers[p.id] = want;
   }

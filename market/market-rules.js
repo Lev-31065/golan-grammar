@@ -45,7 +45,18 @@ const MK = {
   maxPets: 8,            // how many pets I can have (since 2026-12-23 they can live in my house: market-home.js)
   petsWithMe: 4,         // how many can walk with me at once (the rest stay home)
   requestsPerDay: 3,     // traders who have a favor to ask each day
+  // Market Traders 4 (2026-12-23): needs, fruit trees, shops and houses for sale (market-needs.js, market-own.js)
+  hungerMinutes: 45,     // real minutes of playing from full to empty (only while playing)
+  hungry: 30,            // below this: hungry (walk slower, the shop closes after a few customers)
+  starving: 12,          // below this: very hungry (walk slowly, can't run a shop)
+  dirtyPerMin: 0.4,      // clothes get this much dirtier each real minute (0–100 clean)
+  hairDays: 30,          // game days until a haircut grows out (messy again)
+  requestsNoShop: 6,     // favors / orders a day while I have no shop yet (the way to earn money at the start)
 };
+
+// Trees you can gather from (tall: the tap can hit their crown; drawn with a sway)
+const MK_TALL_RES = ["pine", "oak", "carob", "almond", "olive", "fig", "pomegranate", "lemon", "orange", "mango", "apple", "cherry"];
+const MK_FRUIT_RES = ["fig", "pomegranate", "lemon", "orange", "mango", "apple", "cherry"]; // (fruit trees: you pick their fruit, no axe: market-needs.js)
 
 // The 4 countries. zones: the names of the 4 places (learning language, native language).
 // travel: how you get there from the market and what a round trip costs (whole units, 2026 prices).

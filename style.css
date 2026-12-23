@@ -2341,6 +2341,45 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-me-line { margin: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.2; }
 .mk-me-line .en { font-size: 11.5px; opacity: 0.75; }
 
+/* ===== Market Traders 4, steps 3 + 4 (market-needs.js, market-own.js): needs, services, orders, for sale ===== */
+.mk-needs {
+  flex: none; display: flex; align-items: center; gap: 5px; border: none; border-radius: 14px; padding: 6px 9px; cursor: pointer;
+  background: rgba(255, 250, 238, 0.92); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); font: inherit;
+}
+.mk-needs-icon { font-size: 18px; line-height: 1; }
+.mk-needs-bar { display: block; width: 46px; height: 9px; border-radius: 6px; background: #eadbbf; overflow: hidden; }
+.mk-needs-bar b { display: block; height: 100%; background: linear-gradient(90deg, #5bbf7a, #2f7d4f); }
+.mk-needs-hungry .mk-needs-bar b { background: linear-gradient(90deg, #f6c453, #e08a1e); }
+.mk-needs-starving { animation: mk-needs-pulse 1s ease-in-out infinite; }
+.mk-needs-starving .mk-needs-bar b { background: linear-gradient(90deg, #f08a5d, #c0392b); }
+@keyframes mk-needs-pulse { 50% { background: #ffd6cc; transform: scale(1.06); } }
+.mk-need-row { display: grid; grid-template-columns: minmax(90px, auto) 1fr auto; align-items: center; gap: 8px; }
+.mk-need-name { display: flex; flex-direction: column; font-size: 14px; line-height: 1.1; }
+.mk-need-name .en { font-size: 11px; opacity: 0.7; }
+.mk-need-bar { display: block; height: 12px; border-radius: 7px; background: #eadbbf; overflow: hidden; }
+.mk-need-bar b { display: block; height: 100%; background: linear-gradient(90deg, #5bbf7a, #2f7d4f); }
+.mk-need-bar.mid b { background: linear-gradient(90deg, #f6c453, #e08a1e); }
+.mk-need-bar.low b { background: linear-gradient(90deg, #f08a5d, #c0392b); }
+.mk-need-num { font-size: 12px; color: #7a6650; min-width: 34px; text-align: end; }
+.mk-shop-say {
+  flex: 1 1 200px; border: 2px solid #e2cfae; background: #fff; border-radius: 16px; padding: 10px 12px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; text-align: center; font: inherit;
+}
+.mk-shop-say .mk-t { font-size: 17px; }
+.mk-shop-say .mk-n { font-size: 12px; color: #7a6650; }
+.mk-row-btns { display: flex; align-items: center; gap: 6px; flex: none; }
+.mk-estate-name { margin: 0; display: flex; flex-direction: column; text-align: center; }
+.mk-estate-name .mk-t { font-size: 20px; }
+.mk-estate-name .mk-n { font-size: 13px; opacity: 0.7; font-weight: 400; }
+.mk-estate-price { margin: 6px 0; text-align: center; font-size: 28px; font-weight: 900; color: #2f7d4f; }
+.mk-own-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mk-own-name { display: flex; flex-direction: column; font-size: 14px; line-height: 1.2; flex: 1 1 180px; }
+.mk-own-name .en, .mk-own-name .mk-n { font-size: 11.5px; opacity: 0.75; }
+@media (orientation: portrait) {
+  .mk-needs { padding: 6px 7px; }
+  .mk-needs-bar { width: 34px; }
+}
+
 /* Market Traders on an upright phone (Market Traders 4, step 1): 🎯 🎒 📜 📖 = a row at the bottom, easy for a thumb.
    (At the end of the file so it wins over the market's other rules.) */
 @media (orientation: portrait) {

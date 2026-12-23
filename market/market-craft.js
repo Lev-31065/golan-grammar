@@ -296,7 +296,7 @@ function mkTapCraft(wx, wy, tx, ty) {
       if (inBox || (p.x === tx && p.y === ty)) { mkWalkTo(p.x, p.y, mkOpenGate); return true; }
     }
     if (p.kind === "gather") {
-      const tall = ["pine", "oak", "carob", "almond", "olive"].includes(p.res);
+      const tall = MK_TALL_RES.includes(p.res);
       const hit = tx === p.x && (ty === p.y || (tall && (ty === p.y - 1 || ty === p.y - 2)));
       if (!hit) continue;
       const stand = p.stand || [p.x, p.y + 1];
@@ -310,7 +310,7 @@ function mkTapCraft(wx, wy, tx, ty) {
 function mkGather(p) {
   const g = MK_GATHER[p.res];
   if (!g) return;
-  const item = mkItem(g.yields);
+  const item = mkItem(typeof g.yields === "object" ? g.yields[mk.country] : g.yields); // (a fruit tree: its fruit in this country, market-needs.js)
   if (!item) return;
   const state = mkGatherState(p);
   if (!state.ready) {
@@ -328,8 +328,8 @@ function mkGather(p) {
   let got = 0;
   mk.busy = true;
   const ask = () => {
-    const titleEn = g.questions > 1 ? `${g.tool === "axe" ? "🪓 Chop!" : "✨ Gather!"} (${got + 1} of ${g.questions})` : g.tool === "bucket" ? "🪣 Scoop!" : "✨ Gather!";
-    const titleHe = g.questions > 1 ? `${g.tool === "axe" ? "🪓 חוֹטְבִים!" : "✨ אוֹסְפִים!"} (${got + 1} מִתּוֹךְ ${g.questions})` : g.tool === "bucket" ? "🪣 מְמַלְּאִים!" : "✨ אוֹסְפִים!";
+    const titleEn = g.questions > 1 ? `${g.tool === "axe" ? "🪓 Chop!" : "✨ Gather!"} (${got + 1} of ${g.questions})` : g.tool === "bucket" ? "🪣 Scoop!" : g.fruit ? "🧺 Pick!" : "✨ Gather!";
+    const titleHe = g.questions > 1 ? `${g.tool === "axe" ? "🪓 חוֹטְבִים!" : "✨ אוֹסְפִים!"} (${got + 1} מִתּוֹךְ ${g.questions})` : g.tool === "bucket" ? "🪣 מְמַלְּאִים!" : g.fruit ? "🧺 קוֹטְפִים!" : "✨ אוֹסְפִים!";
     openQuiz({
       title: titleEn, titleHe,
       onCorrect: () => {
@@ -338,7 +338,7 @@ function mkGather(p) {
         if (got < g.questions) { mkLater(0.8, ask); return; }
         mk.busy = false;
         mkSave().gath[mkGatherKey(p)] = Date.now();
-        const extra = Math.random() < (g.tool === "axe" ? 0.4 : 0.3) ? 1 : 0;
+        const extra = g.fruit ? 1 + (Math.random() < 0.5 ? 1 : 0) : Math.random() < (g.tool === "axe" ? 0.4 : 0.3) ? 1 : 0; // (a fruit tree gives 2 or 3)
         if (extra) mkAdd(item.id, extra);
         const s = mkSave(); s.stats.gathered = (s.stats.gathered || 0) + 1 + extra;
         mkFound(item);

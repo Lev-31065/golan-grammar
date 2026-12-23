@@ -2,7 +2,15 @@
 
 **Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
 
-## Latest (2026-12-23e): MARKET TRADERS 4, STEP 1: UPRIGHT PHONE + DRAG THE MAP
+## Latest (2026-12-23g): MARKET TRADERS 4, STEPS 2–4: ME, THE NEW START, SHOPS AND HOUSES FOR SALE
+- Daniel tried step 1: "i tried and I like it a lot, do the rest."
+- 23f (step 2): 👤 Me + the character maker (name with a swear filter incl. look-alikes like sh1t / $hit / Cyrillic; girl / boy, skin, hair color, face shape); my name over my head.
+- 23g (step 3): nobody owns a stall or a house; old players' stall and home things went to the bag (news panel). Dirty clothes + messy hair at the start, a 🍎 food bar (hungry → slower, the shop closes early; starving → can't sell), fruit trees, 💈 barber, 👕 clothes shop (+ wash), 📋 order board (more orders while you have no shop; now every trader in every country can order).
+- 23g (step 4): 🏷️ stalls and homes for sale (see NEXT_SESSION.md for prices); buy only when neat; my house = gold outline + banner; sell back 75% from 👤.
+- Fixed on the way: fruit trees didn't draw (a `const` in mkmTree).
+- Tested (rig t-new4.js, phone frame): fresh start, old-save move, buying (not neat / not enough money / stall / Nachlaot / big house), board, barber, clothes, eating, hunger closing the shop, picking fruit, every point reachable (il, mx, de, us). Old tests pass after giving the test player a stall and house (t-jer, t-house, t-mk, t-flow craft / gather / arrange / gate).
+
+## Before (2026-12-23e): MARKET TRADERS 4, STEP 1: UPRIGHT PHONE + DRAG THE MAP
 - Daniel + his sister planned a big rethink (multiplayer, start with nothing, buy shops / houses, hiring, hunger, haircut, clothes, names). The whole plan is in NEXT_SESSION.md "Market Traders 4 plan". This is step 1 of 7.
 - "The map needs to be bigger/zoomed in where you can drag around to search it" → the map is more zoomed in (6.5 squares across the short side, was 9). Drag = look around; a short tap still walks there; two fingers (or the mouse wheel) zoom; the zoom is remembered. While you walk, the camera floats back to you; 🎯 (yellow, appears while looking away) brings it straight back.
 - "best with a vertical phone screen" → upright: 🎯 🎒 📜 📖 are a row of bigger buttons at the BOTTOM right (thumb), the place name gets the whole top row; the hint and the house buttons moved up above them. The big map on an upright phone is tall and scrolls sideways (up to 4 screens wide), starting on me; the row of places under it no longer cuts off its first card.

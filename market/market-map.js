@@ -323,7 +323,7 @@ function mkmMarket(c, zoneId, joined) {
   const mx = J ? 3 : 15;
   (J ? [15, 9, 21, 27] : [3, 9, 21, 27]).forEach((x, k) => B.stall(roster[k + 4], x, 9, 5, 3, { island: true }));
   B.block("mine", mx, 9, 5, 3, { island: true });
-  B.point({ kind: "mine", x: mx + 2, y: 12, box: [mx, 9, 5, 3], goods: [mx + 0.3, 10.96, 4.4, 0.42],
+  B.point({ kind: "mine", est: J ? "shuk" : "market", x: mx + 2, y: 12, box: [mx, 9, 5, 3], goods: [mx + 0.3, 10.96, 4.4, 0.42],
     keeper: { x: mx + 2.5, y: 11.28, dir: "down", clip: 10.92 }, label: [mx + 2.5, 9.05] });
   B.noFind(mx, 12, 5, 1);
   [8, 14, 20, 26].forEach((x) => B.block("heap", x, 9, 1, 3, { island: true }));
@@ -570,7 +570,7 @@ function mkmTown(c, zoneId) {
   B.shop(roster[1], 20, 5, 5, { sign: c === "de" ? "#c0762a" : "#2f5a3a", kind: c === "de" ? "bakery" : "books" });
   B.cart(roster[2], 9, 11, { look: c });
   // MY HOUSE (market-home.js, 2026-12-23): a door in the last house on the street
-  B.point({ kind: "home", x: 27, y: 5, box: [27, 3, 1, 3], door: [27, 5] });
+  B.point({ kind: "home", est: "home", x: 27, y: 5, box: [27, 3, 1, 3], door: [27, 5] }); // (Market Traders 4: for sale, market-own.js)
   B.block("fountain", 15, 10, 2, 2, { look: c });
   // the bottom: a row of trees and benches, then the roofs
   B.block("roofs", 0, 16, 32, 4, {});
@@ -2275,6 +2275,9 @@ function mkmTrunk(ctx, x, y, h, w0, w1, lean, col, rand, gnarled) {
 // kinds: pine (Aleppo pine), oak, carob, almond (in bloom), olive, cypress, fir, madrona, pinede (Berlin pine),
 // birch, oakde, linden, maple, jacaranda, fig, lemon, palm.
 function mkmTree(ctx, k, x, y, s, seed, part = "all") {
+  // (a fruit tree you pick from: "fig!" = ripe fruit on it, "fig0" = picked, no fruit: market-needs.js)
+  let fruit = null;
+  if (/[!0]$/.test(k)) { fruit = k.slice(-1) === "!"; k = k.slice(0, -1); }
   const t = MK.tile, rand = mkRand("tree" + seed), T = part !== "crown", C = part !== "trunk";
   const S = t * s;
   if (k === "palm") { mkmPalm(ctx, x, y, s, rand, part); return; }
@@ -2319,7 +2322,7 @@ function mkmTree(ctx, k, x, y, s, seed, part = "all") {
     return;
   }
   // broad-leaved trees: a trunk and a round top
-  const P = {
+  let P = {
     oak: { h: 0.85, w: 0.13, crown: [1.0, 0.82], cy: 1.5, cols: ["#2f4f24", "#46702f", "#78a04c"], n: 14, bark: "#5e4a3a" },
     oakde: { h: 0.9, w: 0.12, crown: [0.95, 0.85], cy: 1.55, cols: ["#335a26", "#4e7f34", "#82ad56"], n: 14, bark: "#5a4a3c" },
     linden: { h: 0.95, w: 0.1, crown: [0.9, 0.9], cy: 1.6, cols: ["#3a6a2c", "#589040", "#8cbc60"], n: 13, bark: "#5a4a3c" },
@@ -2332,7 +2335,13 @@ function mkmTree(ctx, k, x, y, s, seed, part = "all") {
     jacaranda: { h: 0.95, w: 0.09, crown: [1.0, 0.8], cy: 1.55, cols: ["#7a5ab8", "#9b7fd0", "#c7b4ee"], n: 15, bark: "#5a4a3c", leaf: 1.6 },
     fig: { h: 0.7, w: 0.12, crown: [1.1, 0.8], cy: 1.3, cols: ["#3e6a2a", "#5d8f3c", "#93bf64"], n: 12, bark: "#8a8478", leaf: 2.6 },
     lemon: { h: 0.6, w: 0.08, crown: [0.75, 0.62], cy: 1.05, cols: ["#26491f", "#3a6a2c", "#5f9441"], n: 12, bark: "#5a4a3c", dots: { n: 14, c: ["#f2d42a", "#f6e04a"], r: 2.4 } },
+    pomegranate: { h: 0.62, w: 0.09, crown: [0.88, 0.7], cy: 1.12, cols: ["#2c4a22", "#3f6a2e", "#6e9a4a"], n: 13, bark: "#6a5040", leaf: 1.6, dots: { n: 11, c: ["#c0262e", "#e0444a"], r: 3.2 } },
+    orange: { h: 0.6, w: 0.09, crown: [0.82, 0.68], cy: 1.08, cols: ["#1f4a1c", "#33692a", "#5a9440"], n: 13, bark: "#5a4a3c", gloss: true, dots: { n: 13, c: ["#f08a1c", "#f6a238"], r: 3 } },
+    mango: { h: 0.75, w: 0.12, crown: [1.05, 0.8], cy: 1.3, cols: ["#1f4a22", "#2f6a30", "#5a9a4a"], n: 15, bark: "#5a463a", dots: { n: 10, c: ["#f2b134", "#e0642a"], r: 3.2 } },
+    apple: { h: 0.7, w: 0.1, crown: [0.95, 0.75], cy: 1.2, cols: ["#355f26", "#4f8436", "#86b85a"], n: 14, bark: "#5e4a3a", dots: { n: 13, c: ["#d0342c", "#e85a3a"], r: 3 } },
+    cherry: { h: 0.75, w: 0.09, crown: [0.9, 0.75], cy: 1.25, cols: ["#2f5a26", "#477e34", "#7cae54"], n: 14, bark: "#6a3a30", dots: { n: 18, c: ["#8a0e1e", "#b81a2a"], r: 2 } },
   }[k] || { h: 0.9, w: 0.1, crown: [0.95, 0.85], cy: 1.55, cols: ["#3a6a2c", "#589040", "#8cbc60"], n: 13, bark: "#5a4a3c" };
+  if (fruit !== null) P = { ...P, dots: fruit ? (k === "fig" ? { n: 12, c: ["#5a2a5a", "#7a3a6a"], r: 2.8 } : P.dots) : null };
   const lean = (rand() - 0.5) * S * (P.gnarled ? 0.35 : 0.15);
   if (T) {
     mkmShadow(ctx, x + S * 0.45, y, S * P.crown[0] * 1.05, S * 0.32, 0.26);
@@ -3795,7 +3804,7 @@ function mkDrawGather(ctx, point, state, time = 0) {
   const fx = (point.x + 0.5) * t, fy = (point.y + 0.85) * t;
   ctx.save();
   ctx.translate(fx, fy);
-  const tree = ["pine", "oak", "carob", "almond", "olive"].includes(point.res);
+  const tree = MK_TALL_RES.includes(point.res);
   if (tree && (ready || grow > 0)) { const sway = Math.sin(time * 0.8 + point.x * 1.7 + point.y) * 0.015; ctx.transform(1, 0, sway, 1, 0, 0); }
   ctx.drawImage(pic, -2 * t, -3.5 * t, 4 * t, 4 * t);
   ctx.restore();
@@ -3818,9 +3827,10 @@ function mkmGatherPicture(p, ready, grow) {
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   const rand = mkRand("gp" + p.gid);
   try {
-    if (["pine", "oak", "carob", "almond", "olive"].includes(p.res)) {
-      const s = { pine: 1.0, oak: 0.95, carob: 0.95, almond: 0.85, olive: 0.9 }[p.res];
-      if (ready) mkmTree(ctx, p.res, 0, 0, s, "g" + p.gid, "all");
+    if (MK_TALL_RES.includes(p.res)) {
+      const s = { pine: 1.0, oak: 0.95, carob: 0.95, almond: 0.85, olive: 0.9 }[p.res] || 0.8;
+      if (MK_FRUIT_RES.includes(p.res)) mkmTree(ctx, ready ? p.res + "!" : p.res + "0", 0, 0, s, "g" + p.gid, "all"); // a fruit tree: with ripe fruit, or picked (Market Traders 4)
+      else if (ready) mkmTree(ctx, p.res, 0, 0, s, "g" + p.gid, "all");
       else {
         // a stump with its rings (and a young tree growing back beside it)
         mkmShadow(ctx, 6, 0, t * 0.35, t * 0.1);

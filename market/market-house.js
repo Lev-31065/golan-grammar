@@ -57,9 +57,9 @@ function mkmMyHouse(B, H) {
   for (const [tx, ty] of L.dresser.tiles) B.solid(ix + tx, iy + ty);
   B.thing("myhouse", x, y, w, h, { door: [dx, dw] });
   B.noFind(x, y - 1, w, h + 1); B.noWalk(x, y, w, h); // (no finds, and the crowd stays out of my house)
-  B.point({ kind: "home", x: dx, y: iy, box: [dx, y, dw, 2], walkin: true });
+  B.point({ kind: "home", est: H.est || "big", x: dx, y: iy, box: [dx, y, dw, 2], walkin: true, door2: [dx, y - 1], house: [x, y, w, h] });
   B.lamp(ix + 3, iy + 2.2); B.lamp(ix + 9, iy + 2.2);
-  B.z.house = { x, y, w, h, door: [dx, dw], ix, iy, iw: w - 2, ih: h - 3 };
+  B.z.house = { x, y, w, h, door: [dx, dw], ix, iy, iw: w - 2, ih: h - 3, est: H.est || "big" };
 }
 
 // The static part, drawn once into the map's picture: the floor, the walls, the doorway.
@@ -123,7 +123,7 @@ if (typeof MKM_KINDS !== "undefined") MKM_KINDS.myhouse = { draw: mkmMyHouseDraw
 
 // ---------- Where things are (map units) ----------
 
-function mkHouse() { return mk.zone && mk.zone.house; }
+function mkHouse() { return mk.zone && mk.zone.house && (typeof mkOwnsHouse !== "function" || mkOwnsHouse(mk.zone.house.est)) ? mk.zone.house : null; } // (Market Traders 4: only once I bought it: market-own.js)
 function mkInHouse() {
   const H = mkHouse();
   if (!H || !mk.me) return false;

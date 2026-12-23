@@ -317,6 +317,7 @@ function mkStart() {
   document.body.classList.add("mk-on");
   enterFullscreen();
   const s = mkSave();
+  if (typeof mkV4 === "function") mkV4(s); // (Market Traders 4: the new start, once: market-needs.js)
   mkGoTo(s.zone && mkZoneList().includes(s.zone) ? s.zone : "market", null); // (Jerusalem's old "streets" / "town" are part of "market" now)
   mkShowMoney();
   playSound("ready");
@@ -351,13 +352,17 @@ function mkWelcome() {
   const body = panel.querySelector(".mk-panel-body");
   const stall = people.stall ? mkFill([people.stall.t, people.stall.n], {}) : null;
   const lines = [
-    ["You have a little stall here (⭐). Find things, buy them cheap, and sell them for more!", "יֵשׁ לָכֶם דּוּכָן קָטָן (⭐). מוֹצְאִים דְּבָרִים, קוֹנִים בְּזוֹל וּמוֹכְרִים בְּיוֹתֵר!"],
+    // (Market Traders 4: everyone starts with nothing)
+    ["You're new here: no stall and no house yet. Your clothes are dirty and your hair is a mess!", "אַתֶּם חֲדָשִׁים פֹּה: עוֹד אֵין לָכֶם דּוּכָן וְלֹא בַּיִת. הַבְּגָדִים מְלֻכְלָכִים וְהַשֵּׂעָר פָּרוּעַ!"],
+    ["📋 The order board by the bus stop: shops need things. Bring them and get paid!", "📋 לוּחַ הַהַזְמָנוֹת לְיַד הַתַּחֲנָה: חֲנֻיּוֹת צְרִיכוֹת דְּבָרִים. מְבִיאִים לָהֶן וּמְקַבְּלִים כֶּסֶף!"],
+    ["Save up for a stall of your own (🏷️ For sale), and then a house.", "חוֹסְכִים לְדוּכָן מִשֶּׁלָּכֶם (🏷️ לִמְכִירָה), וְאַחַר כָּךְ לְבַיִת."],
+    ["🍽️ Eat when you're hungry: fruit trees 🌳 a short walk away, or food at the stalls.", "🍽️ אוֹכְלִים כְּשֶׁרְעֵבִים: עֲצֵי פְּרִי 🌳 קְצָת הֲלִיכָה מִכָּאן, אוֹ אֹכֶל בַּדּוּכָנִים."],
     ["✨ = something to find. Answer a question to pick it up.", "✨ = מַשֶּׁהוּ לִמְצֹא. עוֹנִים עַל שְׁאֵלָה כְּדֵי לְהָרִים."],
     ["Tap a stall to talk to the trader. Everyone speaks the language you're learning: tap a speech bubble to see it in yours.", "לוֹחֲצִים עַל דּוּכָן כְּדֵי לְדַבֵּר עִם הַמּוֹכֵר. כֻּלָּם מְדַבְּרִים בַּשָּׂפָה שֶׁלּוֹמְדִים: לְחִיצָה עַל בּוּעָה מְתַרְגֶּמֶת."],
     ["Haggle! Every trader is different. Real prices, real money.", "מִתְמַקְּחִים! כָּל מוֹכֵר שׁוֹנֶה. מְחִירִים אֲמִתִּיִּים, כֶּסֶף אֲמִתִּי."],
     [`You start with ${mkDigits(s.money)}.`, `מַתְחִילִים עִם ${mkDigits(s.money)}.`],
   ];
-  if (stall) body.append(mkTwo(mkNode("p", "mk-welcome-stall"), stall));
+  void stall;
   for (const [en, he] of lines) { const p = mkNode("p", "mk-welcome-line"); setBilingual(p, en, he); body.append(p); }
   s.welcomed = true;
   mkStore();
@@ -369,6 +374,7 @@ function mkWelcome() {
 function mkZone(id) {
   if (!mk.zones[id]) {
     const z = mkMakeZone(mk.country, id);
+    if (typeof MK_ZONE_EXTRAS !== "undefined") for (const add of MK_ZONE_EXTRAS) { try { add(z); } catch (error) { reportProblem(error, "market zone extra"); } } // (Market Traders 4: fruit trees, the barber, shops and houses for sale…)
     // (big places get a less sharp picture, so phones don't run out of memory: at most ~10 million pixels a picture)
     const k = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1), Math.sqrt(10e6 / (z.w * MK.tile * z.h * MK.tile)));
     z.picture = mkRenderZone(z, k, mkItems());
@@ -804,6 +810,8 @@ function mkTap(wx, wy) {
   if (typeof mkTapWorld === "function" && mkTapWorld(wx, wy, tx, ty)) return;
   // a place in my house (a picture, the dresser, the floor) or a pet at home? (market-house.js)
   if (typeof mkHouseTap === "function" && mkHouseTap(wx, wy, tx, ty)) return;
+  // Market Traders 4: the order board, the barber, the clothes shop, shops and houses for sale (market-needs.js, market-own.js)
+  if (typeof MK_TAP_EXTRAS !== "undefined") for (const tap of MK_TAP_EXTRAS) if (tap(wx, wy, tx, ty)) return;
   // a person standing around?
   const local = (mk.locals || []).find((l) => Math.hypot(l.x - wx, l.y - (wy + t * 0.3)) < t * 0.7);
   if (local) {
@@ -845,7 +853,7 @@ function mkMoveMe(dt) {
   const kx = (k.ArrowRight || k.d ? 1 : 0) - (k.ArrowLeft || k.a ? 1 : 0), ky = (k.ArrowDown || k.s ? 1 : 0) - (k.ArrowUp || k.w ? 1 : 0);
   if ((kx || ky) && !mk.busy && !mk.scene) {
     me.path = []; me.then = null;
-    const len = Math.hypot(kx, ky), sp = MK.walkSpeed * MK.tile * dt;
+    const len = Math.hypot(kx, ky), sp = MK.walkSpeed * MK.tile * dt * (typeof mkSpeedK === "function" ? mkSpeedK() : 1);
     const nx = me.x + kx / len * sp, ny = me.y + ky / len * sp;
     const r = MK.tile * 0.3;
     const free = (x, y) => !mkSolid(mk.zone, Math.floor((x + (kx > 0 ? r : kx < 0 ? -r : 0)) / MK.tile), Math.floor((y + (ky > 0 ? r * 0.5 : ky < 0 ? -r * 0.5 : 0)) / MK.tile));
@@ -860,7 +868,7 @@ function mkMoveMe(dt) {
   const [tx, ty] = me.path[0];
   const gx = (tx + 0.5) * MK.tile, gy = (ty + 0.5) * MK.tile;
   const dx = gx - me.x, dy = gy - me.y, d = Math.hypot(dx, dy);
-  const sp = MK.walkSpeed * MK.tile * dt;
+  const sp = MK.walkSpeed * MK.tile * dt * (typeof mkSpeedK === "function" ? mkSpeedK() : 1); // (hungry = slower: market-needs.js)
   if (d <= sp) {
     me.x = gx; me.y = gy; me.path.shift();
     if (mkCheckExit()) return;
@@ -974,6 +982,7 @@ function mkDrawMap() {
   if (typeof mkPetSprites === "function") mkPetSprites(sprites, ctx);
   if (typeof mkHouseSprites === "function") { try { mkHouseSprites(sprites, ctx); } catch (error) { reportProblem(error, "market house things"); } } // my furniture and my pets at home
   if (typeof mkNeighborSprites === "function") mkNeighborSprites(sprites, ctx); // the shopkeepers next door
+  if (typeof MK_SPRITE_EXTRAS !== "undefined") for (const add of MK_SPRITE_EXTRAS) { try { add(sprites, ctx); } catch (error) { reportProblem(error, "market sprite extra"); } } // (Market Traders 4)
   if (typeof mkNightSprites === "function") { try { mkNightSprites(sprites, ctx); } catch (error) { reportProblem(error, "market night people"); } } // night life (market-night.js)
   for (const l of mk.locals || []) sprites.push({ y: l.y, draw: () => {
     mkDrawWalker(ctx, l.x, l.y, t * 0.95, l.person.look, "down", null);
@@ -1021,6 +1030,7 @@ function mkDrawMap() {
   }
   ctx.direction = "ltr"; ctx.textAlign = "start";
   if (typeof mkDrawHomeDoor === "function") mkDrawHomeDoor(ctx); // 🏠 my house's door (market-minimap.js)
+  if (typeof MK_OVER_EXTRAS !== "undefined") for (const draw of MK_OVER_EXTRAS) { try { draw(ctx); } catch (error) { reportProblem(error, "market over extra"); } } // signs: for sale, my house, the barber… (Market Traders 4)
   if (typeof mkDrawMarkers === "function") mkDrawMarkers(ctx); // ❗ a favor to ask, ✅ an order is ready (market-life.js)
   if (typeof mkDrawMyName === "function") mkDrawMyName(ctx); // my name over my head (market-me.js)
   if (typeof mkDrawNav === "function") mkDrawNav(ctx); // 🧭 the trail to a shop (market-world.js)
