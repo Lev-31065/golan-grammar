@@ -1182,12 +1182,6 @@ for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
 document.getElementById("tower-exit").addEventListener("click", towerLeave);
 document.getElementById("tower-home").addEventListener("click", towerLeave);
 document.getElementById("tower-again").addEventListener("click", towerStart);
-const towerMute = document.getElementById("tower-mute");
-towerMute.textContent = muted ? "🔇" : "🔊";
-towerMute.addEventListener("click", () => { towerMute.textContent = toggleMute() ? "🔇" : "🔊"; });
-const towerVoice = document.getElementById("tower-voice");
-towerVoice.style.opacity = voiceOn ? "1" : "0.4";
-towerVoice.addEventListener("click", () => { toggleVoice(); towerVoice.style.opacity = voiceOn ? "1" : "0.4"; });
 
 // ▶ on Gamla Tower's page starts it (game.js asks SOLO_GAMES, site.js).
 SOLO_GAMES.tower = { start: towerStart };

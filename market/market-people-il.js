@@ -170,7 +170,7 @@ MK_PEOPLE.il = {
         counter: [
           ["{offer}? אוֹי, בְּנִי... {price}, וּבְרָכָה בְּמַתָּנָה.", "{offer}? Oh, my son... {price}, and a blessing for free.", "{offer}? אוֹי, בִּתִּי... {price}, וּבְרָכָה בְּמַתָּנָה."],
           ["{offer} זֶה קְצָת מְעַט. נַגִּיד {price}?", "{offer} is a bit little. Let's say {price}?"],
-          ["{offer}? סַבְלָנוּת, סַבְלָנוּת. {price}, וְאֶתֵּן לְךָ קְצָת הֵל.", "{offer}? Patience, patience. {price}, and I'll add a little cardamom.", "{offer}? סַבְלָנוּת, סַבְלָנוּת. {price}, וְאֶתֵּן לָךְ קְצָת הֵל."]
+          ["{offer}? סַבְלָנוּת, סַבְלָנוּת. {price}, וְאֶתֵּן לְךָ קְצָת זַעְתָּר.", "{offer}? Patience, patience. {price}, and I'll add a little za'atar.", "{offer}? סַבְלָנוּת, סַבְלָנוּת. {price}, וְאֶתֵּן לָךְ קְצָת זַעְתָּר."]
         ],
         accept: [
           ["{offer}? טוֹב, בְּנִי. שֶׁיִּהְיֶה לִבְרִיאוּת.", "{offer}? Okay, my son. To your health.", "{offer}? טוֹב, בִּתִּי. שֶׁיִּהְיֶה לִבְרִיאוּת."],

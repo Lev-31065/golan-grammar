@@ -562,11 +562,11 @@ button, select, input { touch-action: manipulation; }
 .word-card-note { font-size: 13px; font-weight: 700; color: #7c2d12; } /* (German course: what der / die / das means, speech.js) */
 .word-card-note[hidden] { display: none; }
 
-/* The row, from right to left: sound, voice, leave, full screen.
+/* The row, from right to left: leave, full screen.
    Full screen is last, so phones without it (iPhones) don't get a gap. */
-.voice-button { right: 48px; }
-.leave-button { right: 86px; }
-.fullscreen-button { right: 124px; }
+
+.leave-button { right: 10px; }
+.fullscreen-button { right: 48px; }
 
 /* Mt Hermon Racing: the gift I'm holding (a banana peel or a mango). A big round button on
    the right, up out of the way of the thumb that steers. Tap it to use the gift. */
@@ -2209,3 +2209,83 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 /* hearts in a trader's title; the clock under the place's name */
 .mk-hearts { font-size: 12px; letter-spacing: 1px; display: block; }
 .mk-clock { font-size: 11px; opacity: 0.75; }
+
+/* ---------- "Turn your volume up!" (sound.js volumeReminder, 2026-12-23) ----------
+   A banner that slides down from the top when a game starts, with a pulsing speaker. Tap it to hide it. */
+.volume-reminder {
+  position: fixed; top: 10px; left: 50%; z-index: 60;
+  display: flex; align-items: center; gap: 10px;
+  max-width: min(92vw, 460px); padding: 10px 16px 10px 12px;
+  background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+  border: 2px solid #fde68a; border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -140%); opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  pointer-events: none; cursor: pointer;
+}
+.volume-reminder.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.volume-reminder-icon { font-size: 30px; line-height: 1; animation: volume-pulse 0.7s ease-in-out infinite alternate; }
+.volume-reminder-text { display: flex; flex-direction: column; gap: 2px; }
+.volume-reminder-text .he { font-size: 17px; font-weight: 800; }
+.volume-reminder-text .en { font-size: 13px; font-weight: 600; opacity: 0.9; }
+@keyframes volume-pulse { from { transform: scale(1); } to { transform: scale(1.25); } }
+
+/* ---------- Market Traders: the mini-map and the big map (market-minimap.js, 2026-12-23) ---------- */
+.mk-minimap {
+  position: absolute; top: 58px; right: 8px; z-index: 2;
+  border: 2px solid #fff4dc; border-radius: 10px; background: #1d2a33;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4); cursor: pointer; touch-action: none;
+}
+.mk-bigmap {
+  position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; gap: 6px;
+  padding: 8px; background: rgba(16, 24, 30, 0.92);
+}
+.mk-bigmap[hidden] { display: none; }
+.mk-bigmap-top { display: flex; align-items: center; gap: 8px; color: #fff4dc; }
+.mk-bigmap-title { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; line-height: 1.15; }
+.mk-bigmap-title .mk-t { font-size: 18px; font-weight: 800; }
+.mk-bigmap-title .mk-n { font-size: 12px; opacity: 0.75; }
+.mk-bigmap-box { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.mk-bigmap-canvas { border: 3px solid #fff4dc; border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); touch-action: none; cursor: pointer; }
+.mk-bigmap-hint { margin: 0; color: #fff4dc; text-align: center; display: flex; flex-direction: column; font-size: 14px; }
+.mk-bigmap-hint .en { font-size: 11px; opacity: 0.75; }
+.mk-bigmap-places { display: flex; align-items: center; justify-content: center; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.mk-bigmap-place {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 8px;
+  border: 2px solid transparent; border-radius: 12px; background: #fff4dc; color: #4a3520; font: inherit; cursor: pointer; line-height: 1.1;
+}
+.mk-bigmap-place.here { border-color: #ffd60a; background: #fff0b3; cursor: default; }
+.mk-bigmap-place-icon { font-size: 20px; }
+.mk-bigmap-place-name { display: flex; flex-direction: column; align-items: center; }
+.mk-bigmap-place-name .mk-t { font-size: 13px; font-weight: 700; }
+.mk-bigmap-place-name .mk-n { font-size: 10px; opacity: 0.7; }
+.mk-bigmap-here { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: #7a5a00; }
+.mk-bigmap-here .en { font-size: 9px; }
+.mk-bigmap-link { color: #fff4dc; opacity: 0.5; }
+@media (max-height: 430px) {
+  .mk-bigmap-hint { display: none; }
+  .mk-bigmap-place { flex-direction: row; gap: 5px; padding: 3px 7px; }
+  .mk-bigmap-place-icon { font-size: 16px; }
+  .mk-bigmap-here { display: none; }
+}
+/* the big map's tabs and the 🏪 shop list (market-minimap.js) */
+.mk-bigmap-tabs { flex: 1; display: flex; justify-content: center; gap: 6px; }
+.mk-bigmap-place.near { border-color: #8ecae6; }
+.mk-shops { flex: 1; min-height: 0; overflow-y: auto; background: #fffaf0; border-radius: 14px; padding: 8px 10px; width: min(640px, 100%); align-self: center; touch-action: pan-y; }
+.mk-shops-sub { margin: 0 0 6px; }
+.mk-shops-head { display: flex; flex-direction: column; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 2px solid #e8d9b8; color: #6b3f1f; line-height: 1.15; }
+.mk-shops-head .mk-t, .mk-shops-head .he { font-size: 15px; font-weight: 800; }
+.mk-shops-head .mk-n, .mk-shops-head .en { font-size: 11px; opacity: 0.75; }
+.mk-shop-row { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-radius: 10px; cursor: pointer; }
+.mk-shop-row:active { background: #f3e6c8; }
+.mk-shop-star { width: 34px; height: 34px; flex: none; border: none; background: none; font-size: 22px; cursor: pointer; color: #b08a3a; padding: 0; }
+.mk-shop-face { width: 42px; height: 42px; flex: none; border-radius: 50%; background: #f3e6c8; }
+.mk-shop-names { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.mk-shop-stall { display: flex; flex-direction: column; }
+.mk-shop-stall .mk-t { font-size: 15px; color: #3a2814; }
+.mk-shop-stall .mk-n { font-size: 11px; color: #7a6650; }
+.mk-shop-who { font-size: 11px; color: #8a7558; }
+.mk-shop-nav { width: 40px; height: 40px; flex: none; border: none; border-radius: 50%; background: #d8f3ff; font-size: 20px; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+.mk-bigmap-tabs .mk-tab { flex: 0 1 180px; color: #4a3520; }
+.mk-shop-names > *, .mk-shops-head > * { align-self: flex-start; }
+.mk-shop-names .mk-t, .mk-shops-head .mk-t { text-align: start; }

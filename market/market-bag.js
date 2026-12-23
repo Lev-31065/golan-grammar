@@ -39,7 +39,7 @@ function mkGroupOf(item) {
 function mkBagSize() {
   const s = mkSave();
   let size = s.bagSize || MK.bagSize;
-  if (typeof mkActivePet === "function") { const pet = mkActivePet(); if (pet && pet.kind === "dog") size += 8; }
+  if (typeof mkPetsWithMe === "function" && mkPetsWithMe().some((pet) => pet.kind === "dog")) size += 8; // (a dog with me carries 8 more)
   return size;
 }
 function mkBagUsed() { const s = mkSave(); return Object.keys(s.inv).filter((id) => s.inv[id] > 0).length; }

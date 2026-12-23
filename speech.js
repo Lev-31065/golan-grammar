@@ -16,8 +16,8 @@
 //     speakSteps([ { card: entry, lines: [ { text: "dog", lang: "en" }, ... ] } ]);
 //     stopSpeech();   // go quiet right now (for example, when a new question opens)
 
-let voiceOn = true;
-try { voiceOn = localStorage.getItem("golan-voice") !== "0"; } catch {}
+const voiceOn = true; // (the voice is always on: no voice button since 2026-12-23, Daniel)
+try { localStorage.removeItem("golan-voice"); } catch {} // (forget an old "voice off" choice)
 
 // Does this browser know how to talk at all?
 const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
@@ -281,10 +281,3 @@ function hebrewLine(entry) {
   return { text: entry.say || entry.hebrew, lang: ANSWER_LANG, file: entry.audio }; // (the answer: Spanish in the Spanish course)
 }
 
-// The 🗣️ button: voice on or off.
-function toggleVoice() {
-  voiceOn = !voiceOn;
-  try { localStorage.setItem("golan-voice", voiceOn ? "1" : "0"); } catch {}
-  if (!voiceOn && canSpeak) speechSynthesis.cancel();
-  return voiceOn;
-}

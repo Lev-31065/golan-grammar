@@ -374,6 +374,7 @@ document.getElementById("play-game-button").addEventListener("click", () => {
   // (First time? "How much Hebrew do you know?" first, like the other games.)
   if (SITE_GAME && SOLO_GAMES[SITE_GAME]) {
     const solo = SOLO_GAMES[SITE_GAME];
+    volumeReminder(); // ("Turn your volume up!": sound.js)
     if (solo.noLevelAsk) solo.start(); // (a solo game that doesn't use the Auto level can skip the question)
     else askLevelFirst(() => solo.start());
     return;
@@ -1329,7 +1330,7 @@ function changePhase(phase) {
   } else if (phase === "playing") {
     showScreen(null);
     pointsAtStart = masteryPoints();
-    soundBackOn(); // (sound and voice are on again at the start of every game)
+    soundBackOn(); // ("Turn your volume up!" at the start of a game: sound.js)
     countGame("game_start"); // usage counting (stats.js): no names, just "a game started"
     document.getElementById("login-nudge").hidden = true;
     lockSideways(); // Android in full screen: the game turns sideways by itself
@@ -1377,36 +1378,10 @@ function update(dt) {
   phoneGame().update(dt); // the game moves my player
 }
 
-// ---------- Sound button ----------
-
-const muteButton = document.getElementById("mute-button");
-muteButton.textContent = muted ? "🔇" : "🔊";
-muteButton.addEventListener("click", () => {
-  muteButton.textContent = toggleMute() ? "🔇" : "🔊";
-});
-
-// Voice button: turns the words read out loud on or off (sound effects stay as they are).
-const voiceButton = document.getElementById("voice-button");
-function updateVoiceButton() {
-  voiceButton.textContent = "🗣️";
-  voiceButton.style.opacity = voiceOn ? "1" : "0.4";   // faded = voice off
-}
-updateVoiceButton();
-voiceButton.addEventListener("click", () => {
-  toggleVoice();
-  updateVoiceButton();
-  if (voiceOn) showToast("🗣️ Voice on", "הַקּוֹל פּוֹעֵל");
-  else showToast("🤐 Voice off", "הַקּוֹל כָּבוּי");
-});
-
-// Every game starts with the sound AND the voice on, even if they were switched off in the
-// game before (Daniel 2026-12-16). Switching one off still works, for that game.
-function soundBackOn() {
-  if (muted) toggleMute();
-  if (!voiceOn) toggleVoice();
-  muteButton.textContent = "🔊";
-  updateVoiceButton();
-}
+// ---------- Sound ----------
+// No sound or voice buttons since 2026-12-23 (Daniel): the sound is always on, and a game start shows the
+// "Turn your volume up!" reminder (sound.js volumeReminder).
+function soundBackOn() { volumeReminder(); }
 
 const sideTags = document.getElementById("side-tags");
 const levelTag = document.getElementById("level-tag");
@@ -1416,8 +1391,6 @@ const leaveButton = document.getElementById("leave-button");
 function updateHud(p) {
   const playing = client.phase === "playing" && p;
   hudEl.hidden = !playing;
-  muteButton.hidden = !playing;
-  voiceButton.hidden = !playing;
   leaveButton.hidden = !playing;
   fullscreenButton.hidden = !playing || !(canFullscreen || iphoneTip);
   sideTags.hidden = !playing;

@@ -16,8 +16,8 @@
 const MK = {
   tile: 48,              // one map square, in map units
   walkSpeed: 3.6,        // map squares a second
-  findSpots: 7,          // sparkles (things to find) in a zone at once
-  findAgain: [18, 40],   // seconds until a picked-up spot's sparkle comes back somewhere else
+  findSpots: 3,          // things to find lying on the ground in a place at once (was 7; Daniel 2026-12-23: "make less items")
+  findAgain: [45, 90],   // seconds until a picked-up find is replaced by a new one somewhere else
   crowd: 9,              // people walking around in the market (fewer in the other zones)
   customerWait: [2.5, 5],  // seconds between customers at my stall
   stallSlots: 10,        // how many of my things show on my stall's counter at once
@@ -35,6 +35,8 @@ const MK = {
   heartDiscount: 0.015,  // each heart makes a trader's prices this much lower
   petHungry: 40,         // real minutes after eating that a pet gets hungry
   petGiftEvery: [180, 320], // seconds between a happy pet's little presents
+  maxPets: 8,            // how many pets I can have (since 2026-12-23 they can live in my house: market-home.js)
+  petsWithMe: 4,         // how many can walk with me at once (the rest stay home)
   requestsPerDay: 3,     // traders who have a favor to ask each day
 };
 

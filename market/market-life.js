@@ -32,7 +32,7 @@ function mkShowClock() {
   if (!place) return;
   let el = place.querySelector(".mk-clock");
   if (!el) { el = mkNode("small", "mk-clock"); place.append(el); }
-  const text = `${mkClockText()} · ${mkDay()}`;
+  const text = `${mkClockText()} · ${typeof mkWeekdayText === "function" ? mkWeekdayText() : mkDay()}`;
   if (el.textContent !== text) el.textContent = text;
 }
 
@@ -417,10 +417,12 @@ function mkOpenBook(tab) {
     s.pets.forEach((pet, i) => {
       const hungry = Date.now() - (pet.fed || 0) > MK.petHungry * 60000;
       const parts = [mkNode("b", null, pet.name), sub(`${"❤️".repeat(Math.min(5, Math.ceil((pet.love || 0) / 2)))} ${hungry ? "· 🍽️ Hungry" : "· 😊 Happy"}`, `${"❤️".repeat(Math.min(5, Math.ceil((pet.love || 0) / 2)))} ${hungry ? "· 🍽️ רָעֵב" : "· 😊 שָׂמֵחַ"}`)];
-      const btn = mkNode("button", "mk-mini" + (s.petOn === i ? " on" : ""));
+      mkPetsFixOld();
+      const withMe = !pet.home;
+      const btn = mkNode("button", "mk-mini" + (withMe ? " on" : ""));
       btn.type = "button";
-      setBilingual(btn, s.petOn === i ? "🐾 With me" : "🏠 At home", s.petOn === i ? "🐾 אִתִּי" : "🏠 בַּבַּיִת");
-      btn.addEventListener("click", () => { s.petOn = s.petOn === i ? -1 : i; mkStore(); mkPlacePet(); mkOpenBook(); });
+      setBilingual(btn, withMe ? "🐾 With me" : "🏠 At home", withMe ? "🐾 אִתִּי" : "🏠 בַּבַּיִת");
+      btn.addEventListener("click", () => { if (mkSetPetHome(pet, withMe)) mkOpenBook(); });
       row(mkPetPic(pet, "pet-" + i + pet.kind + pet.c1), parts, btn);
     });
   }
@@ -428,11 +430,36 @@ function mkOpenBook(tab) {
 
 // ---------- Pets ----------
 
-function mkActivePet() { const s = mkSave(); return s.pets[s.petOn] || null; }
+// Since 2026-12-23 (Daniel: when his sister adopted a new cat, her first cat "was removed"): EVERY pet I adopt walks
+// with me (up to MK.petsWithMe), in a little line behind me, until I leave it at my house (market-home.js).
+// A pet's `home: true` = it lives in my house; otherwise it's with me. (Before, only one pet, `s.petOn`, could come
+// along and the others silently went "home", a home you couldn't visit.)
+function mkPetsFixOld() {
+  const s = mkSave();
+  if (s.petsV === 2) return;
+  for (const pet of s.pets) pet.home = false;                 // old saves: everyone comes back to me
+  s.pets.forEach((pet, i) => { if (i >= MK.petsWithMe) pet.home = true; });
+  s.petsV = 2;
+}
+function mkPetsWithMe() { mkPetsFixOld(); return mkSave().pets.filter((pet) => !pet.home); }
+function mkPetsAtHome() { mkPetsFixOld(); return mkSave().pets.filter((pet) => pet.home); }
+// Leave a pet at home (atHome = true) or take it with me. Returns false if too many are with me already.
+function mkSetPetHome(pet, atHome) {
+  if (!atHome && pet.home && mkPetsWithMe().length >= MK.petsWithMe) {
+    showToast(`🐾 You can walk with ${MK.petsWithMe} pets at once. Leave one at home first.`, `🐾 אֶפְשָׁר לְטַיֵּל עִם ${MK.petsWithMe} חַיּוֹת בְּבַת אַחַת. קֹדֶם מַשְׁאִירִים אַחַת בַּבַּיִת.`);
+    return false;
+  }
+  pet.home = Boolean(atHome);
+  mkStore();
+  mkPlacePet();
+  return true;
+}
+// The first pet with me (for the things that only need one: a dog's bigger bag, the pet on my stall's counter…).
+function mkActivePet() { return mkPetsWithMe()[0] || null; }
 const MK_PET_FOOD = { cat: ["petfood", "fish"], dog: ["petfood"], hyrax: ["produce", "petfood"], rabbit: ["produce", "petfood"], tortoise: ["produce", "petfood"], hedgehog: ["petfood"], parrot: ["petfood", "spice"] };
 function mkFeedable(it, pet) {
-  pet = pet || mkActivePet();
-  if (!it || !pet) return false;
+  if (!pet) return mkPetsWithMe().some((p) => mkFeedable(it, p)) || (Boolean(mk.home) && mkPetsAtHome().some((p) => mkFeedable(it, p)));
+  if (!it) return false;
   if (it.cat === "petfood") return !it.pet || it.pet.includes(pet.kind);
   if (pet.kind === "parrot") return it.id === "garinim" || it.id === "bird-seeds";
   return (MK_PET_FOOD[pet.kind] || []).includes(it.cat) && (it.cat !== "produce" || it.price < 20);
@@ -463,29 +490,45 @@ function mkArrive(z) {
   mkPlacePet();
   mk.petGiftAt = mk.time + MK.petGiftEvery[0] + Math.random() * (MK.petGiftEvery[1] - MK.petGiftEvery[0]);
 }
+// Where each pet with me is on the map: mk.petsPos[i] goes with mkPetsWithMe()[i].
 function mkPlacePet() {
-  mk.petPos = mkActivePet() ? { x: mk.me.x - MK.tile * 0.6, y: mk.me.y + MK.tile * 0.2, dir: "down", step: 0, moving: false } : null;
+  mk.petsPos = mkPetsWithMe().map((pet, i) => ({ pet, x: mk.me.x - MK.tile * (0.6 + i * 0.45), y: mk.me.y + MK.tile * (0.2 + (i % 2) * 0.3), dir: "down", step: 0, moving: false }));
 }
 
 function mkMovePet(dt) {
-  const pet = mkActivePet();
-  if (!pet) { mk.petPos = null; return; }
-  if (!mk.petPos) mkPlacePet();
-  const p = mk.petPos, t = MK.tile;
+  const pets = mkPetsWithMe();
+  if (!pets.length) { mk.petsPos = []; return; }
+  if (!mk.petsPos || mk.petsPos.length !== pets.length || mk.petsPos.some((p, i) => p.pet !== pets[i])) mkPlacePet();
+  const t = MK.tile;
   const dir = mk.me.dir;
   const behind = { down: [0, -0.7], up: [0, 0.7], left: [0.7, 0], right: [-0.7, 0] }[dir] || [0, 0.7];
-  const gx = mk.me.x + behind[0] * t, gy = mk.me.y + behind[1] * t;
-  const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy);
-  if (d > t * 6) { p.x = gx; p.y = gy; }
-  else if (d > t * 0.35) {
-    const sp = Math.min(d, MK.walkSpeed * 1.2 * t * dt * (d > t * 2 ? 1.5 : 1));
-    p.x += dx / d * sp; p.y += dy / d * sp;
-    p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
-    p.step += dt * 3; p.moving = true;
-  } else p.moving = false;
-  // a little present now and then (when fed and fond of me)
+  // a little line: the first pet follows me, each next one follows the pet in front of it
+  // (standing still: each pet sits in its own spot around me, so they don't pile up)
+  const around = [[-0.85, 0.15], [0.85, 0.15], [-0.55, -0.55], [0.55, -0.55], [0, 0.6]];
+  mk.petsPos.forEach((p, i) => {
+    let gx, gy;
+    if (mk.me.moving) {
+      const lead = i === 0 ? mk.me : mk.petsPos[i - 1];
+      const gap = i === 0 ? 1 : 0.62;
+      const side = i === 0 ? 0 : (i % 2 ? 0.22 : -0.22); // (a bit to the side, so they don't stand on each other)
+      gx = lead.x + (behind[0] * gap + (behind[1] ? side : 0)) * t; gy = lead.y + (behind[1] * gap + (behind[0] ? side : 0)) * t;
+    } else {
+      const [ox, oy] = around[i % around.length];
+      gx = mk.me.x + ox * t; gy = mk.me.y + oy * t;
+    }
+    const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy);
+    if (d > t * 6) { p.x = gx; p.y = gy; }
+    else if (d > t * 0.35) {
+      const sp = Math.min(d, MK.walkSpeed * 1.2 * t * dt * (d > t * 2 ? 1.5 : 1));
+      p.x += dx / d * sp; p.y += dy / d * sp;
+      p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+      p.step += dt * 3; p.moving = true;
+    } else p.moving = false;
+  });
+  // a little present now and then (from one of my pets, when fed and fond of me)
   if (mk.time > (mk.petGiftAt || 0)) {
     mk.petGiftAt = mk.time + MK.petGiftEvery[0] + Math.random() * (MK.petGiftEvery[1] - MK.petGiftEvery[0]);
+    const pet = mkPick(pets);
     const fed = Date.now() - (pet.fed || 0) < MK.petHungry * 60000;
     const pool = mkItems().filter((it) => (it.found || []).includes(mk.zone.id) && (it.rare || 0) <= 1);
     const it = mkPick(pool);
@@ -512,30 +555,31 @@ function mkPetSprites(sprites, ctx) {
       if ((mkSave().strays[st.key] || 0) > 0) { ctx.font = `${Math.round(t * 0.22)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("💗".repeat(Math.min(3, mkSave().strays[st.key])), st.x, st.y - t * 0.62); ctx.textAlign = "start"; }
     } });
   }
-  const pet = mkActivePet(), p = mk.petPos;
-  if (pet && p) {
+  // every pet with me (mk.petsPos: mkMovePet)
+  for (const p of mk.petsPos || []) {
+    const pet = p.pet;
     sprites.push({ y: p.y, draw: () => {
       const happy = (mk.petHappyUntil || 0) > mk.time;
       try { draw(ctx, p.x, p.y, petH(pet), pet, p.dir, p.moving ? p.step : null, happy ? "happy" : p.moving ? "walk" : "sit"); } catch (error) { reportProblem(error, "market pet"); }
       if (happy) { ctx.font = `${Math.round(t * 0.26)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("💕", p.x, p.y - t * 0.7 - (mk.petHappyUntil - mk.time) * 6); ctx.textAlign = "start"; }
       else if (Date.now() - (pet.fed || 0) > MK.petHungry * 60000) { ctx.font = `${Math.round(t * 0.22)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("🍽️", p.x + t * 0.25, p.y - t * 0.6); ctx.textAlign = "start"; }
     } });
-    // a cat sniffs out the nearest find
-    if (pet.kind === "cat" && mk.spots.length) {
-      const near = mk.spots.map((s) => ({ s, d: Math.hypot((s.x + 0.5) * t - mk.me.x, (s.y + 0.5) * t - mk.me.y) })).sort((a, b) => a.d - b.d)[0];
-      if (near && near.d < t * 7 && (near.s.item.rare || 0) >= 1) sprites.push({ y: 99999, draw: () => {
-        const x = (near.s.x + 0.5) * t, y = (near.s.y + 0.5) * t - t * 0.75 + Math.sin(mk.time * 5) * 4;
-        ctx.font = `${Math.round(t * 0.3)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("🐾", x, y); ctx.textAlign = "start";
-      } });
-    }
+  }
+  // a cat with me sniffs out the nearest find
+  if ((mk.petsPos || []).some((p) => p.pet.kind === "cat") && mk.spots.length) {
+    const near = mk.spots.map((s) => ({ s, d: Math.hypot((s.x + 0.5) * t - mk.me.x, (s.y + 0.5) * t - mk.me.y) })).sort((a, b) => a.d - b.d)[0];
+    if (near && near.d < t * 7 && (near.s.item.rare || 0) >= 1) sprites.push({ y: 99999, draw: () => {
+      const x = (near.s.x + 0.5) * t, y = (near.s.y + 0.5) * t - t * 0.75 + Math.sin(mk.time * 5) * 4;
+      ctx.font = `${Math.round(t * 0.3)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.fillText("🐾", x, y); ctx.textAlign = "start";
+    } });
   }
 }
 
 // Tapping the world: my pet, a stray (then trees/mud/salt/the gate: market-craft.js).
 function mkTapWorld(wx, wy, tx, ty) {
   const t = MK.tile;
-  const pet = mkActivePet();
-  if (pet && mk.petPos && Math.hypot(mk.petPos.x - wx, mk.petPos.y - t * 0.25 - wy) < t * 0.6) { mkOpenPet(pet, null); return true; }
+  const mine = (mk.petsPos || []).find((p) => Math.hypot(p.x - wx, p.y - t * 0.25 - wy) < t * 0.6);
+  if (mine) { mkOpenPet(mine.pet, null); return true; }
   const st = (mk.strays || []).find((a) => Math.hypot(a.x - wx, a.y - t * 0.25 - wy) < t * 0.6);
   if (st) {
     const sx = Math.floor(st.x / t), sy = Math.floor(st.y / t);
@@ -589,10 +633,10 @@ function mkOpenPet(pet, stray) {
         refresh();
       } },
     ];
-    if (stray && trust() >= 3 && s.pets.length < 4) acts.unshift({ line: mkPhrase("adopt"), cls: "mk-good-act", go: () => mkAdoptNames(pet, stray) });
+    if (stray && trust() >= 3 && s.pets.length < MK.maxPets) acts.unshift({ line: mkPhrase("adopt"), cls: "mk-good-act", go: () => mkAdoptNames(pet, stray) });
     if (!stray) {
-      const i = s.pets.indexOf(pet);
-      acts.push({ english: s.petOn === i ? "🏠 Leave it at home" : "🐾 Take it with me", hebrew: s.petOn === i ? "🏠 לְהַשְׁאִיר בַּבַּיִת" : "🐾 לָקַחַת אִתִּי", go: () => { s.petOn = s.petOn === i ? -1 : i; mkStore(); mkPlacePet(); refresh(); } });
+      const withMe = !pet.home;
+      acts.push({ english: withMe ? "🏠 Leave it at home" : "🐾 Take it with me", hebrew: withMe ? "🏠 לְהַשְׁאִיר בַּבַּיִת" : "🐾 לָקַחַת אִתִּי", go: () => { if (mkSetPetHome(pet, withMe)) refresh(); } });
     }
     acts.push({ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) });
     mkActions(acts);
@@ -617,22 +661,27 @@ function mkAdoptNames(pet, stray) {
   mkGoods([], () => {});
   mkActions([...names.map((n) => ({ line: { t: n, n: "" }, go: () => {
     mkSpeak(n);
-    const mine = { ...pet, name: n, love: 3, fed: Date.now(), at: Date.now() };
+    mkPetsFixOld();
+    // (a new pet walks with me, and the ones already with me STAY with me; too many with me = it waits at home)
+    const room = mkPetsWithMe().length < MK.petsWithMe;
+    const mine = { ...pet, name: n, love: 3, fed: Date.now(), at: Date.now(), home: !room };
     s.pets.push(mine);
-    s.petOn = s.pets.length - 1;
     s.strays[stray.key] = "home";
     mk.strays = (mk.strays || []).filter((a) => a !== stray);
     mkStore();
     playSound("win");
-    showToast(`🐾 ${n} is yours! It follows you now.`, `🐾 ${n} שֶׁלָּכֶם! עַכְשָׁו הוּא הוֹלֵךְ אִתָּכֶם.`);
+    if (room) showToast(`🐾 ${n} is yours! It follows you now.`, `🐾 ${n} שֶׁלָּכֶם! עַכְשָׁו הוּא הוֹלֵךְ אִתָּכֶם.`);
+    else showToast(`🐾 ${n} is yours! It waits for you at home.`, `🐾 ${n} שֶׁלָּכֶם! הוּא מְחַכֶּה לָכֶם בַּבַּיִת.`);
     mkCloseScene(true);
     mkPlacePet();
   } })), { english: "← Back", hebrew: "← חֲזָרָה", cls: "mk-quiet", go: () => mkOpenPet(pet, stray) }]);
 }
 
+// Feed one of my pets (from the bag): the hungriest one with me (or at home, when I'm in my house) that eats it.
 function mkFeedPet(it) {
-  const pet = mkActivePet();
-  if (!pet || !mkFeedable(it, pet)) return;
+  const pool = [...mkPetsWithMe(), ...(mk.home ? mkPetsAtHome() : [])].filter((p) => mkFeedable(it, p));
+  const pet = pool.sort((a, b) => (a.fed || 0) - (b.fed || 0))[0];
+  if (!pet) return;
   mkAdd(it.id, -1);
   pet.fed = Date.now();
   pet.love = Math.min(10, (pet.love || 0) + 1);
@@ -663,14 +712,15 @@ function mkDrawScene2(ctx, W, H, now) {
   if (sc.kind === "mine" && sc.mode === "arrange") { mkDrawArrange(ctx, W, H); return true; }
   const night = Math.round(mkNight() * 4) / 4;
   const kind = mkBackdropKind(sc);
-  const key = [kind, sc.person ? sc.person.id : sc.kind, W, H, night, mk.country].join("|");
+  const key = [kind, sc.person ? sc.person.id : sc.kind, W, H, night, mk.country, mk.home && sc.kind === "pet" ? "home" : ""].join("|");
   // the backdrop is drawn once and kept (it can have many things on its shelves)
   if (!mk.backdrop || mk.backdrop.key !== key) {
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const items = sc.kind === "trader" ? mkTraderGoods() : sc.kind === "mine" ? mkDisplayItems() : [];
     try {
-      mkDrawBackdrop(c.getContext("2d"), W, H, { country: mk.country, kind, awning: sc.kind === "mine" ? ["#f2b134", "#fff7e0"] : (sc.person && sc.person.awning) || ["#c0392b", "#f5efe0"], items, night, seed: key });
+      if (mk.home && sc.kind === "pet" && typeof mkHomeBackdrop === "function") mkHomeBackdrop(c.getContext("2d"), W, H);
+      else mkDrawBackdrop(c.getContext("2d"), W, H, { country: mk.country, kind, awning: sc.kind === "mine" ? ["#f2b134", "#fff7e0"] : (sc.person && sc.person.awning) || ["#c0392b", "#f5efe0"], items, night, seed: key });
       if (typeof mkDrawCounter === "function" && sc.kind !== "pet") mkDrawCounter(c.getContext("2d"), W, H, { country: mk.country, kind });
     } catch (error) { reportProblem(error, "market backdrop"); }
     mk.backdrop = { key, canvas: c };

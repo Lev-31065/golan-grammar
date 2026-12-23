@@ -5,9 +5,9 @@
 // optionally a pitch it slides to. High numbers = high notes.
 
 let audioCtx = null;
-let muted = false;
+const muted = false; // (the sound is always on: no sound button since 2026-12-23, Daniel. Kept so old checks still work.)
 let loudness = 1; // how loud the sound being played right now is (1 = normal; less for things far away)
-try { muted = localStorage.getItem("golan-muted") === "1"; } catch {}
+try { localStorage.removeItem("golan-muted"); } catch {} // (forget an old "sound off" choice)
 
 // iPhones: tell the phone this page plays real sound (like a music app), so the
 // sounds still play when the silent switch on the side of the phone is on.
@@ -142,8 +142,41 @@ function playSound(name, loud = 1) {
   try { SOUNDS[name](); } finally { loudness = 1; }
 }
 
-function toggleMute() {
-  muted = !muted;
-  try { localStorage.setItem("golan-muted", muted ? "1" : "0"); } catch {}
-  return muted;
+// ---------- "Turn your volume up!" (Daniel 2026-12-23) ----------
+// There are no sound or voice buttons any more: the sound is ALWAYS on, because hearing the words is a big part of
+// learning. If someone wants it quieter, they use the phone's own volume buttons.
+// A web page is NOT allowed to read the phone's volume (no browser lets it), so we can't tell when it's low.
+// Instead, when a game starts we show a short reminder at the top and play a little chime, so the player notices
+// at once if they can't hear it. It shows at most once every VOLUME_REMINDER_EVERY minutes.
+const VOLUME_REMINDER_EVERY = 15;   // minutes
+const VOLUME_REMINDER_TIME = 4.5;   // seconds on the screen
+let volumeReminderAt = -Infinity;
+function volumeReminder() {
+  const now = Date.now();
+  if (now - volumeReminderAt < VOLUME_REMINDER_EVERY * 60000) return;
+  volumeReminderAt = now;
+  let box = document.getElementById("volume-reminder");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "volume-reminder";
+    box.className = "volume-reminder";
+    box.setAttribute("role", "status");
+    box.addEventListener("click", () => { box.classList.remove("show"); });
+    document.body.appendChild(box);
+  }
+  box.replaceChildren();
+  const icon = document.createElement("span");
+  icon.className = "volume-reminder-icon";
+  icon.textContent = "🔊";
+  const text = document.createElement("span");
+  text.className = "volume-reminder-text";
+  setBilingual(text, "Turn your volume up! Sound is a big part of the game.", "הַגְבִּירוּ אֶת הַקּוֹל! הַצְּלִילִים חֵלֶק חָשׁוּב בַּמִּשְׂחָק.");
+  box.append(icon, text);
+  box.classList.remove("show");
+  void box.offsetWidth; // (restarts the slide-in animation)
+  box.classList.add("show");
+  clearTimeout(volumeReminder.timer);
+  volumeReminder.timer = setTimeout(() => box.classList.remove("show"), VOLUME_REMINDER_TIME * 1000);
+  // a little "can you hear me?" chime (a moment later, so the audio has woken up after the tap)
+  setTimeout(() => { try { unlockAudio(); playSound("ready"); } catch {} }, 250);
 }

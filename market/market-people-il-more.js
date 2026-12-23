@@ -180,7 +180,7 @@ MK_PEOPLE.il.traders.push(
       ],
       accept: [
         ["{offer}? יַאלְלָה, בּוּבָּה, סָגַרְנוּ! רַק אַל תְּסַפֵּר לַאֲחוֹתִי.", "{offer}? Yalla, doll, deal! Just don't tell my sister.", "{offer}? יַאלְלָה, בּוּבָּה, סָגַרְנוּ! רַק אַל תְּסַפְּרִי לַאֲחוֹתִי."],
-        ["{offer}. בְּסֵדֶר, מֹתֶק. וְעוֹד חֲתִיכַת סֶרֶט בְּמַתָּנָה!", "{offer}. Okay, sweetie. And a piece of ribbon as a gift!"],
+        ["{offer}. בְּסֵדֶר, מֹתֶק. וְעוֹד סְלִיל חוּט בְּמַתָּנָה!", "{offer}. Okay, sweetie. And a spool of thread as a gift!"],
         ["טוֹב, {offer}. אֲנִי לֹא יְכוֹלָה לְהַגִּיד לֹא לְחִיּוּךְ כָּזֶה.", "Okay, {offer}. I can't say no to a smile like that."]
       ],
       final: [
@@ -926,7 +926,7 @@ MK_PEOPLE.il.traders.push(
       counter: [
         ["{offer}? אָחִי, זֶה כְּבָר כִּמְעַט בְּחִנָּם! {price}.", "{offer}? Bro, it's already almost free! {price}.", "{offer}? אֲחוֹתִי, זֶה כְּבָר כִּמְעַט בְּחִנָּם! {price}."],
         ["{offer}? אֲנִי אַגִּיד לְךָ בְּדִיחָה: {offer}! חָה! {price}.", "{offer}? I'll tell you a joke: {offer}! Ha! {price}.", "{offer}? אֲנִי אַגִּיד לָךְ בְּדִיחָה: {offer}! חָה! {price}."],
-        ["{offer}? טוֹב, {price}, וְעוֹד צִ׳יפְּס בְּמַתָּנָה.", "{offer}? Okay, {price}, plus free fries."]
+        ["{offer}? טוֹב, {price}, וַחֲבִילַת פִּתּוֹת בְּמַתָּנָה.", "{offer}? Okay, {price}, plus a pack of pitas for free."]
       ],
       accept: [
         ["{offer}? יַאלְלָה, סַבָּבָה! בְּתֵאָבוֹן, אַלּוּף!", "{offer}? Yalla, cool! Enjoy, champ!", "{offer}? יַאלְלָה, סַבָּבָה! בְּתֵאָבוֹן, אַלּוּפָה!"],

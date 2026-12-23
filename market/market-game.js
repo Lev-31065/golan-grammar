@@ -229,10 +229,11 @@ function mkShowMoney() {
   for (const el of document.querySelectorAll(".mk-money")) el.textContent = mkDigits(s.money, mk.country);
 }
 function mkShowPlace() {
-  const name = MK_COUNTRIES[mk.country].zones[mk.zone.id];
+  // (inside my house: the house's name, market-home.js)
+  const name = mk.home && typeof mkHomePlaceName === "function" ? mkHomePlaceName() : MK_COUNTRIES[mk.country].zones[mk.zone.id];
   const el = document.getElementById("mk-place");
   el.replaceChildren();
-  const t = mkNode("b", null, `${MK_ZONE_ICONS[mk.zone.id]} ${name[0]}`);
+  const t = mkNode("b", null, `${mk.home ? "🏠" : MK_ZONE_ICONS[mk.zone.id]} ${name[0]}`);
   t.lang = mkLang(); t.dir = mkRtl() ? "rtl" : "ltr";
   el.append(t);
   if (mkGlossLang() && name[1] !== name[0]) { const n = mkNode("small", null, name[1]); n.dir = "auto"; el.append(n); }
@@ -260,6 +261,8 @@ function mkStart() {
   mkClearTimers();
   mk.on = true;
   mk.scene = null;
+  mk.home = null; // (start outside, on the map)
+  mk.goal = null; mk.nav = null; mk.navCache = null;
   showScreen(null);
   mkEl.hidden = false;
   document.body.classList.add("mk-on");
@@ -278,6 +281,9 @@ function mkLeave() {
   mkClearTimers();
   mkCloseScene(true);
   mkCloseQuietPanels();
+  mk.home = null;
+  if (typeof mkCloseBigMap === "function") mkCloseBigMap();
+  if (typeof mkMiniEl !== "undefined" && mkMiniEl) mkMiniEl.hidden = true;
   mkEl.hidden = true;
   document.body.classList.remove("mk-on");
   roomDeckId = null;
@@ -329,6 +335,7 @@ function mkZoneList() {
 
 function mkGoTo(zoneId, from) {
   const z = mkZone(zoneId);
+  mk.home = null;
   mk.zone = z;
   mk.gateOpen = false; // (a Dead Sea beach ticket is for one visit)
   mkSave().zone = zoneId;
@@ -370,7 +377,7 @@ function mkRandomLook(rand = Math.random) {
 function mkMakeCrowd() {
   const z = mk.zone;
   mk.crowd = [];
-  const n = z.id === "market" ? MK.crowd : 4;
+  const n = Math.round((z.id === "market" ? MK.crowd : 4) * (typeof mkFridayCrowd === "function" ? mkFridayCrowd() : 1)); // (more on Friday)
   const customers = mkPeople().customers || [];
   for (let i = 0; i < n; i++) {
     const [tx, ty] = z.walkTiles[Math.floor(Math.random() * z.walkTiles.length)];
@@ -492,6 +499,70 @@ function mkFound(item) {
   const line = mkTwo(mkNode("p", "mk-found-say"), said);
   body.append(line);
   mkSpeak(said.t);
+}
+
+// The finds on the map (Daniel 2026-12-23: "make them look like the actual item it is but glowing on the ground").
+// Each one = the thing's own picture (the same drawing as in the bag), lying on the ground with a soft glow in its
+// rarity's color: warm white = common, blue = uncommon, purple = rare, gold = legendary. Tiny sparkles rise from it.
+const MK_FIND_GLOW = ["255,236,170", "140,210,255", "215,150,255", "255,196,60"];
+function mkDrawFinds(ctx) {
+  const t = MK.tile;
+  for (const spot of mk.spots) {
+    const x = (spot.x + 0.5) * t, y = (spot.y + 0.62) * t;
+    const tw = 0.5 + Math.sin(mk.time * 3 + spot.phase) * 0.5;   // 0…1, slowly pulsing
+    const rare = Math.min(3, spot.item.rare || 0);
+    const glow = MK_FIND_GLOW[rare];
+    const size = t * (0.62 + rare * 0.04);
+    // a glowing ring on the ground
+    ctx.save();
+    ctx.globalAlpha = 0.35 + tw * 0.35;
+    ctx.strokeStyle = `rgba(${glow},0.9)`; ctx.lineWidth = 2.5;
+    mkEllipse(ctx, x, y + size * 0.18, size * (0.5 + tw * 0.08), size * (0.17 + tw * 0.03)); ctx.stroke();
+    ctx.restore();
+    // a soft shadow under it
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    mkEllipse(ctx, x, y + size * 0.18, size * 0.36, size * 0.11); ctx.fill();
+    // the thing itself, with a glowing outline
+    const pic = spot.pic || (spot.pic = mkFindPicture(spot.item));
+    ctx.save();
+    ctx.shadowColor = `rgba(${glow},${0.75 + tw * 0.25})`;
+    ctx.shadowBlur = (8 + tw * 10) * (mk.cam.s || 1);
+    if (pic) ctx.drawImage(pic, x - size / 2, y - size * 0.72, size, size);
+    ctx.restore();
+  }
+}
+// The glow on top (drawn after the night falls, so finds still shine in the dark), and the rising sparkles.
+function mkDrawFindGlows(ctx) {
+  const t = MK.tile, night = typeof mkNight === "function" ? mkNight() : 0;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const spot of mk.spots) {
+    const x = (spot.x + 0.5) * t, y = (spot.y + 0.62) * t;
+    const tw = 0.5 + Math.sin(mk.time * 3 + spot.phase) * 0.5;
+    const rare = Math.min(3, spot.item.rare || 0);
+    const glow = MK_FIND_GLOW[rare];
+    const r = t * (0.55 + rare * 0.08);
+    const g = ctx.createRadialGradient(x, y - t * 0.15, 0, x, y - t * 0.15, r);
+    g.addColorStop(0, `rgba(${glow},${(0.18 + tw * 0.14) * (1 + night * 1.3)})`); g.addColorStop(1, `rgba(${glow},0)`);
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - t * 0.15 - r, r * 2, r * 2);
+    // sparkles floating up (more of them for rarer things)
+    for (let i = 0; i < 2 + rare; i++) {
+      const life = (mk.time * 0.6 + spot.phase + i / (2 + rare)) % 1;            // 0 → 1, then again
+      const sx = x + Math.sin(spot.phase * 3 + i * 2.3) * t * 0.28;
+      const sy = y - t * 0.1 - life * t * 0.75;
+      const a = Math.sin(life * Math.PI) * 0.9;
+      ctx.fillStyle = `rgba(${glow},${a})`;
+      const k = t * 0.05 * (1 - life * 0.5);
+      ctx.beginPath(); ctx.moveTo(sx, sy - k * 2); ctx.lineTo(sx + k * 0.6, sy); ctx.lineTo(sx, sy + k * 2); ctx.lineTo(sx - k * 0.6, sy); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx - k * 2, sy); ctx.lineTo(sx, sy + k * 0.6); ctx.lineTo(sx + k * 2, sy); ctx.lineTo(sx, sy - k * 0.6); ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+// A find's picture: the item's drawing (cached by market-draw.js). Big enough to stay sharp on the map.
+function mkFindPicture(item) {
+  try { const src = mkItemPicture(item, 96); if (typeof src !== "string") return src; const img = new Image(); img.src = src; return img; }
+  catch (error) { reportProblem(error, "market find picture"); return null; }
 }
 
 // ---------- Panels (my things, the album, travel, found…) ----------
@@ -619,11 +690,19 @@ function mkWalkTo(tx, ty, then) {
 function mkTap(wx, wy) {
   if (mk.busy || mk.scene) return;
   const z = mk.zone, t = MK.tile;
+  mk.goal = null; // (a new tap replaces a walk to another place)
+  // a spot in the place next door? walk there (market-world.js)
+  if ((wx < 0 || wy < 0 || wx >= z.w * t || wy >= z.h * t) && typeof mkNeighborAt === "function") {
+    const there = mkNeighborAt(wx, wy);
+    if (there) { mkGoToSpot(there.n.id, there.wx, there.wy); return; }
+  }
   const tx = Math.floor(wx / t), ty = Math.floor(wy / t);
   try { unlockSpeech(); } catch {}
   // a find?
   const spot = mk.spots.find((s) => Math.abs(s.x - tx) <= 0 && Math.abs(s.y - ty) <= 0) || mk.spots.find((s) => Math.hypot((s.x + 0.5) * t - wx, (s.y + 0.5) * t - wy) < t * 0.8);
   if (spot) { mkWalkTo(spot.x, spot.y, () => mkPickUp(spot)); return; }
+  // a musician, the dancers, a night stand? (market-night.js)
+  if (typeof mkNightTap === "function" && mkNightTap(wx, wy)) return;
   // a tree, mud, salt, the beach gate, an animal? (market-craft.js, market-life.js)
   if (typeof mkTapWorld === "function" && mkTapWorld(wx, wy, tx, ty)) return;
   // a person standing around?
@@ -643,6 +722,7 @@ function mkTap(wx, wy) {
     if (p.kind === "trader") { mkWalkTo(p.x, p.y, () => { mk.me.dir = mk.zone.things.find((th) => th.trader === p.id && th.face === "up") ? "down" : "up"; mkOpenTrader(p.id); }); return; }
     if (p.kind === "mine") { mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; mkOpenStall(); }); return; }
     if (p.kind === "stop") { mkWalkTo(p.x, p.y, mkOpenTravel); return; }
+    if (p.kind === "home") { mkWalkTo(p.x, p.y, () => { if (typeof mkOpenHome === "function") mkOpenHome(); }); return; } // my house (market-home.js)
     if (p.kind === "exit") { mkWalkTo(p.x, p.y); return; }
   }
   // behind the Dead Sea gate without a ticket?
@@ -695,8 +775,13 @@ function mkCheckExit() {
   const tx = Math.floor(mk.me.x / MK.tile), ty = Math.floor(mk.me.y / MK.tile);
   const exit = mk.zone.points.find((p) => p.kind === "exit" && p.x === tx && p.y === ty);
   if (!exit) return false;
+  // (just crossed over: don't bounce straight back; with the arrow keys, only when going toward that edge)
+  if (mk.time - (mk.crossedAt ?? -9) < 0.6) return false;
+  const kx = (mkKeys.ArrowRight || mkKeys.d ? 1 : 0) - (mkKeys.ArrowLeft || mkKeys.a ? 1 : 0);
+  if (kx && (exit.x === 0 ? kx > 0 : kx < 0)) return false;
   mk.me.path = []; mk.me.then = null;
-  mkTravel(exit.to, { icon: "🚶" });
+  if (typeof mkCrossTo === "function") mkCrossTo(exit); // walk straight into the place next door (market-world.js)
+  else mkTravel(exit.to, { icon: "🚶" });
   return true;
 }
 
@@ -705,13 +790,17 @@ function mkCheckExit() {
 function mkFrame(now) {
   if (!mk.on) return;
   requestAnimationFrame(mkFrame);
-  const dt = Math.min(0.05, (now - mk.last) / 1000 || 0);
+  const dt = Math.max(0, Math.min(0.05, (now - mk.last) / 1000 || 0)); // (never backwards)
   mk.last = now;
   mk.time += dt;
   try {
     if (typeof mkTick === "function") mkTick(dt); // the clock, my pet, orders (market-life.js)
+    if (typeof mkMinimapFrame === "function") mkMinimapFrame(); // the mini-map in the corner (market-minimap.js)
     if (mk.scene) { mkDrawScene(now); return; }
+    if (mk.home && typeof mkDrawHome === "function") { mkDrawHome(dt); return; } // inside my house (market-home.js)
     if (!mk.busy) mkMoveMe(dt);
+    if (typeof mkNightTick === "function") { try { mkNightTick(dt); } catch (error) { reportProblem(error, "market night"); } } // night life (market-night.js)
+    if (typeof mkWeekTick === "function") { try { mkWeekTick(dt); } catch (error) { reportProblem(error, "market week"); } } // Friday (market-week.js)
     mkMoveCrowd(dt);
     while (mk.respawns.length && mk.respawns[0] <= mk.time) { mk.respawns.shift(); mkNewSpot(); }
     mk.respawns.sort((a, b) => a - b);
@@ -724,7 +813,9 @@ function mkDrawMap() {
   const W = mkCanvas.width, H = mkCanvas.height;
   const vw = W / s, vh = H / s, mapW = z.w * t, mapH = z.h * t;
   let cx = mk.me.x - vw / 2, cy = mk.me.y - vh / 2;
-  cx = vw >= mapW ? (mapW - vw) / 2 : Math.max(0, Math.min(mapW - vw, cx));
+  // (the camera may look into the places next door: one continuous map, market-world.js)
+  const [spanL, spanR] = typeof mkWorldSpanX === "function" ? mkWorldSpanX() : [0, mapW];
+  cx = vw >= spanR - spanL ? spanL + (spanR - spanL - vw) / 2 : Math.max(spanL, Math.min(spanR - vw, cx));
   cy = vh >= mapH ? (mapH - vh) / 2 : Math.max(0, Math.min(mapH - vh, cy));
   mk.cam.x = cx; mk.cam.y = cy;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -733,6 +824,7 @@ function mkDrawMap() {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(z.picture, 0, 0, z.picture.width, z.picture.height, 0, 0, mapW, mapH);
   const view = { x: cx, y: cy, w: vw, h: vh };
+  if (typeof mkDrawNeighbors === "function") mkDrawNeighbors(ctx, view, "ground"); // the places next door (market-world.js)
   if (typeof mkDrawAmbient === "function") { try { mkDrawAmbient(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient"); } }
 
   // water ripples (the old map's; the new one draws its own in mkDrawAmbient)
@@ -750,6 +842,9 @@ function mkDrawMap() {
       for (let x = 0; x < mapW; x += 18) { mkEllipse(ctx, x, fy + Math.sin(x * 0.05 + mk.time * 2) * 3, 12, 3.5); ctx.fill(); }
     }
   }
+
+  // the finds: the real thing lying on the ground, glowing (under the people's feet)
+  mkDrawFinds(ctx);
 
   // everyone, from the back to the front
   const sprites = [];
@@ -769,6 +864,8 @@ function mkDrawMap() {
   if (typeof mkGatherSprites === "function") mkGatherSprites(sprites, ctx);
   if (typeof mkMyStallSprites === "function") mkMyStallSprites(sprites, ctx);
   if (typeof mkPetSprites === "function") mkPetSprites(sprites, ctx);
+  if (typeof mkNeighborSprites === "function") mkNeighborSprites(sprites, ctx); // the shopkeepers next door
+  if (typeof mkNightSprites === "function") { try { mkNightSprites(sprites, ctx); } catch (error) { reportProblem(error, "market night people"); } } // night life (market-night.js)
   for (const l of mk.locals || []) sprites.push({ y: l.y, draw: () => {
     mkDrawWalker(ctx, l.x, l.y, t * 0.95, l.person.look, "down", null);
     const bob = Math.sin(mk.time * 2 + l.phase) * 3;
@@ -777,7 +874,8 @@ function mkDrawMap() {
   } });
   for (const w of mk.crowd) sprites.push({ y: w.y, draw: () => mkDrawWalker(ctx, w.x, w.y, t * 0.9, w.look, w.dir, w.path.length && w.wait <= 0 ? w.step : null) });
   const myLook = { g: myGender, age: "teen", skin: "s2", hair: myGender === "f" ? "ponytail" : "short", hairColor: "brown", shirt: "#f2b134", pants: "#2b4a6f" };
-  sprites.push({ y: mk.me.y, draw: () => mkDrawWalker(ctx, mk.me.x, mk.me.y, t, myLook, mk.me.dir, mk.me.moving ? mk.me.step : null, (c, h) => {
+  const dance = typeof mkNightMe === "function" ? mkNightMe() : null; // dancing at a party (market-night.js)
+  sprites.push({ y: mk.me.y, draw: () => mkDrawWalker(ctx, mk.me.x, mk.me.y + (dance ? dance.dy : 0), t, myLook, dance ? dance.dir : mk.me.dir, mk.me.moving ? mk.me.step : dance ? dance.step : null, (c, h) => {
     c.fillStyle = "#8b5a2b"; mkRoundRect(c, -h * 0.2, -h * 0.62, h * 0.4, h * 0.26, h * 0.06); // a backpack
     if (mk.me.dir === "up") c.fill();
   }) });
@@ -786,22 +884,13 @@ function mkDrawMap() {
   // the Dead Sea gate's barrier, then what's above people's heads (tree tops, awnings, arches…)
   if (typeof mkDrawGateBar === "function" && z.points.some((p) => p.kind === "gate")) { try { mkDrawGateBar(ctx, z, Boolean(mk.gateOpen), mk.time); } catch (error) { reportProblem(error, "market gate"); } }
   if (z.over) ctx.drawImage(z.over, 0, 0, z.over.width, z.over.height, 0, 0, mapW, mapH);
+  if (typeof mkDrawNeighbors === "function") mkDrawNeighbors(ctx, view, "over");
   if (typeof mkDrawAmbientOver === "function") { try { mkDrawAmbientOver(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient over"); } }
   if (typeof mkDrawDaylight === "function") mkDrawDaylight(ctx, z, view);
+  if (typeof mkDrawNightOver === "function") { try { mkDrawNightOver(ctx, z, view); } catch (error) { reportProblem(error, "market night lights"); } }
 
-  // the finds: twinkling
-  for (const spot of mk.spots) {
-    const x = (spot.x + 0.5) * t, y = (spot.y + 0.5) * t;
-    const tw = 0.6 + Math.sin(mk.time * 4 + spot.phase) * 0.4;
-    const rare = spot.item.rare || 0;
-    const glow = ["255,240,180", "180,230,255", "230,180,255", "255,200,90"][rare];
-    const g = ctx.createRadialGradient(x, y, 0, x, y, t * 0.5);
-    g.addColorStop(0, `rgba(${glow},${0.55 * tw})`); g.addColorStop(1, `rgba(${glow},0)`);
-    ctx.fillStyle = g; ctx.fillRect(x - t * 0.5, y - t * 0.5, t, t);
-    ctx.font = `${Math.round(t * (0.36 + tw * 0.12))}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(rare >= 3 ? "🌟" : "✨", x, y - Math.sin(mk.time * 2 + spot.phase) * 3);
-    ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
-  }
+  // the finds' glow on top of the night (so they're easy to see in the dark too)
+  mkDrawFindGlows(ctx);
 
   // the stalls' names (in the learning language)
   ctx.font = `700 ${Math.round(t * 0.26)}px Rubik, sans-serif`; ctx.textAlign = "center";
@@ -809,19 +898,23 @@ function mkDrawMap() {
   for (const p of z.points) {
     if (p.kind !== "trader" && p.kind !== "mine") continue;
     const person = p.kind === "trader" ? mkPersonById(p.id) : null;
-    const label = p.kind === "mine" ? (mkPeople().stall ? mkPeople().stall.t : "⭐") : person && person.stall ? person.stall[0] : "";
+    const label = p.kind === "mine" ? (mkPeople().stall ? mkPeople().stall.t : "⭐") : person && person.stall ? (typeof mkIsFavShop === "function" && mkIsFavShop(p.id) ? "⭐ " : "") + person.stall[0] : "";
     if (!label) continue;
     const [bx, by, bw] = p.box;
     const th = z.things.find((thing) => thing.trader === p.id);
     const lx = p.label ? p.label[0] * t : (bx + bw / 2) * t;
     const ly = p.label ? p.label[1] * t : th && th.face === "up" ? (by + 2.25) * t : by * t - t * 0.05;
+    if (p.kind === "mine") { mkDrawMyStallSign(ctx, p, label, lx, ly); continue; }
     const lw = ctx.measureText(label).width + 14;
     ctx.fillStyle = "rgba(255,250,240,0.92)"; mkRoundRect(ctx, lx - lw / 2, ly - t * 0.24, lw, t * 0.34, 6); ctx.fill();
     ctx.strokeStyle = "rgba(90,60,30,0.35)"; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = "#4a3520"; ctx.fillText(label, lx, ly);
   }
   ctx.direction = "ltr"; ctx.textAlign = "start";
+  if (typeof mkDrawHomeDoor === "function") mkDrawHomeDoor(ctx); // 🏠 my house's door (market-minimap.js)
   if (typeof mkDrawMarkers === "function") mkDrawMarkers(ctx); // ❗ a favor to ask, ✅ an order is ready (market-life.js)
+  if (typeof mkDrawNav === "function") mkDrawNav(ctx); // 🧭 the trail to a shop (market-world.js)
+  if (typeof mkDrawWeekOver === "function") mkDrawWeekOver(ctx); // Friday chatter over the crowd (market-week.js)
 
   // Seattle drizzle now and then
   if (mk.country === "us" && Math.sin(mk.time * 0.05) > 0.4) {
@@ -837,6 +930,43 @@ function mkDrawMap() {
     ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 2;
     mkEllipse(ctx, (ex + 0.5) * t, (ey + 0.8) * t, t * 0.25, t * 0.1); ctx.stroke();
   }
+}
+
+// MY stall stands out (Daniel 2026-12-23: "the shop of the player should be more obvious"): a gold outline round it
+// that gently pulses, a big gold banner with stars, and a bouncing ⭐ above it (you can see where it is from afar).
+function mkDrawMyStallSign(ctx, p, label, lx, ly) {
+  const t = MK.tile, [bx, by, bw, bh] = p.box;
+  const pulse = 0.5 + Math.sin(mk.time * 2.6) * 0.5;
+  ctx.save();
+  // the gold outline
+  ctx.strokeStyle = `rgba(255,200,40,${0.55 + pulse * 0.4})`;
+  ctx.lineWidth = 3 + pulse * 2;
+  ctx.setLineDash([10, 6]); ctx.lineDashOffset = -mk.time * 14;
+  mkRoundRect(ctx, bx * t - 4, by * t - 4, bw * t + 8, (bh + 1) * t + 6, 12); ctx.stroke();
+  ctx.setLineDash([]);
+  // the banner
+  ctx.font = `800 ${Math.round(t * 0.34)}px Rubik, sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  ctx.direction = mkRtl() ? "rtl" : "ltr";
+  const text = `⭐ ${label} ⭐`;
+  const w = ctx.measureText(text).width + 26, h = t * 0.5;
+  const top = ly - t * 0.36;
+  const g = ctx.createLinearGradient(0, top, 0, top + h);
+  g.addColorStop(0, "#ffe27a"); g.addColorStop(1, "#f2a516");
+  ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = g; mkRoundRect(ctx, lx - w / 2, top, w, h, 10); ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.strokeStyle = "#a8650a"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#5a3200"; ctx.fillText(text, lx, top + h * 0.72);
+  // the bouncing star above it
+  const bob = Math.abs(Math.sin(mk.time * 3)) * t * 0.22;
+  const sy = top - t * 0.42 - bob;
+  ctx.direction = "ltr";
+  ctx.font = `${Math.round(t * 0.55)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(255,200,40,0.9)"; ctx.shadowBlur = 12;
+  ctx.fillText("⭐", lx, sy);
+  ctx.restore();
 }
 
 // ---------- The stall view (a trader's face, or my customers') ----------
@@ -927,6 +1057,7 @@ function mkSay(line, mood) {
   s.seen = (s.seen || 0) + 1;
   bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop");
   mkSpeak(line.t);
+  mkNoteBonus(line); // (a promised extra: "…and a free sample!")
 }
 // What I say (my own bubble, low on the screen).
 function mkISay(line) {
@@ -1004,7 +1135,7 @@ function mkOpenTrader(id) {
   addTab("gift", "🎁 Gift", "🎁 מַתָּנָה");
   addTab("chat", "💬 Chat", "💬 שִׂיחָה");
   if (person.crafts) { for (const o of tabs.children) o.classList.toggle("on", o.dataset.mode === "make"); }
-  const hello = mkTheir(person, "hello", { name: person.name });
+  const hello = (typeof mkFridayHello === "function" && mkFridayHello()) || mkTheir(person, "hello", { name: person.name }); // (Friday: market-week.js)
   mkSay(hello, "happy");
   void s;
   if (typeof mkTraderOpened === "function") mkTraderOpened(person); // friendship, a favor to ask, jealousy (market-life.js)
@@ -1069,6 +1200,7 @@ function mkAskPrice(item) {
   const sc = mk.scene;
   const person = sc.person;
   sc.item = item; sc.step = "ask";
+  sc.bonus = null; // (a promise was for the thing before)
   mkMarkCard(item);
   document.getElementById("mk-picker").hidden = true;
   document.getElementById("mk-wallet").hidden = true;
@@ -1253,6 +1385,7 @@ function mkPay(price) {
     const fresh = mkAdd(sc.item.id, 1);
     mkStore();
     playSound("grab");
+    mkGiveBonus(); // (what they promised on top, if anything)
     const after = () => {
       if (!mk.scene) return;
       mkSay(mkTheir(sc.person, "thanks", { item: sc.item }), "laugh");
@@ -1368,7 +1501,8 @@ function mkFloat(text) {
 function mkOpenChat(person) {
   mk.scene = { kind: "chat", person, mood: "happy", enterAt: 0, talkUntil: 0, said: 0 };
   mkOpenSceneShell(person.name[0], person.name[1]);
-  const lines = shuffle([...(person.lines && person.lines.chat) || []]);
+  let lines = shuffle([...(person.lines && person.lines.chat) || []]);
+  if (typeof mkFridayChat === "function") lines = mkFridayChat(lines);
   const next = () => {
     if (!mk.scene) return;
     const line = lines[mk.scene.said++ % Math.max(1, lines.length)];
@@ -1544,6 +1678,14 @@ function mkStallSay(price) {
   mkLater(0.8 + line.t.length * 0.045, () => {
     if (!mk.scene) return;
     if (price <= sc.max) { mkSay(mkTheir(c, "accept", { price }), "laugh"); mkLater(1.4, () => mkSoldToCustomer(price)); return; }
+    // (the smallest amount, or a counter-offer that couldn't be lower than my price: no silly "1? I only have 1…".
+    // They buy it if it's worth at least about half that, or say it's not worth their coin.)
+    const lowest = mkNice(sc.max * (0.72 + 0.1 * (sc.round + 1)));
+    if (price <= 1 || lowest < 1 || lowest >= price) {
+      if (price <= Math.max(1, sc.max * 2)) { mkSay(mkTheir(c, "accept", { price }), "happy"); mkLater(1.4, () => mkSoldToCustomer(price)); }
+      else { mkSay(mkNotWorthLine(price), "annoyed"); mkCustomerGone(); }
+      return;
+    }
     sc.round++;
     if (price > sc.max * 2.2 || sc.round > sc.patience) { mkSay(mkTheir(c, "leave", { price }), "annoyed"); mkCustomerGone(); return; }
     const offer = Math.max(1, Math.min(price - 1, mkNice(sc.max * (0.72 + 0.1 * sc.round))));
@@ -1562,6 +1704,60 @@ function mkStallSay(price) {
       { line: mkPhrase("noThanks"), cls: "mk-quiet", go: () => { mkISay(mkPhrase("noThanks")); mkLater(0.8, () => { mkSay(mkTheir(c, "leave", {}), "sad"); mkCustomerGone(); }); } },
     ]);
   });
+}
+
+// A customer who won't pay even the smallest amount (Daniel's sister priced a cheap thing at ₪1 and the customer said
+// "1? I only have 1…" and walked off). Now: a thing worth almost nothing is bought for the smallest coin, or the
+// customer says plainly it's not worth spending their coin on.
+const MK_NOT_WORTH = [
+  { he: "{price}? חֲבָל לִי לְבַזְבֵּז עַל זֶה כֶּסֶף. לֹא, תּוֹדָה.", en: "{price}? I don't want to waste my money on that. No, thanks.", es: "¿{price}? No quiero gastar mi dinero en eso. No, gracias.", de: "{price}? Dafür will ich mein Geld nicht verschwenden. Nein, danke." },
+  { he: "{price}? זֶה לֹא שָׁוֶה לִי אֲפִילוּ אֶת זֶה. אֲנִי שׁוֹמֵר אֶת הַמַּטְבֵּעַ שֶׁלִּי.", en: "{price}? It's not even worth that to me. I'll keep my coin.", es: "¿{price}? Para mí no vale ni eso. Me guardo mi moneda.", de: "{price}? Das ist es mir nicht mal wert. Ich behalte meine Münze." },
+];
+function mkNotWorthLine(price) {
+  const L = mkPick(MK_NOT_WORTH), gloss = mkGlossLang();
+  return mkFill([L[mkLang()] || L.en, gloss ? L[gloss] : L[mkLang()]], { price });
+}
+
+// Traders who PROMISE something extra ("…and another piece for free!", "…and a free sample!") now really give it
+// (Daniel 2026-12-23: his sister was promised a jar of spice and never got it). When a trader says one of these
+// lines (found by a piece of its text), the thing waits in sc.bonus and goes into my bag when I pay.
+// give: "same" = one more of what I'm buying · "cheapest" = the cheapest thing they sell · or an item id.
+const MK_BONUS_LINES = [
+  { has: "קְצָת זַעְתָּר", give: "zaatar" },          // Ezra (spices): "…and I'll add a little za'atar"
+  { has: "וְעוֹד חֲתִיכָה בְּמַתָּנָה", give: "same" },  // Shula (sweets): "…and another piece for free!"
+  { has: "עִם זַעְתַּר בְּחִנָּם", give: "zaatar" },    // Mahmoud (ka'ak): "…with free za'atar"
+  { has: "וְדֻגְמִית בְּמַתָּנָה", give: "cheapest" },   // Sivan (Dead Sea): "…and a free sample!"
+  { has: "סְלִיל חוּט בְּמַתָּנָה", give: "thread" },     // Margalit (fabric): "…and a spool of thread as a gift!"
+  { has: "חֲבִילַת פִּתּוֹת בְּמַתָּנָה", give: "pita" },  // Sasson (falafel): "…plus a pack of pitas for free"
+  { has: "noch ein Apfel dazu", give: "apples" },        // Ayşe (Berlin fruit): "…here, an apple on top"
+  { has: "Free tea sample", give: "spice-tea" },        // Priya (Seattle spices): "…free tea sample, too"
+];
+function mkNoteBonus(line) {
+  const sc = mk.scene;
+  if (!sc || sc.kind !== "trader" || !line || !line.t) return;
+  const rule = MK_BONUS_LINES.find((r) => line.t.includes(r.has));
+  if (!rule) return;
+  let id = null;
+  if (rule.give === "same") id = sc.item && sc.item.id;
+  else if (rule.give === "cheapest") {
+    const goods = mkTraderGoods().filter((it) => it.price > 0 && !it.made && it.cat !== "ticket" && it.cat !== "fixture" && it.cat !== "home");
+    const cheap = goods.sort((a, b) => a.price - b.price)[0];
+    id = cheap && cheap.id;
+  } else id = mkItem(rule.give) ? rule.give : null;
+  if (id) sc.bonus = id;
+}
+// After paying: the promised extra goes into my bag.
+function mkGiveBonus() {
+  const sc = mk.scene;
+  if (!sc || !sc.bonus) return;
+  const it = mkItem(sc.bonus);
+  sc.bonus = null;
+  if (!it) return;
+  if (typeof mkBagRoom === "function" && !mkBagRoom(it.id)) { showToast("🎁 They wanted to add a gift, but your bag is full!", "🎁 רָצוּ לְהוֹסִיף מַתָּנָה, אֲבָל הַתִּיק מָלֵא!"); return; }
+  mkAdd(it.id, 1);
+  mkStore();
+  const who = sc.person && sc.person.name ? sc.person.name : ["", ""];
+  showToast(`🎁 ${who[1] || who[0]} added ${mkEnName(it)} for free!`, `🎁 ${who[0]} הוֹסִיף ${it.t} בְּמַתָּנָה!`);
 }
 
 function mkSoldToCustomer(price) {
@@ -1589,7 +1785,7 @@ function mkCustomerGone() {
   sc.served++;
   mkActions([{ english: "🚪 Close the stall", hebrew: "🚪 סוֹגְרִים אֶת הַדּוּכָן", cls: "mk-quiet", go: () => mkCloseScene(true) }]);
   mkHintIn("Next customer coming…", "הַלָּקוֹחַ הַבָּא בַּדֶּרֶךְ…");
-  const wait = (MK.customerWait[0] + Math.random() * (MK.customerWait[1] - MK.customerWait[0])) * mkAppealWait(); // (a nicer stall brings customers sooner)
+  const wait = (MK.customerWait[0] + Math.random() * (MK.customerWait[1] - MK.customerWait[0])) * mkAppealWait() * (typeof mkFridayWait === "function" ? mkFridayWait() : 1); // (a nicer stall brings customers sooner)
   sc.nextTimer = setTimeout(() => { if (mk.scene === sc) { sc.enterAt = performance.now() + 99999; mkLater(0.1, mkNextCustomer); } }, wait * 1000);
 }
 
@@ -1602,6 +1798,7 @@ mkCanvas.addEventListener("pointerdown", (event) => {
   if (!mk.on) return;
   const rect = mkCanvas.getBoundingClientRect();
   const px = (event.clientX - rect.left) * mk.cam.dpr, py = (event.clientY - rect.top) * mk.cam.dpr;
+  if (mk.home) { if (!mk.busy && !mk.scene && typeof mkHomeTap === "function") mkHomeTap(event.clientX - rect.left, event.clientY - rect.top); return; } // inside my house (market-home.js)
   mkTap(mk.cam.x + px / mk.cam.s, mk.cam.y + py / mk.cam.s);
 });
 document.getElementById("mk-bubble").addEventListener("click", () => {
@@ -1616,12 +1813,6 @@ document.getElementById("mk-bag").addEventListener("click", () => mkOpenBag());
 document.getElementById("mk-book").addEventListener("click", () => mkOpenBook()); // 📜 my tasks and my people (market-life.js)
 document.getElementById("mk-album").addEventListener("click", mkOpenAlbum);
 document.getElementById("mk-panel-close").addEventListener("click", mkClosePanel);
-const mkMute = document.getElementById("mk-mute");
-mkMute.textContent = muted ? "🔇" : "🔊";
-mkMute.addEventListener("click", () => { mkMute.textContent = toggleMute() ? "🔇" : "🔊"; });
-const mkVoice = document.getElementById("mk-voice");
-mkVoice.style.opacity = voiceOn ? "1" : "0.4";
-mkVoice.addEventListener("click", () => { toggleVoice(); mkVoice.style.opacity = voiceOn ? "1" : "0.4"; });
 window.addEventListener("resize", () => { if (mk.on) mkResize(); });
 
 // ▶ on Market Traders' page starts it (game.js asks SOLO_GAMES, site.js).

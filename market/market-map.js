@@ -259,6 +259,8 @@ function mkmStreets(c, zoneId) {
   B.shop(roster[5], 9, 13, 6, { sign: "#3a8a5a", kind: "pets" });
   B.shop(roster[6], 19, 13, 6, { sign: "#8a5a2a", kind: "junk" });
   B.shop(roster[7], 26, 13, 5, { sign: "#d8742a", kind: "falafel" });
+  // MY HOUSE (market-home.js, 2026-12-23): a door in the old stone wall between the pet shop row and the falafel shop
+  B.point({ kind: "home", x: 25, y: 13, box: [25, 11, 1, 3], door: [25, 13] });
   // a stair lane on the right between the street and the alley
   B.thing("steps", 32, 9, 2, 4, {});
   B.noFind(32, 9, 2, 4);
@@ -426,6 +428,8 @@ function mkmTown(c, zoneId) {
   B.shop(roster[0], 7, 5, 5, { sign: c === "de" ? "#2f4a5a" : "#7a3f2a", kind: "antique" });
   B.shop(roster[1], 20, 5, 5, { sign: c === "de" ? "#c0762a" : "#2f5a3a", kind: c === "de" ? "bakery" : "books" });
   B.cart(roster[2], 9, 11, { look: c });
+  // MY HOUSE (market-home.js, 2026-12-23): a door in the last house on the street
+  B.point({ kind: "home", x: 27, y: 5, box: [27, 3, 1, 3], door: [27, 5] });
   B.block("fountain", 15, 10, 2, 2, { look: c });
   // the bottom: a row of trees and benches, then the roofs
   B.block("roofs", 0, 16, 32, 4, {});
@@ -2969,6 +2973,7 @@ function mkmEdge(ctx, th, R) {
 
 // The arrow on the ground that shows a way out to the next place.
 function mkmArrow(ctx, th, R) {
+  return; // (no arrows since 2026-12-23: the places next door are drawn beside this one, so you just walk on: market-world.js)
   const t = MK.tile, d = th.dir === "left" ? -1 : 1;
   const cx = (th.x + 0.5) * t + d * t * 0.6, cy = (th.y + 1) * t;
   for (let k = 0; k < 3; k++) {

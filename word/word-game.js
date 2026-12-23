@@ -778,12 +778,6 @@ window.addEventListener("keydown", (event) => {
 
 wbCard.addEventListener("click", () => { if (wb.phase === "done") wbNext(); });
 document.getElementById("wb-exit").addEventListener("click", wbLeave);
-const wbMute = document.getElementById("wb-mute");
-wbMute.textContent = muted ? "🔇" : "🔊";
-wbMute.addEventListener("click", () => { wbMute.textContent = toggleMute() ? "🔇" : "🔊"; });
-const wbVoice = document.getElementById("wb-voice");
-wbVoice.style.opacity = voiceOn ? "1" : "0.4";
-wbVoice.addEventListener("click", () => { toggleVoice(); wbVoice.style.opacity = voiceOn ? "1" : "0.4"; });
 document.getElementById("wb-bank-button").addEventListener("click", wbOpenBank);
 document.getElementById("wb-bank-close").addEventListener("click", () => { document.getElementById("wb-bank").hidden = true; });
 window.addEventListener("resize", () => { if (wb.on) wbFit(); });

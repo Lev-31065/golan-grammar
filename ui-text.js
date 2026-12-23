@@ -681,4 +681,62 @@ No button: touch an enemy with the tip = knocked out! Breaks after one stab | Si
 You get 2. Throw one: it hides, and blows up when an enemy comes near (half their health) | Recibes 2. Lanza una: se esconde y explota cuando se acerca un enemigo (la mitad de su salud) | Du bekommst 2. Wirf eine: Sie versteckt sich und explodiert, wenn ein Gegner näher kommt (halbe Gesundheit)
 You get 5. Each one hits every enemy in its path | Recibes 5. Cada una golpea a todos los enemigos en su camino | Du bekommst 5. Jeder trifft alle Gegner auf seinem Weg
 Plant it anywhere: it drops 4 hidden grenades over 2 minutes, then becomes a log | Plántalo donde quieras: suelta 4 granadas escondidas en 2 minutos y luego se vuelve un tronco | Pflanz ihn irgendwo: Er lässt in 2 Minuten 4 versteckte Granaten fallen und wird dann zum Baumstamm
+# ----- 2026-12-23: the volume reminder (sound.js), pets + mini-map (market-life.js, market-minimap.js) -----
+Turn your volume up! Sound is a big part of the game. | ¡Sube el volumen! El sonido es una parte importante del juego. | Mach den Ton lauter! Der Sound ist ein wichtiger Teil vom Spiel.
+🐾 You can walk with {} pets at once. Leave one at home first. | 🐾 Puedes pasear con {} mascotas a la vez. Primero deja una en casa. | 🐾 Du kannst mit {} Tieren gleichzeitig spazieren gehen. Lass zuerst eins zu Hause.
+🐾 {} is yours! It waits for you at home. | 🐾 ¡{} ya es de tu familia! Te espera en casa. | 🐾 {} gehört jetzt zu dir! Es wartet zu Hause auf dich.
+Tap a place on the map to walk there. | Toca un lugar del mapa para ir caminando. | Tippe auf einen Ort auf der Karte, um hinzugehen.
+📍 You are here | 📍 Estás aquí | 📍 Du bist hier
+On the wall | En la pared | An der Wand
+The window | La ventana | Das Fenster
+On the dresser | Sobre la cómoda | Auf der Kommode
+On the floor | En el piso | Auf dem Boden
+Here now: | Aquí ahora: | Jetzt hier:
+Back to my bag | De vuelta a mi mochila | Zurück in meine Tasche
+From my bag: tap one to put it here. | De mi mochila: toca uno para ponerlo aquí. | Aus meiner Tasche: Tippe auf eins, um es hierhin zu stellen.
+Nothing for this place in your bag yet. | Todavía no tienes nada en tu mochila para este lugar. | Du hast noch nichts in deiner Tasche für diesen Platz.
+Things for a home are sold here: | Aquí venden cosas para la casa: | Sachen für die Wohnung gibt es hier:
+Things for my home | Cosas para mi casa | Sachen für mein Zuhause
+Tap a place with a + to put something there. | Toca un lugar con un + para poner algo ahí. | Tippe auf einen Platz mit einem +, um etwas dorthin zu stellen.
+Where to buy | Dónde comprar | Wo kaufen
+Pets | Mascotas | Haustiere
+Pets {} | Mascotas {} | Haustiere {}
+Out | Salir | Raus
+Stay home | Quédate en casa | Bleib zu Hause
+Come with me | Ven conmigo | Komm mit
+Pets at home are happier when your home is cozy. | Las mascotas en casa son más felices cuando tu casa es acogedora. | Haustiere zu Hause sind glücklicher, wenn dein Zuhause gemütlich ist.
+Your home is empty! Buy things for it at: {} | ¡Tu casa está vacía! Compra cosas para ella en: {} | Dein Zuhause ist leer! Kauf Sachen dafür bei: {}
+Your pets love their cozy home! | ¡A tus mascotas les encanta su casa acogedora! | Deine Haustiere lieben ihr gemütliches Zuhause!
+Cozy home: {}/5. Fill the empty places to make it cozier. | Casa acogedora: {}/5. Llena los lugares vacíos para que sea más acogedora. | Gemütliches Zuhause: {}/5. Füll die leeren Plätze, damit es gemütlicher wird.
+# ----- Market Traders: night life (market-night.js) -----
+🎶 There's a party at the shuk tonight! | 🎶 ¡Esta noche hay fiesta en el mercado! | 🎶 Heute Nacht ist Party auf dem Markt!
+🎸 Music in the streets tonight! | 🎸 ¡Esta noche hay música en las calles! | 🎸 Heute Nacht gibt es Musik in den Straßen!
+✨ A light show on the Tower of David tonight! | ✨ ¡Esta noche hay un espectáculo de luces en la Torre de David! | ✨ Heute Nacht gibt es eine Lichtshow am Davidsturm!
+🔥 A campfire in the forest tonight! | 🔥 ¡Esta noche hay una fogata en el bosque! | 🔥 Heute Nacht gibt es ein Lagerfeuer im Wald!
+🔭 Stargazing at the Dead Sea tonight! | 🔭 ¡Esta noche vemos las estrellas en el Mar Muerto! | 🔭 Heute Nacht schauen wir am Toten Meer in die Sterne!
+🥁 A drum circle on the beach tonight! | 🥁 ¡Esta noche hay un círculo de tambores en la playa! | 🥁 Heute Nacht gibt es einen Trommelkreis am Strand!
+🎺 Mariachis at the market tonight! | 🎺 ¡Esta noche hay mariachis en el mercado! | 🎺 Heute Nacht spielen Mariachis auf dem Markt!
+🎉 A street party in the square tonight! | 🎉 ¡Esta noche hay fiesta en la plaza! | 🎉 Heute Nacht gibt es ein Straßenfest auf dem Platz!
+🔥 A campfire by the pyramids tonight! | 🔥 ¡Esta noche hay una fogata junto a las pirámides! | 🔥 Heute Nacht gibt es ein Lagerfeuer bei den Pyramiden!
+🔥 A bonfire on the beach tonight! | 🔥 ¡Esta noche hay una fogata en la playa! | 🔥 Heute Nacht gibt es ein Feuer am Strand!
+🎸 Buskers and food trucks at the market tonight! | 🎸 ¡Esta noche hay músicos callejeros y food trucks en el mercado! | 🎸 Heute Nacht gibt es Straßenmusik und Foodtrucks auf dem Markt!
+🎷 Live music in the square tonight! | 🎷 ¡Esta noche hay música en vivo en la plaza! | 🎷 Heute Nacht gibt es Livemusik auf dem Platz!
+🔥 A campfire in the park tonight! | 🔥 ¡Esta noche hay una fogata en el parque! | 🔥 Heute Nacht gibt es ein Lagerfeuer im Park!
+🎤 Karaoke at the park tonight! | 🎤 ¡Esta noche hay karaoke en el parque! | 🎤 Heute Nacht ist Karaoke im Park!
+🎧 A DJ and friends outside the Späti tonight! | 🎧 ¡Esta noche hay un DJ y amigos afuera de la tiendita! | 🎧 Heute Nacht legt ein DJ vor dem Späti auf – mit Freunden!
+🪙 You gave a tip: {} | 🪙 Diste una propina: {} | 🪙 Du hast Trinkgeld gegeben: {}
+You don't have enough money for a tip. | No tienes suficiente dinero para una propina. | Du hast nicht genug Geld für ein Trinkgeld.
+# ----- 2026-12-23: the big map's shop list, directions, gifts, Friday (market-minimap.js, market-world.js, market-week.js) -----
+Map | Mapa | Karte
+Shops | Tiendas | Läden
+My favorites | Mis favoritos | Meine Favoriten
+a favorite | un favorito | ein Favorit
+show me the way | muéstrame el camino | zeig mir den Weg
+tap a shop to walk there | toca una tienda para ir caminando | tippe auf einen Laden, um hinzugehen
+You're here! | ¡Llegaste! | Du bist da!
+{} is a bus ride away. | A {} se llega en autobús. | Nach {} fährst du mit dem Bus.
+{} added {} for free! | ¡{} te regaló {}! | {} hat dir {} geschenkt!
+They wanted to add a gift, but your bag is full! | Te querían dar un regalo, ¡pero tu mochila está llena! | Sie wollten dir etwas schenken, aber deine Tasche ist voll!
+It's Friday! Shabbat starts tonight, so the shuk is packed. Everyone is talking about it! | ¡Es viernes! Esta noche empieza el Shabat, así que el mercado está lleno. ¡Todos hablan de eso! | Es ist Freitag! Heute Abend beginnt der Schabbat, darum ist der Markt voll. Alle reden darüber!
+It's Friday! The weekend is almost here, so the market is packed. Everyone is talking about it! | ¡Es viernes! Ya casi es fin de semana, así que el mercado está lleno. ¡Todos hablan de eso! | Es ist Freitag! Bald ist Wochenende, darum ist der Markt voll. Alle reden darüber!
 `;

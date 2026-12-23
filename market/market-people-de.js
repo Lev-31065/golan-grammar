@@ -489,7 +489,7 @@ MK_PEOPLE.de = {
         accept: [
           ["Na gut, {offer}! Weil du so lieb guckst.", "טוב, {offer}! כי אתה מסתכל כל כך מתוק."],
           ["{offer}. Okay! Aber erzähl's nicht meinem Mann!", "{offer}. אוקיי! אבל אל תספר לבעלי!"],
-          ["Abgemacht, {offer}! Hier, noch eine Mandarine dazu.", "סגרנו, {offer}! הנה, עוד קלמנטינה בתוספת."],
+          ["Abgemacht, {offer}! Hier, noch ein Apfel dazu.", "סגרנו, {offer}! הנה, עוד תפוח בתוספת."],
         ],
         final: [
           ["{price}. Billiger findest du nirgends!", "{price}. יותר זול לא תמצא בשום מקום!"],

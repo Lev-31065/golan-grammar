@@ -1,7 +1,11 @@
 # Next session
 
-## Where we stopped (2026-12-22, end of session)
-Live: **v 2026-12-22q** at https://lev-31065.github.io/golan-grammar/ . Details of every version are in STATE.md.
+## Where we stopped (2026-12-23)
+Live: **v 2026-12-23a** at https://lev-31065.github.io/golan-grammar/ . Details of every version are in STATE.md.
+- **23a: Market Traders 3** for his sister: every adopted pet kept (4 walk with you, the rest at 🏠 home); a home to furnish (Agripas street / Old City); party nights with music, tips, dancing; fewer, glowing ground finds that look like the real thing; a gold glowing "my stall"; mini-map + big map joined into one continuous Jerusalem, 🏪 shop list with ⭐ favorites and 🧭 directions; walking across streets without arrows; Friday (weekday on the clock, Shabbat / Friday talk, a bigger crowd with bubbles); a 1-shekel price sells; promised extras (za'atar…) really arrive. No 🔇/🗣️ buttons in any game: a "turn your volume up" note instead.
+- Next for 23a: ask what his sister thinks (the house, parties, the map, Friday). Mexico / Seattle / Berlin have no home door yet (only il streets + town have a `home` point in market-map.js). A Hebrew speaker could check the new lines in market-week.js, market-night.js, market-home.js.
+
+## Before (2026-12-22, end of session)
 Daniel: "my sister absolutely loves the trading game and my mom absolutely loves word by word."
 - **22n: new Arcade game, Market Traders (סוֹחֲרֵי הַשּׁוּק)**, https://lev-31065.github.io/golan-grammar/market/ . A 2D map of a market, a town, nature and a beach in the learned language's country (Jerusalem / Mexico City / Seattle / Berlin, real money and prices), find things ✨ by answering questions, haggle face to face with traders who each have a personality, pay with coins and notes, sell at your own stall, fill an album. See AGENTS.md "Market Traders".
 - 22n: Word by Word on iPhone (tiny round boxes, a keyboard far too tall): the keyboard rows now set their columns in JS. Daniel: "Iphone is fixed."
