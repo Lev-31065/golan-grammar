@@ -1753,7 +1753,7 @@ function mkCustomerPick(item) {
     if (!item) { // I said I don't have it, and that's right
       mkISay(mkPhrase("dontHave"));
       playSound("correct", 0.5);
-      mkLater(1.2, () => { mkSay(mkTheir(c, "leave", {}), "calm"); mkCustomerGone(); });
+      mkLater(1.2, () => { mkSay(mkPhrase("noneBye"), "calm"); mkCustomerGone(); }); // (not their "leave" lines: those are about the price)
       return;
     }
     sc.item = item; mkMarkCard(item);
@@ -1768,7 +1768,7 @@ function mkCustomerPick(item) {
   playSound("wrong", 0.6);
   if (item) mkMarkCard(item);
   else mkISay(mkPhrase("dontHave"));
-  if (sc.mistakes >= 2) { mkLater(0.9, () => { mkSay(mkTheir(c, "leave", {}), "annoyed"); mkCustomerGone(); }); return; }
+  if (sc.mistakes >= 2) { mkLater(0.9, () => { mkSay(mkPhrase("wrongBye"), "annoyed"); mkCustomerGone(); }); return; }
   mkLater(0.9, () => {
     const w = sc.want;
     if (w.kind === "item") mkSay(mkPhrase("noAsked", { item: w.item, askForm: true }), "annoyed");

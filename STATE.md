@@ -2,6 +2,9 @@
 
 **Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
 
+## Latest (2026-12-23c): A FRIENDLY GOODBYE WHEN I DON'T HAVE IT
+- His sister: "why does it say its too expensive when i say i dont have something? needs different ending message" → customers used their "leave" lines (written for walking off over the price) when you rightly said you don't have it. Now they say a friendly goodbye ("Okay, thanks anyway! Bye!": `MK_SAY[lang].noneBye`); after you show the wrong thing twice: "Never mind, I'll look somewhere else." (`wrongBye`). In he / es / de / en. Test: rig t-bye.js (`&wrong=1`).
+
 ## Latest (2026-12-23b): ONE JERUSALEM, A WALK-IN HOUSE, SHEKELS = MONEY, VOICES
 - His sister: "its a good improvement." Then:
 - "the shuk, nachlaot, and old city sections need to be blended together, or like basically all combined into one map" → Jerusalem is ONE place (100 × 23 squares): the Old City, Agripas & Nachlaot and the shuk side by side, no edges between them. The name at the top changes as you walk from part to part; prices, finds, street people and night parties stay per part.
