@@ -1969,6 +1969,11 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 }
 .mk-place b { font-size: 15px; }
 .mk-place small { font-size: 11px; opacity: 0.7; }
+/* 🎯 🎒 📜 📖 (Market Traders 4, step 1): sideways = top right, beside the money; upright = a row at the bottom */
+.mk-top { padding-right: 196px; }
+.mk-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.mk-tools [hidden] { display: none; }
+.mk-look { background: #ffd60a; }
 .mk-chip { background: #2f7d4f; color: #fff; border-radius: 14px; padding: 8px 12px; font-size: 16px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); white-space: nowrap; }
 .mk-hint {
   position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; max-width: 90%;
@@ -2295,3 +2300,20 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-bigmap-tabs .mk-tab { flex: 0 1 180px; color: #4a3520; }
 .mk-shop-names > *, .mk-shops-head > * { align-self: flex-start; }
 .mk-shop-names .mk-t, .mk-shops-head .mk-t { text-align: start; }
+
+/* Market Traders on an upright phone (Market Traders 4, step 1): 🎯 🎒 📜 📖 = a row at the bottom, easy for a thumb.
+   (At the end of the file so it wins over the market's other rules.) */
+@media (orientation: portrait) {
+  .mk-top { padding-right: 8px; }
+  .mk-tools { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: 10px; gap: 10px; }
+  .mk-tools .mk-round { width: 52px; height: 52px; font-size: 25px; }
+  .mk-hint { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  .mk-house-bar { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
+/* the big map on an upright phone: tall, scroll sideways (market-minimap.js mkDrawBigMap) */
+.mk-bigmap-box.mk-bigmap-scroll { justify-content: flex-start; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.mk-bigmap-scroll .mk-bigmap-canvas { flex: none; margin: auto 0; touch-action: pan-x; }
+/* the row of places under the big map: centered, but a long row starts at its first place (centering cut it off) */
+.mk-bigmap-places { justify-content: flex-start; }
+.mk-bigmap-places > :first-child { margin-inline-start: auto; }
+.mk-bigmap-places > :last-child { margin-inline-end: auto; }

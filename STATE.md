@@ -2,7 +2,13 @@
 
 **Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
 
-## Latest (2026-12-23d): BARGAINING LINES THAT FIT EVERY ITEM
+## Latest (2026-12-23e): MARKET TRADERS 4, STEP 1: UPRIGHT PHONE + DRAG THE MAP
+- Daniel + his sister planned a big rethink (multiplayer, start with nothing, buy shops / houses, hiring, hunger, haircut, clothes, names). The whole plan is in NEXT_SESSION.md "Market Traders 4 plan". This is step 1 of 7.
+- "The map needs to be bigger/zoomed in where you can drag around to search it" → the map is more zoomed in (6.5 squares across the short side, was 9). Drag = look around; a short tap still walks there; two fingers (or the mouse wheel) zoom; the zoom is remembered. While you walk, the camera floats back to you; 🎯 (yellow, appears while looking away) brings it straight back.
+- "best with a vertical phone screen" → upright: 🎯 🎒 📜 📖 are a row of bigger buttons at the BOTTOM right (thumb), the place name gets the whole top row; the hint and the house buttons moved up above them. The big map on an upright phone is tall and scrolls sideways (up to 4 screens wide), starting on me; the row of places under it no longer cuts off its first card.
+- Tested in headless Edge in a 390 × 844 frame (rig `run-phone.sh` + `t-phone.js`): drag, 🎯, pinch, wheel, tap-to-walk, stall, my stall, bag, big map; sideways 844 × 390; es / de. Old tests still pass (t-jer, t-house, t-mk, t-flow, t-haggle, t-bye, t-load).
+
+## Before (2026-12-23d): BARGAINING LINES THAT FIT EVERY ITEM
 - His sister: "the pet store lady always says cat food costs us 230 shekels no matter what item im bargaining on" → one of Maya's 3 `counter` lines was "Cat food costs us a lot! {price}" (the 230 was just that item's price). Now "The animals here eat loads, and that costs us! {price}". Same kind of slip fixed in market-people-il-more.js: Margalit (fabric) "this fabric came from India" → "look at the quality!" (she also sells backpacks, beads…); the silversmith "the silver alone costs more" / "Pure silver" → "the materials alone…" / "Handmade" (gold, copper too); the cosmetics lab "less than the price of the jar" → "…of the ingredients". Rule: a trader's price / counter / final / insult lines must fit EVERY item they sell (or use {item}). Test: rig t-haggle.js.
 
 ## Before (2026-12-23c): A FRIENDLY GOODBYE WHEN I DON'T HAVE IT

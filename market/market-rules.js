@@ -16,6 +16,13 @@
 const MK = {
   tile: 48,              // one map square, in map units
   walkSpeed: 3.6,        // map squares a second
+  // The camera (Market Traders 4, step 1; Daniel: "The map needs to be bigger/zoomed in where you can drag around to search it")
+  squaresAcross: 6.5,    // map squares across the SHORT side of the screen at zoom 1 (was 9)
+  squarePx: [52, 88],    // …but a square is never smaller / bigger than this (screen pixels)
+  zoomMin: 0.55,         // pinch / mouse wheel: how far out…
+  zoomMax: 1.7,          // …and in
+  dragStart: 10,         // a finger that moves more than this (screen pixels) drags the map instead of tapping
+  lookBack: 2.5,         // how fast the camera floats back to me while I walk (bigger = faster)
   findSpots: 3,          // things to find lying on the ground in a place at once (was 7; Daniel 2026-12-23: "make less items")
   findAgain: [45, 90],   // seconds until a picked-up find is replaced by a new one somewhere else
   crowd: 9,              // people walking around in the market (fewer in the other zones)

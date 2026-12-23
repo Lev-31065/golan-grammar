@@ -399,6 +399,7 @@ function mkGoTo(zoneId, from) {
   if (mkSolid(z, at[0], at[1])) at = z.walkTiles[0];
   mk.me.x = (at[0] + 0.5) * MK.tile; mk.me.y = (at[1] + 0.5) * MK.tile;
   mk.me.path = []; mk.me.then = null; mk.me.moving = false;
+  if (typeof mkLookHome === "function") mkLookHome(true); // (the camera looks at me in a new place)
   mkMakeCrowd();
   mk.spots = []; mk.respawns = [];
   for (let i = 0; i < MK.findSpots * ((z.areas || [0]).length); i++) mkNewSpot(); // (Jerusalem: 3 parts, 3 times as many)
@@ -763,7 +764,7 @@ function mkResize() {
   const w = mkEl.clientWidth || innerWidth, h = mkEl.clientHeight || innerHeight;
   mkCanvas.width = Math.round(w * dpr); mkCanvas.height = Math.round(h * dpr);
   mkCanvas.style.width = w + "px"; mkCanvas.style.height = h + "px";
-  const tilePx = Math.max(40, Math.min(70, Math.min(w, h) / 9));
+  const tilePx = Math.max(MK.squarePx[0], Math.min(MK.squarePx[1], Math.min(w, h) / MK.squaresAcross)) * mkZoom();
   mk.cam.s = tilePx / MK.tile * dpr;
   mk.cam.dpr = dpr;
   mkSizeFace();
@@ -910,11 +911,16 @@ function mkDrawMap() {
   const ctx = mkCtx, z = mk.zone, t = MK.tile, s = mk.cam.s;
   const W = mkCanvas.width, H = mkCanvas.height;
   const vw = W / s, vh = H / s, mapW = z.w * t, mapH = z.h * t;
-  let cx = mk.me.x - vw / 2, cy = mk.me.y - vh / 2;
   // (the camera may look into the places next door: one continuous map, market-world.js)
   const [spanL, spanR] = typeof mkWorldSpanX === "function" ? mkWorldSpanX() : [0, mapW];
-  cx = vw >= spanR - spanL ? spanL + (spanR - spanL - vw) / 2 : Math.max(spanL, Math.min(spanR - vw, cx));
-  cy = vh >= mapH ? (mapH - vh) / 2 : Math.max(0, Math.min(mapH - vh, cy));
+  const fitX = (x) => vw >= spanR - spanL ? spanL + (spanR - spanL - vw) / 2 : Math.max(spanL, Math.min(spanR - vw, x));
+  const fitY = (y) => vh >= mapH ? (mapH - vh) / 2 : Math.max(0, Math.min(mapH - vh, y));
+  // The camera = on me, moved by however far the map was dragged (mk.cam.ox / oy, map units: mkLook below).
+  mkLookFloat();
+  const baseX = fitX(mk.me.x - vw / 2), baseY = fitY(mk.me.y - vh / 2); // (on me, but not past the map's edges)
+  const cx = fitX(baseX + mk.cam.ox), cy = fitY(baseY + mk.cam.oy);
+  mk.cam.ox = cx - baseX; mk.cam.oy = cy - baseY; // (dragging past an edge doesn't store up)
+  mkLookButton(Math.hypot(mk.cam.ox, mk.cam.oy) > t * 0.8); // 🎯 "back to me" while looking somewhere else
   mk.cam.x = cx; mk.cam.y = cy;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#1d2a33"; ctx.fillRect(0, 0, W, H);
@@ -1908,13 +1914,97 @@ function mkCustomerGone() {
 const mkKeys = {};
 window.addEventListener("keydown", (event) => { if (mk.on) mkKeys[event.key] = true; if (mk.on && event.key === "Escape") { if (!document.getElementById("mk-panel").hidden) mkClosePanel(); else if (mk.scene) mkCloseScene(); } });
 window.addEventListener("keyup", (event) => { mkKeys[event.key] = false; });
-mkCanvas.addEventListener("pointerdown", (event) => {
-  if (!mk.on) return;
+// ---------- Looking around: drag the map, pinch (or the mouse wheel) to zoom (Market Traders 4, step 1) ----------
+// A finger that lifts without moving much = a tap (walk there); one that moves = drags the map; two fingers = zoom.
+// While I walk, the camera floats back to me; 🎯 brings it straight back.
+
+mk.cam.ox = 0; mk.cam.oy = 0;
+const mkTouch = { pts: new Map(), drag: false, pinch: 0, zoom0: 1, back: false, at: 0 };
+
+function mkZoom() {
+  if (!mk.cam.zoom) { let z = 1; try { z = Number(localStorage.getItem("golan-mk-zoom")) || 1; } catch {} mk.cam.zoom = z; }
+  return Math.max(MK.zoomMin, Math.min(MK.zoomMax, mk.cam.zoom));
+}
+function mkSetZoom(z) {
+  mk.cam.zoom = Math.max(MK.zoomMin, Math.min(MK.zoomMax, z));
+  try { localStorage.setItem("golan-mk-zoom", String(Math.round(mk.cam.zoom * 100) / 100)); } catch {}
+  mkResize();
+}
+// Look straight at me again (a new place, 🎯).
+function mkLookHome(now) { if (now) { mk.cam.ox = 0; mk.cam.oy = 0; mkTouch.back = false; } else mkTouch.back = true; }
+
+// Each frame: while I walk (or after 🎯) the camera floats back to me; never while a finger holds the map.
+function mkLookFloat() {
+  const now = performance.now(), dt = Math.min(0.1, (now - (mkTouch.at || now)) / 1000);
+  mkTouch.at = now;
+  if (mkTouch.pts.size) return;
+  const walking = (mk.me.path && mk.me.path.length) || mkKeys.ArrowLeft || mkKeys.ArrowRight || mkKeys.ArrowUp || mkKeys.ArrowDown;
+  if (!walking && !mkTouch.back) return;
+  const k = Math.exp(-(mkTouch.back ? 7 : MK.lookBack) * dt);
+  mk.cam.ox *= k; mk.cam.oy *= k;
+  if (Math.hypot(mk.cam.ox, mk.cam.oy) < 2) { mk.cam.ox = 0; mk.cam.oy = 0; mkTouch.back = false; }
+}
+
+// 🎯 = back to me (shown only while the camera looks somewhere else).
+let mkLookBtn = null;
+function mkLookButton(show) {
+  if (!mkLookBtn) {
+    mkLookBtn = document.createElement("button");
+    mkLookBtn.type = "button"; mkLookBtn.className = "mk-round mk-look"; mkLookBtn.textContent = "🎯";
+    mkLookBtn.setAttribute("aria-label", "Back to me · חֲזָרָה אֵלַי");
+    mkLookBtn.addEventListener("click", () => mkLookHome());
+    (document.getElementById("mk-tools") || mkEl).prepend(mkLookBtn);
+  }
+  show = show && !mk.scene && !mk.home;
+  if (mkLookBtn.hidden === show) mkLookBtn.hidden = !show;
+}
+
+function mkTapAt(event) {
   const rect = mkCanvas.getBoundingClientRect();
   const px = (event.clientX - rect.left) * mk.cam.dpr, py = (event.clientY - rect.top) * mk.cam.dpr;
   if (mk.home) { if (!mk.busy && !mk.scene && typeof mkHomeTap === "function") mkHomeTap(event.clientX - rect.left, event.clientY - rect.top); return; } // inside my house (market-home.js)
   mkTap(mk.cam.x + px / mk.cam.s, mk.cam.y + py / mk.cam.s);
+}
+
+mkCanvas.addEventListener("pointerdown", (event) => {
+  if (!mk.on) return;
+  try { mkCanvas.setPointerCapture(event.pointerId); } catch {}
+  mkTouch.pts.set(event.pointerId, { x: event.clientX, y: event.clientY, x0: event.clientX, y0: event.clientY });
+  if (mkTouch.pts.size === 1) mkTouch.drag = false;
+  if (mkTouch.pts.size === 2) {
+    const [a, b] = [...mkTouch.pts.values()];
+    mkTouch.pinch = Math.hypot(a.x - b.x, a.y - b.y) || 1; mkTouch.zoom0 = mkZoom(); mkTouch.drag = true; // (two fingers never tap)
+  }
 });
+mkCanvas.addEventListener("pointermove", (event) => {
+  const p = mkTouch.pts.get(event.pointerId);
+  if (!p || !mk.on) return;
+  const dx = event.clientX - p.x, dy = event.clientY - p.y;
+  p.x = event.clientX; p.y = event.clientY;
+  if (mkTouch.pts.size >= 2) {
+    const [a, b] = [...mkTouch.pts.values()];
+    const z = mkTouch.zoom0 * (Math.hypot(a.x - b.x, a.y - b.y) || 1) / mkTouch.pinch;
+    if (Math.abs(z - mkZoom()) > 0.01) mkSetZoom(z);
+    return;
+  }
+  if (!mkTouch.drag && Math.hypot(event.clientX - p.x0, event.clientY - p.y0) > MK.dragStart) mkTouch.drag = true;
+  if (mkTouch.drag && !mk.home && !mk.scene) {
+    mkTouch.back = false;
+    mk.cam.ox -= dx * mk.cam.dpr / mk.cam.s; mk.cam.oy -= dy * mk.cam.dpr / mk.cam.s;
+  }
+});
+function mkTouchEnd(event) {
+  if (!mkTouch.pts.has(event.pointerId)) return;
+  mkTouch.pts.delete(event.pointerId);
+  if (event.type === "pointerup" && !mkTouch.drag && !mkTouch.pts.size && mk.on) mkTapAt(event);
+}
+mkCanvas.addEventListener("pointerup", mkTouchEnd);
+mkCanvas.addEventListener("pointercancel", mkTouchEnd);
+mkCanvas.addEventListener("wheel", (event) => {
+  if (!mk.on || mk.scene) return;
+  event.preventDefault();
+  mkSetZoom(mkZoom() * (event.deltaY < 0 ? 1.12 : 1 / 1.12));
+}, { passive: false });
 document.getElementById("mk-bubble").addEventListener("click", () => {
   const gloss = document.querySelector("#mk-bubble .mk-n");
   if (gloss) gloss.classList.toggle("show");

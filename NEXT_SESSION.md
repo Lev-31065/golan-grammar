@@ -1,6 +1,11 @@
 # Next session
 
-## Where we stopped (2026-12-23, second session)
+## Where we stopped (2026-12-23, third session)
+Live: **v 2026-12-23e** (after the push). Daniel gave the big Market Traders 4 plan (below). **Step 1 is done**: a zoomed-in map you drag around (🎯 = back to me, pinch / wheel = zoom), upright-phone layout (buttons at the bottom, the big map tall and scrolling sideways).
+- Next: Daniel / his sister try step 1 on a phone (is the zoom right? is dragging vs tapping easy?). Then step 2 (name + character + device profile).
+- Decide before step 7: one shared world for everyone, or "towns" of ~20 players?
+
+## Before (2026-12-23, second session)
 Live: **v 2026-12-23d** at https://lev-31065.github.io/golan-grammar/ (after the push). Details in STATE.md.
 - **23d**: Maya the pet shop girl no longer says "Cat food costs us a lot!" while haggling over any item (his sister's report); 3 more traders' lines that named one kind of thing now fit everything they sell.
 - **23c**: a customer whose thing you don't have says a friendly goodbye, not "too expensive" (his sister's report).
@@ -20,6 +25,30 @@ Daniel: "my sister absolutely loves the trading game and my mom absolutely loves
 - 22o: 📲 Download the app and 📤 Share the game have words now, on their own row under ☰ on every home screen (📲 stays hidden in the app).
 - 22p: Word by Word asks a single word 60% of the time (`WB.singleShare`), a short sentence 40%.
 - **22q: Market Traders 2** for his sister: every item drawn in code, new faces / pets / backdrops / maps; Jerusalem = 6 places (+ Agripas & Nachlaot streets, the Jerusalem Forest, the Dead Sea with a ticket gate); craftsmen (🛠️ Make), friendships with hearts, gifts, favors, gossip; pets to adopt; a 📜 notebook; arranging your stall (furniture, boxes, appeal); a bag with groups, ⭐ and 🔒; a day / night clock. See AGENTS.md "Market Traders 2".
+
+## Market Traders 4 plan (Daniel + his sister, 2026-12-23): THE BIG RETHINK
+Daniel's words, summed up (keep ALL of it):
+- The world is MULTIPLAYER (everyone shares one world and sees each other).
+- Nobody gets a shop or a house when they join: you SUPPLY stuff to other shops until you can BUY a shop space, then a house / apartment.
+- Shop spaces for sale. Houses for sale in Nachlaot. My house is labeled and clearly highlighted for me; others see "<name>'s house".
+- Hiring: post hiring notices, hire people to run my shop while I'm away.
+- A functioning world: most real things, products and materials.
+- Character: only hair color, skin color, face shape, girl / boy.
+- Start with DIRTY clothes; need a HAIRCUT; can buy better clothes. Must EAT when hungry, or consequences (e.g. can't run the shop for long). Food from fruit trees, a little walk away.
+- Players already playing: lose their shop, keep their stuff.
+- Map bigger / zoomed in, drag around to explore it.
+- Best on an UPRIGHT phone.
+- A player NAME when making an account or playing; filter swear words and look-alikes.
+- An "account" on the device without signing up (esp. for a Google Play app); maybe never require one. Plan: Supabase anonymous sign-in (Daniel turns it on in the Supabase dashboard), upgradeable to email / Google later.
+
+Steps (one at a time, Daniel tests after each):
+1. Upright phone layout + a zoomed-in map you drag to look around.
+2. Name (with filter) + character maker + the device profile (no login needed).
+3. The new start: no shop / house (old players: stall things go to the bag); dirty clothes, messy hair, hunger; fruit trees; barber + clothes shops; supplying shops with orders.
+4. Shop spaces and Nachlaot houses for sale; owned = highlighted, "<name>'s house" for others.
+5. Hiring: a notice board, applicants, a worker runs my shop while I'm away (wages).
+6. More products and materials, real supply chains.
+7. Multiplayer: Supabase world tables (who owns what) + live players walking around. Open question: one world for everyone, or "towns" of ~20 players (shops and houses would run out)?
 
 ## Next steps
 0. Market Traders 3b (23b): how do the one Jerusalem map and the walk-in house feel to his sister? Is the 2-second wait between a person's lines OK? Then:

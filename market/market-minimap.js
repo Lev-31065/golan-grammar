@@ -12,6 +12,7 @@
 const MK_MINI = {
   width: 140,        // the mini-map's width in CSS pixels (sideways phones and computers)
   widthUpright: 112, // …on an upright phone
+  bigScreens: 4,     // the big map on an upright phone: at most this many screens wide (you scroll sideways)
 };
 
 // ---------- Names ----------
@@ -255,7 +256,7 @@ function mkOpenBigMap(tab) {
   mkBigEl.append(box, hint, strip);
   requestAnimationFrame(() => { if (mkBigOpen() && mk.bigTab === "map") mkDrawBigMap(canvas, box); });
   mkDrawBigMap(canvas, box);
-  canvas.addEventListener("pointerdown", (event) => {
+  canvas.addEventListener("click", (event) => { // (a click, not pointerdown: a finger that scrolls the map is not a tap)
     const m = canvas.mkMap;
     if (!m) return;
     const rect = canvas.getBoundingClientRect();
@@ -291,7 +292,11 @@ function mkDrawBigMap(canvas, box) {
   const minX = Math.min(...parts.map((q) => q.x)), minY = Math.min(...parts.map((q) => q.y));
   const maxX = Math.max(...parts.map((q) => q.x + q.z.w)), maxY = Math.max(...parts.map((q) => q.y + q.z.h));
   const bw = box.clientWidth || innerWidth * 0.9, bh = box.clientHeight || innerHeight * 0.6;
-  const k = Math.min(bw / ((maxX - minX) * t), bh / ((maxY - minY) * t));            // CSS px per map unit
+  let k = Math.min(bw / ((maxX - minX) * t), bh / ((maxY - minY) * t));              // CSS px per map unit
+  // An upright phone: as tall as the screen allows, and scroll sideways (Jerusalem is 100 squares wide, only 23 tall)
+  const upright = bh > bw * 1.1;
+  if (upright) k = Math.max(k, Math.min(bh * 0.96 / ((maxY - minY) * t), bw * MK_MINI.bigScreens / ((maxX - minX) * t)));
+  box.classList.toggle("mk-bigmap-scroll", upright && (maxX - minX) * t * k > bw + 2);
   const cssW = Math.floor((maxX - minX) * t * k), cssH = Math.floor((maxY - minY) * t * k);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
@@ -380,6 +385,8 @@ function mkDrawBigMap(canvas, box) {
   const meText = mkLang() === "he" ? "אֲנִי" : mkLang() === "es" ? "Yo" : mkLang() === "de" ? "Ich" : "Me";
   ctx.strokeText(meText, meX, meY + 22); ctx.fillText(meText, meX, meY + 22);
   canvas.mkMap = { k, labels, parts, minX, minY };
+  // start with me in the middle (an upright phone scrolls sideways)
+  if (box.scrollWidth > box.clientWidth) box.scrollLeft = X(parts[0], mk.me.x / t) - box.clientWidth / 2;
 }
 
 // ---------- The shop list (🏪 tab of the big map) ----------
