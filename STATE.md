@@ -2,7 +2,10 @@
 
 **Session 2026-12-23 (2): 23b = Market Traders 3b (his sister's feedback: one Jerusalem map, a walk-in house, shekels are money, voices that don't cut off). Live on GitHub after the push.**
 
-## Latest (2026-12-23g): MARKET TRADERS 4, STEPS 2–4: ME, THE NEW START, SHOPS AND HOUSES FOR SALE
+## Latest (2026-12-23h): MARKET TRADERS 4, STEP 5: HIRING
+- With a stall: 📌 post a hiring notice at the 📋 board; 3 people answer (new / steady / star seller, each keeps a share); the worker sells from my tables every 3 minutes while I'm away (also with the game closed, up to 8 h); the till waits at my stall. Hebrew lines use the worker's real gender (no "מָכַר/ה"). Tested: rig t-hire.js (post, wait, hire, 10 minutes of sales, collect, 👤, away sales + toast, picture).
+
+## Before (2026-12-23g): MARKET TRADERS 4, STEPS 2–4: ME, THE NEW START, SHOPS AND HOUSES FOR SALE
 - Daniel tried step 1: "i tried and I like it a lot, do the rest."
 - 23f (step 2): 👤 Me + the character maker (name with a swear filter incl. look-alikes like sh1t / $hit / Cyrillic; girl / boy, skin, hair color, face shape); my name over my head.
 - 23g (step 3): nobody owns a stall or a house; old players' stall and home things went to the bag (news panel). Dirty clothes + messy hair at the start, a 🍎 food bar (hungry → slower, the shop closes early; starving → can't sell), fruit trees, 💈 barber, 👕 clothes shop (+ wash), 📋 order board (more orders while you have no shop; now every trader in every country can order).

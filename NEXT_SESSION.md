@@ -1,9 +1,10 @@
 # Next session
 
 ## Where we stopped (2026-12-23, fourth session)
-Live: **v 2026-12-23g** (after the push). Daniel tried step 1 ("I like it a lot, do the rest"). Done since:
+Live: **v 2026-12-23h** (after the push). Daniel tried step 1 ("I like it a lot, do the rest"). Done since:
 - **23f = step 2**: 👤 Me button (my face), the character maker on first play (name with a swear filter, girl / boy, skin, hair color, face shape), my name over my head. Saved in `progress.mk.me` (market-me.js).
 - **23g = steps 3 + 4**: the new start (market-needs.js) and shops / houses for sale (market-own.js). Nobody owns a stall or a house now; old players got everything from their stall and home in the bag (a 🆕 news panel says so). Dirty old clothes + messy hair at the start; a 🍎 food bar (hungry = slower walking, the shop closes after a few customers; starving = can't sell); fruit trees to pick (Jerusalem: pomegranate, fig, lemon on the Old City square; other countries: 2 in town); 💈 barber + 👕 clothes shop (Old City souk / town); 📋 order board by the bus stop (6 orders a day while you have no shop; every trader can order now). 🏷️ For sale: Jerusalem = 3 stalls (shuk ₪1,500, 2 on the Old City square ₪800) + 4 homes (Nachlaot ₪1,500 / ₪2,200 / ₪2,800, the big walk-in house ₪4,000); other countries = the market stall + the house at the end of the town street. You must look neat (haircut + clean clothes) to buy. My house: gold dashed outline + "🏠 My house" banner. Sell back for 75% (👤 Me).
+- **23h = step 5**: hiring (market-hire.js). With a stall: 📌 post a notice at the 📋 board (₪20); 2 minutes later 3 people answered (🌱 new keeps 12%, 🙂 steady 20%, ⭐ star seller 30% and sells higher). The worker stands behind my stall when I'm not there and sells one thing every 3 minutes, also while the game is closed (up to 8 hours); the money waits in the till (💰 bubble) until I open my stall. 👤 Me: see / let go.
 - Next: Daniel / his sister try 23g (is it too hard to earn the first ₪800? is hunger too fast at 45 minutes from full to empty?). Then step 5 (hiring), 6 (more products), 7 (multiplayer: needs Daniel to turn on anonymous sign-ins in Supabase and run SQL; and the decision: one world or towns of ~20).
 - The new English lines have no Spanish / German yet in ui-text.js (they show English).
 
