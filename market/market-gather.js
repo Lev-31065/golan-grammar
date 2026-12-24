@@ -144,7 +144,7 @@ function mkGatherTips() {
     }
     if (info.g.tool === "axe" && !tips[info.locked ? "axeNo" : "axe"]) {
       if (info.locked) tell("axeNo", "🪓 Trees with the 🪓 sign can be chopped for wood. First buy an axe from Gidi the lumberjack (by the bus stop in the Jerusalem Forest).", "🪓 אֶת הָעֵצִים עִם הַשֶּׁלֶט 🪓 אֶפְשָׁר לִכְרֹת בִּשְׁבִיל עֵצִים. קֹדֶם קוֹנִים גַּרְזֶן מִגִּידִי הַחוֹטֵב (לְיַד הַתַּחֲנָה בְּיַעַר יְרוּשָׁלַיִם).");
-      else tell("axe", "🪓 You have an axe: tap a tree with the 🪓 sign to chop it (2 questions). Sell the logs to the carpenter!", "🪓 יֵשׁ לָכֶם גַּרְזֶן: לוֹחֲצִים עַל עֵץ עִם הַשֶּׁלֶט 🪓 כְּדֵי לִכְרֹת אוֹתוֹ (2 שְׁאֵלוֹת). אֶת הַבּוּלִים מוֹכְרִים לַנַּגָּר!");
+      else tell("axe", "🪓 You have an axe: tap a tree with the 🪓 sign to chop it (8 questions). Sell the logs to the carpenter!", "🪓 יֵשׁ לָכֶם גַּרְזֶן: לוֹחֲצִים עַל עֵץ עִם הַשֶּׁלֶט 🪓 כְּדֵי לִכְרֹת אוֹתוֹ (8 שְׁאֵלוֹת). אֶת הַבּוּלִים מוֹכְרִים לַנַּגָּר!");
       return;
     }
   }

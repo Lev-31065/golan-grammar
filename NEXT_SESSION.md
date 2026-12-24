@@ -1,6 +1,12 @@
 # Next session
 
-## Where we stopped (2026-12-24, end)
+## Where we stopped (2026-12-24, late)
+Live: **v 2026-12-24f** (after the push). Daniel's list after trying 24e, all done (STATE.md "Latest"): a big order board on an amber square below the bus stop, a fainter bus line, rent × 4 + a cheap village of 4 cottages by the forest, the forest = bushes + ~8 identical trees (8 questions, a stump after), half-price buses that also cost going back, people who buy from you or give you a ride, a clothes shop you bargain in (42 pieces, 4 tabs).
+- **STILL TO DO by Daniel: the SQL line below (2 test rentals "Dani" block the small Nachlaot flat and an Old City stall).** The 24f rent test failed on n-small for exactly that reason (the game correctly took it back: "someone else rents it").
+- Daniel's message was cut off after "and we can also make": ask what he meant.
+- Next: Daniel tries 24f (are rents too high now? is 8 questions per tree too many? does bargaining feel right: `MK_CLOTH_BARGAIN`; chances: `MK_CHANCE`).
+
+## Before (2026-12-24e)
 Live: **v 2026-12-24e** (after the push). Daniel's list after trying 24d, all done (STATE.md "Latest"): the shared world really connects (24d's start wrapper bug), a real barber shop (market-salon.js), the shuk square + alleys with ~30 rentable stalls, speed by weight, a bus-stop zone, fruit / 🪓 signs (market-gather.js), a new Jerusalem Forest.
 - **Daniel must free 2 rentals a test run left in the live world** (Supabase → SQL Editor → Run): `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name in ('Dani', 'Test');` If one of HIS players is really named Dani, that phone just claims its place again next time it opens (mkOnlineSync).
 - Tests must NEVER write estates to the live server: t.js stubs `supa.rpc` for mk_claim / renew / release (except `s=est&rent=1`, which lets go after).

@@ -316,6 +316,9 @@ function mkmNachlaotLane(B, J) {
 //   "rent"  = an open stall anyone can rent (MK_ESTATE.il "alley-x-y", built by market-own.js like the Old City ones),
 //   "salon" = a real shop with a shopkeeper at the door: the barber 💈 and the clothes shop 👕 (market-salon.js),
 //   "heap"  = crates and sacks (just to look at).
+// The order board's square (2026-12-24f): in the wide street just below the bus stop corner. box = the board (solid),
+// zone = the colored square around it, door = where you stand to read it.
+const MKM_BOARD = { box: [63, 5, 4, 1], zone: [63, 5, 5, 3], door: [65, 6] };
 const MKM_ALLEYS = {
   cols: [51, 57, 63, 69, 75, 81, 87, 93], // a slot's left side (5 wide; the square after it is a little alley going down)
   rows: [23, 27, 31, 35],                 // a slot's top (3 tall; the alley in front = top + 3)
@@ -560,7 +563,12 @@ function mkmHills(c, zoneId) {
   // it should be obvious which trees I can cut." So: Gidi's wood yard right by the bus stop, ONE wide main path from it
   // straight up into the forest, and three long side paths through thick woods, lined with trees to chop (each one
   // has a 🪓 sign over it: market-gather.js). The fruit orchard is at the far end, the spring in its corner.)
-  const W = 44, H = 34;
+  // (2026-12-24f, Daniel: "In the forest, there can be bushes, but all trees should look the same so we know we can cut
+  // them, but there should not be many trees and each one should take 8 questions, and when i cut it it should become a
+  // stump." + "the option to live next to the jerusalem forest in a small town there". So: the thick woods are BUSHES
+  // now; the only trees are the ~10 to chop, all drawn alike (mkmGatherPicture, MK_CHOP); and on the right, past the
+  // wood yard, a little village of 4 cottages to rent (MK_ESTATE.il "village-1…4", cheaper than the city).)
+  const W = 56, H = 34;
   const B = mkmBuilder(c, zoneId, W, H), z = B.z, r = B.rand;
   const roster = MK_ROSTER.il.hills;
   B.ground("grass", [0, 0, W, H]);
@@ -583,6 +591,12 @@ function mkmHills(c, zoneId) {
   open(27, 10, 8, 4);            // the farm stand's corner
   open(8, 4, 30, 3);             // the orchard at the top
   open(36, 4, 7, 4);             // the spring's corner
+  open(44, 21, 11, 12);          // the village (2026-12-24f)
+  open(42, 21, 2, 2);            // (the lower woods path goes on into the village)
+  open(32, 30, 12, 2);           // (and a lane from the wood yard)
+  B.path("dirt", [[31.5, 30.9], [44.5, 30.9]], 1.6);
+  B.path("dirt", [[41.5, 21.9], [44.5, 21.9]], 1.4);
+  B.ground("sidewalk", [44, 25, 11, 2], { soft: true }); B.ground("sidewalk", [44, 30, 11, 3], { soft: true });
   B.path("dirt", [[22.5, 32.6], [22.5, 28], [22.5, 5.5]], 2.6);
   B.path("dirt", [[3.5, 21.9], [41.5, 21.9]], 1.7);
   B.path("dirt", [[3.5, 14.9], [41.5, 14.9]], 1.7);
@@ -604,12 +618,20 @@ function mkmHills(c, zoneId) {
   mark(28, 13, 5, 1);
   // the spring in the top corner
   B.block("spring", 39, 4, 4, 2, {});
-  // trees to chop beside the side paths, on both sides, every few steps: the stand is the path square next to it
+  // the village: 4 cottages (rented like the Nachlaot lane: the door is on the path below the house), a well, olive trees
+  // in pots, benches, lamps (market-own.js builds the 🏷️ signs: MK_ESTATE.il village-1…4)
+  [[45, 22], [50, 22], [45, 27], [50, 27]].forEach(([x, y], i) => {
+    B.block("bld", x, y, 4, 3, { face: 1.8, floors: 1, tone: (i + 1) % 5, nach: true, red: i === 2 });
+    B.noFind(x, y + 3, 4, 1);
+  });
+  B.prop("olivepot", 44, 23); B.prop("olivepot", 54, 26); B.prop("bench", 49, 32, { w2: true });
+  for (const [x, y] of [[44.6, 25.4], [49.5, 25.4], [54.4, 30.4], [44.6, 30.4]]) B.lamp(x, y);
+  // trees to chop beside the side paths, a few, far apart (8 questions each): the stand is the path square next to it
   const G = (gid, res, x, y, sx, sy) => { B.gather(gid, res, x, y, [sx, sy]); mark(x, y); };
   const kinds = { 21: ["pine", "oak", "pine", "carob"], 14: ["carob", "almond", "oak", "pine"], 7: ["olive", "pine", "almond", "oak"] };
   for (const ty of [21, 14, 7]) {
     let k = 0;
-    for (let x = ty === 7 ? 8 : 6; x < (ty === 7 ? 38 : 40); x += 3) {
+    for (let x = ty === 7 ? 9 : 7; x < (ty === 7 ? 38 : 40); x += 7) {
       if (x >= 19 && x <= 25) continue; // (not where the main path crosses)
       const above = k % 2 === 0, y = above ? ty - 1 : ty + 2, sy = above ? ty : ty + 1;
       k++;
@@ -622,12 +644,12 @@ function mkmHills(c, zoneId) {
   // the orchard at the far end (a long walk = more fruit: Daniel)
   G("ffig", "fig", 10, 4, 10, 5); G("ffig2", "fig", 14, 4, 14, 5); G("fpom", "pomegranate", 18, 4, 18, 5);
   G("fpom2", "pomegranate", 27, 4, 27, 5); G("flemon", "lemon", 31, 4, 31, 5); G("flemon2", "lemon", 35, 4, 35, 5);
-  // the forest itself: trees on the solid squares (just to look at: the ones to chop have the 🪓 sign)
+  // the thick woods: BUSHES on the solid squares (2026-12-24f: no trees, so every tree you see is one you can chop)
   for (let y = 4; y < H - 1; y++) for (let x = 0; x < W; x++) {
     if (!z.solid[y * W + x] || used[y * W + x]) continue;
-    if (r() < 0.38) continue;
+    if (r() < 0.2) continue;
     const roll = r();
-    B.thing("tree", x, y, 1, 1, { k: roll < 0.62 ? "pine" : roll < 0.78 ? "oak" : roll < 0.9 ? "cypress" : "olive", s: 0.8 + r() * 0.4 });
+    B.thing("prop", x, y, 1, 1, { p: roll < 0.8 ? "bush" : roll < 0.95 ? "fern" : "rock", s: roll < 0.95 ? 1.1 + r() * 0.6 : 0.5 + r() * 0.3 });
   }
   // rocks and wildflowers along the way
   for (const [x, y] of [[12, 18], [33, 13], [8, 8]]) if (!z.solid[y * W + x]) B.deco("rock", x, y, { s: 0.6 + r() * 0.4 });
@@ -3920,6 +3942,8 @@ function mkmGatherGround(ctx, p) {
 const mkmGatherCache = new Map();
 // Draw a gathering spot standing on its square (sorted with the people). state.ready: full (a tree, a full mud pit, salt)
 // or taken (a stump, a scraped pit, bare shore); state.grow 0 … 1 while it grows back.
+// Every tree to chop is drawn the same (2026-12-24f, Daniel: "all trees should look the same so we know we can cut them").
+const MK_CHOP = { k: "oak", s: 1.05, seed: "chop-tree" };
 function mkDrawGather(ctx, point, state, time = 0) {
   const t = MK.tile;
   state = state || { ready: true };
@@ -3935,7 +3959,7 @@ function mkDrawGather(ctx, point, state, time = 0) {
   ctx.save();
   ctx.translate(fx, fy);
   const tree = MK_TALL_RES.includes(point.res);
-  if (tree && (ready || grow > 0)) { const sway = Math.sin(time * 0.8 + point.x * 1.7 + point.y) * 0.015; ctx.transform(1, 0, sway, 1, 0, 0); }
+  if (tree && (ready || grow >= 0.75)) { const sway = Math.sin(time * 0.8 + point.x * 1.7 + point.y) * 0.015; ctx.transform(1, 0, sway, 1, 0, 0); }
   ctx.drawImage(pic, -2 * t, -3.5 * t, 4 * t, 4 * t);
   ctx.restore();
   // a glint on wet mud and on salt crystals
@@ -3960,17 +3984,17 @@ function mkmGatherPicture(p, ready, grow) {
     if (MK_TALL_RES.includes(p.res)) {
       const s = { pine: 1.0, oak: 0.95, carob: 0.95, almond: 0.85, olive: 0.9 }[p.res] || 0.8;
       if (MK_FRUIT_RES.includes(p.res)) mkmTree(ctx, ready ? p.res + "!" : p.res + "0", 0, 0, s, "g" + p.gid, "all"); // a fruit tree: with ripe fruit, or picked (Market Traders 4)
-      else if (ready) mkmTree(ctx, p.res, 0, 0, s, "g" + p.gid, "all");
+      else if (ready) mkmTree(ctx, MK_CHOP.k, 0, 0, MK_CHOP.s, MK_CHOP.seed, "all"); // (every tree to chop looks the same, 2026-12-24f)
       else {
         // a stump with its rings (and a young tree growing back beside it)
         mkmShadow(ctx, 6, 0, t * 0.35, t * 0.1);
-        const sw = { pine: 7, oak: 9, carob: 9, almond: 5, olive: 10 }[p.res];
-        ctx.fillStyle = p.res === "olive" ? "#7a7166" : "#6a5444"; mkmPoly(ctx, [[-sw - 2, 0], [sw + 2, 0], [sw, -10], [-sw, -10]]); ctx.fill();
+        const sw = 10;
+        ctx.fillStyle = "#6a5444"; mkmPoly(ctx, [[-sw - 2, 0], [sw + 2, 0], [sw, -10], [-sw, -10]]); ctx.fill();
         ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.fillRect(sw * 0.3, -10, sw * 0.7, 10);
         ctx.fillStyle = "#d8b07a"; mkEllipse(ctx, 0, -10, sw, sw * 0.42); ctx.fill();
         ctx.strokeStyle = "rgba(120,80,40,0.6)"; ctx.lineWidth = 0.7; for (let r = 2; r < sw; r += 2.2) { mkEllipse(ctx, 0.5, -10, r, r * 0.42); ctx.stroke(); }
         for (let i = 0; i < 6; i++) { ctx.fillStyle = "#e4c48e"; ctx.fillRect((rand() - 0.5) * 30, (rand() - 0.2) * 8, 2, 1.2); }
-        if (grow > 0) mkmTree(ctx, p.res, 12, 2, s * (0.25 + 0.5 * grow), "g" + p.gid + "young", "all");
+        if (grow >= 0.75) mkmTree(ctx, MK_CHOP.k, 12, 2, MK_CHOP.s * 0.45, MK_CHOP.seed + "young", "all"); // (just a stump for a long while, then a young tree)
       }
     } else if (p.res === "branch") {
       mkmShadow(ctx, 4, -2, t * 0.42, t * 0.12);

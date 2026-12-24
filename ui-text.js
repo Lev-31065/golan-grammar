@@ -833,7 +833,26 @@ To play together you need the same country: a course in the same language. | Par
 🪓 This is Gidi's wood yard. Buy an axe here, then chop the trees with the 🪓 sign along the forest paths! | 🪓 Este es el aserradero de Gidi. Compra aquí un hacha y luego corta los árboles con el letrero 🪓 junto a los caminos del bosque. | 🪓 Das ist Gidis Holzplatz. Kauf hier eine Axt und fäll dann die Bäume mit dem 🪓-Schild an den Waldwegen!
 🧺 A fruit tree with ripe fruit! Tap the tree: you walk to it, answer a question, and the fruit goes in your bag. Then it grows back. | 🧺 ¡Un árbol con fruta madura! Toca el árbol: caminas hasta él, respondes una pregunta y la fruta va a tu mochila. Luego vuelve a crecer. | 🧺 Ein Obstbaum mit reifem Obst! Tippe auf den Baum: Du gehst hin, beantwortest eine Frage, und das Obst kommt in deine Tasche. Dann wächst es nach.
 🪓 Trees with the 🪓 sign can be chopped for wood. First buy an axe from Gidi the lumberjack (by the bus stop in the Jerusalem Forest). | 🪓 Los árboles con el letrero 🪓 se pueden cortar para leña. Primero compra un hacha a Gidi, el leñador (junto a la parada en el bosque de Jerusalén). | 🪓 Bäume mit dem 🪓-Schild kann man für Holz fällen. Kauf zuerst eine Axt bei Gidi, dem Holzfäller (an der Bushaltestelle im Jerusalemer Wald).
-🪓 You have an axe: tap a tree with the 🪓 sign to chop it (2 questions). Sell the logs to the carpenter! | 🪓 Tienes un hacha: toca un árbol con el letrero 🪓 para cortarlo (2 preguntas). ¡Vende los troncos al carpintero! | 🪓 Du hast eine Axt: Tippe auf einen Baum mit dem 🪓-Schild, um ihn zu fällen (2 Fragen). Verkauf die Stämme an den Schreiner!
+🪓 You have an axe: tap a tree with the 🪓 sign to chop it (8 questions). Sell the logs to the carpenter! | 🪓 Tienes un hacha: toca un árbol con el letrero 🪓 para cortarlo (8 preguntas). ¡Vende los troncos al carpintero! | 🪓 Du hast eine Axt: Tippe auf einen Baum mit dem 🪓-Schild, um ihn zu fällen (8 Fragen). Verkauf die Stämme an den Schreiner!
++{} more {}! | ¡+{} más: {}! | +{} mehr: {}!
+👕 Tops | 👕 Camisetas | 👕 Oberteile
+👖 Pants & skirts | 👖 Pantalones y faldas | 👖 Hosen & Röcke
+🧢 Hats | 🧢 Sombreros | 🧢 Hüte
+🕶️ Extras | 🕶️ Accesorios | 🕶️ Accessoires
+Tap something to see it on you in the mirror. Then ask the price, and bargain! | Toca algo para verlo en ti en el espejo. Luego pregunta el precio, ¡y regatea! | Tippe auf etwas, um es im Spiegel an dir zu sehen. Dann frag nach dem Preis und handle!
+👕 You have this one already. | 👕 Ya tienes esto. | 👕 Das hast du schon.
+👀 That's you in the mirror. Like it? Ask the price! | 👀 Ese eres tú en el espejo. ¿Te gusta? ¡Pregunta el precio! | 👀 Das bist du im Spiegel. Gefällt es dir? Frag nach dem Preis!
+She asks {}. Take it, or offer less 🤏 (she won't go below about what it's worth). | Pide {}. Tómalo u ofrece menos 🤏 (no bajará de lo que vale más o menos). | Sie will {}. Nimm es oder biete weniger 🤏 (unter den echten Wert geht sie nicht).
+👕 New! You bargained {} off. | 👕 ¡Nuevo! Regateaste {} menos. | 👕 Neu! Du hast {} runtergehandelt.
+👕 New! | 👕 ¡Nuevo! | 👕 Neu!
+🤏 Offer less | 🤏 Ofrecer menos | 🤏 Weniger bieten
+← Something else | ← Otra cosa | ← Etwas anderes
+👕 Put it on | 👕 Ponérmelo | 👕 Anziehen
+🙅 Take it off | 🙅 Quitármelo | 🙅 Ausziehen
+🧺 Wash my clothes ({}) | 🧺 Lavar mi ropa ({}) | 🧺 Meine Kleidung waschen ({})
+💰 They want to buy it for {} (you have {}). | 💰 Te lo quieren comprar por {} (tienes {}). | 💰 Sie wollen es für {} kaufen (du hast {}).
+💰 Sold: +{} | 💰 Vendido: +{} | 💰 Verkauft: +{}
+🚗 A free ride to {}! (The bus costs {}.) | 🚗 ¡Un aventón gratis a {}! (El camión cuesta {}.) | 🚗 Eine Gratisfahrt nach {}! (Der Bus kostet {}.)
 ✂️ Cut it! ({}) | ✂️ ¡Córtalo! ({}) | ✂️ Schneiden! ({})
 ✂️ A new haircut! {} | ✂️ ¡Corte nuevo! {} | ✂️ Ein neuer Haarschnitt! {}
 Your haircut still looks good (it grows out in {} days). | Tu corte todavía se ve bien (crece en {} días). | Dein Haarschnitt sieht noch gut aus (er wächst in {} Tagen raus).

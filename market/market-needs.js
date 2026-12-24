@@ -415,9 +415,32 @@ function mkPlaceServices(z) {
     mkNoFindAt(z, door[0], door[1]);
   };
   // the order board: next to the bus stop of the market (where everyone arrives)
-  if (z.id === "market") {
+  // (2026-12-24f, Daniel: "make the notice board much bigger, next to the bus stop in its own colored zone": a big
+  // board (3–4 squares wide) on its own colored square, market-street.js draws both; in Jerusalem the corner right of
+  // the bus stop, market-map.js MKM_BOARD)
+  if (z.id === "market" && il && typeof MKM_BOARD !== "undefined") {
+    const [bx, by, bw, bh] = MKM_BOARD.box;
+    for (let x = bx; x < bx + bw; x++) for (let y = by; y < by + bh; y++) mkMakeSolid(z, x, y);
+    z.points.push({ kind: "service", svc: "board", x: MKM_BOARD.door[0], y: MKM_BOARD.door[1], box: MKM_BOARD.box, big: true, zone: MKM_BOARD.zone });
+    mkNoFindAt(z, MKM_BOARD.door[0], MKM_BOARD.door[1]);
+  } else if (z.id === "market") {
     const stop = z.points.find((p) => p.kind === "stop");
+    // a big board: 3 free squares in a row near the stop, the row below them free too (to stand at)
+    let big = null;
     if (stop) {
+      for (let d = 1; d <= 7 && !big; d++) for (let dy = -d; dy <= d && !big; dy++) for (let dx = -d; dx <= d && !big; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+        const x = stop.x + dx, y = stop.y + dy;
+        const ok = [0, 1, 2].every((i) => mkFree(z, x + i, y) && mkFree(z, x + i, y + 1) && !(x + i === stop.x && (y === stop.y || y + 1 === stop.y)));
+        if (ok) big = [x, y];
+      }
+    }
+    if (big) {
+      const [x, y] = big;
+      for (let i = 0; i < 3; i++) mkMakeSolid(z, x + i, y);
+      z.points.push({ kind: "service", svc: "board", x: x + 1, y: y + 1, box: [x, y, 3, 1], big: true, zone: [x - 1, Math.max(0, y - 1), 5, 3] });
+      mkNoFindAt(z, x + 1, y + 1);
+    } else if (stop) {
       const tries = il ? [[stop.x + 2, stop.y]] : [[stop.x + 2, stop.y], [stop.x - 2, stop.y], [stop.x + 2, stop.y - 1], [stop.x - 2, stop.y + 1], [stop.x + 1, stop.y - 1]];
       const at = tries.find(([x, y]) => mkFree(z, x, y) && mkFree(z, x, y + 1));
       if (at) { mkMakeSolid(z, at[0], at[1]); add("board", [at[0], at[1] + 1], [at[0], at[1], 1, 1]); }
@@ -463,7 +486,7 @@ MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
 MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   const t = MK.tile;
   for (const p of mk.zone.points) {
-    if (p.kind !== "service" || p.svc !== "board") continue;
+    if (p.kind !== "service" || p.svc !== "board" || p.big) continue; // (a big board: market-street.js)
     const x = (p.box[0] + 0.5) * t, y = (p.box[1] + 1) * t;
     sprites.push({ y: y - 2, draw: () => mkDrawBoard(ctx, x, y) });
   }
@@ -475,7 +498,7 @@ MK_OVER_EXTRAS.push((ctx) => {
     const S = MK_SERVICES[p.svc], name = S.name[mkLang()] || S.name.en;
     if (p.svc === "board") {
       const n = Object.keys(mkSave().offers || {}).length;
-      if (n) mkDrawBubbleIcon(ctx, (p.box[0] + 0.5) * t, (p.box[1] - 0.7) * t + Math.sin(mk.time * 3) * 3, "📋", n);
+      if (n) mkDrawBubbleIcon(ctx, (p.big ? p.box[0] + p.box[2] - 0.1 : p.box[0] + 0.5) * t, (p.big ? p.box[1] + p.box[3] - 1.45 : p.box[1] - 0.7) * t + Math.sin(mk.time * 3) * 3, "📋", n);
       continue;
     }
     if (p.front) continue; // (a real shop front: market-salon.js draws it, sign and all)

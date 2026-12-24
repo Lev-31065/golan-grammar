@@ -45,6 +45,10 @@ const MK_ESTATE = {
     ...(typeof mkmAlleySlots === "function" ? mkmAlleySlots() : []).filter((s) => s.kind === "rent").map((s, i) => ({
       id: `alley-${s.x}-${s.y}`, kind: "shop", rent: ({ 19: 160, 23: 140, 27: 120, 31: 100, 35: 90 }[s.y] || 100) + (s.x >= 75 ? 10 : 0),
       name: [`דּוּכָן בַּסִּמְטָאוֹת, מִסְפָּר ${i + 1}`, `A stall in the alleys, number ${i + 1}`], stall: [s.x, s.y] })),
+    // the village by the Jerusalem Forest (2026-12-24f, market-map.js mkmHills): 4 cottages, cheap (but the bus costs)
+    ...[[45, 22], [50, 22], [45, 27], [50, 27]].map(([x, y], i) => ({
+      id: `village-${i + 1}`, kind: "house", zone: "hills", rent: [25, 28, 30, 35][i], up: true,
+      name: [`בַּיִת בַּכְּפָר לְיַד הַיַּעַר, מִסְפָּר ${i + 1}`, `A cottage in the forest village, number ${i + 1}`], box: [x, y, 4, 3], door: [x + 1, y + 3] })),
   ],
   mx: [{ id: "market", kind: "shop", rent: 180, name: ["Un puesto en el mercado", "A stall in the market"] },
     { id: "home", kind: "house", rent: 200, name: ["La casa al final de la calle", "The house at the end of the street"] }],
@@ -72,7 +76,10 @@ function mkOwn() {
 }
 function mkOwnsShop(id) { return Boolean(id) && mkOwn().shop === id; }
 function mkOwnsHouse(id) { return Boolean(id) && mkOwn().house === id; }
-function mkEstatePrice(e) { return mkLocal(e.rent); } // (a month's rent)
+// (2026-12-24f, Daniel: "Prices for renting both shops and houses should be much higher": every rent × MK_RENT_K. The
+// cottages in the village by the forest stay cheap: a long bus ride, both ways paid.)
+const MK_RENT_K = 4;
+function mkEstatePrice(e) { return mkLocal(e.rent * MK_RENT_K); } // (a month's rent)
 
 // ---------- Real months ----------
 // The first moment of the month after time t (the phone's own clock).
@@ -104,8 +111,9 @@ function mkEstateOwner(id) { return typeof mkOnlineOwner === "function" ? mkOnli
 // ---------- Building them into the map ----------
 
 MK_ZONE_EXTRAS.push((z) => {
-  if (z.country !== "il" || z.id !== "market" || !z.areas) return;
+  if (z.country !== "il") return;
   for (const e of MK_ESTATE.il) {
+    if ((e.zone || "market") !== z.id || (z.id === "market" && !z.areas)) continue; // (the village's cottages are in the forest)
     if (e.stall) { // a stall on the Old City square, like the one in the shuk (5 × 3, you stand in front)
       const [bx, by] = e.stall;
       for (let x = bx; x < bx + 5; x++) { for (let y = by; y < by + 4; y++) mkClearSquare(z, x, y); }

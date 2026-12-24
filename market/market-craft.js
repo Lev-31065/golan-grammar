@@ -267,9 +267,10 @@ function mkGatherState(p) {
   return { ready: grow >= 1, grow };
 }
 const MK_GATHER = {
-  pine: { yields: "log-pine", tool: "axe", questions: 2, sound: "thump" }, oak: { yields: "log-oak", tool: "axe", questions: 2, sound: "thump" },
-  carob: { yields: "log-carob", tool: "axe", questions: 2, sound: "thump" }, almond: { yields: "log-almond", tool: "axe", questions: 2, sound: "thump" },
-  olive: { yields: "log-olive", tool: "axe", questions: 2, sound: "thump" }, branch: { yields: "branch", questions: 1, sound: "clack" },
+  // (a tree to chop: 8 questions and 3–4 logs, 2026-12-24f Daniel: "each one should take 8 questions")
+  pine: { yields: "log-pine", tool: "axe", questions: 8, logs: 3, sound: "thump" }, oak: { yields: "log-oak", tool: "axe", questions: 8, logs: 3, sound: "thump" },
+  carob: { yields: "log-carob", tool: "axe", questions: 8, logs: 3, sound: "thump" }, almond: { yields: "log-almond", tool: "axe", questions: 8, logs: 3, sound: "thump" },
+  olive: { yields: "log-olive", tool: "axe", questions: 8, logs: 3, sound: "thump" }, branch: { yields: "branch", questions: 1, sound: "clack" },
   mud: { yields: "deadsea-mud", tool: "bucket", questions: 1, sound: "splat" }, salt: { yields: "deadsea-salt", questions: 1, sound: "item" },
 };
 function mkHasTool(tool) {
@@ -325,7 +326,9 @@ function mkGather(p) {
     return;
   }
   if (!mkBagRoom(item.id)) { mkBagFullHint(); return; }
-  let got = 0;
+  // (a tree takes 8 questions: stop halfway and the chops so far stay, for that tree, 2026-12-24f)
+  const half = mkSave().chopping, key = mkGatherKey(p);
+  let got = half && half.k === key ? Math.min(g.questions - 1, half.got || 0) : 0;
   mk.busy = true;
   const ask = () => {
     const titleEn = g.questions > 1 ? `${g.tool === "axe" ? "🪓 Chop!" : "✨ Gather!"} (${got + 1} of ${g.questions})` : g.tool === "bucket" ? "🪣 Scoop!" : g.fruit ? "🧺 Pick!" : "✨ Gather!";
@@ -335,14 +338,15 @@ function mkGather(p) {
       onCorrect: () => {
         got++;
         playSound(g.sound, 0.8);
+        if (g.questions > 2) mkSave().chopping = got < g.questions ? { k: key, got } : null;
         if (got < g.questions) { mkLater(0.8, ask); return; }
         mk.busy = false;
         mkSave().gath[mkGatherKey(p)] = Date.now();
-        const extra = g.fruit ? 1 + (Math.random() < 0.5 ? 1 : 0) : Math.random() < (g.tool === "axe" ? 0.4 : 0.3) ? 1 : 0; // (a fruit tree gives 2 or 3)
+        const extra = g.fruit ? 1 + (Math.random() < 0.5 ? 1 : 0) : g.logs ? g.logs - 1 + (Math.random() < 0.4 ? 1 : 0) : Math.random() < 0.3 ? 1 : 0; // (a fruit tree gives 2 or 3)
         if (extra) mkAdd(item.id, extra);
         const s = mkSave(); s.stats.gathered = (s.stats.gathered || 0) + 1 + extra;
         mkFound(item);
-        if (extra) mkHint(`+1 more ${mkEnName(item)}!`, `עוֹד אֶחָד! ${item.t}`);
+        if (extra) mkHint(`+${extra} more ${mkEnName(item)}!`, `עוֹד ${extra}! ${item.t}`);
       },
     });
   };

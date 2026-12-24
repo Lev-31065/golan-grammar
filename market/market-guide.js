@@ -55,7 +55,7 @@ function mkGuideGo(zid, navId) {
 
 // ---------- Lines on the ground: home and the bus stop ----------
 
-const MK_LINES = { every: 1, home: "rgba(240,170,20,", bus: "rgba(40,150,240,", alpha: 0.6 };
+const MK_LINES = { every: 1, home: "rgba(240,170,20,", bus: "rgba(40,150,240,", alpha: 0.6, busK: 0.4 }; // (busK: the bus line is fainter and thinner, Daniel 2026-12-24)
 // The path from me toward a target (in this place, or to the way out toward the place it's in).
 function mkLineTo(zoneId, findPoint) {
   const z = mk.zone, me = [Math.floor(mk.me.x / MK.tile), Math.floor(mk.me.y / MK.tile)];
@@ -102,14 +102,14 @@ function mkDrawGroundLines(ctx) {
   if (!mk.zone || mk.scene || (typeof mkInHouse === "function" && mkInHouse())) return;
   const L = mkGroundLines();
   const t = MK.tile;
-  const one = (path, color, side, icon) => {
+  const one = (path, color, side, icon, k = 1) => {
     if (!path || path.length < 3) return;
     const off = side * t * 0.1;
     const pts = path.map(([x, y]) => [(x + 0.5) * t + off, (y + 0.62) * t + off]);
     ctx.save();
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     // soft and wide underneath, a thin dashed line on top (moving slowly toward the target)
-    for (const [w, a, dash] of [[t * 0.2, MK_LINES.alpha * 0.35, null], [t * 0.07, MK_LINES.alpha, [t * 0.22, t * 0.16]]]) {
+    for (const [w, a, dash] of [[t * 0.2 * k, MK_LINES.alpha * 0.35 * k, null], [t * 0.07 * Math.sqrt(k), MK_LINES.alpha * k, [t * 0.22, t * 0.16]]]) {
       ctx.strokeStyle = color + a + ")";
       ctx.lineWidth = w;
       ctx.setLineDash(dash || []);
@@ -128,7 +128,7 @@ function mkDrawGroundLines(ctx) {
     ctx.setLineDash([]);
     // a small sign at the end
     const [ex, ey] = pts[pts.length - 1];
-    ctx.globalAlpha = 0.85;
+    ctx.globalAlpha = 0.85 * Math.min(1, k + 0.3);
     ctx.fillStyle = color + "0.9)"; mkEllipse(ctx, ex, ey, t * 0.2, t * 0.2); ctx.fill();
     ctx.globalAlpha = 1;
     ctx.font = `${Math.round(t * 0.24)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
@@ -136,7 +136,7 @@ function mkDrawGroundLines(ctx) {
     ctx.fillText(icon, ex, ey + 1);
     ctx.restore();
   };
-  one(L.bus, MK_LINES.bus, -1, "🚌");
+  one(L.bus, MK_LINES.bus, -1, "🚌", MK_LINES.busK);
   one(L.home, MK_LINES.home, 1, "🏠");
 }
 
