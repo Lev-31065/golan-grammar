@@ -329,17 +329,19 @@ function mkmNachlaotLane(B, J) {
 // The order board's square (2026-12-24f): in the wide street just below the bus stop corner. box = the board (solid),
 // zone = the colored square around it, door = where you stand to read it.
 const MKM_BOARD = { box: [63, 5, 4, 1], zone: [63, 5, 5, 3], door: [65, 6] };
-// The barber and the clothes shop: shop fronts in the stone courtyard (5 × 3, the door below the middle).
-const MKM_ALLEYS = { salons: { barber: [75, 23], clothes: [81, 23] } };
+// The barber and the clothes shop: shop fronts on the square right under the shuk (5 × 3; the door in the middle of
+// the bottom row is open: walking into it takes you inside, market-inside.js). 2026-12-24k, Daniel: "bring the haircut
+// shop, clothes shop, and resturants further up so they are closer to the shuk" (they were in the courtyard below).
+const MKM_ALLEYS = { salons: { barber: [75, 16], clothes: [81, 16] } };
 function mkmAlleySlots() {
   return Object.entries(MKM_ALLEYS.salons).map(([svc, [x, y]]) => ({ x, y, kind: "salon", svc }));
 }
-// The restaurants (2026-12-24h, Daniel: "get rid of all of the alley shops underneath mahane yehuda and there you can do
-// courtyard and resturants"): two shop fronts in the stone courtyard (5 × 3, the door below the middle) and the tables
-// outside on the terrace in front of them (solid squares; market-food.js draws them and the people eating).
+// The restaurants (2026-12-24h, moved up 24k): two shop fronts next to the barber and the clothes shop, and the tables
+// outside on the terrace in front of them (solid squares, numbered 1–8 in this order for the waiter: market-waiter.js;
+// market-food.js draws them and the people eating).
 const MKM_FOOD = {
-  places: { hummus: [87, 23], cafe: [93, 23] },
-  tables: [[90, 29], [93, 29], [96, 29], [90, 32], [93, 32], [96, 32], [90, 35], [93, 35], [96, 35]],
+  places: { hummus: [87, 16], cafe: [93, 16] },
+  tables: [[88, 21], [91, 21], [94, 21], [97, 21], [88, 24], [91, 24], [94, 24], [97, 24]],
 };
 // HaEgoz Street: starts at x (right of the shuk), sec = a section's width (3 stalls a row, 2 rows), end = the low wall
 // closing it. stalls = [x in the section, y] of the 6 stalls (5 × 3, you stand below); rent = their monthly rent
@@ -357,15 +359,24 @@ function mkmEgozW(n) { return n * MKM_EGOZ.sec + MKM_EGOZ.end; }
 
 function mkmShukAlleys(B, J) {
   const z = B.z, r = B.rand;
-  // the square under the shuk's stalls: a fountain, olive trees in pots, benches
-  B.block("fountain", 85, 16, 2, 2, { look: "il" });
-  B.prop("olivepot", 76, 16); B.prop("olivepot", 97, 16);
-  B.prop("bench", 79, 16, { w2: true }); B.prop("bench", 91, 16, { w2: true });
-  B.lamp(78.5, 15.6); B.lamp(93.5, 15.6);
-  // under the square, right of my house: a few olive trees in pots and benches, room to walk
-  B.prop("olivepot", 76, 20); B.prop("olivepot", 88, 20); B.prop("olivepot", 97, 20);
-  B.prop("bench", 80, 19, { w2: true }); B.prop("bench", 92, 19, { w2: true });
-  B.lamp(84.5, 19.6);
+  // ---- the square under the shuk's stalls (2026-12-24k): the barber 💈, the clothes shop 👕 and two restaurants 🍽️
+  // in a row of stone houses (their fronts: market-salon.js / market-food.js; walk in through the door in the middle:
+  // market-inside.js), the restaurants' tables outside in front of them ----
+  const doors = [];
+  for (const [svc, [x, y]] of Object.entries(MKM_ALLEYS.salons)) doors.push([svc, x, y]);
+  for (const [id, [x, y]] of Object.entries(MKM_FOOD.places)) doors.push([id, x, y]);
+  for (const [key, x, y] of doors) {
+    B.solid(x, y, 5, 3); B.noFind(x, y + 3, 5, 1);
+    B.open(x + 2, y + 2); // (the doorway: step into it = go inside)
+    B.point({ kind: "exit", door: true, to: `in-${key}`, x: x + 2, y: y + 2 });
+  }
+  B.solid(80, 16, 1, 3); B.solid(86, 16, 1, 3); B.solid(92, 16, 1, 3); // (the walls between the houses)
+  for (const [x, y] of MKM_FOOD.tables) B.solid(x, y, 1, 1);
+  B.noFind(86, 20, 13, 6);
+  z.foodTables = MKM_FOOD.tables.map(([x, y]) => [x, y]);
+  B.lamp(80.5, 19.4); B.lamp(86.5, 19.4); B.lamp(92.5, 19.4);
+  // in front of the barber and the clothes shop: olive trees in pots and a bench
+  B.prop("olivepot", 75, 21); B.prop("bench", 78, 22, { w2: true }); B.prop("olivepot", 84, 21);
   // ---- the garden (x 52–72, y 24–37): grass, paths, a fountain, fruit trees, benches ----
   B.ground("grass", [52, 24, 21, 14]);
   B.path("dirt", [[51.5, 30.5], [73.5, 30.5]], 1.3);
@@ -382,21 +393,18 @@ function mkmShukAlleys(B, J) {
   B.prop("sheshbesh", 58, 32); B.prop("planter", 60, 24); B.prop("planter", 65, 24);
   B.deco("catbowl", 71, 37);
   B.lamp(57.5, 30.2); B.lamp(67.5, 30.2);
-  // ---- the stone courtyard (x 74–98, y 23–37): the barber, the clothes shop (their fronts: market-salon.js) and two
-  // restaurants with tables outside (2026-12-24h: market-food.js draws the fronts, the tables and the people eating) ----
-  for (const [x, y] of Object.values(MKM_ALLEYS.salons)) { B.solid(x, y, 5, 3); B.noFind(x, y + 3, 5, 1); }
-  for (const [x, y] of Object.values(MKM_FOOD.places)) { B.solid(x, y, 5, 3); B.noFind(x, y + 3, 5, 1); }
-  B.solid(92, 23, 1, 3); // (the wall between the two restaurants)
-  for (const [x, y] of MKM_FOOD.tables) B.solid(x, y, 1, 1);
-  B.noFind(88, 27, 10, 10);
-  z.foodTables = MKM_FOOD.tables.map(([x, y]) => [x, y]);
+  // ---- the stone courtyard below (x 74–98, y 26–37): the fountain (it was on the square), a carob tree, benches,
+  // laundry on a line ----
+  B.block("fountain", 91, 30, 2, 2, { look: "il" });
   B.block("tree", 79, 31, 1, 1, { k: "carob", s: 1.1 });
-  B.prop("olivepot", 75, 28); B.prop("olivepot", 85, 28);
+  B.block("tree", 97, 28, 1, 1, { k: "almond", s: 0.9 });
+  B.prop("olivepot", 75, 28); B.prop("olivepot", 85, 28); B.prop("olivepot", 88, 33);
   B.prop("bench", 76, 35, { w2: true }); B.prop("bench", 81, 35, { w2: true }); B.prop("sheshbesh", 84, 32);
+  B.prop("bench", 90, 34, { w2: true }); B.prop("bench", 95, 34, { w2: true });
   B.thing("laundry", 74, 29, 12, 1, { y0: 28.4, y1: 28.6 });
   B.prop("pots", 88, 28); B.prop("pots", 88, 36); B.prop("pots", 97, 36);
-  B.lamp(80.5, 26.6); B.lamp(92.5, 26.6); B.lamp(80.5, 37.6); B.lamp(92.5, 37.6);
-  for (let k = 0; k < 4; k++) B.deco(r() < 0.5 ? "drain" : "leaves", 74 + Math.floor(r() * 24), 26 + Math.floor(r() * 12));
+  B.lamp(80.5, 26.6); B.lamp(92.5, 27.6); B.lamp(80.5, 37.6); B.lamp(92.5, 37.6);
+  for (let k = 0; k < 4; k++) B.deco(r() < 0.5 ? "drain" : "leaves", 74 + Math.floor(r() * 24), 27 + Math.floor(r() * 11));
   z.people.push([64, 27, "streets"], [86, 30, "market"]);
 }
 

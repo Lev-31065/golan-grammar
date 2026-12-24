@@ -543,6 +543,7 @@ MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
     const [bx, by, bw, bh] = p.box;
     const hit = (tx >= bx && tx < bx + bw && ty >= by && ty < by + bh) || (tx === p.x && ty === p.y);
     if (!hit) continue;
+    if (p.svc !== "board" && typeof mkIndoorGo === "function") { mkIndoorGo(p, p.svc); return true; } // (2026-12-24k: shops you walk into: market-inside.js)
     mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; ({ barber: mkOpenBarber, clothes: mkOpenClothes, board: mkOpenBoard })[p.svc](); });
     return true;
   }

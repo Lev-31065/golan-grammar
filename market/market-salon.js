@@ -209,80 +209,11 @@ if (typeof mkDrawScene2 === "function") {
 
 // ---------- The shop fronts on the map ----------
 
+// (2026-12-24k: two floors of stone, the sign, arched windows with awnings, the open door in the middle; the barber /
+// the shopkeeper is inside now: walk in, market-inside.js mkDrawShopFront)
 function mkDrawSalonFront(ctx, p) {
-  const t = MK.tile, [bx, by, bw, bh] = p.box;
-  const x0 = bx * t, w = bw * t, base = (by + bh) * t; // (the wall meets the alley at base)
-  const top = by * t - t * 0.9, roofH = t * 0.55;
-  const barber = p.svc === "barber";
-  ctx.save();
-  // the house: a flat roof edge, then the stone front
-  ctx.fillStyle = "#cdbf9f"; ctx.fillRect(x0, top, w, roofH);
-  ctx.fillStyle = "#b9aa86"; ctx.fillRect(x0, top + roofH - 3, w, 3);
-  const stone = ctx.createLinearGradient(0, top + roofH, 0, base);
-  stone.addColorStop(0, "#f0e6cf"); stone.addColorStop(1, "#e2d3b0");
-  ctx.fillStyle = stone; ctx.fillRect(x0, top + roofH, w, base - top - roofH);
-  ctx.strokeStyle = "rgba(150,130,95,0.35)"; ctx.lineWidth = 1;
-  for (let y = top + roofH + t * 0.3; y < base; y += t * 0.3) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); ctx.stroke(); }
-  // the sign over the window, in the language I learn
-  const S = MK_SERVICES[p.svc], name = S.name[mkLang()] || S.name.en;
-  const signY = top + roofH + t * 0.12, signH = t * 0.5;
-  ctx.fillStyle = S.sign; mkRoundRect(ctx, x0 + t * 0.25, signY, w - t * 0.5, signH, 6); ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2; mkRoundRect(ctx, x0 + t * 0.3, signY + 3, w - t * 0.6, signH - 6, 5); ctx.stroke();
-  ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(t * 0.3)}px Rubik, "Segoe UI Emoji", sans-serif`;
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = mkRtl() ? "rtl" : "ltr";
-  ctx.fillText(`${S.icon} ${name}`, x0 + w / 2, signY + signH / 2 + 1);
-  ctx.direction = "ltr";
-  // the shop window (left 3 squares) and the door (right)
-  const winX = x0 + t * 0.25, winY = signY + signH + t * 0.42, winW = t * 2.9, winH = base - winY - t * 0.12;
-  const doorW = t * 1.1, doorX = x0 + w - t * 0.35 - doorW, doorY = winY - t * 0.15;
-  // the awning over the window
-  const aw = barber ? ["#d0342c", "#ffffff"] : ["#2f6f9a", "#ffffff"];
-  const stripes = 7, sw = (winW + t * 0.2) / stripes;
-  for (let i = 0; i < stripes; i++) {
-    ctx.fillStyle = aw[i % 2];
-    ctx.beginPath(); ctx.moveTo(winX - t * 0.1 + i * sw, winY - t * 0.36); ctx.lineTo(winX - t * 0.1 + (i + 1) * sw, winY - t * 0.36);
-    ctx.lineTo(winX - t * 0.1 + (i + 1) * sw, winY - t * 0.06); ctx.arc(winX - t * 0.1 + (i + 0.5) * sw, winY - t * 0.06, sw / 2, 0, Math.PI); ctx.closePath(); ctx.fill();
-  }
-  // inside the window
-  ctx.fillStyle = "#3a4650"; ctx.fillRect(winX, winY, winW, winH);
-  const inside = ctx.createLinearGradient(0, winY, 0, winY + winH);
-  inside.addColorStop(0, barber ? "#cfeee3" : "#f6e6d0"); inside.addColorStop(1, barber ? "#9fcfbf" : "#e6cfae");
-  ctx.fillStyle = inside; ctx.fillRect(winX + 3, winY + 3, winW - 6, winH - 6);
-  if (barber) {
-    // a mirror and a red barber's chair
-    ctx.fillStyle = "#c9b27a"; mkRoundRect(ctx, winX + winW * 0.3, winY + winH * 0.1, winW * 0.4, winH * 0.42, 6); ctx.fill();
-    ctx.fillStyle = "#e9f6fb"; mkRoundRect(ctx, winX + winW * 0.33, winY + winH * 0.14, winW * 0.34, winH * 0.34, 5); ctx.fill();
-    const cx = winX + winW * 0.5, cy = winY + winH * 0.72;
-    ctx.fillStyle = "#b8282a"; mkRoundRect(ctx, cx - winW * 0.13, cy - winH * 0.2, winW * 0.26, winH * 0.22, 5); ctx.fill();
-    ctx.fillStyle = "#d0342c"; mkRoundRect(ctx, cx - winW * 0.16, cy, winW * 0.32, winH * 0.1, 4); ctx.fill();
-    ctx.fillStyle = "#8a8f98"; ctx.fillRect(cx - 2, cy + winH * 0.1, 4, winH * 0.12); ctx.fillRect(cx - winW * 0.08, cy + winH * 0.2, winW * 0.16, 3);
-  } else {
-    // shirts on stands
-    ["#e63946", "#f2c94c", "#3a86ff"].forEach((c, i) => {
-      const sx = winX + winW * (0.22 + i * 0.28), sy = winY + winH * 0.25;
-      ctx.fillStyle = "#8a8f98"; ctx.fillRect(sx - 1, sy + winH * 0.35, 2, winH * 0.3);
-      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(sx - winW * 0.1, sy); ctx.lineTo(sx + winW * 0.1, sy); ctx.lineTo(sx + winW * 0.08, sy + winH * 0.38); ctx.lineTo(sx - winW * 0.08, sy + winH * 0.38); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(sx - winW * 0.1, sy); ctx.lineTo(sx - winW * 0.15, sy + winH * 0.12); ctx.lineTo(sx - winW * 0.09, sy + winH * 0.14); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(sx + winW * 0.1, sy); ctx.lineTo(sx + winW * 0.15, sy + winH * 0.12); ctx.lineTo(sx + winW * 0.09, sy + winH * 0.14); ctx.fill();
-    });
-  }
-  ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.beginPath(); ctx.moveTo(winX + winW * 0.1, winY + 3); ctx.lineTo(winX + winW * 0.3, winY + 3); ctx.lineTo(winX + 3, winY + winH * 0.6); ctx.lineTo(winX + 3, winY + winH * 0.3); ctx.fill();
-  // the open door (dark inside), the shopkeeper standing in it
-  ctx.fillStyle = "#6b4a2e"; ctx.fillRect(doorX - 3, doorY - 3, doorW + 6, base - doorY + 3);
-  ctx.fillStyle = "#2a2622"; ctx.fillRect(doorX, doorY, doorW, base - doorY);
-  ctx.fillStyle = "#c9a86a"; ctx.fillRect(doorX + doorW * 0.82, doorY, doorW * 0.18, base - doorY); // (the door, swung open)
-  if (barber) { // the pole beside the door
-    const pw = t * 0.17, ph = t * 0.85, px = doorX - t * 0.22, py = doorY + t * 0.15;
-    ctx.save(); ctx.beginPath(); ctx.rect(px - pw / 2, py, pw, ph); ctx.clip();
-    ctx.fillStyle = "#fff"; ctx.fillRect(px - pw / 2, py, pw, ph);
-    const off = (mk.time * 14) % (pw * 2);
-    for (let k = -4; k < 12; k++) { ctx.fillStyle = k % 2 ? "#d0342c" : "#2f5fb5"; ctx.beginPath(); const y0 = py + k * pw - off; ctx.moveTo(px - pw / 2, y0); ctx.lineTo(px + pw / 2, y0 - pw * 0.8); ctx.lineTo(px + pw / 2, y0 - pw * 0.3); ctx.lineTo(px - pw / 2, y0 + pw * 0.5); ctx.fill(); }
-    ctx.restore();
-    ctx.fillStyle = "#d9d9d9"; mkRoundRect(ctx, px - pw / 2 - 2, py - 4, pw + 4, 6, 3); ctx.fill(); mkRoundRect(ctx, px - pw / 2 - 2, py + ph - 2, pw + 4, 6, 3); ctx.fill();
-  }
-  ctx.restore();
-  // the shopkeeper in the doorway
-  try { mkDrawWalker(ctx, doorX + doorW * 0.42, base - 2, t, mkSalonPerson(p.svc).look, "down"); } catch {}
+  const S = MK_SERVICES[p.svc], name = S.name[mkLang()] || S.name.en, barber = p.svc === "barber";
+  if (typeof mkDrawShopFront === "function") mkDrawShopFront(ctx, p, { kind: p.svc, text: `${S.icon} ${name}`, color: S.sign, awning: barber ? ["#d0342c", "#ffffff"] : ["#2f6f9a", "#ffffff"], wall: barber ? ["#f1e7d0", "#e2d2ae"] : ["#efe3cf", "#dfcca8"] });
 }
 MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   if (!mk.zone) return;
@@ -297,8 +228,9 @@ MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
   for (const p of mk.zone.points) {
     if (p.kind !== "service" || !p.front) continue;
     const [bx, by, bw] = p.box;
-    if (tx < bx || tx >= bx + bw || ty !== by - 1) continue;
-    mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; ({ barber: mkOpenBarber, clothes: mkOpenClothes })[p.svc](); });
+    if (tx < bx || tx >= bx + bw || ty < by - 2 || ty >= by) continue;
+    if (typeof mkIndoorGo === "function") mkIndoorGo(p, p.svc); // (2026-12-24k: walk in)
+    else mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; ({ barber: mkOpenBarber, clothes: mkOpenClothes })[p.svc](); });
     return true;
   }
   return false;

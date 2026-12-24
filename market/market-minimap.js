@@ -38,7 +38,7 @@ function mkPointName(p) {
   }
   if (p.kind === "home") { const n = mkHomeName(); return [n[0], n[1], "🏠"]; }
   if (p.kind === "stop") return ["", "", "🚌"];
-  if (p.kind === "exit") {
+  if (p.kind === "exit" && !p.door) { // (a shop door: no arrow, market-inside.js)
     const n = MK_COUNTRIES[mk.country].zones[p.to] || [p.to, ""];
     return [n[0], n[1], (MK_ZONE_ICONS[p.to] || "") + (p.x === 0 ? " ⬅" : " ➡")];
   }
@@ -155,7 +155,7 @@ function mkMinimapFrame() {
     else if (p.kind === "mine") icon("⭐", x, y - 2 * dpr, 13 * dpr);
     else if (p.kind === "home") icon("🏠", x, y - 2 * dpr, 12 * dpr);
     else if (p.kind === "stop") icon("🚌", x, y, 10 * dpr);
-    else if (p.kind === "exit" && p.y === Math.min(...z.points.filter((q) => q.kind === "exit" && q.to === p.to).map((q) => q.y))) {
+    else if (p.kind === "exit" && !p.door && p.y === Math.min(...z.points.filter((q) => q.kind === "exit" && q.to === p.to).map((q) => q.y))) {
       ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1d2a33"; ctx.lineWidth = 1 * dpr;
       const dir = p.x === 0 ? -1 : 1, ax = p.x === 0 ? 5 * dpr : W - 5 * dpr, ay = (p.y + 1) * t * k;
       ctx.beginPath(); ctx.moveTo(ax + dir * 4 * dpr, ay); ctx.lineTo(ax - dir * 3 * dpr, ay - 4 * dpr); ctx.lineTo(ax - dir * 3 * dpr, ay + 4 * dpr); ctx.closePath(); ctx.fill(); ctx.stroke();

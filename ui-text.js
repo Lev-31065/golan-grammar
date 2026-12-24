@@ -1108,4 +1108,27 @@ Nobody rents a stall to someone scruffy. First buy new clothes 👕 (yours are o
 A stall of your own: put your things on its tables, and customers come to buy them. | Un puesto propio: pon tus cosas en sus mesas, y los clientes vienen a comprarlas. | Ein eigener Stand: Leg deine Sachen auf die Tische, und Kunden kommen und kaufen sie.
 A big house you walk right into: a home for you and your pets, to fill with furniture. | Una casa grande en la que entras caminando: un hogar para ti y tus mascotas, para llenarlo de muebles. | Ein großes Haus, in das du einfach hineingehst: ein Zuhause für dich und deine Tiere, zum Einrichten mit Möbeln.
 A home for you and your pets, to fill with furniture. | Un hogar para ti y tus mascotas, para llenarlo de muebles. | Ein Zuhause für dich und deine Tiere, zum Einrichten mit Möbeln.
+# ----- Market Traders 24k: shops you walk into (market-inside.js), a waiter's shift on the map (market-waiter.js) -----
+🍽️ Your shift starts! Customers sit at the tables: walk to them, take the order, bring it from the kitchen. | 🍽️ ¡Empieza tu turno! Los clientes se sientan a las mesas: ve con ellos, toma la orden y tráela de la cocina. | 🍽️ Deine Schicht beginnt! Gäste setzen sich an die Tische: geh hin, nimm die Bestellung auf und bring sie aus der Küche.
+📝 Got it! Now bring the order to the kitchen. | 📝 ¡Listo! Ahora lleva la orden a la cocina. | 📝 Notiert! Jetzt bring die Bestellung in die Küche.
+🔔 Their food is ready in the kitchen: bring it! | 🔔 Su comida está lista en la cocina: ¡tráela! | 🔔 Ihr Essen ist in der Küche fertig: bring es!
+📝 First bring their order to the kitchen. | 📝 Primero lleva su orden a la cocina. | 📝 Bring zuerst ihre Bestellung in die Küche.
+👍 OK | 👍 Está bien | 👍 Okay
+🍽️ Serve the food! | 🍽️ ¡Sirve la comida! | 🍽️ Servier das Essen!
+🍳 The kitchen's pass: waiters bring orders here. | 🍳 La ventanilla de la cocina: aquí los meseros traen las órdenes. | 🍳 Die Küchendurchreiche: hierher bringen Kellner die Bestellungen.
+🍳 The cook is making it… wait a moment. | 🍳 El cocinero la está preparando… espera un momento. | 🍳 Der Koch macht es gerade… warte einen Moment.
+🍽️ Bring it to table {}! | 🍽️ ¡Llévalo a la mesa {}! | 🍽️ Bring es zu Tisch {}!
+🍽️ Your shift: {} of {} tables served. | 🍽️ Tu turno: {} de {} mesas atendidas. | 🍽️ Deine Schicht: {} von {} Tischen bedient.
+▶️ Back to work | ▶️ De vuelta al trabajo | ▶️ Zurück an die Arbeit
+💵 +{} for your work. (You left in the middle of the shift.) | 💵 +{} por tu trabajo. (Te fuiste a mitad del turno.) | 💵 +{} für deine Arbeit. (Du bist mitten in der Schicht gegangen.)
+👋 You left in the middle of the shift. | 👋 Te fuiste a mitad del turno. | 👋 Du bist mitten in der Schicht gegangen.
+🔔 Order up! The food is ready at the kitchen's pass. | 🔔 ¡Orden lista! La comida espera en la ventanilla de la cocina. | 🔔 Bestellung fertig! Das Essen wartet an der Küchendurchreiche.
+🙋 Table {}: a customer is waiting. Go take their order. | 🙋 Mesa {}: un cliente está esperando. Ve a tomar su orden. | 🙋 Tisch {}: ein Gast wartet. Geh hin und nimm die Bestellung auf.
+📝 Bring table {}'s order to the kitchen (inside, by the 🔔). | 📝 Lleva la orden de la mesa {} a la cocina (adentro, junto a la 🔔). | 📝 Bring die Bestellung von Tisch {} in die Küche (drinnen, bei der 🔔).
+🍳 The cook is making it… | 🍳 El cocinero la está preparando… | 🍳 Der Koch macht es gerade…
+🔔 The food is ready: take it from the kitchen's pass. | 🔔 La comida está lista: tómala de la ventanilla de la cocina. | 🔔 Das Essen ist fertig: hol es an der Küchendurchreiche ab.
+🍽️ Bring the food to table {}. | 🍽️ Lleva la comida a la mesa {}. | 🍽️ Bring das Essen zu Tisch {}.
+💵 Well done! | 💵 ¡Bien hecho! | 💵 Gut gemacht!
+🍽️ Your shift starts! | 🍽️ ¡Empieza tu turno! | 🍽️ Deine Schicht beginnt!
+🛑 Stop | 🛑 Parar | 🛑 Stopp
 `;

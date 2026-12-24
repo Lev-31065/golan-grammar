@@ -332,74 +332,19 @@ MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
   for (const p of mk.zone.points) {
     if (p.kind !== "food") continue;
     const [bx, by, bw, bh] = p.box;
-    const hit = (tx >= bx && tx < bx + bw && ty >= by - (p.front ? 1 : 0) && ty < by + bh) || (tx === p.x && ty === p.y);
+    const hit = (tx >= bx && tx < bx + bw && ty >= by - (p.front ? 2 : 0) && ty < by + bh) || (tx === p.x && ty === p.y);
     if (!hit) continue;
-    mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; mkOpenFoodPlace(p.place); });
+    if (typeof mkIndoorGo === "function") mkIndoorGo(p, p.place); // (2026-12-24k: walk in; the owner is inside)
+    else mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; mkOpenFoodPlace(p.place); });
     return true;
   }
   return false;
 });
 
-// The front of a restaurant (Jerusalem): a stone house, the sign, an awning, tables in the window, the cook in the door.
+// The front of a restaurant (Jerusalem): two floors of stone, the sign, arched windows with awnings, the open door in
+// the middle (2026-12-24k: walk in through it; the owner is inside, market-inside.js mkDrawShopFront).
 function mkDrawFoodFront(ctx, p, P) {
-  const t = MK.tile, [bx, by, bw, bh] = p.box;
-  const x0 = bx * t, w = bw * t, base = (by + bh) * t;
-  const top = by * t - t * 0.9, roofH = t * 0.55;
-  ctx.save();
-  ctx.fillStyle = "#cdbf9f"; ctx.fillRect(x0, top, w, roofH);
-  ctx.fillStyle = "#b9aa86"; ctx.fillRect(x0, top + roofH - 3, w, 3);
-  const stone = ctx.createLinearGradient(0, top + roofH, 0, base);
-  stone.addColorStop(0, "#f2e8d2"); stone.addColorStop(1, "#e0d0ab");
-  ctx.fillStyle = stone; ctx.fillRect(x0, top + roofH, w, base - top - roofH);
-  ctx.strokeStyle = "rgba(150,130,95,0.35)"; ctx.lineWidth = 1;
-  for (let y = top + roofH + t * 0.3; y < base; y += t * 0.3) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); ctx.stroke(); }
-  // the sign
-  const signY = top + roofH + t * 0.12, signH = t * 0.5;
-  ctx.fillStyle = P.color; mkRoundRect(ctx, x0 + t * 0.25, signY, w - t * 0.5, signH, 6); ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2; mkRoundRect(ctx, x0 + t * 0.3, signY + 3, w - t * 0.6, signH - 6, 5); ctx.stroke();
-  ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(t * 0.3)}px Rubik, "Segoe UI Emoji", sans-serif`;
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = mkRtl() ? "rtl" : "ltr";
-  ctx.fillText(`${P.icon} ${P.sign}`, x0 + w / 2, signY + signH / 2 + 1);
-  ctx.direction = "ltr";
-  // the window (left 3 squares) and the door (right)
-  const winX = x0 + t * 0.25, winY = signY + signH + t * 0.42, winW = t * 2.9, winH = base - winY - t * 0.12;
-  const doorW = t * 1.1, doorX = x0 + w - t * 0.35 - doorW, doorY = winY - t * 0.15;
-  // the awning, over the window and the door
-  const aw0 = winX - t * 0.1, aw1 = doorX + doorW + t * 0.1, stripes = 10, sw = (aw1 - aw0) / stripes;
-  for (let i = 0; i < stripes; i++) {
-    ctx.fillStyle = P.awning[i % 2];
-    ctx.beginPath(); ctx.moveTo(aw0 + i * sw, winY - t * 0.36); ctx.lineTo(aw0 + (i + 1) * sw, winY - t * 0.36);
-    ctx.lineTo(aw0 + (i + 1) * sw, winY - t * 0.06); ctx.arc(aw0 + (i + 0.5) * sw, winY - t * 0.06, sw / 2, 0, Math.PI); ctx.closePath(); ctx.fill();
-  }
-  ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(aw0, winY - t * 0.38, aw1 - aw0, 3);
-  // inside the window: warm light, two little tables with chairs, a lamp
-  ctx.fillStyle = "#3a4650"; ctx.fillRect(winX, winY, winW, winH);
-  const inside = ctx.createLinearGradient(0, winY, 0, winY + winH);
-  inside.addColorStop(0, "#fff0cc"); inside.addColorStop(1, P.wall[1]);
-  ctx.fillStyle = inside; ctx.fillRect(winX + 3, winY + 3, winW - 6, winH - 6);
-  for (const fx of [0.28, 0.72]) {
-    const cx = winX + winW * fx, cy = winY + winH * 0.7;
-    ctx.fillStyle = "#6b4a2e"; ctx.fillRect(cx - winW * 0.13, cy - winH * 0.2, 3, winH * 0.32); ctx.fillRect(cx + winW * 0.13 - 3, cy - winH * 0.2, 3, winH * 0.32);
-    ctx.fillStyle = "#ffffff"; mkEllipse(ctx, cx, cy, winW * 0.1, winH * 0.06); ctx.fill();
-    ctx.fillStyle = P.awning[0]; ctx.fillRect(cx - winW * 0.1, cy, winW * 0.2, winH * 0.08);
-    ctx.fillStyle = "#6b4a2e"; ctx.fillRect(cx - 1.5, cy + winH * 0.08, 3, winH * 0.18);
-    ctx.fillStyle = "#e9e3d6"; mkEllipse(ctx, cx - winW * 0.03, cy - 2, 4, 2); ctx.fill();
-  }
-  const lx = winX + winW * 0.5;
-  ctx.strokeStyle = "#3a2a20"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, winY + 3); ctx.lineTo(lx, winY + winH * 0.2); ctx.stroke();
-  mkmSpot(ctx, lx, winY + winH * 0.25, winW * 0.2, winH * 0.18, "#ffe2a0", 0.5);
-  ctx.fillStyle = P.color; ctx.beginPath(); ctx.moveTo(lx - 7, winY + winH * 0.24); ctx.lineTo(lx + 7, winY + winH * 0.24); ctx.lineTo(lx + 3, winY + winH * 0.18); ctx.lineTo(lx - 3, winY + winH * 0.18); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.beginPath(); ctx.moveTo(winX + winW * 0.1, winY + 3); ctx.lineTo(winX + winW * 0.3, winY + 3); ctx.lineTo(winX + 3, winY + winH * 0.6); ctx.lineTo(winX + 3, winY + winH * 0.3); ctx.fill();
-  // the open door, and a little chalkboard menu beside it
-  ctx.fillStyle = "#6b4a2e"; ctx.fillRect(doorX - 3, doorY - 3, doorW + 6, base - doorY + 3);
-  ctx.fillStyle = "#2a2622"; ctx.fillRect(doorX, doorY, doorW, base - doorY);
-  ctx.fillStyle = "#c9a86a"; ctx.fillRect(doorX + doorW * 0.82, doorY, doorW * 0.18, base - doorY);
-  const mx = doorX - t * 0.34, my = base - t * 0.62;
-  ctx.fillStyle = "#6b4a2e"; ctx.fillRect(mx - t * 0.15, my - 2, t * 0.3, t * 0.6);
-  ctx.fillStyle = "#26352c"; ctx.fillRect(mx - t * 0.12, my, t * 0.24, t * 0.34);
-  ctx.fillStyle = "rgba(255,255,255,0.75)"; for (let k = 0; k < 4; k++) ctx.fillRect(mx - t * 0.08, my + t * 0.06 + k * t * 0.065, t * (k % 2 ? 0.12 : 0.16), 1.5);
-  ctx.restore();
-  try { mkDrawWalker(ctx, doorX + doorW * 0.42, base - 2, t, P.person.look, "down"); } catch {}
+  if (typeof mkDrawShopFront === "function") mkDrawShopFront(ctx, p, { kind: "food", text: `${P.icon} ${P.sign}`, color: P.color, awning: P.awning, wall: ["#f2e8d2", "#e3d3b0"], P });
 }
 
 // The tables outside (Jerusalem's terrace): a round table, two chairs, plates, some with an umbrella, people eating.
@@ -421,10 +366,12 @@ function mkDrawDiner(ctx, look, x, y, dir) {
   const pic = mknPic(look, dir, 0, "stool");
   ctx.drawImage(pic.cv, x - pic.ox, y - pic.oy, pic.w, pic.h);
 }
-function mkDrawFoodTable(ctx, tx, ty, i) {
+// (2026-12-24k: P0 = the restaurant (inside one), indoor = no umbrella; a waiter's shift says who sits where: market-waiter.js)
+function mkDrawFoodTable(ctx, tx, ty, i, P0, indoor) {
   const t = MK.tile, cx = (tx + 0.5) * t, cy = (ty + 0.5) * t;
-  const D = mkFoodDinersAt(i);
-  const P = mkFoodPlaces()[tx > 93 ? 1 : 0] || mkFoodPlaces()[0]; // (the umbrellas in the colors of the restaurant nearer)
+  const D0 = (typeof mkWaiterDiners === "function" && mkWaiterDiners(i, indoor)) || mkFoodDinersAt(i);
+  const D = indoor ? { ...D0, umbrella: false } : D0;
+  const P = P0 || mkFoodPlaces()[tx >= 92 ? 1 : 0] || mkFoodPlaces()[0]; // (the umbrellas in the colors of the restaurant nearer)
   const chair = (x, y, back) => {
     ctx.fillStyle = "rgba(30,20,10,0.18)"; mkEllipse(ctx, x, y + t * 0.12, t * 0.17, t * 0.06); ctx.fill();
     ctx.fillStyle = "#7a5230"; ctx.fillRect(x - t * 0.14, y - t * 0.04, 2.5, t * 0.16); ctx.fillRect(x + t * 0.14 - 2.5, y - t * 0.04, 2.5, t * 0.16);
@@ -448,7 +395,7 @@ function mkDrawFoodTable(ctx, tx, ty, i) {
     ctx.strokeStyle = "#d8d0c0"; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = ["#e0c890", "#c8503a", "#8aa84a", "#d8a040"][Math.floor(f * 4)]; mkEllipse(ctx, x, y - 1, t * 0.055, t * 0.025); ctx.fill();
   };
-  if (D.n) plate(cx - t * 0.05, cy - t * 0.15, D.food[0]);
+  if (D.n && D.served !== false) plate(cx - t * 0.05, cy - t * 0.15, D.food[0]);
   if (D.s) plate(cx + t * 0.06, cy - t * 0.03, D.food[1]);
   ctx.fillStyle = "rgba(200,230,240,0.85)"; ctx.fillRect(cx + t * 0.2, cy - t * 0.17, t * 0.05, t * 0.08);
   ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fillRect(cx + t * 0.2, cy - t * 0.17, t * 0.05, 1.5);
@@ -473,7 +420,7 @@ function mkDrawFoodTable(ctx, tx, ty, i) {
 }
 // The waiter on the terrace: walks from the door between the tables and back, a tray in hand.
 const MK_FOOD_WAITER_LOOK = { g: "m", age: "teen", skin: "s2", hair: "curly", hairColor: "brown", beard: "none", hat: "none", glasses: false, shirt: "#ffffff", apron: "#2b2b2b", extra: "none" };
-const MK_FOOD_WAITER = [[89.5, 27.6], [91.5, 27.6], [91.5, 30.6], [94.5, 30.6], [94.5, 33.6], [97.5, 33.6]];
+const MK_FOOD_WAITER = [[89.5, 20.4], [92.5, 20.4], [92.5, 22.7], [95.5, 22.7], [95.5, 25.6], [98.5, 25.6]]; // (2026-12-24k: the terrace moved up)
 function mkFoodWaiterAt(time) {
   const pts = MK_FOOD_WAITER, legs = [];
   let total = 0;
@@ -503,6 +450,7 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   const tables = mk.zone.foodTables;
   if (!tables || !mkFoodPlaces().length) return;
   tables.forEach(([tx, ty], i) => sprites.push({ y: (ty + 1) * t + t * 0.05, draw: () => { try { mkDrawFoodTable(ctx, tx, ty, i); } catch (error) { reportProblem(error, "market food table"); } } }));
+  if (typeof mkWaiterOn === "function" && mkWaiterOn()) return; // (I am the waiter now: market-waiter.js)
   const w = mkFoodWaiterAt(mk.time || 0);
   sprites.push({ y: w.y * t, draw: () => {
     try {

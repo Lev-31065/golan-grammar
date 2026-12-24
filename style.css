@@ -2468,6 +2468,17 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-work-dot.now { background: #f2b134; box-shadow: 0 0 0 3px rgba(242,177,52,0.35); }
 .mk-work-dot.done { background: #2f7d4f; }
 .mk-work-tips { font-size: 13px; color: #2f7d4f; }
+/* 2026-12-24k: a waiter's shift on the map (market-waiter.js): the rounds, the task, 🛑 */
+.mk-wshift { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); width: max-content; max-width: 94%; z-index: 3; display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; background: rgba(255, 248, 234, 0.95); border: 2px solid #c9a77a; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); color: #4a3520; }
+.mk-wshift[hidden] { display: none; }
+.mk-wshift-top { display: grid; grid-template-columns: repeat(2, auto); align-items: center; justify-items: center; gap: 3px; font-weight: 700; }
+.mk-wshift-top .mk-work-job { grid-column: 1 / -1; font-size: 16px; }
+.mk-wshift-top .mk-work-dot { width: 9px; height: 9px; }
+.mk-wshift-top .mk-work-tips { grid-column: 1 / -1; font-size: 11px; }
+.mk-wshift-task { margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.mk-wshift-task .en, .mk-wshift-task .he + .en { font-size: 12px; font-weight: 500; opacity: 0.75; }
+.mk-wshift-stop { flex: none; border: 0; border-radius: 12px; padding: 5px 8px; font-size: 12px; font-weight: 700; background: #d0342c; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); cursor: pointer; display: flex; flex-direction: column; line-height: 1.1; }
+.mk-wshift-stop .en, .mk-wshift-stop .he + .en { font-size: 9px; opacity: 0.85; }
 .mk-good.mk-shake { animation: mk-shake 0.4s; }
 @keyframes mk-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 /* many cards (the jobs board, the cook's ingredients): squeeze them so all fit, no sideways scrolling */
