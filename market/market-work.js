@@ -381,9 +381,14 @@ function mkWorkStart(from, job) {
     return;
   }
   if (job.neat && !mkPresentable()) {
-    mkSay(mkWorkLine("notNeat"), "calm");
-    mkHintIn("💈 Waiters must look neat: get a haircut and wash your clothes first.", "💈 מֶלְצָרִים צְרִיכִים לְהֵרָאוֹת מְסוּדָּרִים: קוֹדֶם מִסְתַּפְּרִים וְכוֹבְסִים אֶת הַבְּגָדִים.");
-    mkFoodBye(from);
+    // (24j: say MY problem; just dirty clothes = wash them right here and start)
+    mkSay(typeof mkNeatSay === "function" ? mkNeatSay() : mkWorkLine("notNeat"), "calm");
+    if (typeof mkNeatWhat !== "function") { mkFoodBye(from); return; }
+    const what = mkNeatWhat();
+    mkWorkHintParts(["💈 Waiters must look neat.", what.en], ["💈 מֶלְצָרִים צְרִיכִים לְהֵרָאוֹת מְסוּדָּרִים.", what.he]);
+    const fixes = mkNeatFixes(() => { if (mk.scene === from) mkWorkStart(from, job); })
+      .map((a) => (a.english.startsWith("🧺") ? a : { ...a, go: () => { mkCloseScene(true); a.go(); } }));
+    mkActions([...fixes, { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) }]);
     return;
   }
   mk.scene = { kind: "work", place: P, owner, person: owner, job: job.id, level: Math.max(1, mkJobLevel(job.id)), round: 0, rounds: MK_WORK.rounds[job.id] || 4,

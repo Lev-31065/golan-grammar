@@ -48,6 +48,71 @@ function mkDirt() { const c = mkBody().clean; return c < 30 ? 1 : c < 60 ? 0.45 
 function mkLooksPenalty() { if (!mk.country) return 0; const d = mkDirt(); return (d >= 1 ? 0.08 : d > 0 ? 0.04 : 0) + (mkMessy() ? 0.05 : 0); }
 function mkPresentable() { return mkDirt() < 1 && !mkMessy(); }
 
+// ---------- What exactly is wrong (24j) ----------
+// Daniel: "when it says I need to get a haircut and change your clothes, it should say the specific problem(s) that you
+// have. If I just need to clean my clothes, that should be easy." hair = a haircut; dirty = a wash will do (right here,
+// mkWashNow); old = the old rags from the start: only new clothes help (the clothes shop).
+function mkNeatProblems() {
+  const b = mkBody(), old = Boolean(b.wear && b.wear.old), dirtyNow = mkDirt() >= 1;
+  return { hair: mkMessy(), dirty: dirtyNow && !old, old: dirtyNow && old };
+}
+const MK_WASH_PRICE = 10; // (₪, before mkLocal: the same as the clothes shop's wash)
+function mkWashNow() {
+  const b = mkBody();
+  if (!mkPayService(mkLocal(MK_WASH_PRICE), "wash")) return false;
+  b.clean = 100; mkStore(); playSound("item");
+  if (typeof mkShowMeButton === "function") mkShowMeButton();
+  return true;
+}
+// The words someone says when I'm not neat enough, about MY problems: { t: learned, n: gloss }.
+const MK_NEAT_SAY = {
+  hair: { he: ["סְלִיחָה, קוֹדֶם תִּסְתַּפֵּר, וְאָז נְדַבֵּר.", "Sorry, get a haircut first, then we'll talk.", "סְלִיחָה, קוֹדֶם תִּסְתַּפְּרִי, וְאָז נְדַבֵּר."], es: ["Perdona, primero córtate el pelo, y luego hablamos.", "Sorry, get a haircut first, then we'll talk."], en: ["Sorry, get a haircut first, then we'll talk.", "סְלִיחָה, קוֹדֶם מִסְתַּפְּרִים, וְאָז נְדַבֵּר."], de: ["Tut mir leid, geh erst zum Friseur, dann reden wir.", "סְלִיחָה, קוֹדֶם מִסְתַּפְּרִים, וְאָז נְדַבֵּר."] },
+  dirty: { he: ["סְלִיחָה, הַבְּגָדִים שֶׁלְּךָ מְלוּכְלָכִים. קוֹדֶם תְּכַבֵּס אוֹתָם.", "Sorry, your clothes are dirty. Wash them first.", "סְלִיחָה, הַבְּגָדִים שֶׁלָּךְ מְלוּכְלָכִים. קוֹדֶם תְּכַבְּסִי אוֹתָם."], es: ["Perdona, tu ropa está sucia. Primero lávala.", "Sorry, your clothes are dirty. Wash them first."], en: ["Sorry, your clothes are dirty. Wash them first.", "סְלִיחָה, הַבְּגָדִים מְלוּכְלָכִים. קוֹדֶם מְכַבְּסִים אוֹתָם."], de: ["Tut mir leid, deine Kleidung ist schmutzig. Wasch sie erst.", "סְלִיחָה, הַבְּגָדִים מְלוּכְלָכִים. קוֹדֶם מְכַבְּסִים אוֹתָם."] },
+  old: { he: ["סְלִיחָה, הַבְּגָדִים שֶׁלְּךָ יְשָׁנִים וּקְרוּעִים. קוֹדֶם תִּקְנֶה בְּגָדִים חֲדָשִׁים.", "Sorry, your clothes are old and torn. Buy new ones first.", "סְלִיחָה, הַבְּגָדִים שֶׁלָּךְ יְשָׁנִים וּקְרוּעִים. קוֹדֶם תִּקְנִי בְּגָדִים חֲדָשִׁים."], es: ["Perdona, tu ropa está vieja y rota. Primero cómprate ropa nueva.", "Sorry, your clothes are old and torn. Buy new ones first."], en: ["Sorry, your clothes are old and torn. Buy new ones first.", "סְלִיחָה, הַבְּגָדִים יְשָׁנִים וּקְרוּעִים. קוֹדֶם קוֹנִים בְּגָדִים חֲדָשִׁים."], de: ["Tut mir leid, deine Kleidung ist alt und kaputt. Kauf dir erst neue.", "סְלִיחָה, הַבְּגָדִים יְשָׁנִים וּקְרוּעִים. קוֹדֶם קוֹנִים בְּגָדִים חֲדָשִׁים."] },
+  hairDirty: { he: ["סְלִיחָה, קוֹדֶם תִּסְתַּפֵּר וּתְכַבֵּס אֶת הַבְּגָדִים, וְאָז נְדַבֵּר.", "Sorry, get a haircut and wash your clothes first, then we'll talk.", "סְלִיחָה, קוֹדֶם תִּסְתַּפְּרִי וּתְכַבְּסִי אֶת הַבְּגָדִים, וְאָז נְדַבֵּר."], es: ["Perdona, primero córtate el pelo y lava tu ropa, y luego hablamos.", "Sorry, get a haircut and wash your clothes first, then we'll talk."], en: ["Sorry, get a haircut and wash your clothes first, then we'll talk.", "סְלִיחָה, קוֹדֶם מִסְתַּפְּרִים וּמְכַבְּסִים אֶת הַבְּגָדִים, וְאָז נְדַבֵּר."], de: ["Tut mir leid, geh erst zum Friseur und wasch deine Kleidung, dann reden wir.", "סְלִיחָה, קוֹדֶם מִסְתַּפְּרִים וּמְכַבְּסִים אֶת הַבְּגָדִים, וְאָז נְדַבֵּר."] },
+  hairOld: { he: ["סְלִיחָה, קוֹדֶם תִּסְתַּפֵּר וְתַחְלִיף בְּגָדִים, וְאָז נְדַבֵּר.", "Sorry, first get a haircut and change your clothes, then we'll talk.", "סְלִיחָה, קוֹדֶם תִּסְתַּפְּרִי וְתַחְלִיפִי בְּגָדִים, וְאָז נְדַבֵּר."], es: ["Perdona, primero córtate el pelo y cámbiate de ropa, y luego hablamos.", "Sorry, first get a haircut and change your clothes, then we'll talk."], en: ["Sorry, get a haircut and some new clothes first, then we'll talk.", "סְלִיחָה, קוֹדֶם מִסְתַּפְּרִים וּמַחְלִיפִים בְּגָדִים, וְאָז נְדַבֵּר."], de: ["Tut mir leid, geh erst zum Friseur und zieh dich um, dann reden wir.", "סְלִיחָה, קוֹדֶם מִסְתַּפְּרִים וּמַחְלִיפִים בְּגָדִים, וְאָז נְדַבֵּר."] },
+};
+function mkNeatSay(p = mkNeatProblems()) {
+  const key = p.hair ? (p.old ? "hairOld" : p.dirty ? "hairDirty" : "hair") : p.old ? "old" : "dirty";
+  const row = MK_NEAT_SAY[key][mkLang()] || MK_NEAT_SAY[key].en;
+  const fem = typeof myGender !== "undefined" && myGender === "f";
+  return { t: fem && row[2] ? row[2] : row[0], n: row[1] };
+}
+// The interface line: what to fix and where ("First: 💈 a haircut and 🧺 a wash.").
+function mkNeatWhat(p = mkNeatProblems()) {
+  const en = [], he = [];
+  if (p.hair) { en.push("💈 a haircut"); he.push("💈 תִּסְפּוֹרֶת"); }
+  if (p.dirty) { en.push("🧺 a wash (your clothes are dirty)"); he.push("🧺 כְּבִיסָה (הַבְּגָדִים מְלוּכְלָכִים)"); }
+  if (p.old) { en.push("👕 new clothes (yours are old and torn)"); he.push("👕 בְּגָדִים חֲדָשִׁים (הַיְּשָׁנִים קְרוּעִים)"); }
+  return { en: `First you need: ${en.join(" and ")}.`, he: `קוֹדֶם צָרִיךְ: ${he.join(" וְגַם ")}.` };
+}
+// The ways to fix it, as action rows { english, hebrew, go }: wash right here; the 🧭 way to the barber / clothes shop.
+// again(): what to do after a wash (open the panel again, try again).
+function mkNeatFixes(again) {
+  const p = mkNeatProblems(), acts = [];
+  if (p.dirty) {
+    const wp = mkLocal(MK_WASH_PRICE);
+    acts.push({ english: `🧺 Wash my clothes now (${mkDigits(wp)})`, hebrew: `🧺 מְכַבְּסִים אֶת הַבְּגָדִים עַכְשָׁו (${mkDigits(wp)})`, go: () => {
+      if (!mkWashNow()) return;
+      mkHint("🧺 Clean clothes!", "🧺 בְּגָדִים נְקִיִּים!");
+      if (again) again();
+    } });
+  }
+  const guide = (what) => { const zid = typeof mkGuideZoneOf === "function" ? mkGuideZoneOf("svc:" + what) : null; return zid ? () => mkGuideGo(zid, "@svc:" + what) : null; };
+  if (p.hair) { const go = guide("barber"); if (go) acts.push({ english: "🧭 Show me the barber", hebrew: "🧭 הַרְאוּ לִי אֶת הַמִּסְפָּרָה", go }); }
+  if (p.old) { const go = guide("clothes"); if (go) acts.push({ english: "🧭 Show me the clothes shop", hebrew: "🧭 הַרְאוּ לִי אֶת חֲנוּת הַבְּגָדִים", go }); }
+  return acts;
+}
+// The same, as buttons inside a panel.
+function mkNeatButtons(body, again) {
+  for (const a of mkNeatFixes(again)) {
+    const b = mkNode("button", a.english.startsWith("🧺") ? "mk-btn mk-maker-done" : "mk-btn mk-quiet"); b.type = "button";
+    setBilingual(b, a.english, a.hebrew);
+    b.addEventListener("click", () => a.go());
+    body.append(b);
+  }
+}
+
 // What I wear and my hair, for mkMyLook (market-me.js).
 function mkWearLook(look) {
   if (!mk.country || !MK_COUNTRIES[mk.country] || !progress.mk || !progress.mk.c || !progress.mk.c[mk.country]) return;

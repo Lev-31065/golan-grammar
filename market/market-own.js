@@ -318,8 +318,16 @@ function mkOpenEstate(id) {
   const pay = mkFirstRent(e);
   const how = mkNode("p", "mk-panel-tip");
   const end = mkMonthEnd(Date.now());
-  setBilingual(how, `Rent is paid by the real month. Now you pay only for the rest of this month: ${mkDigits(pay)} (until ${mkLastDay(end, "en")}). Then 🔁 renew it every month, or your things go back to your bag.`,
-    `מְשַׁלְּמִים שְׂכִירוּת לְפִי הַחֹדֶשׁ הָאֲמִתִּי. עַכְשָׁו מְשַׁלְּמִים רַק עַל שְׁאֵרִית הַחֹדֶשׁ: ${mkDigits(pay)} (עַד ${mkLastDay(end, "he")}). אַחַר כָּךְ מְחַדְּשִׁים 🔁 כָּל חֹדֶשׁ, אַחֶרֶת הַדְּבָרִים חוֹזְרִים לַתִּיק.`);
+  // (24j, Daniel: "says a large price walking by but clicking on it the price is dramatically lower": the sign is the
+  // month's rent, the first payment only the days left of this month. Now it says so, big.)
+  const daysLeft = Math.max(1, Math.round((end - Date.now()) / 86400000));
+  if (pay < rent) {
+    const now = mkNode("p", "mk-estate-now");
+    setBilingual(now, `🎉 This month only ${mkDigits(pay)}: just ${daysLeft} ${daysLeft === 1 ? "day is" : "days are"} left in it.`, `🎉 הַחוֹדֶשׁ רַק ${mkDigits(pay)}: נִשְׁאֲרוּ בּוֹ ${daysLeft === 1 ? "יוֹם אֶחָד" : `${daysLeft} יָמִים`}.`);
+    body.append(now);
+  }
+  setBilingual(how, `Rent is paid by the real month: now ${mkDigits(pay)} until ${mkLastDay(end, "en")}, then ${mkDigits(rent)} every month (🔁 renew it in 👤 Me, or your things go back to your bag).`,
+    `מְשַׁלְּמִים שְׂכִירוּת לְפִי הַחוֹדֶשׁ הָאֲמִתִּי: עַכְשָׁיו ${mkDigits(pay)} עַד ${mkLastDay(end, "he")}, וְאַחַר כָּךְ ${mkDigits(rent)} כָּל חוֹדֶשׁ (מְחַדְּשִׁים 🔁 בְּ-👤 אֲנִי, אַחֶרֶת הַדְּבָרִים חוֹזְרִים לַתִּיק).`);
   body.append(how);
   const already = e.kind === "shop" ? own.shop : own.house;
   if (already) {
@@ -335,8 +343,10 @@ function mkOpenEstate(id) {
     body.append(say);
     try { mkSpeak(line.t); } catch {}
     const p = mkNode("p", "mk-panel-tip");
-    setBilingual(p, `First: ${mkMessy() ? "a haircut 💈" : ""}${mkMessy() && mkDirt() >= 1 ? " and " : ""}${mkDirt() >= 1 ? "clean clothes 👕" : ""} (${mk.country === "il" ? "in the Old City souk" : "in town"}).`, `קֹדֶם: ${mkMessy() ? "תִּסְפֹּרֶת 💈" : ""}${mkMessy() && mkDirt() >= 1 ? " וְ" : ""}${mkDirt() >= 1 ? "בְּגָדִים נְקִיִּים 👕" : ""} (${mk.country === "il" ? "בַּשּׁוּק שֶׁל הָעִיר הָעַתִּיקָה" : "בָּעִיר"}).`);
+    const what = mkNeatWhat();
+    setBilingual(p, what.en, what.he);
     body.append(p);
+    mkNeatButtons(body, () => mkOpenEstate(id)); // (just dirty: wash right here, then the panel again)
     return;
   }
   const buy = mkNode("button", "mk-btn mk-maker-done"); buy.type = "button";
@@ -372,6 +382,7 @@ function mkOpenEstate(id) {
   body.append(buy);
 }
 function mkNeatLine() {
+  if (typeof mkNeatSay === "function") return mkNeatSay(); // (24j: about MY problems, market-needs.js)
   const L = mkLang(), fem = typeof myGender !== "undefined" && myGender === "f";
   return {
     he: { t: fem ? "סְלִיחָה, קֹדֶם תִּסְתַּפְּרִי וְתַחְלִיפִי בְּגָדִים, וְאָז נְדַבֵּר." : "סְלִיחָה, קֹדֶם תִּסְתַּפֵּר וְתַחְלִיף בְּגָדִים, וְאָז נְדַבֵּר.", n: "Sorry, first get a haircut and change your clothes, then we'll talk." },

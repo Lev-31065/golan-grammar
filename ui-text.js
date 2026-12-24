@@ -1088,4 +1088,24 @@ Restaurants are hiring! Tap 💼 Work here inside a restaurant: wash dishes, wai
 🔓 New job: {} {}! | 🔓 ¡Trabajo nuevo: {} {}! | 🔓 Neuer Job: {} {}!
 👋 You stopped before doing any work. | 👋 Paraste antes de trabajar. | 👋 Du hast aufgehört, bevor du gearbeitet hast.
 Short on money? Get a job at a restaurant: wash dishes, wait tables, cook! | ¿Te falta dinero? Consigue trabajo en un restaurante: lava trastes, atiende mesas, ¡cocina! | Knapp bei Kasse? Such dir einen Job im Restaurant: spülen, kellnern, kochen!
+# ----- Market Traders 24j: neat problems, rent this month, my shop line -----
+🎉 This month only {}: just {} days are left in it. | 🎉 Este mes solo {}: le quedan solo {} días. | 🎉 Diesen Monat nur {}: Er hat nur noch {} Tage.
+🎉 This month only {}: just 1 day is left in it. | 🎉 Este mes solo {}: le queda solo 1 día. | 🎉 Diesen Monat nur {}: Er hat nur noch 1 Tag.
+Rent is paid by the real month: now {} until {}, then {} every month (🔁 renew it in 👤 Me, or your things go back to your bag). | La renta se paga por mes real: ahora {} hasta el {}, y luego {} cada mes (🔁 renuévala en 👤 Yo, o tus cosas vuelven a tu bolsa). | Die Miete zahlt man pro echtem Monat: jetzt {} bis {}, danach {} jeden Monat (🔁 verlängere sie unter 👤 Ich, sonst kommen deine Sachen zurück in die Tasche).
+First you need: 💈 a haircut. | Primero necesitas: 💈 un corte de pelo. | Zuerst brauchst du: 💈 einen Haarschnitt.
+First you need: 🧺 a wash (your clothes are dirty). | Primero necesitas: 🧺 lavar tu ropa (está sucia). | Zuerst brauchst du: 🧺 eine Wäsche (deine Kleidung ist schmutzig).
+First you need: 👕 new clothes (yours are old and torn). | Primero necesitas: 👕 ropa nueva (la tuya está vieja y rota). | Zuerst brauchst du: 👕 neue Kleidung (deine ist alt und kaputt).
+First you need: 💈 a haircut and 🧺 a wash (your clothes are dirty). | Primero necesitas: 💈 un corte de pelo y 🧺 lavar tu ropa (está sucia). | Zuerst brauchst du: 💈 einen Haarschnitt und 🧺 eine Wäsche (deine Kleidung ist schmutzig).
+First you need: 💈 a haircut and 👕 new clothes (yours are old and torn). | Primero necesitas: 💈 un corte de pelo y 👕 ropa nueva (la tuya está vieja y rota). | Zuerst brauchst du: 💈 einen Haarschnitt und 👕 neue Kleidung (deine ist alt und kaputt).
+💈 Waiters must look neat. | 💈 Los meseros deben verse arreglados. | 💈 Kellner müssen ordentlich aussehen.
+🧺 Wash my clothes now ({}) | 🧺 Lavar mi ropa ahora ({}) | 🧺 Kleidung jetzt waschen ({})
+🧭 Show me the barber | 🧭 Muéstrame la peluquería | 🧭 Zeig mir den Friseur
+🧭 Show me the clothes shop | 🧭 Muéstrame la tienda de ropa | 🧭 Zeig mir den Kleiderladen
+Your clothes are dirty, and nobody rents a stall to someone scruffy. Wash them now ({})! | Tu ropa está sucia, y nadie le renta un puesto a alguien desarreglado. ¡Lávala ahora ({})! | Deine Kleidung ist schmutzig, und niemand vermietet einen Stand an jemanden, der ungepflegt aussieht. Wasch sie jetzt ({})!
+Nobody rents a stall to someone scruffy. First get a haircut at the barber 💈. | Nadie le renta un puesto a alguien desarreglado. Primero córtate el pelo en la peluquería 💈. | Niemand vermietet einen Stand an jemanden, der ungepflegt aussieht. Lass dir zuerst beim Friseur 💈 die Haare schneiden.
+Nobody rents a stall to someone scruffy. First get a haircut at the barber 💈, then clean clothes. | Nadie le renta un puesto a alguien desarreglado. Primero córtate el pelo en la peluquería 💈, y luego ropa limpia. | Niemand vermietet einen Stand an jemanden, der ungepflegt aussieht. Lass dir zuerst beim Friseur 💈 die Haare schneiden, dann saubere Kleidung.
+Nobody rents a stall to someone scruffy. First buy new clothes 👕 (yours are old and torn). | Nadie le renta un puesto a alguien desarreglado. Primero compra ropa nueva 👕 (la tuya está vieja y rota). | Niemand vermietet einen Stand an jemanden, der ungepflegt aussieht. Kauf dir zuerst neue Kleidung 👕 (deine ist alt und kaputt).
+A stall of your own: put your things on its tables, and customers come to buy them. | Un puesto propio: pon tus cosas en sus mesas, y los clientes vienen a comprarlas. | Ein eigener Stand: Leg deine Sachen auf die Tische, und Kunden kommen und kaufen sie.
+A big house you walk right into: a home for you and your pets, to fill with furniture. | Una casa grande en la que entras caminando: un hogar para ti y tus mascotas, para llenarlo de muebles. | Ein großes Haus, in das du einfach hineingehst: ein Zuhause für dich und deine Tiere, zum Einrichten mit Möbeln.
+A home for you and your pets, to fill with furniture. | Un hogar para ti y tus mascotas, para llenarlo de muebles. | Ein Zuhause für dich und deine Tiere, zum Einrichten mit Möbeln.
 `;

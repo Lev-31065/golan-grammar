@@ -1,7 +1,17 @@
 # Next session
 
-## DO FIRST (2026-12-24, after 24i)
-Live: **v 2026-12-24i** (after the push). **Restaurant jobs, step 1** (STATE.md "Latest"): inside any restaurant tap 💼 Work here: dishwasher → waiter → cook, a job interview, shifts of 4–5 rounds in the learned language, pay + tips + a free staff meal, ⭐ levels (market-work.js).
+## DO FIRST (2026-12-24, after 24j)
+Live: **v 2026-12-24j** (after the push). Daniel's list after 24i (his words): "entering all houses should sort of "transport" to a different scene where you are inside a larger area inside the house (like the large expensive house) but more zoomed in, and you can still walk around, set down pets, and store stuff in furniture. Renting stalls says a large price walking by but clicking on it the price is dramatically lower. Also when it says I need to get a haircut and change your clothes, it should say the specific problem(s) that you have. If I just need to clean my clothes, that should be easy. Another line should go towards my shop. Also one of the shops is owned by "test" for some reason. Delivery is really good, you should build another very cool neighborhood in the old city. I guess there should be a lot of random neighborhood of non rentable houses after the old city, or up or down from any section to make delivering more fun. I should be able to be invited into someones house. Step 2 you can do when you are ready, do it first if you want."
+- **24j = the quick ones, DONE**: the rent panel says "🎉 This month only ₪130: just 7 days are left in it" (the sign is the month's rent; the first payment is only the days left); "look neat" says MY problems (haircut / dirty clothes / old torn clothes, `mkNeatProblems` / `mkNeatSay` / `mkNeatWhat` in market-needs.js) with a 🧺 "Wash my clothes now" button right there (₪10) and 🧭 show-me buttons, also for the waiter job and in the guide; a green 🏪 ground line to my shop (`L.shop`, market-guide.js).
+- **"Test" rentals**: 4 places (egoz-0-1, egoz-0-2, n-small, oc-west) were rented by test runs (the old block never worked, see the reminder). They end by themselves on Dec 31 (paid_to), but **Daniel should free them now** (Supabase → SQL Editor → Run): `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
+- **Next, one at a time (Daniel tests after each)**:
+  1. Houses = a real inside scene: every house you enter (rented homes, the lane, Nachlaot, the village, other countries) opens a bigger walk-in room like the big house, zoomed in, walk around, put pets down, store things in furniture (market-house.js / market-home.js have the big house: build on that).
+  2. Being invited into someone's house (market-online.js: a 🚪 invite, they walk into my house scene and see my furniture).
+  3. A new cool Old City neighborhood + many random non-rentable house neighborhoods up / down / after each section (for deliveries), and step 2 of the jobs: 🛵 delivery (carry an order from a restaurant to a house door) + 💵 cashier.
+- Daniel is testing 24i (restaurant jobs) now.
+
+## Before (2026-12-24j): after 24i
+Live: **v 2026-12-24i** (pushed as commit 83a2b34 and checked live on 2026-12-24). **Restaurant jobs, step 1** (STATE.md "Latest"): inside any restaurant tap 💼 Work here: dishwasher → waiter → cook, a job interview, shifts of 4–5 rounds in the learned language, pay + tips + a free staff meal, ⭐ levels (market-work.js).
 - Daniel has tried neither 24h (restaurants) nor 24i yet. Ask: is the pay right (₪30 / ₪36 + tips / ₪55 a shift, vs meals ₪18–60)? Too easy / too hard? Should shifts be shorter or longer (`MK_WORK.rounds`)? Unlock speed (`need` in `MK_JOBS`, levels `MK_WORK.levels`)?
 - **Restaurant jobs plan** (agreed in 24i, one step at a time, Daniel tests after each):
   1. DONE (24i): job board, interview, dishwasher / waiter / cook, pay, levels, 👤 Me "My jobs", the guide's idea.
@@ -33,7 +43,7 @@ Live: **v 2026-12-24f** (after the push). Daniel's list after trying 24e, all do
 ## Before (2026-12-24e)
 Live: **v 2026-12-24e** (after the push). Daniel's list after trying 24d, all done (STATE.md "Latest"): the shared world really connects (24d's start wrapper bug), a real barber shop (market-salon.js), the shuk square + alleys with ~30 rentable stalls, speed by weight, a bus-stop zone, fruit / 🪓 signs (market-gather.js), a new Jerusalem Forest.
 - **Daniel must free 2 rentals a test run left in the live world** (Supabase → SQL Editor → Run): `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name in ('Dani', 'Test');` If one of HIS players is really named Dani, that phone just claims its place again next time it opens (mkOnlineSync).
-- Tests must NEVER write estates to the live server: t.js stubs `supa.rpc` for mk_claim / renew / release (except `s=est&rent=1`, which lets go after).
+- Tests must NEVER write estates to the live server: see the block.js reminder below (the old t.js stub never worked).
 - Next: Daniel and his sister both reload (they need 24e), pick the SAME course, open Market Traders: 💬 shows 🟢 and each other's name. Ideas for later: shared shop stocks, a 🚩 report button, a friends list, the clothes shop as a scene like the barber, more alleys.
 
 ## Before (2026-12-24d)
@@ -141,6 +151,7 @@ Nothing decided or built. Suggested order: own domain → Google Play (a Trusted
 ## Reminders for Claude
 - End every reply with a short "Next steps". Upload every tested change without asking.
 - Never upload the `supabase` folder (Daniel's local `usage.sql` has his email in it). Never write his email into a project file.
+- **Tests must NEVER touch the live world.** (24j) The old t.js stub (`window.supa`) never worked: `supa` is a `let` in account.js, so it is never on `window`, and test runs rented 4 real places as "Test". Now the test rig injects `block.js` as the FIRST script in <head> (sync.sh): it fakes "OK" for `/rest/v1/rpc/mk_(claim|renew|release)_estate` and any non-GET to `mk_estates`, and gives a dead WebSocket for supabase.co (no live shared world) except in `s=net` / `s=net2`. `window.TEST_BLOCKED` lists what it stopped. Copy block.js + sync.sh with the rig to every new scratchpad.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
 - Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Compare first (`diff -rq --strip-trailing-cr -x .git -x supabase`), copy, `git add` NEW files by name, commit as Lev-31065, push, then wait until the live rules.js shows the new version. The push needs Daniel's OK each session (the auto-mode check blocks it): end the turn with the push as the last call. STATE.md, NEXT_SESSION.md and AGENTS.md are in that repo too: copy them with each upload.
 - Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (80 now).

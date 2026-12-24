@@ -57,7 +57,7 @@ function mkGuideGo(zid, navId) {
 
 // ---------- Lines on the ground: home and the bus stop ----------
 
-const MK_LINES = { every: 1, home: "rgba(240,170,20,", bus: "rgba(40,150,240,", alpha: 0.6, busK: 0.4 }; // (busK: the bus line is fainter and thinner, Daniel 2026-12-24)
+const MK_LINES = { every: 1, home: "rgba(240,170,20,", shop: "rgba(46,170,90,", bus: "rgba(40,150,240,", alpha: 0.6, busK: 0.4 }; // (busK: the bus line is fainter and thinner, Daniel 2026-12-24)
 // The path from me toward a target (in this place, or to the way out toward the place it's in).
 function mkLineTo(zoneId, findPoint) {
   const z = mk.zone, me = [Math.floor(mk.me.x / MK.tile), Math.floor(mk.me.y / MK.tile)];
@@ -81,23 +81,28 @@ function mkLineTo(zoneId, findPoint) {
 }
 function mkHomeZone() {
   const own = typeof mkOwn === "function" ? mkOwn() : null;
-  if (!own || !own.house) return null;
+  return own && own.house ? mkEstZone(own.house) : null;
+}
+// The place (zone) where an estate is (my home, my shop).
+function mkEstZone(id) {
   for (const zid of mkZoneList()) {
     const z = zid === mk.zone.id ? mk.zone : mkZoneData(zid);
-    if (z.points.some((p) => p.est === own.house)) return zid;
+    if (z.points.some((p) => p.est === id)) return zid;
   }
   return null;
 }
 function mkGroundLines() {
-  const L = mk.lines || (mk.lines = { at: -99, zone: null, home: null, bus: null });
+  const L = mk.lines || (mk.lines = { at: -99, zone: null, home: null, shop: null, bus: null });
   if (mk.time - L.at < MK_LINES.every && L.zone === mk.zone.id) return L;
   L.at = mk.time; L.zone = mk.zone.id;
   try {
     const own = typeof mkOwn === "function" ? mkOwn() : null;
     L.home = own && own.house ? mkLineTo(mkHomeZone(), (z) => { const p = z.points.find((q) => q.est === own.house); return p ? { x: p.x, y: p.y } : null; }) : null;
+    // (24j, Daniel: "Another line should go towards my shop": green, to where I stand in front of my stall)
+    L.shop = own && own.shop ? mkLineTo(mkEstZone(own.shop), (z) => { const p = z.points.find((q) => q.est === own.shop); return p ? { x: p.x, y: p.y } : null; }) : null;
     const stopZone = mk.zone.points.some((p) => p.kind === "stop") ? mk.zone.id : mkGuideZoneOf("stop");
     L.bus = mkLineTo(stopZone, (z) => mkGuidePoint(z, "stop"));
-  } catch (error) { reportProblem(error, "market ground lines"); L.home = L.bus = null; }
+  } catch (error) { reportProblem(error, "market ground lines"); L.home = L.shop = L.bus = null; }
   return L;
 }
 function mkDrawGroundLines(ctx) {
@@ -139,6 +144,7 @@ function mkDrawGroundLines(ctx) {
     ctx.restore();
   };
   one(L.bus, MK_LINES.bus, -1, "🚌", MK_LINES.busK);
+  one(L.shop, MK_LINES.shop, 0, "🏪");
   one(L.home, MK_LINES.home, 1, "🏠");
 }
 
@@ -205,7 +211,11 @@ function mkGuideIdeas() {
   // 6. look neat (needed to rent)
   if (typeof mkPresentable === "function" && !mkPresentable() && !own.shop) {
     const what = mkMessy() ? "barber" : "clothes", zid = mkGuideZoneOf("svc:" + what);
-    if (zid) ideas.push({ icon: what === "barber" ? "💈" : "👕", en: `Nobody rents a stall to someone scruffy. ${what === "barber" ? "Get a haircut at the barber 💈" : "Buy clean clothes 👕"} first.`, he: `אַף אֶחָד לֹא מַשְׂכִּיר דּוּכָן לְמִישֶׁהוּ מְרֻשָּׁל. קֹדֶם ${what === "barber" ? "מִסְתַּפְּרִים 💈" : "קוֹנִים בְּגָדִים נְקִיִּים 👕"}.`, go: () => mkGuideGo(zid, "@svc:" + what) });
+    const p = typeof mkNeatProblems === "function" ? mkNeatProblems() : null;
+    if (p && !p.hair && !p.old && p.dirty) {
+      // (24j: just dirty clothes = an easy fix: wash them right from here)
+      ideas.push({ icon: "🧺", en: `Your clothes are dirty, and nobody rents a stall to someone scruffy. Wash them now (${mkDigits(mkLocal(MK_WASH_PRICE))})!`, he: `הַבְּגָדִים מְלוּכְלָכִים, וְאַף אֶחָד לֹא מַשְׂכִּיר דּוּכָן לְמִישֶׁהוּ מְרוּשָּׁל. מְכַבְּסִים עַכְשָׁו (${mkDigits(mkLocal(MK_WASH_PRICE))})!`, go: () => { mkClosePanel(); if (mkWashNow()) mkHint("🧺 Clean clothes!", "🧺 בְּגָדִים נְקִיִּים!"); } });
+    } else if (zid) ideas.push({ icon: what === "barber" ? "💈" : "👕", en: `Nobody rents a stall to someone scruffy. ${what === "barber" ? `First get a haircut at the barber 💈${p && (p.old || p.dirty) ? ", then clean clothes" : ""}.` : "First buy new clothes 👕 (yours are old and torn)."}`, he: `אַף אֶחָד לֹא מַשְׂכִּיר דּוּכָן לְמִישֶׁהוּ מְרוּשָּׁל. קוֹדֶם ${what === "barber" ? `מִסְתַּפְּרִים 💈${p && (p.old || p.dirty) ? ", וְאַחַר כָּךְ בְּגָדִים נְקִיִּים" : ""}` : "קוֹנִים בְּגָדִים חֲדָשִׁים 👕 (הַיְּשָׁנִים קְרוּעִים)"}.`, go: () => mkGuideGo(zid, "@svc:" + what) });
   }
   // 7. enough money for a stall / a home
   for (const kind of ["shop", "house"]) {
