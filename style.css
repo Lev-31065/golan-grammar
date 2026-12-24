@@ -1970,7 +1970,7 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-place b { font-size: 15px; }
 .mk-place small { font-size: 11px; opacity: 0.7; }
 /* 🎯 🎒 📜 📖 (Market Traders 4, step 1): sideways = top right, beside the money; upright = a row at the bottom */
-.mk-top { padding-right: 244px; }
+.mk-top { padding-right: 292px; }
 .mk-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
 .mk-tools [hidden] { display: none; }
 .mk-look { background: #ffd60a; }
@@ -2400,8 +2400,8 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
    (At the end of the file so it wins over the market's other rules.) */
 @media (orientation: portrait) {
   .mk-top { padding-right: 8px; }
-  .mk-tools { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: 10px; gap: 10px; }
-  .mk-tools .mk-round { width: 52px; height: 52px; font-size: 25px; }
+  .mk-tools { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: 8px; gap: 8px; }
+  .mk-tools .mk-round { width: 48px; height: 48px; font-size: 23px; }
   .mk-hint { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
   .mk-house-bar { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -2412,3 +2412,13 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-bigmap-places { justify-content: flex-start; }
 .mk-bigmap-places > :first-child { margin-inline-start: auto; }
 .mk-bigmap-places > :last-child { margin-inline-end: auto; }
+
+/* 🧭 The guide (market-guide.js, 2026-12-24) and ⏰ rent due */
+.mk-guide { background: #bfe8ff; }
+.mk-guide-face { width: 72px; height: 72px; flex: none; border-radius: 50%; background: #dff3ff; }
+.mk-guide-idea { align-items: center; }
+.mk-guide-icon { font-size: 26px; flex: none; width: 34px; text-align: center; }
+.mk-guide-text { font-size: 14px; line-height: 1.35; }
+.mk-guide-where { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.mk-rent-due { color: #b02a22; font-weight: 700; }
+.mk-row-have { background: #eaf8e3; border-radius: 10px; }

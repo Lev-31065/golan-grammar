@@ -150,7 +150,10 @@ function mkNeededBy(itemId, notShop) {
 // It goes down by itself (empty in MK_SUP.drainHours from full); every MK_SUP.every minutes another supplier may bring
 // some (MK_SUP.chance, MK_SUP.bring of a full stock). Worked out from real time when you look, so it goes on while
 // the game is closed. (Each delivery is decided by a hash of the shop, the material and the time: the same for all.)
-const MK_SUP = { cap: 20, drainHours: 3, every: 45, chance: 0.5, bring: 0.35, low: 0.3 };
+const MK_SUP = { cap: 20, drainHours: 3, every: 45, chance: 0.5, bring: 0.35, low: 0.3, foundPay: 0.4 };
+// Things picked up off the ground (✨ finds: rocks, shells, old coins…) are cheap to sell: anyone can find them
+// (Daniel 2026-12-24: "They shouldn't pay so much for random things on the ground"). Fruit, wood, mud and salt are not finds.
+function mkFoundK(item) { return item && !item.cash && (item.found || []).length ? MK_SUP.foundPay : 1; }
 function mkSupHash(text) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -194,7 +197,7 @@ function mkScarce(person, item) {
 // What they pay me for one of a material they need (more when they're low; my deals with them add more).
 function mkSupplyPay(person, item) {
   const fill = Math.min(1, mkStock(person.id, item.id).v / MK_SUP.cap);
-  return Math.max(1, mkNice(item.price * (1.6 - fill) * (1 + mkDealBonus(person.id))));
+  return Math.max(1, mkNice(item.price * (1.6 - fill) * (1 + mkDealBonus(person.id)) * mkFoundK(item)));
 }
 
 // ---------- 🤝 Deals: regular partners get better prices ----------
@@ -469,7 +472,9 @@ function mkRunningLow(limit = 8) {
       if (item && st.v < MK_SUP.cap * MK_SUP.low) rows.push({ person: p, item, left: Math.floor(st.v), pay: mkSupplyPay(p, item), out: n.makes.length > 0 && st.v < 1 });
     }
   }
-  return rows.sort((a, b) => b.out - a.out || a.left - b.left || b.pay * 1 - a.pay * 1).slice(0, limit);
+  // (things I already have first: Daniel thought the top of the list was "stuff that I have", so now it is)
+  const mine = (o) => (mkCount(o.item.id) > 0 ? 1 : 0);
+  return rows.sort((a, b) => mine(b) - mine(a) || b.out - a.out || a.left - b.left || b.pay * 1 - a.pay * 1).slice(0, limit);
 }
 if (typeof mkOpenBoard === "function") {
   const mkOpenBoardSupplyBefore = mkOpenBoard;
@@ -480,7 +485,7 @@ if (typeof mkOpenBoard === "function") {
     if (!body) return;
     const box = mkNode("div", "mk-low-box");
     const h = mkNode("h3", "mk-album-head");
-    setBilingual(h, "🔥 Running low: shops pay more", "🔥 נִגְמָר לָהֶם: מְשַׁלְּמִים יוֹתֵר");
+    setBilingual(h, "🔥 Running low: shops pay more (✅ = you have it, so go and sell it!)", "🔥 נִגְמָר לָהֶם: מְשַׁלְּמִים יוֹתֵר (✅ = יֵשׁ לָכֶם, אָז הוֹלְכִים לִמְכֹּר!)");
     box.append(h);
     const rows = mkRunningLow();
     if (!rows.length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Every shop has enough right now.", "לְכָל הַחֲנֻיּוֹת יֵשׁ מַסְפִּיק כָּרֶגַע."); box.append(p); }
@@ -494,8 +499,9 @@ if (typeof mkOpenBoard === "function") {
       mid.append(mkTwo(mkNode("span", "mk-row-name"), { t: `${MK_ZONE_ICONS[z] || ""} ${stall[0]}`, n: stall[1] || stall[0] }));
       const line = mkNode("small", "mk-row-sub");
       const have = mkCount(o.item.id);
-      setBilingual(line, `${o.out ? "❌ Out! " : ""}Pays ${mkDigits(o.pay)} each · they have ${o.left} of ${MK_SUP.cap}${have ? ` · you have ${have}` : ""}`,
-        `${o.out ? "❌ אָזַל! " : ""}מְשַׁלְּמִים ${mkDigits(o.pay)} לְאֶחָד · יֵשׁ לָהֶם ${o.left} מִתּוֹךְ ${MK_SUP.cap}${have ? ` · יֵשׁ לָכֶם ${have}` : ""}`);
+      if (have) r.classList.add("mk-row-have");
+      setBilingual(line, `${have ? "✅ " : ""}${o.out ? "❌ Out! " : ""}Pays ${mkDigits(o.pay)} each · they have ${o.left} of ${MK_SUP.cap}${have ? ` · you have ${have}` : ""}`,
+        `${have ? "✅ " : ""}${o.out ? "❌ אָזַל! " : ""}מְשַׁלְּמִים ${mkDigits(o.pay)} לְאֶחָד · יֵשׁ לָהֶם ${o.left} מִתּוֹךְ ${MK_SUP.cap}${have ? ` · יֵשׁ לָכֶם ${have}` : ""}`);
       mid.append(line);
       r.append(mid);
       if (z && typeof mkNavTo === "function") {

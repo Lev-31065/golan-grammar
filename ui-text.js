@@ -739,4 +739,185 @@ You're here! | ¡Llegaste! | Du bist da!
 They wanted to add a gift, but your bag is full! | Te querían dar un regalo, ¡pero tu mochila está llena! | Sie wollten dir etwas schenken, aber deine Tasche ist voll!
 It's Friday! Shabbat starts tonight, so the shuk is packed. Everyone is talking about it! | ¡Es viernes! Esta noche empieza el Shabat, así que el mercado está lleno. ¡Todos hablan de eso! | Es ist Freitag! Heute Abend beginnt der Schabbat, darum ist der Markt voll. Alle reden darüber!
 It's Friday! The weekend is almost here, so the market is packed. Everyone is talking about it! | ¡Es viernes! Ya casi es fin de semana, así que el mercado está lleno. ¡Todos hablan de eso! | Es ist Freitag! Bald ist Wochenende, darum ist der Markt voll. Alle reden darüber!
+# ----- Market Traders 4 (2026-12-23/24): needs, rent, hiring, supplies, the guide (market-needs.js, market-own.js, market-hire.js, market-supply.js, market-me.js, market-guide.js) -----
+You're new here: no stall and no house yet. Your clothes are dirty and your hair is a mess! | Eres nuevo aquí: todavía no tienes puesto ni casa. ¡Tu ropa está sucia y tu pelo es un desastre! | Du bist neu hier: noch kein Stand und kein Haus. Deine Kleidung ist schmutzig und deine Haare sind total zerzaust!
+📋 The order board by the bus stop: shops need things. Bring them and get paid! | 📋 El tablero de encargos junto a la parada del camión: las tiendas necesitan cosas. ¡Llévaselas y te pagan! | 📋 Die Auftragstafel an der Bushaltestelle: Läden brauchen Sachen. Bring sie hin und kassier dein Geld!
+🧭 Lost? Tap 🧭 Guide: a guide gives you ideas and walks you there. | 🧭 ¿Perdido? Toca 🧭 Guía: un guía te da ideas y te lleva hasta ahí. | 🧭 Verlaufen? Tippe auf 🧭 Guide: Ein Guide gibt dir Ideen und bringt dich hin.
+🍽️ Eat when you're hungry: fruit trees 🌳 a short walk away, or food at the stalls. | 🍽️ Come cuando tengas hambre: hay árboles frutales 🌳 muy cerca, o comida en los puestos. | 🍽️ Iss, wenn du Hunger hast: Obstbäume 🌳 gleich in der Nähe oder Essen an den Ständen.
+You found money! | ¡Encontraste dinero! | Du hast Geld gefunden!
+It went into your purse: you have {} now. | Lo guardaste en tu monedero: ahora tienes {}. | Es ist jetzt in deinem Geldbeutel: Du hast jetzt {}.
+A trader pays about {}{} | Un comerciante paga como {}{} | Ein Händler zahlt etwa {}{}
+✅ Pick up | ✅ Recoger | ✅ Aufheben
+🐾 {} brought you {}!{} | 🐾 ¡{} te trajo {}!{} | 🐾 {} hat dir {} gebracht!{}
+Pets{} | Mascotas{} | Haustiere{}
+Your home is empty! Tap a + to put something there. Buy things for it at: {} | ¡Tu casa está vacía! Toca un + para poner algo ahí. Compra cosas para ella en: {} | Dein Zuhause ist leer! Tippe auf ein +, um etwas hinzustellen. Sachen dafür gibt's hier: {}
+🐾 Pets{} | 🐾 Mascotas{} | 🐾 Haustiere{}
+🏠 Cozy home: {}/5. Fill the empty places (+) to make it cozier. | 🏠 Casa acogedora: {}/5. Llena los lugares vacíos (+) para que sea más acogedora. | 🏠 Gemütlichkeit: {}/5. Füll die leeren Plätze (+), damit es gemütlicher wird.
+Oval | Ovalada | Oval
+Round | Redonda | Rund
+Long | Alargada | Lang
+Square | Cuadrada | Eckig
+A name needs at least 2 letters. | Un nombre necesita al menos 2 letras. | Ein Name braucht mindestens 2 Buchstaben.
+At most {} letters. | Máximo {} letras. | Höchstens {} Buchstaben.
+No phone numbers or web addresses in a name: just a nickname. | Nada de números de teléfono ni direcciones web en el nombre: solo un apodo. | Keine Telefonnummern oder Webadressen im Namen: nur ein Spitzname.
+Let's pick a nicer name: that one isn't allowed. | Escojamos un nombre más bonito: ese no está permitido. | Such dir einen netteren Namen aus: Der ist nicht erlaubt.
+My name in the game (a nickname) | Mi nombre en el juego (un apodo) | Mein Name im Spiel (ein Spitzname)
+Everyone in the market will see it. Not your full name! | Todos en el mercado lo van a ver. ¡No pongas tu nombre completo! | Alle auf dem Markt sehen ihn. Nicht deinen vollen Namen!
+Girl | Chica | Mädchen
+Boy | Chico | Junge
+Skin | Piel | Haut
+Hair color | Color de pelo | Haarfarbe
+Face shape | Forma de la cara | Gesichtsform
+Hi, {}! 👋 | ¡Hola, {}! 👋 | Hallo, {}! 👋
+✏️ Name and look | ✏️ Nombre y look | ✏️ Name und Aussehen
+☁️ Saved in your account (on every phone you log in on). | ☁️ Guardado en tu cuenta (en cada teléfono donde inicies sesión). | ☁️ In deinem Konto gespeichert (auf jedem Handy, auf dem du dich anmeldest).
+📱 Saved on this phone: no sign-up needed. (Log in on the home screen to keep it on other phones too.) | 📱 Guardado en este teléfono: no necesitas registrarte. (Inicia sesión en la pantalla de inicio para tenerlo también en otros teléfonos.) | 📱 Auf diesem Handy gespeichert: keine Anmeldung nötig. (Melde dich auf dem Startbildschirm an, um es auch auf anderen Handys zu haben.)
+Market Traders has changed! | ¡Market Traders cambió! | Market Traders hat sich verändert!
+Everyone starts fresh now: your stall and your house are gone. | Ahora todos empiezan de cero: tu puesto y tu casa ya no están. | Alle fangen jetzt neu an: Dein Stand und dein Haus sind weg.
+But nothing is lost: everything that was in them is in your 🎒 bag{}, and you keep your money. | Pero no se pierde nada: todo lo que había en ellos está en tu 🎒 mochila{}, y conservas tu dinero. | Aber nichts ist verloren: Alles, was darin war, ist in deiner 🎒 Tasche{}, und dein Geld behältst du.
+({} things) | ({} cosas) | ({} Sachen)
+📋 Earn money with orders (the board by the bus stop), then rent a stall or a home (🏷️ For rent). | 📋 Gana dinero con encargos (el tablero junto a la parada del camión) y luego renta un puesto o una casa (🏷️ Se renta). | 📋 Verdien Geld mit Aufträgen (die Tafel an der Bushaltestelle), dann miete einen Stand oder ein Zuhause (🏷️ Zu vermieten).
+💈 Get a haircut and 👕 new clothes {}, and 🍎 eat when you're hungry. | 💈 Córtate el pelo y consigue 👕 ropa nueva {}, y 🍎 come cuando tengas hambre. | 💈 Lass dir die Haare schneiden, hol dir 👕 neue Kleidung {} und 🍎 iss, wenn du Hunger hast.
+in the Old City souk | en el zoco de la Ciudad Vieja | im Souk der Altstadt
+in town | en el pueblo | in der Stadt
+😵 You're very hungry! You walk slowly and can't run a shop. Eat something (tap 🍎 at the top). | 😵 ¡Tienes muchísima hambre! Caminas lento y no puedes atender una tienda. Come algo (toca 🍎 arriba). | 😵 Du hast riesigen Hunger! Du gehst langsam und kannst keinen Laden führen. Iss etwas (tippe oben auf 🍎).
+🍽️ You're getting hungry. Eat something soon (tap 🍎 at the top). | 🍽️ Te está dando hambre. Come algo pronto (toca 🍎 arriba). | 🍽️ Du bekommst Hunger. Iss bald etwas (tippe oben auf 🍎).
+😋 Yum! (+{} 🍎) | 😋 ¡Qué rico! (+{} 🍎) | 😋 Lecker! (+{} 🍎)
+Food | Comida | Essen
+Full | Lleno | Satt
+Very hungry! You walk slowly and can't run a shop. | ¡Muchísima hambre! Caminas lento y no puedes atender una tienda. | Riesiger Hunger! Du gehst langsam und kannst keinen Laden führen.
+Hungry: you walk slower, and your shop closes after a few customers. | Con hambre: caminas más lento y tu tienda cierra después de unos cuantos clientes. | Hungrig: Du gehst langsamer, und dein Laden schließt nach ein paar Kunden.
+You're fine for now. Eat before you get hungry! | Por ahora estás bien. ¡Come antes de que te dé hambre! | Dir geht's gerade gut. Iss, bevor du Hunger bekommst!
+Nothing to eat in your bag. Pick fruit from a tree 🌳 ({}) or buy food at a stall. | No hay nada de comer en tu mochila. Corta fruta de un árbol 🌳 ({}) o compra comida en un puesto. | Nichts zu essen in deiner Tasche. Pflück Obst von einem Baum 🌳 ({}) oder kauf Essen an einem Stand.
+in the Old City square | en la plaza de la Ciudad Vieja | auf dem Platz in der Altstadt
+Tap something to eat it: | Toca algo para comerlo: | Tippe auf etwas, um es zu essen:
+😵 You're too hungry to keep selling. Eat something first (🍎)! | 😵 Tienes demasiada hambre para seguir vendiendo. ¡Primero come algo (🍎)! | 😵 Du hast zu viel Hunger, um weiterzuverkaufen. Iss erst etwas (🍎)!
+Barber | Peluquería | Friseur
+Clothes shop | Tienda de ropa | Kleiderladen
+Order board | Tablero de encargos | Auftragstafel
+Orders: who needs what | Encargos: quién necesita qué | Aufträge: Wer braucht was?
+Shops need these things. Take an order, bring the things to the shop, and get paid! | Las tiendas necesitan estas cosas. ¡Toma un encargo, lleva las cosas a la tienda y te pagan! | Läden brauchen diese Sachen. Nimm einen Auftrag an, bring die Sachen zum Laden und kassier dein Geld!
+✅ Take it | ✅ Lo tomo | ✅ Annehmen
+You already have 4 orders: bring those first. | Ya tienes 4 encargos: primero entrega esos. | Du hast schon 4 Aufträge: Erledige erst die.
+📋 New orders | 📋 Encargos nuevos | 📋 Neue Aufträge
+No new orders today. New ones come every day (a day = {} minutes). | Hoy no hay encargos nuevos. Llegan nuevos cada día (un día = {} minutos). | Heute keine neuen Aufträge. Jeden Tag kommen neue (ein Tag = {} Minuten).
+Where to get things: pick fruit 🌳, find things ✨, or buy them cheap at another stall. | Dónde conseguir cosas: corta fruta 🌳, encuentra cosas ✨ o cómpralas baratas en otro puesto. | Wo du Sachen herbekommst: Obst pflücken 🌳, Sachen finden ✨ oder billig an einem anderen Stand kaufen.
+Ponytail | Cola de caballo | Pferdeschwanz
+Wavy | Ondulado | Wellig
+Curly | Rizado | Lockig
+Bun | Chongo | Dutt
+Braids | Trenzas | Zöpfe
+Short | Corto | Kurz
+Buzz cut | Rapado | Stoppelschnitt
+Bald | Pelón | Glatze
+Not enough money: it costs {}. | No te alcanza: cuesta {}. | Nicht genug Geld: Es kostet {}.
+The barber | La peluquería | Der Friseur
+Which haircut? | ¿Qué corte? | Welcher Haarschnitt?
+✂️ Cut it! ({}) | ✂️ ¡Córtalo! ({}) | ✂️ Schneiden! ({})
+✂️ A new haircut! {} | ✂️ ¡Corte nuevo! {} | ✂️ Ein neuer Haarschnitt! {}
+Your haircut still looks good (it grows out in {} days). | Tu corte todavía se ve bien (crece en {} días). | Dein Haarschnitt sieht noch gut aus (er wächst in {} Tagen raus).
+T-shirt | Playera | T-Shirt
+Blouse | Blusa | Bluse
+Top | Top | Top
+Hoodie | Sudadera | Hoodie
+Cardigan | Cárdigan | Strickjacke
+Shirt | Camisa | Hemd
+V-neck | Cuello en V | V-Ausschnitt
+The clothes shop | La tienda de ropa | Der Kleiderladen
+🛍️ Buy this outfit ({}) | 🛍️ Comprar este outfit ({}) | 🛍️ Dieses Outfit kaufen ({})
+Its color | Su color | Farbe
+Pants or a skirt | Pantalón o falda | Hose oder Rock
+Pants | Pantalón | Hose
+Skirt | Falda | Rock
+👕 New clothes! {} | 👕 ¡Ropa nueva! {} | 👕 Neue Kleidung! {}
+🧺 Just wash my clothes ({}) | 🧺 Solo lavar mi ropa ({}) | 🧺 Nur meine Kleidung waschen ({})
+🧺 Clean clothes! | 🧺 ¡Ropa limpia! | 🧺 Saubere Kleidung!
+How I'm doing | Cómo estoy | Wie es mir geht
+Clean clothes | Ropa limpia | Saubere Kleidung
+💇 My hair is a mess: time for a haircut! 💈 | 💇 Mi pelo es un desastre: ¡hora de cortarlo! 💈 | 💇 Meine Haare sind total zerzaust: Zeit für einen Haarschnitt! 💈
+💇 Nice haircut! | 💇 ¡Qué buen corte! | 💇 Schöner Haarschnitt!
+Looking scruffy: traders ask more, and nobody rents you a shop or a home until you look neat. | Te ves desarreglado: los comerciantes te cobran más y nadie te renta una tienda ni una casa hasta que te veas arreglado. | Du siehst ungepflegt aus: Händler verlangen mehr, und niemand vermietet dir einen Laden oder ein Zuhause, bis du ordentlich aussiehst.
+🍽️ Eat something | 🍽️ Comer algo | 🍽️ Etwas essen
+Someone already rents this one. Look for a 🏷️ sign. | Alguien ya renta este. Busca un letrero 🏷️. | Das hat schon jemand gemietet. Such nach einem 🏷️-Schild.
+{} a month | {} al mes | {} im Monat
+You already rent {}. Moving here ends that one (its things go to your bag). | Ya rentas {}. Si te cambias aquí, se termina esa renta (sus cosas van a tu mochila). | Du mietest schon {}. Wenn du hierher wechselst, endet das (die Sachen darin kommen in deine Tasche).
+a stall | un puesto | einen Stand
+a home | una casa | ein Zuhause
+First: {}{}{} ({}). | Primero: {}{}{} ({}). | Zuerst: {}{}{} ({}).
+a haircut 💈 | un corte de pelo 💈 | ein Haarschnitt 💈
+clean clothes 👕 | ropa limpia 👕 | saubere Kleidung 👕
+🔑 You need {} more | 🔑 Te faltan {} | 🔑 Dir fehlen noch {}
+📋 Earn money with orders (the board by the bus stop). | 📋 Gana dinero con encargos (el tablero junto a la parada del camión). | 📋 Verdien Geld mit Aufträgen (die Tafel an der Bushaltestelle).
+🔑 Rent it ({}) | 🔑 Rentarlo ({}) | 🔑 Mieten ({})
+Oh no, someone else just rented it! | ¡Ay no, alguien más lo acaba de rentar! | Oh nein, jemand anderes hat es gerade gemietet!
+🔁 Remember to renew the rent before the month ends (👤 Me). | 🔁 Acuérdate de renovar la renta antes de que termine el mes (👤 Yo). | 🔁 Denk dran, die Miete vor Monatsende zu verlängern (👤 Ich).
+Next month is already paid. | El próximo mes ya está pagado. | Der nächste Monat ist schon bezahlt.
+Not enough money: the rent is {}. | No te alcanza: la renta es de {}. | Nicht genug Geld: Die Miete kostet {}.
+🔁 Renewed! Paid until {}. | 🔁 ¡Renovado! Pagado hasta {}. | 🔁 Verlängert! Bezahlt bis {}.
+your stall and your home | tu puesto y tu casa | deinen Stand und dein Zuhause
+your stall | tu puesto | deinen Stand
+your home | tu casa | dein Zuhause
+⏰ The month ends in {} {}: renew the rent for {} (👤 Me), or its things go back to your bag. | ⏰ El mes termina en {} {}: renueva la renta de {} (👤 Yo), o sus cosas regresan a tu mochila. | ⏰ Der Monat endet in {} {}: Verlängere die Miete für {} (👤 Ich), sonst kommen die Sachen zurück in deine Tasche.
+The rent ran out | Se acabó la renta | Die Miete ist abgelaufen
+🏪 {}: the month ended and the rent wasn't renewed. Everything on it ({} things) is back in your 🎒 bag. | 🏪 {}: el mes terminó y no renovaste la renta. Todo lo que tenía ({} cosas) está otra vez en tu 🎒 mochila. | 🏪 {}: Der Monat ist vorbei und die Miete wurde nicht verlängert. Alles darauf ({} Sachen) ist wieder in deiner 🎒 Tasche.
+🏠 {}: the month ended and the rent wasn't renewed. Everything in it ({} things) is back in your 🎒 bag{}. | 🏠 {}: el mes terminó y no renovaste la renta. Todo lo que había ({} cosas) está otra vez en tu 🎒 mochila{}. | 🏠 {}: Der Monat ist vorbei und die Miete wurde nicht verlängert. Alles darin ({} Sachen) ist wieder in deiner 🎒 Tasche{}.
+, and your {} pets walk with you again 🐾 | , y tus {} mascotas vuelven a caminar contigo 🐾 | , und deine {} Haustiere laufen wieder mit dir 🐾
+You can rent again any time: look for a 🏷️ sign. | Puedes volver a rentar cuando quieras: busca un letrero 🏷️. | Du kannst jederzeit wieder mieten: Such nach einem 🏷️-Schild.
+My shop and my home | Mi tienda y mi casa | Mein Laden und mein Zuhause
+🔁 Renew next month ({}) | 🔁 Renovar el próximo mes ({}) | 🔁 Nächsten Monat verlängern ({})
+Stop renting | Dejar de rentar | Nicht mehr mieten
+Sure? Tap again | ¿Seguro? Toca otra vez | Sicher? Tippe nochmal
+Done. Its things are in your bag. | Listo. Sus cosas están en tu mochila. | Erledigt. Die Sachen sind in deiner Tasche.
+🏪 No shop yet{} | 🏪 Todavía no tienes tienda{} | 🏪 Noch kein Laden{}
+: a stall is {} a month (🏷️ on the map) | : un puesto cuesta {} al mes (🏷️ en el mapa) | : Ein Stand kostet {} im Monat (🏷️ auf der Karte)
+🏠 No home yet: homes start at {} a month (🏷️ {}) | 🏠 Todavía no tienes casa: las casas cuestan desde {} al mes (🏷️ {}) | 🏠 Noch kein Zuhause: Wohnungen gibt's ab {} im Monat (🏷️ {})
+in Nachlaot | en Nachlaot | in Nachlaot
+on the map | en el mapa | auf der Karte
+🏠 No home here | 🏠 Aquí no tienes casa | 🏠 Hier hast du kein Zuhause
+A notice costs {}. | Un anuncio cuesta {}. | Ein Aushang kostet {}.
+📌 Notice posted! Come back in {} minutes to see who answered. | 📌 ¡Anuncio publicado! Regresa en {} minutos para ver quién respondió. | 📌 Aushang hängt! Komm in {} Minuten wieder und schau, wer sich gemeldet hat.
+📌 Hiring | 📌 Contratar | 📌 Leute einstellen
+When you have a stall, you can hire someone here to sell for you while you're away. | Cuando tengas un puesto, aquí puedes contratar a alguien que venda por ti mientras no estás. | Wenn du einen Stand hast, kannst du hier jemanden einstellen, der für dich verkauft, während du weg bist.
+{} runs your stall. Their till: {} (collect it at the stall). | {} atiende tu puesto. Su caja: {} (recógela en el puesto). | {} führt deinen Stand. Kasse: {} (hol sie am Stand ab).
+📌 Your notice is up. People will answer in about {} minute{}. | 📌 Tu anuncio está publicado. La gente responderá en unos {} minuto{}. | 📌 Dein Aushang hängt. In etwa {} Minute{} melden sich Leute.
+These people answered your notice. Who runs your stall while you're away? | Estas personas respondieron a tu anuncio. ¿Quién atiende tu puesto mientras no estás? | Diese Leute haben sich auf deinen Aushang gemeldet. Wer führt deinen Stand, während du weg bist?
+📌 Post a notice ({}) | 📌 Publicar un anuncio ({}) | 📌 Aushang aufhängen ({})
+🤝 Hire | 🤝 Contratar | 🤝 Einstellen
+🤝 {} runs your stall now. Put things on its tables, and collect the money at the stall. | 🤝 Ahora {} atiende tu puesto. Pon cosas en sus mesas y recoge el dinero en el puesto. | 🤝 {} führt jetzt deinen Stand. Leg Sachen auf die Tische und hol das Geld am Stand ab.
+🧑‍💼 {} sold something at your stall! (till: {}) | 🧑‍💼 ¡{} vendió algo en tu puesto! (caja: {}) | 🧑‍💼 {} hat an deinem Stand etwas verkauft! (Kasse: {})
+🧑‍💼 {} has nothing left to sell: put more things on your stall. | 🧑‍💼 A {} ya no le queda nada que vender: pon más cosas en tu puesto. | 🧑‍💼 {} hat nichts mehr zu verkaufen: Leg mehr Sachen auf deinen Stand.
+📌 People answered your hiring notice! See them at the 📋 board. | 📌 ¡Respondieron a tu anuncio de trabajo! Míralos en el 📋 tablero. | 📌 Leute haben sich auf deinen Aushang gemeldet! Schau sie dir an der 📋 Tafel an.
+🧑‍💼 While you were away, {} sold {} thing{}: {} waits at your stall. | 🧑‍💼 Mientras no estabas, {} vendió {} cosa{}: {} te espera en tu puesto. | 🧑‍💼 Während du weg warst, hat {} {} Sache{} verkauft: {} wartet an deinem Stand.
+🧑‍💼 {} gives you the till: +{} ({} sold so far). You sell now; they're on a break. | 🧑‍💼 {} te da la caja: +{} ({} vendidas hasta ahora). Ahora vendes tú; está en su descanso. | 🧑‍💼 {} gibt dir die Kasse: +{} (bisher {} verkauft). Jetzt verkaufst du; Pause für deine Hilfe.
+🧑‍💼 My worker | 🧑‍💼 Mi empleado | 🧑‍💼 Meine Aushilfe
+Nobody yet: post a 📌 notice at the 📋 board by the bus stop. | Nadie todavía: publica un 📌 anuncio en el 📋 tablero junto a la parada del camión. | Noch niemand: Häng einen 📌 Aushang an die 📋 Tafel an der Bushaltestelle.
+👋 Let go | 👋 Despedir | 👋 Entlassen
+🤝 {}: partner level {}! {}% better prices there. | 🤝 {}: ¡nivel de socio {}! Ahí tienes precios {}% mejores. | 🤝 {}: Partner-Level {}! Dort {}% bessere Preise.
+How many would you like? | ¿Cuántos quieres? | Wie viele möchtest du?
+How many will you sell them? ({} each, up to {}) | ¿Cuántos les vas a vender? ({} cada uno, hasta {}) | Wie viele verkaufst du ihnen? ({} pro Stück, bis zu {})
+How many? Buy 5 or more: 10% off each. 10 or more: 20% off! | ¿Cuántos? Compra 5 o más: 10% de descuento en cada uno. ¡10 o más: 20% de descuento! | Wie viele? Ab 5 Stück: 10% Rabatt pro Stück. Ab 10: 20% Rabatt!
+They don't buy anything. | No compran nada. | Die kaufen nichts.
+📦 What they need (the bar = their stock). Running low 🔥 = they pay more. {} | 📦 Lo que necesitan (la barra = sus existencias). Se les está acabando 🔥 = pagan más. {} | 📦 Was sie brauchen (der Balken = ihr Vorrat). Fast leer 🔥 = sie zahlen mehr. {}
+You have no {}. Where to get it: {}. | No tienes {}. Dónde conseguirlo: {}. | Du hast kein(e) {}. Wo du es bekommst: {}.
+They pay {} for each one, and can take up to {}. | Pagan {} por cada uno y pueden aceptar hasta {}. | Sie zahlen {} pro Stück und nehmen bis zu {}.
+❌ Sold out: they need {}. Bring some (💰 Sell)! Where to get it: {}. | ❌ Agotado: necesitan {}. ¡Llévales (💰 Vender)! Dónde conseguirlo: {}. | ❌ Ausverkauft: Sie brauchen {}. Bring welche (💰 Verkaufen)! Wo du es bekommst: {}.
+🔥 Running low: shops pay more (✅ = you have it, so go and sell it!) | 🔥 Se está acabando: las tiendas pagan más (✅ = lo tienes, ¡ve a venderlo!) | 🔥 Fast leer: Läden zahlen mehr (✅ = du hast es, also los, verkauf es!)
+Every shop has enough right now. | Ahorita todas las tiendas tienen suficiente. | Gerade haben alle Läden genug.
+❌ Out! | ❌ ¡Agotado! | ❌ Leer!
+· you have {} | · tienes {} | · du hast {}
+📦 Shops need materials now! The 💰 Sell tab shows what each shop needs and what it pays: the emptier their stock, the more. | 📦 ¡Ahora las tiendas necesitan materiales! La pestaña 💰 Vender muestra qué necesita cada tienda y cuánto paga: entre menos existencias tenga, más paga. | 📦 Läden brauchen jetzt Material! Der Tab 💰 Verkaufen zeigt, was jeder Laden braucht und was er zahlt: Je leerer der Vorrat, desto mehr.
+🔗 Buy where it's made, sell where it's needed (buy 5 or 10 at once: cheaper!). Fruit trees, wood and finds are free. | 🔗 Compra donde se hace, vende donde se necesita (¡compra 5 o 10 de una vez: sale más barato!). Los árboles frutales, la madera y lo que encuentras son gratis. | 🔗 Kauf, wo es hergestellt wird, verkauf, wo es gebraucht wird (5 oder 10 auf einmal: billiger!). Obstbäume, Holz und Fundstücke sind gratis.
+🤝 The more deals you do with a shop, the better your prices there. 📋 The board shows who's running low 🔥. | 🤝 Entre más tratos hagas con una tienda, mejores precios tienes ahí. 📋 El tablero muestra a quién se le está acabando algo 🔥. | 🤝 Je mehr Geschäfte du mit einem Laden machst, desto bessere Preise bekommst du dort. 📋 Die Tafel zeigt, wem etwas ausgeht 🔥.
+New: shops need supplies! | Nuevo: ¡las tiendas necesitan suministros! | Neu: Läden brauchen Nachschub!
+🍽️ Eat | 🍽️ Comer | 🍽️ Essen
+👤 Renew | 👤 Renovar | 👤 Verlängern
+Your guide | Tu guía | Dein Guide
+💡 Ideas | 💡 Ideas | 💡 Ideen
+🧭 Show me | 🧭 Muéstrame | 🧭 Zeig's mir
+📍 Where is… | 📍 ¿Dónde está…? | 📍 Wo ist…
+Bus stop | Parada del camión | Bushaltestelle
+My home | Mi casa | Mein Zuhause
+My stall | Mi puesto | Mein Stand
+🪓 Lumberjack (axe) | 🪓 Leñador (hacha) | 🪓 Holzfäller (Axt)
+The lines on the ground always lead home 🏠 (gold) and to the bus stop 🚌 (blue). | Las líneas en el suelo siempre te llevan a casa 🏠 (dorada) y a la parada del camión 🚌 (azul). | Die Linien auf dem Boden führen immer nach Hause 🏠 (gold) und zur Bushaltestelle 🚌 (blau).
 `;

@@ -184,7 +184,7 @@ const MK_NIGHT_PLANS = {
       { k: "crowd", x: 23.6, y: 8.3, n: 8, rx: 2.6, ry: 1.0, face: "up", hold: "phone", lines: "show" },
     ] },
     hills: { music: "campfire", msg: "forest", acts: [
-      { k: "fire", x: 7.5, y: 15.2, n: 6, rx: 1.45, ry: 0.85, who: ["guitar"] },
+      { k: "fire", x: 7.8, y: 17.3, n: 6, rx: 1.45, ry: 0.85, who: ["guitar"] }, // (the clearing by the trail, 2026-12-24)
       { k: "flies", x: 0, y: 4.5, w: 34, h: 13, n: 46 },
       { k: "stars", x: 0, y: 0, w: 34, h: 1.6, n: 50 },
     ] },

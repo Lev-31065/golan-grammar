@@ -196,7 +196,11 @@ function mkBigLayout() {
 function mkZoneData(id) {
   if (mk.zones[id]) return mk.zones[id];
   mk.zoneData = mk.zoneData || {};
-  if (!mk.zoneData[id]) mk.zoneData[id] = mkMakeZone(mk.country, id);
+  if (!mk.zoneData[id]) {
+    const z = mk.zoneData[id] = mkMakeZone(mk.country, id);
+    // (the extras too: fruit trees, the barber, places for rent… so the big map and the 🧭 guide know about them)
+    if (typeof MK_ZONE_EXTRAS !== "undefined") for (const add of MK_ZONE_EXTRAS) { try { add(z); } catch (error) { reportProblem(error, "market zone extra"); } }
+  }
   return mk.zoneData[id];
 }
 
@@ -215,7 +219,7 @@ function mkOpenBigMap(tab) {
   // the title row: tabs and ✕
   const top = mkNode("div", "mk-bigmap-top");
   const tabs = mkNode("div", "mk-bigmap-tabs");
-  for (const [id, en, he] of [["map", "🗺️ Map", "🗺️ מַפָּה"], ["shops", "🏪 Shops", "🏪 חֲנֻיּוֹת"]]) {
+  for (const [id, en, he] of [["map", "🗺️ Map", "🗺️ מַפָּה"], ["shops", "🏪 Shops", "🏪 חֲנֻיּוֹת"], ["people", "❤️ My people", "❤️ הָאֲנָשִׁים שֶׁלִּי"]]) {
     const b = mkNode("button", "mk-tab" + (mk.bigTab === id ? " on" : ""));
     b.type = "button";
     setBilingual(b, en, he);
@@ -228,6 +232,7 @@ function mkOpenBigMap(tab) {
   top.append(tabs, close);
   mkBigEl.append(top);
   if (mk.bigTab === "shops") { mkBigShops(); return; }
+  if (mk.bigTab === "people") { mkBigPeople(); return; }
   // the map
   const box = mkNode("div", "mk-bigmap-box");
   const canvas = document.createElement("canvas");
@@ -441,6 +446,46 @@ function mkBigShops() {
   mkBigEl.append(list);
   return list;
 }
+// ---------- ❤️ My people (a third tab, 2026-12-24) ----------
+// Daniel: "Add another line in the list of shops on the map dedicated to the hearts for my people so the other my people
+// page can be removed." Everyone I've met, best friends first: their hearts, 🤝 partner level, where they are, 🧭.
+function mkBigPeople() {
+  const s = mkSave();
+  const list = mkNode("div", "mk-shops");
+  const sub = mkNode("p", "mk-panel-sub mk-shops-sub");
+  setBilingual(sub, "❤️ = friendship (chat every day, buy and sell) · 🤝 = deals: better prices · 🧭 = show me the way", "❤️ = חֲבֵרוּת (מְדַבְּרִים כָּל יוֹם, קוֹנִים וּמוֹכְרִים) · 🤝 = עִסְקָאוֹת: מְחִירִים טוֹבִים יוֹתֵר · 🧭 = הַדֶּרֶךְ");
+  list.append(sub);
+  const everyone = [...(mkPeople().traders || []), ...(mkPeople().street || [])].filter((p) => s.fr[p.id] && s.fr[p.id].met);
+  everyone.sort((a, b) => (s.fr[b.id].p || 0) - (s.fr[a.id].p || 0));
+  if (!everyone.length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Talk to the traders to meet them!", "מְדַבְּרִים עִם הַסּוֹחֲרִים כְּדֵי לְהַכִּיר אוֹתָם!"); list.append(p); }
+  const near = new Set(mkBigLayout().map((p) => p.z.id));
+  for (const person of everyone) {
+    const h = mkHearts(person.id), lvl = MK_LEVELS[h] || MK_LEVELS[0];
+    const zid = typeof mkWhereIs === "function" ? mkWhereIs(person.id) : null;
+    const row = mkNode("div", "mk-shop-row");
+    const face = mkNode("img", "mk-shop-face"); face.alt = ""; face.draggable = false;
+    if (typeof mkPortraitPic === "function") face.src = mkPortraitPic(person.look, "p-" + mk.country + person.id);
+    const names = mkNode("div", "mk-shop-names");
+    names.append(mkTwo(mkNode("span", "mk-shop-stall"), { t: person.name[0], n: person.name[1] && person.name[1] !== person.name[0] ? person.name[1] : "" }));
+    const deals = typeof mkDealLevel === "function" ? mkDealLevel(person.id) : 0;
+    names.append(mkNode("small", "mk-shop-who", `${mkHeartText(person.id)}${deals ? "  " + "🤝".repeat(deals) : ""}`));
+    const where = mkNode("small", "mk-shop-who");
+    const stall = person.stall;
+    setBilingual(where, `${zid ? (MK_ZONE_ICONS[zid] || "") + " " : ""}${lvl[0]}${stall ? " · " + (stall[1] || stall[0]) : ""}`, `${zid ? (MK_ZONE_ICONS[zid] || "") + " " : ""}${lvl[1]}${stall ? " · " + stall[0] : ""}`);
+    names.append(where);
+    row.append(face, names);
+    if (zid && typeof mkNavTo === "function") {
+      const nav = mkNode("button", "mk-shop-nav", "🧭");
+      nav.type = "button"; nav.setAttribute("aria-label", "Show me the way · הַדֶּרֶךְ");
+      nav.addEventListener("click", (e) => { e.stopPropagation(); mkCloseBigMap(); mkNavTo(zid, person.id); if (!near.has(zid)) mkBusTo(zid); });
+      row.append(nav);
+    }
+    list.append(row);
+  }
+  mkBigEl.append(list);
+  return list;
+}
+
 // (the list again, after a ⭐: rebuilt, keeping where it was scrolled to)
 function mkBigShopsRefresh() { const old = mkBigEl.querySelector(".mk-shops"); const top = old ? old.scrollTop : 0; if (old) old.remove(); const fresh = mkBigShops(); fresh.scrollTop = top; }
 

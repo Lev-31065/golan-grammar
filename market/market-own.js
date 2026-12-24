@@ -16,40 +16,84 @@
 //   (MK.sellBack of its price; its things go to the bag).
 // • Mine: a gold pulsing outline and a gold banner ("⭐ My stall ⭐" / "🏠 My house"); in the shared world (step 7,
 //   market-online.js) a space someone else owns shows "<name>'s shop / house" and can't be bought (mkEstateOwner).
-// • Saved: s.own = { shop: id | null, house: id | null } (per country).
+// • Saved: s.own = { shop: id | null, house: id | null, shopTo, houseTo } (per country).
+//
+// RENT (2026-12-24, Daniel: "make all of the homes and shops for rent by month. If someone doesn't renew it before the
+// actual real world month ends … all of the stuff in the house sort of returns to them in their inventory and their pets
+// would be following them again"). Nothing is bought any more: `rent` = shekels a month (mkLocal for other countries).
+// • Renting = paying for the rest of THIS real month (mkFirstRent: less when the month is nearly over); it is mine until
+//   s.own.shopTo / houseTo = the first moment of next month (the phone's own clock).
+// • 🔁 Renew = pay next month (one month ahead at most). The last MK_RENT_WARN_DAYS days of the month: reminders.
+// • Not renewed when the month ends: mkRentCheck lets it go: its things go into the bag, home pets walk with me again.
 
 const MK_ESTATE = {
   il: [
-    { id: "n-small", kind: "house", price: 1500, name: ["דִּירָה קְטַנָּה בְּנַחְלָאוֹת", "A small flat in Nachlaot"], box: [32, 20, 3, 3], door: [33, 19] },
-    { id: "oc-west", kind: "shop", price: 800, name: ["דּוּכָן בָּעִיר הָעַתִּיקָה", "A stall in the Old City"], stall: [2, 6] },
-    { id: "oc-east", kind: "shop", price: 800, name: ["דּוּכָן בָּעִיר הָעַתִּיקָה", "A stall in the Old City"], stall: [26, 6] },
-    { id: "shuk", kind: "shop", price: 1500, name: ["דּוּכָן בַּשּׁוּק", "A stall in the shuk"] },
-    { id: "n-red", kind: "house", price: 2200, name: ["הַבַּיִת הָאָדֹם בְּנַחְלָאוֹת", "The red house in Nachlaot"], box: [35, 17, 6, 6], door: [38, 16] },
-    { id: "n-long", kind: "house", price: 2800, name: ["הַבַּיִת הָאָרֹךְ בְּנַחְלָאוֹת", "The long house in Nachlaot"], box: [47, 17, 8, 6], door: [51, 16] },
-    { id: "big", kind: "house", price: 4000, name: ["הַבַּיִת הַגָּדוֹל לְיַד הַשּׁוּק", "The big house by the shuk"], walkin: true },
+    { id: "n-small", kind: "house", rent: 90, name: ["דִּירָה קְטַנָּה בְּנַחְלָאוֹת", "A small flat in Nachlaot"], box: [32, 20, 3, 3], door: [33, 19] },
+    { id: "oc-west", kind: "shop", rent: 120, name: ["דּוּכָן בָּעִיר הָעַתִּיקָה", "A stall in the Old City"], stall: [2, 6] },
+    { id: "oc-east", kind: "shop", rent: 120, name: ["דּוּכָן בָּעִיר הָעַתִּיקָה", "A stall in the Old City"], stall: [26, 6] },
+    { id: "shuk", kind: "shop", rent: 220, name: ["דּוּכָן בַּשּׁוּק", "A stall in the shuk"] },
+    { id: "n-red", kind: "house", rent: 120, name: ["הַבַּיִת הָאָדֹם בְּנַחְלָאוֹת", "The red house in Nachlaot"], box: [35, 17, 6, 6], door: [38, 16] },
+    { id: "n-long", kind: "house", rent: 150, name: ["הַבַּיִת הָאָרֹךְ בְּנַחְלָאוֹת", "The long house in Nachlaot"], box: [47, 17, 8, 6], door: [51, 16] },
+    { id: "big", kind: "house", rent: 350, name: ["הַבַּיִת הַגָּדוֹל לְיַד הַשּׁוּק", "The big house by the shuk"], walkin: true },
     // the lane down from Nachlaot (2026-12-24, market-map.js mkmNachlaotLane): 4 houses on each side, the door on the
     // front path below the house (up = the door is above where you stand)
     ...[0, 1, 2, 3].flatMap((i) => [
-      { id: `lane-${i * 2 + 1}`, kind: "house", price: 1200 + i * 200, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 1}`, `A house in the lane, number ${i * 2 + 1}`], box: [36, 23 + i * 4, 6, 3], door: [39, 26 + i * 4] },
-      { id: `lane-${i * 2 + 2}`, kind: "house", price: 1300 + i * 200, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 2}`, `A house in the lane, number ${i * 2 + 2}`], box: [45, 23 + i * 4, 6, 3], door: [47, 26 + i * 4] },
+      { id: `lane-${i * 2 + 1}`, kind: "house", rent: 70 + i * 10, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 1}`, `A house in the lane, number ${i * 2 + 1}`], box: [36, 23 + i * 4, 6, 3], door: [39, 26 + i * 4] },
+      { id: `lane-${i * 2 + 2}`, kind: "house", rent: 75 + i * 10, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 2}`, `A house in the lane, number ${i * 2 + 2}`], box: [45, 23 + i * 4, 6, 3], door: [47, 26 + i * 4] },
     ]),
   ],
-  mx: [{ id: "market", kind: "shop", price: 1000, name: ["Un puesto en el mercado", "A stall in the market"] },
-    { id: "home", kind: "house", price: 2500, name: ["La casa al final de la calle", "The house at the end of the street"] }],
-  us: [{ id: "market", kind: "shop", price: 1000, name: ["A stall at the market", "דּוּכָן בַּשּׁוּק"] },
-    { id: "home", kind: "house", price: 2500, name: ["The house at the end of the street", "הַבַּיִת בְּסוֹף הָרְחוֹב"] }],
-  de: [{ id: "market", kind: "shop", price: 1000, name: ["Ein Stand auf dem Flohmarkt", "דּוּכָן בַּשּׁוּק"] },
-    { id: "home", kind: "house", price: 2500, name: ["Das Haus am Ende der Straße", "הַבַּיִת בְּסוֹף הָרְחוֹב"] }],
+  mx: [{ id: "market", kind: "shop", rent: 180, name: ["Un puesto en el mercado", "A stall in the market"] },
+    { id: "home", kind: "house", rent: 200, name: ["La casa al final de la calle", "The house at the end of the street"] }],
+  us: [{ id: "market", kind: "shop", rent: 180, name: ["A stall at the market", "דּוּכָן בַּשּׁוּק"] },
+    { id: "home", kind: "house", rent: 200, name: ["The house at the end of the street", "הַבַּיִת בְּסוֹף הָרְחוֹב"] }],
+  de: [{ id: "market", kind: "shop", rent: 180, name: ["Ein Stand auf dem Flohmarkt", "דּוּכָן בַּשּׁוּק"] },
+    { id: "home", kind: "house", rent: 200, name: ["Das Haus am Ende der Straße", "הַבַּיִת בְּסוֹף הָרְחוֹב"] }],
 };
-const MK_SELL_BACK = 0.75; // (selling a shop or a house back: this much of its price)
-const MK_FOR_SALE = { he: "לִמְכִּירָה", es: "Se vende", en: "For sale", de: "Zu verkaufen" };
+const MK_RENT_WARN_DAYS = 5; // (the last days of the month: "renew your rent!")
+const MK_FOR_SALE = { he: "לְהַשְׂכָּרָה", es: "Se renta", en: "For rent", de: "Zu vermieten" };
+const MK_PER_MONTH = { he: "לְחֹדֶשׁ", es: "al mes", en: "a month", de: "im Monat" };
 
 function mkEstates() { return MK_ESTATE[mk.country] || []; }
 function mkEstate(id) { return mkEstates().find((e) => e.id === id) || null; }
-function mkOwn() { const s = mkSave(); if (!s.own || typeof s.own !== "object") s.own = { shop: null, house: null }; return s.own; }
+function mkOwn() {
+  const s = mkSave();
+  if (!s.own || typeof s.own !== "object") s.own = { shop: null, house: null };
+  const own = s.own;
+  // (bought before rent existed: it stays theirs, paid until the end of next month)
+  for (const kind of ["shop", "house"]) {
+    const key = kind + "To";
+    if (own[kind] && !own[key]) { own[key] = mkMonthEnd(mkMonthEnd(Date.now())); own.rentNews = 1; }
+  }
+  return own;
+}
 function mkOwnsShop(id) { return Boolean(id) && mkOwn().shop === id; }
 function mkOwnsHouse(id) { return Boolean(id) && mkOwn().house === id; }
-function mkEstatePrice(e) { return mkLocal(e.price); }
+function mkEstatePrice(e) { return mkLocal(e.rent); } // (a month's rent)
+
+// ---------- Real months ----------
+// The first moment of the month after time t (the phone's own clock).
+function mkMonthEnd(t) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(); }
+function mkDaysLeft(t) { return Math.max(0, Math.ceil((t - Date.now()) / 86400000)); }
+// The first payment: only the days left of this month (at least a quarter of a month).
+function mkFirstRent(e) {
+  const now = new Date(), days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const left = days - now.getDate() + 1;
+  return Math.max(1, mkNice(mkEstatePrice(e) * Math.max(0.25, left / days)));
+}
+// Until when it is paid (ms), or 0.
+function mkPaidTo(kind) { const own = mkOwn(); return (kind === "shop" ? own.shopTo : own.houseTo) || 0; }
+// Next month already paid?
+function mkRenewed(kind) { return mkPaidTo(kind) > mkMonthEnd(Date.now()); }
+// The last day it is mine, for people ("December 31"), in English and in Hebrew.
+function mkLastDay(t, lang) {
+  try { return new Date(t - 3600000).toLocaleDateString(lang === "he" ? "he-IL" : "en-US", { month: "long", day: "numeric" }); } catch { return new Date(t - 3600000).toDateString(); }
+}
+function mkRentLine(kind) {
+  const to = mkPaidTo(kind);
+  return { en: `Paid until ${mkLastDay(to, "en")}`, he: `שָׁלוּם עַד ${mkLastDay(to, "he")}` };
+}
+// Rent's due soon and next month isn't paid yet?
+function mkRentDue(kind) { const to = mkPaidTo(kind); return Boolean(to) && !mkRenewed(kind) && mkDaysLeft(to) <= MK_RENT_WARN_DAYS; }
 // Someone else owns it (the shared world, market-online.js): their name, else null.
 function mkEstateOwner(id) { return typeof mkOnlineOwner === "function" ? mkOnlineOwner(id) : null; }
 
@@ -114,7 +158,7 @@ MK_OVER_EXTRAS.push((ctx) => {
     if (!e) continue;
     const box = p.house || p.box;
     const cx = (box[0] + box[2] / 2) * t;
-    if (p.kind === "home") { mkDrawMineGlow(ctx, box, e.kind === "house" ? `🏠 ${mkMyHouseWord()}` : null); continue; }
+    if (p.kind === "home") { mkDrawMineGlow(ctx, box, e.kind === "house" ? `🏠 ${mkMyHouseWord()}${mkRentDue("house") ? " ⏰" : ""}` : null); continue; }
     if (p.kind === "mine") continue; // (my stall has its own gold sign: market-game.js)
     const owner = mkEstateOwner(e.id);
     const y = e.kind === "shop" ? (box[1] + 0.1) * t : (box[1] + Math.min(1.6, box[3] / 2)) * t;
@@ -129,7 +173,7 @@ function mkDrawSaleSign(ctx, cx, y, price) {
   const bob = Math.sin(mk.time * 2 + cx) * 2;
   ctx.font = `800 ${Math.round(t * 0.26)}px Rubik, sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = mkRtl() ? "rtl" : "ltr";
-  const top = `🏷️ ${MK_FOR_SALE[mkLang()] || MK_FOR_SALE.en}`, bottom = mkDigits(price);
+  const top = `🏷️ ${MK_FOR_SALE[mkLang()] || MK_FOR_SALE.en}`, bottom = `${mkDigits(price)} ${MK_PER_MONTH[mkLang()] || MK_PER_MONTH.en}`;
   const w = Math.max(ctx.measureText(top).width, ctx.measureText(bottom).width) + 20, h = t * 0.72;
   const x0 = cx - w / 2, y0 = y - h / 2 + bob;
   ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
@@ -183,32 +227,37 @@ function mkDrawMineGlow(ctx, box, label) {
   ctx.restore();
 }
 
-// ---------- Buying ----------
+// ---------- Renting ----------
 
 function mkOpenEstate(id) {
   const e = mkEstate(id);
   if (!e) return;
-  const own = mkOwn(), price = mkEstatePrice(e), money = mkSave().money;
+  const own = mkOwn(), rent = mkEstatePrice(e), money = mkSave().money;
   const owner = mkEstateOwner(id);
-  const panel = mkPanel(owner ? (e.kind === "house" ? "🏠" : "🏪") : "🏷️", owner ? mkOwnerLabel(owner, e.kind) : "For sale", owner ? mkOwnerLabel(owner, e.kind) : "לִמְכִּירָה");
+  const panel = mkPanel(owner ? (e.kind === "house" ? "🏠" : "🏪") : "🏷️", owner ? mkOwnerLabel(owner, e.kind) : "For rent", owner ? mkOwnerLabel(owner, e.kind) : "לְהַשְׂכָּרָה");
   const body = panel.querySelector(".mk-panel-body");
   body.append(mkTwo(mkNode("h3", "mk-estate-name"), { t: e.name[0], n: e.name[1] }));
   const about = mkNode("p", "mk-panel-sub");
   if (e.kind === "shop") setBilingual(about, "A stall of your own: put your things on its tables, and customers come to buy them.", "דּוּכָן מִשֶּׁלָּכֶם: שָׂמִים דְּבָרִים עַל הַשֻּׁלְחָנוֹת, וְלָקוֹחוֹת בָּאִים לִקְנוֹת.");
   else setBilingual(about, e.walkin ? "A big house you walk right into: a home for you and your pets, to fill with furniture." : "A home for you and your pets, to fill with furniture.", e.walkin ? "בַּיִת גָּדוֹל שֶׁנִּכְנָסִים אֵלָיו בַּהֲלִיכָה: בַּיִת לָכֶם וְלַחַיּוֹת, לְמַלֵּא בְּרָהִיטִים." : "בַּיִת לָכֶם וְלַחַיּוֹת, לְמַלֵּא בְּרָהִיטִים.");
   body.append(about);
-  if (owner) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Someone already lives here. Look for a 🏷️ sign.", "מִישֶׁהוּ כְּבָר גָּר פֹּה. מְחַפְּשִׂים שֶׁלֶט 🏷️."); body.append(p); return; }
-  const priceEl = mkNode("p", "mk-estate-price", mkDigits(price));
+  if (owner) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Someone already rents this one. Look for a 🏷️ sign.", "מִישֶׁהוּ כְּבָר שׂוֹכֵר אֶת זֶה. מְחַפְּשִׂים שֶׁלֶט 🏷️."); body.append(p); return; }
+  const priceEl = mkNode("p", "mk-estate-price");
+  setBilingual(priceEl, `${mkDigits(rent)} a month`, `${mkDigits(rent)} לְחֹדֶשׁ`);
   body.append(priceEl);
+  const pay = mkFirstRent(e);
+  const how = mkNode("p", "mk-panel-tip");
+  const end = mkMonthEnd(Date.now());
+  setBilingual(how, `Rent is paid by the real month. Now you pay only for the rest of this month: ${mkDigits(pay)} (until ${mkLastDay(end, "en")}). Then 🔁 renew it every month, or your things go back to your bag.`,
+    `מְשַׁלְּמִים שְׂכִירוּת לְפִי הַחֹדֶשׁ הָאֲמִתִּי. עַכְשָׁו מְשַׁלְּמִים רַק עַל שְׁאֵרִית הַחֹדֶשׁ: ${mkDigits(pay)} (עַד ${mkLastDay(end, "he")}). אַחַר כָּךְ מְחַדְּשִׁים 🔁 כָּל חֹדֶשׁ, אַחֶרֶת הַדְּבָרִים חוֹזְרִים לַתִּיק.`);
+  body.append(how);
   const already = e.kind === "shop" ? own.shop : own.house;
-  const back = already && mkEstate(already) ? mkNice(mkEstatePrice(mkEstate(already)) * MK_SELL_BACK) : 0;
-  const pay = price - back;
   if (already) {
     const p = mkNode("p", "mk-panel-tip");
-    setBilingual(p, `You already have ${e.kind === "shop" ? "a stall" : "a home"}. Moving here sells it back for ${mkDigits(back)} (its things go to your bag).`, `כְּבָר יֵשׁ לָכֶם ${e.kind === "shop" ? "דּוּכָן" : "בַּיִת"}. מַעֲבָר לְכָאן מוֹכֵר אוֹתוֹ בְּ-${mkDigits(back)} (הַדְּבָרִים שֶׁבּוֹ עוֹבְרִים לַתִּיק).`);
+    setBilingual(p, `You already rent ${e.kind === "shop" ? "a stall" : "a home"}. Moving here ends that one (its things go to your bag).`, `כְּבָר יֵשׁ לָכֶם ${e.kind === "shop" ? "דּוּכָן" : "בַּיִת"}. מַעֲבָר לְכָאן מְסַיֵּם אֶת הַשְּׂכִירוּת שָׁם (הַדְּבָרִים עוֹבְרִים לַתִּיק).`);
     body.append(p);
   }
-  // the seller wants to see you looking neat
+  // the landlord wants to see you looking neat
   if (!mkPresentable()) {
     const say = mkNode("button", "mk-shop-say"); say.type = "button";
     const line = mkNeatLine();
@@ -229,25 +278,26 @@ function mkOpenEstate(id) {
     body.append(buy, p);
     return;
   }
-  setBilingual(buy, `🔑 Buy it (${mkDigits(pay)})`, `🔑 קוֹנִים (${mkDigits(pay)})`);
+  setBilingual(buy, `🔑 Rent it (${mkDigits(pay)})`, `🔑 שׂוֹכְרִים (${mkDigits(pay)})`);
   buy.addEventListener("click", async () => {
     buy.disabled = true;
     // the shared world: is it still free? (market-online.js; offline it is)
     if (typeof mkOnlineClaim === "function") {
       const ok = await mkOnlineClaim(e, already);
-      if (!ok) { mkClosePanel(); mkHint("Oh no, someone else just bought it!", "אוֹי, מִישֶׁהוּ אַחֵר קָנָה אֶת זֶה הָרֶגַע!"); playSound("wrong"); return; }
+      if (!ok) { mkClosePanel(); mkHint("Oh no, someone else just rented it!", "אוֹי, מִישֶׁהוּ אַחֵר שָׂכַר אֶת זֶה הָרֶגַע!"); playSound("wrong"); return; }
     }
     if (already) mkLetGo(e.kind, true);
     mkMoney(-pay);
     const s = mkSave(); s.stats.spent = (s.stats.spent || 0) + pay;
-    if (e.kind === "shop") { own.shop = e.id; s.stall = mkNewStall(); }
-    else own.house = e.id;
+    if (e.kind === "shop") { own.shop = e.id; own.shopTo = end; s.stall = mkNewStall(); }
+    else { own.house = e.id; own.houseTo = end; }
+    own.warned = 0;
     mkSyncEstate(mk.zone);
     mkStore();
     mkClosePanel();
     playSound("win");
     showToast(e.kind === "shop" ? "🔑 Your own stall! Tap it to put things on it and sell." : "🔑 Your new home! Tap it to go in and fill it with things.", e.kind === "shop" ? "🔑 דּוּכָן מִשֶּׁלָּכֶם! לוֹחֲצִים עָלָיו כְּדֵי לְסַדֵּר וְלִמְכֹּר." : "🔑 בַּיִת חָדָשׁ! לוֹחֲצִים עָלָיו כְּדֵי לְהִכָּנֵס וּלְמַלֵּא אוֹתוֹ.");
-    if (e.kind === "house" && typeof mkPetsAtHome === "function" && mkPetsAtHome().length) mkLater(2, () => mkHint("🐾 Your pets moved in with you!", "🐾 הַחַיּוֹת עָבְרוּ לָגוּר אִתְּכֶם!"));
+    mkLater(2.5, () => mkHint("🔁 Remember to renew the rent before the month ends (👤 Me).", "🔁 זוֹכְרִים לְחַדֵּשׁ אֶת הַשְּׂכִירוּת לִפְנֵי סוֹף הַחֹדֶשׁ (👤 אֲנִי)."));
   });
   body.append(buy);
 }
@@ -261,29 +311,106 @@ function mkNeatLine() {
   }[L] || { t: "Sorry, get a haircut and some clean clothes first.", n: "" };
 }
 
-// Giving up my shop or my house: its things go to the bag, and I get some money back.
+// 🔁 Pay next month's rent (one month ahead at most).
+function mkRenew(kind) {
+  const own = mkOwn(), e = mkEstate(kind === "shop" ? own.shop : own.house);
+  if (!e) return false;
+  if (mkRenewed(kind)) { mkHint("Next month is already paid.", "הַחֹדֶשׁ הַבָּא כְּבָר שָׁלוּם."); return false; }
+  const rent = mkEstatePrice(e);
+  if (mkSave().money < rent) { mkHint(`Not enough money: the rent is ${mkDigits(rent)}.`, `אֵין מַסְפִּיק כֶּסֶף: הַשְּׂכִירוּת הִיא ${mkDigits(rent)}.`); playSound("wrong"); return false; }
+  mkMoney(-rent);
+  const s = mkSave(); s.stats.spent = (s.stats.spent || 0) + rent;
+  if (kind === "shop") own.shopTo = mkMonthEnd(own.shopTo || Date.now()); else own.houseTo = mkMonthEnd(own.houseTo || Date.now());
+  mkStore();
+  playSound("item");
+  const to = mkPaidTo(kind);
+  mkHint(`🔁 Renewed! Paid until ${mkLastDay(to, "en")}.`, `🔁 חִדַּשְׁתֶּם! שָׁלוּם עַד ${mkLastDay(to, "he")}.`);
+  return true;
+}
+
+// Giving up my shop or my house: its things go to the bag; my home pets walk with me again.
 function mkLetGo(kind, moving) {
   const own = mkOwn(), s = mkSave();
   const id = kind === "shop" ? own.shop : own.house;
   const e = mkEstate(id);
-  if (!e) return 0;
-  const back = mkNice(mkEstatePrice(e) * MK_SELL_BACK);
-  const put = (x, n = 1) => { if (x && n > 0) s.inv[x] = (s.inv[x] || 0) + n; };
+  if (!e) { if (kind === "shop") own.shop = null; else own.house = null; return { things: 0, pets: 0 }; }
+  let things = 0, pets = 0;
+  const put = (x, n = 1) => { if (x && n > 0) { s.inv[x] = (s.inv[x] || 0) + n; things += n; } };
   if (kind === "shop") {
     for (const pos of (s.stall && s.stall.layout) || []) { if (!pos) continue; for (const slot of pos.slots || []) if (slot && slot.id) put(slot.id, slot.n || 1); if (pos.fx) put(pos.fx); }
     if (s.stall) { put(s.stall.hang); put(s.stall.floor); }
     for (const [x, n] of Object.entries(s.stock || {})) put(x, n);
-    s.stock = {}; s.stall = mkNewStall(); own.shop = null;
+    s.stock = {}; s.stall = mkNewStall(); own.shop = null; own.shopTo = 0;
     if (typeof mkWorkerLetGo === "function") mkWorkerLetGo(); // (my worker goes too: market-hire.js)
   } else {
-    if (s.home && typeof s.home === "object") for (const key of Object.keys(s.home)) if (Array.isArray(s.home[key])) for (const x of s.home[key]) put(x);
-    s.home = {}; own.house = null;
+    if (s.home && typeof s.home === "object") for (const key of Object.keys(s.home)) if (Array.isArray(s.home[key])) for (const x of s.home[key]) if (x) put(x);
+    s.home = {}; own.house = null; own.houseTo = 0;
+    // (Daniel: "their pets would be following them again")
+    for (const pet of s.pets || []) if (pet.home) { pet.home = false; pets++; }
+    if (pets && typeof mkPlacePet === "function") { try { mkPlacePet(); } catch {} }
+    if (mk.home && typeof mkLeaveHome === "function") { try { mkLeaveHome(); } catch {} }
   }
-  mkMoney(back);
   if (typeof mkOnlineRelease === "function" && !moving) mkOnlineRelease(e);
   mkSyncEstate(mk.zone);
   mkStore();
-  return back;
+  return { things, pets };
+}
+
+// ---------- The end of the month ----------
+
+// Runs when the game starts and every few seconds: a rent that ran out = let it go, and tell me.
+function mkRentCheck() {
+  if (!mk.on || !mk.country || !progress.mk || !progress.mk.c || !progress.mk.c[mk.country]) return;
+  const own = mkOwn(), now = Date.now();
+  const lost = [];
+  for (const kind of ["shop", "house"]) {
+    const id = own[kind], to = mkPaidTo(kind);
+    if (!id || !to || now < to) continue;
+    const e = mkEstate(id);
+    const got = mkLetGo(kind, false);
+    lost.push({ kind, e, ...got });
+  }
+  if (lost.length) { mkRentGoneNews(lost); return; }
+  // reminders: the last days of the month, once a day
+  const due = ["shop", "house"].filter((k) => own[k] && mkRentDue(k));
+  const today = new Date().toDateString();
+  if (due.length && own.warned !== today && !mk.busy && !mk.scene) {
+    own.warned = today; mkStore();
+    const days = mkDaysLeft(mkPaidTo(due[0]));
+    const what = due.length > 1 ? ["your stall and your home", "הַדּוּכָן וְהַבַּיִת"] : due[0] === "shop" ? ["your stall", "הַדּוּכָן"] : ["your home", "הַבַּיִת"];
+    mkHint(`⏰ The month ends in ${days} ${days === 1 ? "day" : "days"}: renew the rent for ${what[0]} (👤 Me), or its things go back to your bag.`,
+      `⏰ הַחֹדֶשׁ נִגְמָר בְּעוֹד ${days} ${days === 1 ? "יוֹם" : "יָמִים"}: מְחַדְּשִׁים אֶת הַשְּׂכִירוּת שֶׁל ${what[1]} (👤 אֲנִי), אַחֶרֶת הַדְּבָרִים חוֹזְרִים לַתִּיק.`);
+  }
+}
+function mkRentGoneNews(lost) {
+  const panel = mkPanel("📅", "The rent ran out", "הַשְּׂכִירוּת נִגְמְרָה");
+  const body = panel.querySelector(".mk-panel-body");
+  for (const l of lost) {
+    const name = l.e ? l.e.name : ["", ""];
+    const p = mkNode("p", "mk-welcome-line");
+    if (l.kind === "shop") setBilingual(p, `🏪 ${name[1] || name[0]}: the month ended and the rent wasn't renewed. Everything on it (${l.things} things) is back in your 🎒 bag.`, `🏪 ${name[0]}: הַחֹדֶשׁ נִגְמַר וְהַשְּׂכִירוּת לֹא חֻדְּשָׁה. כָּל מָה שֶׁהָיָה בּוֹ (${l.things} דְּבָרִים) חָזַר לַתִּיק 🎒.`);
+    else setBilingual(p, `🏠 ${name[1] || name[0]}: the month ended and the rent wasn't renewed. Everything in it (${l.things} things) is back in your 🎒 bag${l.pets ? `, and your ${l.pets} pets walk with you again 🐾` : ""}.`, `🏠 ${name[0]}: הַחֹדֶשׁ נִגְמַר וְהַשְּׂכִירוּת לֹא חֻדְּשָׁה. כָּל מָה שֶׁהָיָה בּוֹ (${l.things} דְּבָרִים) חָזַר לַתִּיק 🎒${l.pets ? `, וְ-${l.pets} הַחַיּוֹת שׁוּב הוֹלְכוֹת אִתְּכֶם 🐾` : ""}.`);
+    body.append(p);
+  }
+  const tip = mkNode("p", "mk-panel-tip");
+  setBilingual(tip, "You can rent again any time: look for a 🏷️ sign.", "אֶפְשָׁר לִשְׂכֹּר שׁוּב מָתַי שֶׁרוֹצִים: מְחַפְּשִׂים שֶׁלֶט 🏷️.");
+  body.append(tip);
+  playSound("wrong", 0.5);
+}
+// Old players who bought before rent existed: told once.
+function mkRentNews() {
+  const own = mkOwn();
+  if (own.rentNews !== 1) return;
+  own.rentNews = 2; mkStore();
+  mkHint("🏷️ Shops and homes are rented by the month now. Yours is free until the end of next month; then 🔁 renew it (👤 Me).", "🏷️ חֲנֻיּוֹת וּבָתִּים מֻשְׂכָּרִים עַכְשָׁו לְפִי חֹדֶשׁ. שֶׁלָּכֶם בְּחִנָּם עַד סוֹף הַחֹדֶשׁ הַבָּא; אַחַר כָּךְ מְחַדְּשִׁים 🔁 (👤 אֲנִי).");
+}
+if (typeof mkTick === "function") {
+  const mkTickRentBefore = mkTick;
+  mkTick = function (dt) {
+    mkTickRentBefore(dt);
+    mk.rentT = (mk.rentT || 0) + dt;
+    if (mk.rentT > 5) { mk.rentT = 0; try { mkRentCheck(); mkRentNews(); } catch (error) { reportProblem(error, "market rent"); } }
+  };
 }
 
 // ---------- 👤 Me: my shop and my home ----------
@@ -297,27 +424,33 @@ MK_ME_PARTS.push((body) => {
     const line = mkNode("div", "mk-own-line");
     if (e) {
       line.append(mkTwo(mkNode("span", "mk-own-name"), { t: `${kind === "shop" ? "🏪" : "🏠"} ${e.name[0]}`, n: e.name[1] }));
-      const sell = mkNode("button", "mk-chipbtn small"); sell.type = "button";
-      const back = mkNice(mkEstatePrice(e) * MK_SELL_BACK);
-      setBilingual(sell, `Sell (${mkDigits(back)})`, `מוֹכְרִים (${mkDigits(back)})`);
-      sell.addEventListener("click", () => {
-        if (sell.dataset.sure !== "1") { sell.dataset.sure = "1"; setBilingual(sell, "Sure? Tap again", "בָּטוּחַ? לוֹחֲצִים שׁוּב"); return; }
-        const got = mkLetGo(kind, false);
+      const paid = mkRentLine(kind);
+      const when = mkNode("small", "mk-row-sub" + (mkRentDue(kind) ? " mk-rent-due" : ""));
+      setBilingual(when, `${mkRentDue(kind) ? "⏰ " : "✅ "}${paid.en} · ${mkDigits(mkEstatePrice(e))} a month`, `${mkRentDue(kind) ? "⏰ " : "✅ "}${paid.he} · ${mkDigits(mkEstatePrice(e))} לְחֹדֶשׁ`);
+      line.append(when);
+      if (!mkRenewed(kind)) {
+        const renew = mkNode("button", "mk-chipbtn small on"); renew.type = "button";
+        setBilingual(renew, `🔁 Renew next month (${mkDigits(mkEstatePrice(e))})`, `🔁 מְחַדְּשִׁים לַחֹדֶשׁ הַבָּא (${mkDigits(mkEstatePrice(e))})`);
+        renew.addEventListener("click", () => { if (mkRenew(kind)) mkOpenMe(); });
+        line.append(renew);
+      }
+      const stop = mkNode("button", "mk-chipbtn small"); stop.type = "button";
+      setBilingual(stop, "Stop renting", "מַפְסִיקִים לִשְׂכֹּר");
+      stop.addEventListener("click", () => {
+        if (stop.dataset.sure !== "1") { stop.dataset.sure = "1"; setBilingual(stop, "Sure? Tap again", "בָּטוּחַ? לוֹחֲצִים שׁוּב"); return; }
+        mkLetGo(kind, false);
         playSound("item");
-        mkHint(`Sold for ${mkDigits(got)}. Its things are in your bag.`, `נִמְכַּר בְּ-${mkDigits(got)}. הַדְּבָרִים שֶׁבּוֹ בַּתִּיק.`);
+        mkHint("Done. Its things are in your bag.", "זֶהוּ. הַדְּבָרִים שֶׁבּוֹ בַּתִּיק.");
         mkOpenMe();
       });
-      line.append(sell);
+      line.append(stop);
     } else {
-      const cheapest = mkEstates().filter((x) => x.kind === kind && !mkEstateOwner(x.id)).sort((a, b) => a.price - b.price)[0];
+      const cheapest = mkEstates().filter((x) => x.kind === kind && !mkEstateOwner(x.id)).sort((a, b) => a.rent - b.rent)[0];
       const p = mkNode("span", "mk-own-name");
-      if (kind === "shop") setBilingual(p, `🏪 No shop yet${cheapest ? `: a stall costs ${mkDigits(mkEstatePrice(cheapest))} (🏷️ on the map)` : ""}`, `🏪 עוֹד אֵין חֲנוּת${cheapest ? `: דּוּכָן עוֹלֶה ${mkDigits(mkEstatePrice(cheapest))} (🏷️ בַּמַּפָּה)` : ""}`);
-      else if (cheapest) setBilingual(p, `🏠 No home yet: homes start at ${mkDigits(mkEstatePrice(cheapest))} (🏷️ in Nachlaot)`, `🏠 עוֹד אֵין בַּיִת: בָּתִּים מַתְחִילִים בְּ-${mkDigits(mkEstatePrice(cheapest))} (🏷️ בְּנַחְלָאוֹת)`);
+      if (kind === "shop") setBilingual(p, `🏪 No shop yet${cheapest ? `: a stall is ${mkDigits(mkEstatePrice(cheapest))} a month (🏷️ on the map)` : ""}`, `🏪 עוֹד אֵין חֲנוּת${cheapest ? `: דּוּכָן עוֹלֶה ${mkDigits(mkEstatePrice(cheapest))} לְחֹדֶשׁ (🏷️ בַּמַּפָּה)` : ""}`);
+      else if (cheapest) setBilingual(p, `🏠 No home yet: homes start at ${mkDigits(mkEstatePrice(cheapest))} a month (🏷️ ${mk.country === "il" ? "in Nachlaot" : "on the map"})`, `🏠 עוֹד אֵין בַּיִת: בָּתִּים מַתְחִילִים בְּ-${mkDigits(mkEstatePrice(cheapest))} לְחֹדֶשׁ (🏷️ ${mk.country === "il" ? "בְּנַחְלָאוֹת" : "בַּמַּפָּה"})`);
       else setBilingual(p, "🏠 No home here", "🏠 אֵין בַּיִת כָּאן");
       line.append(p);
-      if (kind === "house" && typeof mkPetsAtHome === "function" && mkPetsAtHome().length) {
-        const t = mkNode("small", "mk-row-sub"); setBilingual(t, `🐾 ${mkPetsAtHome().length} of your pets wait at the pet shop until you have a home.`, `🐾 ${mkPetsAtHome().length} מֵהַחַיּוֹת מְחַכּוֹת בַּחֲנוּת הַחַיּוֹת עַד שֶׁיִּהְיֶה לָכֶם בַּיִת.`); line.append(t);
-      }
     }
     sec.append(line);
   }

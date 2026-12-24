@@ -3,11 +3,11 @@ MK_ITEMS.il = [
   // ── produce (Machane Yehuda fruit & veg, ₪ per kg) ──
   { id: "tomato", emoji: "🍅", t: "עַגְבָנִיּוֹת", n: "tomatoes", ask: "עַגְבָנִיּוֹת", cat: "produce", unit: "kg", price: 8, color: "red", sold: ["produce"] },
   { id: "cucumber", emoji: "🥒", t: "מְלָפְפוֹנִים", n: "cucumbers", ask: "מְלָפְפוֹנִים", cat: "produce", unit: "kg", price: 6, color: "green", sold: ["produce"] },
-  { id: "pomegranate", emoji: "🍎", t: "רִמּוֹנִים", n: "pomegranates", ask: "רִמּוֹנִים", cat: "produce", unit: "kg", price: 12, color: "red", sold: ["produce"], found: ["market"] },
+  { id: "pomegranate", emoji: "🍎", t: "רִמּוֹנִים", n: "pomegranates", ask: "רִמּוֹנִים", cat: "produce", unit: "kg", price: 12, color: "red", sold: ["produce"] },
   { id: "figs", emoji: "🟣", t: "תְּאֵנִים", n: "figs", ask: "תְּאֵנִים", cat: "produce", unit: "kg", price: 30, color: "purple", sold: ["produce"] },
   { id: "watermelon", emoji: "🍉", t: "אֲבַטִּיחַ", n: "watermelon", ask: "אֲבַטִּיחַ", cat: "produce", unit: "kg", price: 4, color: "green", sold: ["produce"] },
   { id: "avocado", emoji: "🥑", t: "אֲבוֹקָדוֹ", n: "avocados", ask: "אֲבוֹקָדוֹ", cat: "produce", unit: "kg", price: 14, color: "green", sold: ["produce"] },
-  { id: "lemon", emoji: "🍋", t: "לִימוֹנִים", n: "lemons", ask: "לִימוֹנִים", cat: "produce", unit: "kg", price: 8, color: "yellow", sold: ["produce"], found: ["market"] },
+  { id: "lemon", emoji: "🍋", t: "לִימוֹנִים", n: "lemons", ask: "לִימוֹנִים", cat: "produce", unit: "kg", price: 8, color: "yellow", sold: ["produce"] },
 
   // ── spices, nuts & dried fruit ──
   { id: "zaatar", emoji: "🌿", t: "זַעְתָּר", n: "za'atar", ask: "זַעְתָּר", cat: "spice", unit: "kg", price: 50, color: "green", sold: ["spices", "kaak"] },

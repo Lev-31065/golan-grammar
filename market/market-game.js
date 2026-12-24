@@ -355,7 +355,8 @@ function mkWelcome() {
     // (Market Traders 4: everyone starts with nothing)
     ["You're new here: no stall and no house yet. Your clothes are dirty and your hair is a mess!", "אַתֶּם חֲדָשִׁים פֹּה: עוֹד אֵין לָכֶם דּוּכָן וְלֹא בַּיִת. הַבְּגָדִים מְלֻכְלָכִים וְהַשֵּׂעָר פָּרוּעַ!"],
     ["📋 The order board by the bus stop: shops need things. Bring them and get paid!", "📋 לוּחַ הַהַזְמָנוֹת לְיַד הַתַּחֲנָה: חֲנֻיּוֹת צְרִיכוֹת דְּבָרִים. מְבִיאִים לָהֶן וּמְקַבְּלִים כֶּסֶף!"],
-    ["Save up for a stall of your own (🏷️ For sale), and then a house.", "חוֹסְכִים לְדוּכָן מִשֶּׁלָּכֶם (🏷️ לִמְכִירָה), וְאַחַר כָּךְ לְבַיִת."],
+    ["Save up to rent a stall of your own (🏷️ For rent), and then a home. Rent is paid every real month.", "חוֹסְכִים כְּדֵי לִשְׂכֹּר דּוּכָן מִשֶּׁלָּכֶם (🏷️ לְהַשְׂכָּרָה), וְאַחַר כָּךְ בַּיִת. מְשַׁלְּמִים שְׂכִירוּת כָּל חֹדֶשׁ אֲמִתִּי."],
+    ["🧭 Lost? Tap 🧭 Guide: a guide gives you ideas and walks you there.", "🧭 הֲלַכְתֶּם לְאִבּוּד? לוֹחֲצִים 🧭 מַדְרִיךְ: הַמַּדְרִיךְ נוֹתֵן רַעֲיוֹנוֹת וּמַרְאֶה אֶת הַדֶּרֶךְ."],
     ["🍽️ Eat when you're hungry: fruit trees 🌳 a short walk away, or food at the stalls.", "🍽️ אוֹכְלִים כְּשֶׁרְעֵבִים: עֲצֵי פְּרִי 🌳 קְצָת הֲלִיכָה מִכָּאן, אוֹ אֹכֶל בַּדּוּכָנִים."],
     ["✨ = something to find. Answer a question to pick it up.", "✨ = מַשֶּׁהוּ לִמְצֹא. עוֹנִים עַל שְׁאֵלָה כְּדֵי לְהָרִים."],
     ["Tap a stall to talk to the trader. Everyone speaks the language you're learning: tap a speech bubble to see it in yours.", "לוֹחֲצִים עַל דּוּכָן כְּדֵי לְדַבֵּר עִם הַמּוֹכֵר. כֻּלָּם מְדַבְּרִים בַּשָּׂפָה שֶׁלּוֹמְדִים: לְחִיצָה עַל בּוּעָה מְתַרְגֶּמֶת."],
@@ -435,7 +436,7 @@ function mkRandomLook(rand = Math.random) {
 function mkMakeCrowd() {
   const z = mk.zone;
   mk.crowd = [];
-  const n = Math.round((z.id === "market" ? MK.crowd + 4 * ((z.areas || [0]).length - 1) : 4) * (typeof mkFridayCrowd === "function" ? mkFridayCrowd() : 1)); // (more on Friday)
+  const n = Math.round((z.id === "market" ? MK.crowd + 4 * ((z.areas || [0]).length - 1) : z.id === "hills" ? 9 : 4) * (typeof mkFridayCrowd === "function" ? mkFridayCrowd() : 1)); // (more on Friday)
   const customers = mkPeople().customers || [];
   for (let i = 0; i < n; i++) {
     const [tx, ty] = z.walkTiles[Math.floor(Math.random() * z.walkTiles.length)];
@@ -594,7 +595,8 @@ function mkFound(item) {
   card.append(name);
   if (item.rare) card.append(mkNode("div", "mk-stars", mkStars(item)));
   const value = mkNode("p", "mk-found-value");
-  setBilingual(value, `Worth about ${mkDigits(item.price)}${mkPerUnit(item)}`, `שָׁוֶה בְּעֵרֶךְ ${mkDigits(item.price)}${mkPerUnit(item)}`);
+  const sells = Math.max(1, mkNice(item.price * 0.55 * (typeof mkFoundK === "function" ? mkFoundK(item) : 1))); // (what a trader pays for it)
+  setBilingual(value, `A trader pays about ${mkDigits(sells)}${mkPerUnit(item)}`, `סוֹחֵר מְשַׁלֵּם בְּעֵרֶךְ ${mkDigits(sells)}${mkPerUnit(item)}`);
   card.append(value);
   if (fresh) { const badge = mkNode("p", "mk-new"); setBilingual(badge, "📖 New in your album!", "📖 חָדָשׁ בָּאַלְבּוֹם!"); card.append(badge); }
   body.append(card);
@@ -961,6 +963,7 @@ function mkDrawMap() {
   if (typeof mkDrawHouseBack === "function") { try { mkDrawHouseBack(ctx); } catch (error) { reportProblem(error, "market house back"); } }
   // the finds: the real thing lying on the ground, glowing (under the people's feet)
   mkDrawFinds(ctx);
+  if (typeof mkDrawGroundLines === "function") mkDrawGroundLines(ctx); // faint lines to my home and the bus stop (market-guide.js)
 
   // everyone, from the back to the front
   const sprites = [];
@@ -1557,8 +1560,9 @@ function mkOfferToTrader(item) {
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
   const pay = typeof person.buyPay === "number" ? person.buyPay : 0.5;
   const friend = typeof mkDealBonus === "function" ? mkDealBonus(person.id) : 0; // (🤝 regular partners)
-  sc.bid = Math.max(1, mkNice(item.price * pay * (1 + MK.moodStep * Math.max(0, mood) + friend)));
-  sc.maxBid = Math.max(sc.bid, Math.round(item.price * Math.min(0.95, pay + 0.25)));
+  const foundK = typeof mkFoundK === "function" ? mkFoundK(item) : 1; // (✨ finds off the ground sell cheap: market-supply.js)
+  sc.bid = Math.max(1, mkNice(item.price * pay * foundK * (1 + MK.moodStep * Math.max(0, mood) + friend)));
+  sc.maxBid = Math.max(sc.bid, Math.round(item.price * foundK * Math.min(0.95, pay + 0.25)));
   sc.patience = typeof person.patience === "number" ? person.patience : 4;
   mkISay(mkPhrase("sell"));
   mkLater(1.2, () => { mkSay(mkTheir(person, "buy", { item, price: sc.bid }), "think"); mkSellChoices(); });

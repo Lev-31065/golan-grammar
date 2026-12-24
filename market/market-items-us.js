@@ -141,7 +141,7 @@ MK_ITEMS.us = [
   { id: "blueberries", emoji: "🫐", t: "blueberries", n: "אוכמניות", ask: "blueberries", cat: "produce", unit: "lb", price: 6, color: "blue", sold: ["produce"] },
   { id: "peaches", emoji: "🍑", t: "peaches", n: "אפרסקים", ask: "peaches", cat: "produce", unit: "lb", price: 4, color: "orange", sold: ["produce"] },
   { id: "walla-walla-onions", emoji: "🧅", t: "Walla Walla sweet onions", n: "בצלים מתוקים מוואלה וואלה", ask: "sweet onions", cat: "produce", unit: "lb", price: 2, color: "yellow", sold: ["produce"] },
-  { id: "blackberries", emoji: "🫐", t: "blackberries", n: "פטל שחור", ask: "blackberries", cat: "produce", unit: "lb", price: 7, color: "black", sold: ["produce"], found: ["nature"] },
+  { id: "blackberries", emoji: "🫐", t: "blackberries", n: "פטל שחור", ask: "blackberries", cat: "produce", unit: "lb", price: 7, color: "black", sold: ["produce"] },
 
   // ---------- FISH STAND ----------
   { id: "king-salmon", emoji: "🐟", t: "king salmon", n: "סלמון מלך", ask: "king salmon", cat: "food", unit: "lb", price: 35, color: "orange", sold: ["fish"] },

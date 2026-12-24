@@ -497,52 +497,67 @@ function mkmOldCity(c, zoneId, joined) {
   return B.finish();
 }
 
-// ----- The Jerusalem hills: terraces, pines, oaks, carob, almond and olive trees, a spring, a wood yard (34 × 24) -----
+// ----- The Jerusalem Forest: ONE trail through the pines (34 × 24) -----
+// Daniel 2026-12-24: "I think the jerusalem forest should be one single path with people on it, but you can buy an axe
+// from a lumberjack and get wood." The trail starts at the bus stop and winds up the hill like a snake (no forks, no
+// loops): Gidi's wood yard (the axe) right by the stop, Na'ama's farm stand halfway, a campfire clearing, trees to chop
+// beside the trail (stand on the trail, the tree is next to it), fruit trees near the top and the spring at the end.
+// Everything off the trail is thick forest (solid). Hikers walk up and down it (mkMakeCrowd: more people here).
 function mkmHills(c, zoneId) {
   const B = mkmBuilder(c, zoneId, 34, 24), z = B.z, r = B.rand;
   const roster = MK_ROSTER.il.hills;
   B.ground("grass", [0, 0, 34, 24]);
-  B.ground("forest", [0, 4, 34, 3]);
-  B.ground("forest", [0, 8, 13, 4], { soft: true });
+  B.ground("forest", [0, 4, 34, 19]);
   B.block("view", 0, 0, 34, 4, {});
-  // stone terraces (with gaps: steps up and down)
-  const terrace = (y, from, to) => B.block("terrace", from, y, to - from, 1, {});
-  terrace(7, 0, 6); terrace(7, 8, 24); terrace(7, 26, 34);
-  terrace(12, 0, 14); terrace(12, 16, 29); terrace(12, 31, 34);
-  terrace(17, 0, 13); terrace(17, 15, 20); terrace(17, 22, 34);
-  B.thing("stairs", 6, 7, 2, 1, {}); B.thing("stairs", 24, 7, 2, 1, {}); B.thing("stairs", 14, 12, 2, 1, {});
-  B.thing("stairs", 29, 12, 2, 1, {}); B.thing("stairs", 13, 17, 2, 1, {}); B.thing("stairs", 20, 17, 2, 1, {});
-  // the winding dirt path from the bus stop up the hill
-  B.path("dirt", [[17, 23.5], [17.5, 21], [20.8, 18.6], [21, 17], [19, 15], [15, 13.5], [15, 12], [12.5, 10], [7, 8.5], [6.8, 7], [6, 5.2], [11, 5], [18, 5.5], [24.8, 6.4], [25, 7.5], [24.5, 8.6], [25.5, 10.6], [29.5, 11.4], [29.8, 12.5], [29, 15], [24, 15.5], [21, 17]], 1.15);
-  B.path("dirt", [[14, 16.2], [14, 18], [12.5, 20.6], [9, 21.4], [5, 21.6]], 1.0);
-  B.path("dirt", [[21.5, 18.5], [24, 20.5], [26.5, 21.5]], 0.9);
-  // the trees you can gather from (4 pines, 2 oaks, 2 carobs, 2 almonds, 3 olives, 3 piles of branches)
-  const G = (gid, res, x, y, sx, sy) => B.gather(gid, res, x, y, [sx, sy]);
-  G("pine1", "pine", 3, 5, 3, 6); G("pine2", "pine", 10, 4, 10, 5); G("pine3", "pine", 2, 9, 2, 10); G("pine4", "pine", 8, 10, 8, 11);
-  G("oak1", "oak", 20, 9, 20, 10); G("oak2", "oak", 32, 5, 31, 6);
-  G("carob1", "carob", 3, 14, 3, 15); G("carob2", "carob", 11, 15, 11, 16);
-  G("almond1", "almond", 17, 9, 17, 10); G("almond2", "almond", 24, 10, 24, 11);
-  G("olive1", "olive", 26, 14, 26, 15); G("olive2", "olive", 31, 14, 31, 15); G("olive3", "olive", 29, 20, 29, 21);
-  G("branch1", "branch", 14, 5, 14, 6); G("branch2", "branch", 5, 11, 5, 10); G("branch3", "branch", 17, 15, 17, 16);
-  // more trees (to look at)
-  for (const [x, y, k] of [[0, 4, "pine"], [6, 4, "pine"], [13, 4, "pine"], [17, 4, "pine"], [21, 4, "pine"], [27, 4, "pine"], [0, 9, "pine"],
-    [5, 8, "pine"], [11, 8, "pine"], [7, 13, "cypress"], [22, 13, "oak"], [33, 9, "pine"], [33, 15, "olive"], [23, 4, "cypress"]]) B.block("tree", x, y, 1, 1, { k, s: 0.85 + r() * 0.3 });
-  // the spring: a pool under a rock, with a stone rim
-  B.block("spring", 25, 8, 4, 2, {});
-  // the wood yard (the lumberjack) and the farm stand
-  B.block("hut", 1, 18, 4, 3, {});
-  B.stall(roster[0], 5, 18, 5, 3, { look: "woodyard" });
-  B.block("logpile", 10, 18, 3, 2, {});
-  B.stall(roster[1], 23, 18, 5, 3, { look: "farm" });
-  B.prop("goat", 28, 19); B.prop("hives", 32, 19); B.prop("hives", 32, 21);
-  // rocks and wildflowers
-  for (const [x, y] of [[12, 13], [19, 20], [1, 22], [33, 12], [23, 14]]) B.prop("rock", x, y, { s: 0.7 + r() * 0.5 });
-  for (let i = 0; i < 26; i++) z.decals.push({ k: r() < 0.6 ? "anemones" : "cyclamen", x: r() * 34, y: 4.5 + r() * 19 });
+  B.solid(0, 4, 34, 19); // (thick forest everywhere…)
+  // …except the trail (2 squares wide), the clearing and the bus stop
+  const trail = [[2, 20, 21, 2], [2, 14, 2, 8], [2, 14, 30, 2], [30, 8, 2, 8], [2, 8, 30, 2], [2, 5, 2, 5], [2, 5, 26, 2]];
+  for (const [x, y, w, h] of trail) B.open(x, y, w, h);
+  B.open(5, 16, 6, 3);   // the campfire clearing (beside the trail)
+  B.open(14, 22, 5, 1);  // by the bus stop
+  B.path("dirt", [[16, 22.6], [16, 21], [12, 21], [3, 21], [3, 15], [10, 15], [31, 15], [31, 9], [10, 9], [3, 9], [3, 6], [27.5, 6]], 1.6);
+  B.path("dirt", [[3, 16.5], [7.5, 17.3]], 1.2);
+  const used = new Uint8Array(34 * 24);
+  const mark = (x, y, w = 1, h = 1) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < 34 && j < 24) used[j * 34 + i] = 1; };
+  // the wood yard (Gidi: logs, planks and THE AXE) right by the bus stop, and the farm stand halfway up
+  B.block("hut", 12, 17, 4, 3, {}); mark(12, 17, 4, 3);
+  B.stall(roster[0], 17, 17, 5, 3, { look: "woodyard" }); mark(17, 17, 5, 3);
+  B.block("logpile", 22, 18, 3, 2, {}); mark(22, 18, 3, 2);
+  B.stall(roster[1], 14, 11, 5, 3, { look: "farm" }); mark(14, 11, 5, 3);
+  B.prop("goat", 20, 12); B.prop("hives", 22, 12); B.prop("hives", 23, 11); mark(20, 11, 4, 2);
+  // trees to chop (an axe) and branches to pick up, beside the trail: G(id, kind, tree x, y, stand x, y)
+  const G = (gid, res, x, y, sx, sy) => { B.gather(gid, res, x, y, [sx, sy]); mark(x, y); };
+  G("pine1", "pine", 5, 19, 5, 20); G("pine2", "pine", 9, 22, 9, 21); G("branch1", "branch", 13, 22, 13, 21);
+  G("oak1", "oak", 1, 18, 2, 18); G("pine3", "pine", 4, 13, 4, 14);
+  G("carob1", "carob", 8, 13, 8, 14); G("almond1", "almond", 11, 16, 11, 15); G("carob2", "carob", 21, 16, 21, 15);
+  G("oak2", "oak", 25, 13, 25, 14); G("branch2", "branch", 28, 16, 28, 15);
+  G("olive1", "olive", 32, 11, 31, 11); G("olive2", "olive", 29, 12, 30, 12);
+  G("pine4", "pine", 26, 10, 26, 9); G("almond2", "almond", 19, 7, 19, 8); G("pine5", "pine", 12, 10, 12, 9);
+  G("branch3", "branch", 15, 10, 15, 9); G("olive3", "olive", 7, 7, 7, 8);
+  // fruit near the top (a long walk = more fruit: Daniel)
+  G("ffig", "fig", 10, 4, 10, 5); G("fpom", "pomegranate", 17, 7, 17, 6); G("flemon", "lemon", 23, 4, 23, 5);
+  // the spring at the end of the trail
+  B.block("spring", 28, 5, 4, 2, {}); mark(28, 5, 4, 2);
+  // the stall rows' fronts must stay clear
+  mark(17, 20, 5, 1); mark(14, 14, 5, 1);
+  // the forest itself: trees on the solid squares (just to look at)
+  for (let y = 4; y < 23; y++) for (let x = 0; x < 34; x++) {
+    if (!z.solid[y * 34 + x] || used[y * 34 + x]) continue;
+    if (r() < 0.42) continue;
+    const roll = r();
+    B.thing("tree", x, y, 1, 1, { k: roll < 0.62 ? "pine" : roll < 0.78 ? "oak" : roll < 0.9 ? "cypress" : "olive", s: 0.8 + r() * 0.4 });
+  }
+  // rocks and wildflowers along the way
+  for (const [x, y] of [[13, 16], [27, 7], [1, 22]]) if (!used[y * 34 + x]) B.thing("prop", x, y, 1, 1, { p: "rock", s: 0.6 + r() * 0.4 });
+  for (let i = 0; i < 30; i++) {
+    const [x, y, w, h] = trail[Math.floor(r() * trail.length)];
+    z.decals.push({ k: r() < 0.6 ? "anemones" : "cyclamen", x: x + r() * w, y: y + r() * h });
+  }
   B.block("road", 0, 23, 34, 1, {});
   B.stop(16, 22, "il");
-  z.people = [[13, 14], [19, 6]];
-  z.petSpots = [[10, 21]];
-  for (const [x, y] of [[3, 20.4], [25.5, 18.8], [16, 21.6]]) B.lamp(x, y);
+  z.people = [[9, 15], [27, 8]];   // (Yael the forester and Avshalom the hiker, on the trail)
+  z.petSpots = [[9, 17]];
+  for (const [x, y] of [[3, 20.4], [16, 21.6], [7.5, 16.4], [24, 14.4], [12, 8.4], [27, 5.4]]) B.lamp(x, y);
   return B.finish();
 }
 

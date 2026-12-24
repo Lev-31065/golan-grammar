@@ -3,10 +3,10 @@ MK_ITEMS.mx = [
   // ── Frutas y verduras (produce) ──
   { id: "tomatoes", emoji: "🍅", t: "los jitomates", n: "tomatoes", ask: "jitomates", cat: "produce", unit: "kg", price: 32, color: "red", sold: ["produce"] },
   { id: "avocados", emoji: "🥑", t: "los aguacates", n: "avocados", ask: "aguacates", cat: "produce", unit: "kg", price: 75, color: "green", sold: ["produce"] },
-  { id: "limes", emoji: "🍋", t: "los limones", n: "limes", ask: "limones", cat: "produce", unit: "kg", price: 38, color: "green", sold: ["produce"], found: ["market"] },
+  { id: "limes", emoji: "🍋", t: "los limones", n: "limes", ask: "limones", cat: "produce", unit: "kg", price: 38, color: "green", sold: ["produce"] },
   { id: "tomatillos", emoji: "🍏", t: "los tomates verdes", n: "tomatillos", ask: "tomates verdes", cat: "produce", unit: "kg", price: 28, color: "green", sold: ["produce"] },
   { id: "nopales", emoji: "🌵", t: "los nopales", n: "cactus paddles (nopales)", ask: "nopales", cat: "produce", unit: "kg", price: 30, color: "green", sold: ["produce"] },
-  { id: "tunas", emoji: "🍐", t: "las tunas", n: "prickly pears", ask: "tunas", cat: "produce", unit: "kg", price: 30, color: "green", sold: ["produce"], found: ["nature"] },
+  { id: "tunas", emoji: "🍐", t: "las tunas", n: "prickly pears", ask: "tunas", cat: "produce", unit: "kg", price: 30, color: "green", sold: ["produce"] },
   { id: "mangos", emoji: "🥭", t: "los mangos", n: "mangoes", ask: "mangos", cat: "produce", unit: "kg", price: 38, color: "yellow", sold: ["produce", "juice"] },
   { id: "oranges", emoji: "🍊", t: "las naranjas", n: "oranges", ask: "naranjas", cat: "produce", unit: "kg", price: 22, color: "orange", sold: ["produce", "juice"] },
 
@@ -20,7 +20,7 @@ MK_ITEMS.mx = [
   { id: "champurrado", emoji: "☕", t: "el champurrado", n: "champurrado (hot chocolate atole)", ask: "champurrado", cat: "drink", price: 30, color: "brown", sold: ["street"] },
   { id: "cafe-de-olla", emoji: "☕", t: "el café de olla", n: "pot coffee with cinnamon", ask: "café de olla", cat: "drink", price: 28, color: "brown", sold: ["street"] },
   { id: "water-bottle", emoji: "💧", t: "la botella de agua", n: "bottle of water", ask: "una botella de agua", cat: "drink", price: 25, color: "clear", sold: ["pyramid"] },
-  { id: "coconut", emoji: "🥥", t: "el coco", n: "coconut (to drink)", ask: "un coco", cat: "drink", price: 60, color: "brown", sold: ["playa"], found: ["beach"] },
+  { id: "coconut", emoji: "🥥", t: "el coco", n: "coconut (to drink)", ask: "un coco", cat: "drink", price: 60, color: "brown", sold: ["playa"] },
 
   // ── Chiles y especias (chiles & spices) ──
   { id: "chile-ancho", emoji: "🌶️", t: "los chiles anchos", n: "ancho chiles (dried)", ask: "chiles anchos", cat: "spice", unit: "kg", price: 320, color: "brown", sold: ["chiles"] },

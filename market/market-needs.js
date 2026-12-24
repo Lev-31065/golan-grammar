@@ -97,7 +97,7 @@ function mkNewStartNews() {
   const lines = [
     ["Everyone starts fresh now: your stall and your house are gone.", "כֻּלָּם מַתְחִילִים מֵחָדָשׁ: הַדּוּכָן וְהַבַּיִת שֶׁלָּכֶם נֶעֶלְמוּ."],
     [`But nothing is lost: everything that was in them is in your 🎒 bag${s.v4moved ? ` (${s.v4moved} things)` : ""}, and you keep your money.`, `אֲבָל שׁוּם דָּבָר לֹא אָבַד: כָּל מָה שֶׁהָיָה בָּהֶם נִמְצָא בַּתִּיק 🎒${s.v4moved ? ` (${s.v4moved} דְּבָרִים)` : ""}, וְהַכֶּסֶף נִשְׁאַר.`],
-    ["📋 Earn money with orders (the board by the bus stop), then buy a stall or a house (🏷️ For sale).", "📋 מַרְוִיחִים כֶּסֶף מֵהַזְמָנוֹת (הַלּוּחַ לְיַד הַתַּחֲנָה), וְקוֹנִים דּוּכָן אוֹ בַּיִת (🏷️ לִמְכִירָה)."],
+    ["📋 Earn money with orders (the board by the bus stop), then rent a stall or a home (🏷️ For rent).", "📋 מַרְוִיחִים כֶּסֶף מֵהַזְמָנוֹת (הַלּוּחַ לְיַד הַתַּחֲנָה), וְשׂוֹכְרִים דּוּכָן אוֹ בַּיִת (🏷️ לְהַשְׂכָּרָה)."],
     [`💈 Get a haircut and 👕 new clothes ${il ? "in the Old City souk" : "in town"}, and 🍎 eat when you're hungry.`, `💈 מִסְתַּפְּרִים וְקוֹנִים 👕 בְּגָדִים חֲדָשִׁים ${il ? "בַּשּׁוּק שֶׁל הָעִיר הָעַתִּיקָה" : "בָּעִיר"}, וְ-🍎 אוֹכְלִים כְּשֶׁרְעֵבִים.`],
   ];
   for (const [en, he] of lines) { const p = mkNode("p", "mk-welcome-line"); setBilingual(p, en, he); body.append(p); }
@@ -538,6 +538,7 @@ function mkOpenBoard() {
   }
   head("📋 New orders", "📋 הַזְמָנוֹת חֲדָשׁוֹת");
   if (!offers.length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, `No new orders today. New ones come every day (a day = ${MK.dayMinutes} minutes).`, `אֵין הַזְמָנוֹת חֲדָשׁוֹת הַיּוֹם. כָּל יוֹם יֵשׁ חֲדָשׁוֹת (יוֹם = ${MK.dayMinutes} דַּקּוֹת).`); body.append(p); }
+  offers.sort((a, b) => (mkCount(b.item.id) >= b.n) - (mkCount(a.item.id) >= a.n)); // (ones I can bring right now first)
   for (const o of offers) row(o, false);
   const tip = mkNode("p", "mk-panel-tip");
   setBilingual(tip, "Where to get things: pick fruit 🌳, find things ✨, or buy them cheap at another stall.", "אֵיפֹה מַשִּׂיגִים: קוֹטְפִים פְּרִי 🌳, מוֹצְאִים ✨, אוֹ קוֹנִים בְּזוֹל בְּדוּכָן אַחֵר.");
@@ -687,9 +688,36 @@ MK_ME_PARTS.push((body) => {
   if (mkMessy()) setBilingual(hair, "💇 My hair is a mess: time for a haircut! 💈", "💇 הַשֵּׂעָר פָּרוּעַ: הִגִּיעַ הַזְּמַן לְהִסְתַּפֵּר! 💈");
   else setBilingual(hair, "💇 Nice haircut!", "💇 תִּסְפֹּרֶת יָפָה!");
   sec.append(hair);
-  if (!mkPresentable()) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Looking scruffy: traders ask more, and nobody sells you a shop or a house until you look neat.", "נִרְאִים מְרֻשָּׁלִים: הַסּוֹחֲרִים מְבַקְּשִׁים יוֹתֵר, וְאַף אֶחָד לֹא יִמְכֹּר לָכֶם חֲנוּת אוֹ בַּיִת עַד שֶׁתִּרְאוּ מְסֻדָּרִים."); sec.append(p); }
+  if (!mkPresentable()) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Looking scruffy: traders ask more, and nobody rents you a shop or a home until you look neat.", "נִרְאִים מְרֻשָּׁלִים: הַסּוֹחֲרִים מְבַקְּשִׁים יוֹתֵר, וְאַף אֶחָד לֹא יַשְׂכִּיר לָכֶם חֲנוּת אוֹ בַּיִת עַד שֶׁתִּרְאוּ מְסֻדָּרִים."); sec.append(p); }
   const eat = mkNode("button", "mk-btn"); eat.type = "button"; setBilingual(eat, "🍽️ Eat something", "🍽️ אוֹכְלִים מַשֶּׁהוּ");
   eat.addEventListener("click", mkOpenFood);
   sec.append(eat);
   body.append(sec);
+});
+
+// ---------- More fruit trees, far away (2026-12-24) ----------
+// Daniel: "Picking fruit from trees should get fruit which can be sold, but there should be more fruit somewhere else
+// like if you walk a lot around." Fruit is no longer found on the ground (market-items: no `found` for fruit). Besides
+// the trees near the start (MK_FRUIT) and the forest's (market-map.js mkmHills), a few trees stand in open places FAR
+// from the bus stop (the farthest third of the squares), at least 10 squares apart, never in a narrow way.
+const MK_FRUIT_FAR = { il: { market: ["lemon", "fig", "lemon", "pomegranate"] }, mx: { nature: ["lemon", "mango", "orange"] }, us: { nature: ["apple", "cherry"] }, de: { nature: ["apple", "cherry"] } };
+MK_GATHER.lemon.yields = { il: "lemon", mx: "limes" };
+MK_ZONE_EXTRAS.push((z) => {
+  const list = (MK_FRUIT_FAR[z.country] || {})[z.id];
+  if (!list) return;
+  const stop = z.points.find((p) => p.kind === "stop") || { x: 0, y: 0 };
+  const trees = z.points.filter((p) => p.kind === "gather");
+  const tiles = z.walkTiles.filter(([a, b]) => mkOpenSquare(z, a, b) && trees.every((p) => Math.hypot(p.x - a, p.y - b) > 7))
+    .sort((p, q) => Math.hypot(q[0] - stop.x, q[1] - stop.y) - Math.hypot(p[0] - stop.x, p[1] - stop.y));
+  const far = tiles.slice(0, Math.max(1, Math.ceil(tiles.length / 2)));
+  const rand = mkRand("farfruit" + z.country + z.id), placed = [];
+  list.forEach((res, i) => {
+    const ok = far.filter(([a, b]) => placed.every(([px, py]) => Math.hypot(px - a, py - b) > 9));
+    if (!ok.length) return;
+    const at = ok[Math.floor(rand() * ok.length)];
+    placed.push(at);
+    mkMakeSolid(z, at[0], at[1]);
+    mkNoFindAt(z, at[0], at[1] + 1);
+    z.points.push({ kind: "gather", gid: "far" + i, res, x: at[0], y: at[1], stand: [at[0], at[1] + 1] });
+  });
 });

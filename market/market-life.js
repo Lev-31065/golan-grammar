@@ -359,7 +359,8 @@ function mkOpenBook(tab) {
   panel.classList.add("mk-wide");
   const body = panel.querySelector(".mk-panel-body");
   const tabs = mkNode("div", "mk-chips");
-  for (const [id, en, he] of [["tasks", "📋 Favors & orders", "📋 טוֹבוֹת וְהַזְמָנוֹת"], ["people", "❤️ My people", "❤️ הָאֲנָשִׁים שֶׁלִּי"], ["pets", "🐾 My pets", "🐾 חַיּוֹת הַמַּחְמָד"]]) {
+  if (mk.bookTab === "people") mk.bookTab = "tasks"; // (❤️ My people moved to the big map, 2026-12-24)
+  for (const [id, en, he] of [["tasks", "📋 Favors & orders", "📋 טוֹבוֹת וְהַזְמָנוֹת"], ["pets", "🐾 My pets", "🐾 חַיּוֹת הַמַּחְמָד"]]) {
     const b = mkNode("button", "mk-chipbtn" + (mk.bookTab === id ? " on" : ""));
     b.type = "button"; setBilingual(b, en, he);
     b.addEventListener("click", () => mkOpenBook(id));
