@@ -1,6 +1,24 @@
 # State
 
-**Session 2026-12-24: 24a = Market Traders 4 step 6 (the supply network, more ways through Jerusalem), 24b = a lane of 8 houses going down from Nachlaot. Live on GitHub after the push.**
+**Session 2026-12-24: 24a = Market Traders 4 step 6 (the supply network, more ways through Jerusalem), 24b = a lane of 8 houses going down from Nachlaot, 24c = rent by the month, the guide, ground lines, the forest trail, Spanish / German, 24d = step 7, the shared world (see other players, talk, trade). Live on GitHub after the push.**
+
+## Latest (2026-12-24d): THE SHARED WORLD (step 7)
+- Every phone that opens Market Traders joins the same world as everyone else in that country (no sign-up: an anonymous Supabase account).
+- Other players are easy to spot: a glowing blue ring under their feet, a blue 🎮 name tag, blue dots on the mini-map, and a number on the 💬 button.
+- 💬 Talk: 37 ready phrases in 5 groups (hello, trading, friendly, questions, bye), each in the learned language with the translation under it, or type up to 80 letters. Speech bubbles show over the player's head. No phone numbers, emails, links, app names or bad words get through (checked on both phones). 🔇 mute anyone.
+- 🤝 Trade: tap a player → see their bag (not what they 🔒 keep), pick what you want and what you give, add money both ways, send. They see the offer and tap Accept or No thanks.
+- Rentals are shared: once Daniel runs supabase/market.sql, a place someone rents shows their name and nobody else can rent it. Until then rentals work per phone as before.
+- Tested with a bot player (a second connection in the test page) on the real Supabase: presence, walking, phrases, typed text (a phone number was blocked), both trade directions (bags and money changed right). Spanish / German lines for everything new.
+
+## Before (2026-12-24c): RENT, A GUIDE, LINES ON THE GROUND, ONE FOREST TRAIL, ALL LANGUAGES
+- Daniel and his sister tried 24b. Done: every shop and home is RENTED by the real month (Nachlaot homes ₪70–150 a month, stalls ₪120 / ₪220, the big house ₪350; the first payment is only the rest of this month). 🔁 Renew in 👤 Me (one month ahead). Not renewed when the month ends: its things go back to the bag and home pets walk with you again (a 📅 panel says so). Players who bought before get free rent to the end of next month.
+- ❤️ My people moved to a tab on the big map (next to 🗺️ Map and 🏪 Shops); the 📜 notebook has only orders and pets now.
+- Faint lines always on the ground: gold to my home, blue to the bus stop (the 📋 board is beside it).
+- 🧭 Guide button: Noa (Jerusalem) / Lupita / Jordan / Lena gives up to 4 ideas for what to do now, with 🧭 Show me (trail + walk there), and Where is… buttons (bus stop, board, home, stall, barber, clothes, lumberjack).
+- The Jerusalem Forest is ONE winding trail with hikers; Gidi sells the axe right by the bus stop; trees to chop beside the trail; fruit trees near the top.
+- Fruit only from trees (no lemons on the ground); more fruit trees far from the bus stop. Things found on the ground sell for much less (40%). The order board shows things you have first (✅).
+- The Spanish and German courses now have all the new lines (180 added; only characters' speech in the learned language is left as is).
+- Tested in headless Edge (all 4 countries): rent → renew → month ends → things and pets back; every forest tree reachable; guide ideas and Show me; no errors.
 
 ## Latest (2026-12-24b): A LANE OF HOUSES GOING DOWN FROM NACHLAOT
 - Daniel: "maybe vertical street in nachlaot going up or down would be better" (for more houses in the shared world). Jerusalem's map is now 100 × 39: the fig courtyard on the Nachlaot street became the top of a lane (x 42–44) going down 16 rows, with 4 houses on each side (each with a front path; `MK_ESTATE.il` lane-1…8, ₪1,200–1,900, `up: true` = the door is above where you stand); rooftops fill the rest (market-map.js `mkmNachlaotLane`). The picture of the map gets a little less sharp on phones (10 million pixel cap). Tested: rig t-lane2.js (all 8 houses reachable from the bus stop), buying lane-3, the walk-in house, a picture.

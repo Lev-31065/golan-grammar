@@ -161,6 +161,7 @@ function mkMinimapFrame() {
       ctx.beginPath(); ctx.moveTo(ax + dir * 4 * dpr, ay); ctx.lineTo(ax - dir * 3 * dpr, ay - 4 * dpr); ctx.lineTo(ax - dir * 3 * dpr, ay + 4 * dpr); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
+  if (typeof mkOnlineMiniDots === "function") mkOnlineMiniDots(dot, k); // other players: cyan dots (market-online.js)
   // the finds (little sparks) and me
   for (const spot of mk.spots) dot((spot.x + 0.5) * t * k, (spot.y + 0.5) * t * k, 1.8 * dpr, "rgba(255,240,170,0.95)");
   // tonight's party (market-night.js): 🎶 🔥 💃…

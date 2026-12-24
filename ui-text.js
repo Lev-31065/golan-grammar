@@ -920,4 +920,54 @@ My home | Mi casa | Mein Zuhause
 My stall | Mi puesto | Mein Stand
 🪓 Lumberjack (axe) | 🪓 Leñador (hacha) | 🪓 Holzfäller (Axt)
 The lines on the ground always lead home 🏠 (gold) and to the bus stop 🚌 (blue). | Las líneas en el suelo siempre te llevan a casa 🏠 (dorada) y a la parada del camión 🚌 (azul). | Die Linien auf dem Boden führen immer nach Hause 🏠 (gold) und zur Bushaltestelle 🚌 (blau).
+👋 Hello | 👋 Hola | 👋 Hallo
+🤝 Trading | 🤝 Comercio | 🤝 Handeln
+😊 Friendly | 😊 Amistoso | 😊 Freundlich
+❓ Questions | ❓ Preguntas | ❓ Fragen
+👋 Bye | 👋 Adiós | 👋 Tschüss
+Type something first. | Primero escribe algo. | Schreib zuerst etwas.
+At most {} letters. | Máximo {} letras. | Höchstens {} Zeichen.
+No phone numbers, emails, links or apps: just talk in the game. Stay safe! | Nada de teléfonos, correos, enlaces ni apps: solo platiquen en el juego. ¡Cuídate! | Keine Telefonnummern, E-Mails, Links oder Apps: Redet nur im Spiel. Pass auf dich auf!
+That's not nice. Try other words. | Eso no está bien. Usa otras palabras. | Das ist nicht nett. Nimm andere Wörter.
+🤝 {} sent you a trade offer! | 🤝 ¡{} te mandó una oferta de cambio! | 🤝 {} hat dir ein Tauschangebot geschickt!
+{} said no thanks. | {} dijo que no, gracias. | {} hat Nein danke gesagt.
+🤝 Deal with {}! The things are in your bag. | 🤝 ¡Trato hecho con {}! Las cosas están en tu mochila. | 🤝 Abgemacht mit {}! Die Sachen sind in deiner Tasche.
+The trade didn't work: they don't have it any more. | El cambio no funcionó: ya no lo tienen. | Der Tausch hat nicht geklappt: Sie haben es nicht mehr.
+Wait a moment before the next message. | Espera un momento antes del siguiente mensaje. | Warte kurz vor der nächsten Nachricht.
+🎮 A real player | 🎮 Un jugador de verdad | 🎮 Ein echter Spieler
+Say hi, or trade things with them. | Salúdalo o cambia cosas con él. | Sag Hallo oder tausch Sachen mit ihm.
+🤝 Trade | 🤝 Cambiar | 🤝 Tauschen
+💬 Talk | 💬 Platicar | 💬 Reden
+🔇 Mute | 🔇 Silenciar | 🔇 Stummschalten
+🔊 Unmute | 🔊 Quitar silencio | 🔊 Wieder hören
+🔇 Mute = you won't see their messages or offers. Never share your phone number, address or other apps. | 🔇 Silenciar = no verás sus mensajes ni ofertas. Nunca compartas tu teléfono, tu dirección ni otras apps. | 🔇 Stummschalten = Du siehst seine Nachrichten und Angebote nicht. Gib nie deine Telefonnummer, Adresse oder andere Apps weiter.
+Talk | Platicar | Reden
+Not connected right now (no internet?). You can still play alone. | Sin conexión ahorita (¿no hay internet?). Puedes seguir jugando solo. | Gerade nicht verbunden (kein Internet?). Du kannst trotzdem allein spielen.
+🎮 Players here: {} · in this country: {}. Everyone here sees what you say. | 🎮 Jugadores aquí: {} · en este país: {}. Todos aquí ven lo que dices. | 🎮 Spieler hier: {} · in diesem Land: {}. Alle hier sehen, was du sagst.
+Be kind. Never share your phone number, address or other apps. 🔇 Tap a player to mute them. | Sé amable. Nunca compartas tu teléfono, tu dirección ni otras apps. 🔇 Toca a un jugador para silenciarlo. | Sei nett. Gib nie deine Telefonnummer, Adresse oder andere Apps weiter. 🔇 Tippe auf einen Spieler, um ihn stummzuschalten.
+No messages yet. Say hi! 👋 | Todavía no hay mensajes. ¡Saluda! 👋 | Noch keine Nachrichten. Sag Hallo! 👋
+Trade with {} | Cambiar con {} | Tauschen mit {}
+👀 What {} has (tap what you want) | 👀 Lo que tiene {} (toca lo que quieres) | 👀 Was {} hat (tippe an, was du willst)
+⏳ Looking in their bag… | ⏳ Viendo su mochila… | ⏳ Ich schaue in die Tasche…
+No answer: maybe they left. | No contesta: a lo mejor ya se fue. | Keine Antwort: Vielleicht ist er weg.
+Their bag is empty. | Su mochila está vacía. | Die Tasche ist leer.
+🎒 What you give (tap to add) | 🎒 Lo que tú das (toca para agregar) | 🎒 Was du gibst (tippe zum Hinzufügen)
+Your bag is empty (or everything is 🔒 kept). | Tu mochila está vacía (o todo está 🔒 guardado). | Deine Tasche ist leer (oder alles ist 🔒 behalten).
+💰 You pay | 💰 Tú pagas | 💰 Du zahlst
+💰 {} pays | 💰 {} paga | 💰 {} zahlt
+📨 Send the offer | 📨 Mandar la oferta | 📨 Angebot schicken
+You don't have all of that any more. | Ya no tienes todo eso. | Du hast das nicht mehr alles.
+⏳ Waiting for {} to answer… | ⏳ Esperando a que {} conteste… | ⏳ Warte auf die Antwort von {}…
+🤝 Deal! The things are in your bag. | 🤝 ¡Trato hecho! Las cosas están en tu mochila. | 🤝 Abgemacht! Die Sachen sind in deiner Tasche.
+The trade didn't work: something was missing. | El cambio no funcionó: faltaba algo. | Der Tausch hat nicht geklappt: Etwas hat gefehlt.
+No answer. Try again later. | No contestó. Inténtalo más tarde. | Keine Antwort. Versuch es später noch mal.
+🔁 Another offer | 🔁 Otra oferta | 🔁 Noch ein Angebot
+📥 You get | 📥 Recibes | 📥 Du bekommst
+📤 You give | 📤 Tú das | 📤 Du gibst
+{} offers a trade | {} te ofrece un cambio | {} bietet dir einen Tausch an
+You don't have everything they want. | No tienes todo lo que quiere. | Du hast nicht alles, was er will.
+🤝 Accept | 🤝 Aceptar | 🤝 Annehmen
+⏳ Swapping… | ⏳ Cambiando… | ⏳ Tauschen…
+No thanks | No, gracias | Nein danke
+Someone else rents {} now. Its things are in your bag: find another 🏷️. | Ahora alguien más renta {}. Sus cosas están en tu mochila: busca otro 🏷️. | Jemand anderes mietet jetzt {}. Die Sachen sind in deiner Tasche: Such dir ein anderes 🏷️.
 `;

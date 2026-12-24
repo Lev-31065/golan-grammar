@@ -1,6 +1,16 @@
 # Next session
 
-## Where we stopped (2026-12-24)
+## Where we stopped (2026-12-24, end)
+Live: **v 2026-12-24d** (after the push). **Step 7 = the shared world** (market-online.js): other players with a blue ring + 🎮 name tag + mini-map dots, 💬 talk (37 phrases or a keyboard, filtered for safety, 🔇 mute), 🤝 trade (see their bag, offer things + money, they accept). Details in AGENTS.md.
+- **Daniel must run supabase/market.sql once** (Supabase → SQL Editor → paste → Run) for shared rentals ("<name>'s house", nobody can rent a place someone else rents). Talking and trading already work without it.
+- Next: Daniel and his sister play on two phones at once (same course): do they see each other, can they talk and trade? Ideas for later: shop stocks shared on the server, house-only Nachlaot streets when every house is rented, a 🚩 report button, a friends list.
+
+## Before (2026-12-24, later)
+Live: **v 2026-12-24c** (after the push). Daniel's list after trying 24b, all done: rent by the real month (things + pets come back if not renewed), cheaper Nachlaot homes, ❤️ My people as a big-map tab, gold / blue ground lines to home and the bus stop, a 🧭 guide with ideas + Show me, the Jerusalem Forest as one trail with hikers and the lumberjack's axe, fruit only from trees (more far away), ground finds sell for 40%, the board shows what you have first, Spanish / German for all new lines.
+- **Supabase: Daniel turned ON anonymous sign-ins (2026-12-24).** The warning it showed is expected (anonymous users get the `authenticated` role); the existing rules in supabase/setup.sql are all owner-only (decks, progress), so that's safe. Check usage.sql's `usage_stats` function stays owner-only before adding more.
+- Next: Daniel / his sister try 24c (rent prices fine? guide useful? lines too faint or too strong: `MK_LINES.alpha` in market-guide.js). Then **step 7 = the shared world**: Claude writes the SQL (estates: who rents what until when; shop stocks; players' positions), Daniel runs it in the SQL editor; then market-online.js (`mkOnlineOwner`, `mkOnlineClaim`, `mkOnlineRelease` are already called by market-own.js; rent end = release).
+
+## Before (2026-12-24)
 Live: **v 2026-12-24b** (after the push). **24b**: a lane going DOWN from the Nachlaot street with 8 houses for sale (Daniel: "maybe vertical street in nachlaot going up or down would be better"); in the shared world, more lanes like it can open when every house is owned. Daniel tried steps 2–5 and asked for: no gifts and no swapping materials for the thing you buy; a big supply network (shops need materials, I can be a big supplier, more deals = better prices); ONE shared world (when the Nachlaot houses run out, add house-only streets in Nachlaot); walking between the shuk, Nachlaot and the Old City anywhere ("if you need a barrier just make flower bed or something").
 - **24a = step 6**: the supply network (market-supply.js, see AGENTS.md) + more lanes through the middle of Jerusalem.
 - Next: Daniel / his sister try 24b (are the prices fun? does stock run out too fast or too slow? see `MK_SUP`). Then **step 7 = the shared world**: Daniel must turn on Supabase anonymous sign-ins (Authentication → Sign In / Providers → Anonymous sign-ins); then Claude writes the SQL (who owns which stall / house, shop stocks on the server, players' positions) for him to run. The house-only Nachlaot streets open when every house is owned.
@@ -87,7 +97,7 @@ Nothing decided or built. Suggested order: own domain → Google Play (a Trusted
 - Mount powers are ON HOLD. Daniel set the MOUNTS prices himself (skis 100, snowboard 40, tractor 100, bobsled 150): keep them.
 - A 3D thing whose rotation becomes NaN silently disappears (use a number `phase`).
 - Headless Edge can't make windows under ~504 px: a 412 screenshot is cut off. To see a phone width, squeeze the page in the test (t-wshot3.js `&w=360`) and shoot at 520 wide.
-- Supabase doesn't load in headless Edge (`supa` is null): tests make a fake `supa`.
+- Supabase DOES load in the scratchpad test copy (24d: the online test talks to the real server; a bot = a second client). Older rigs had `supa` null and made a fake one.
 - The penguin test (t-ep1.js) is flaky.
 - The rig's output is cut at `WIDE` (400) BYTES: Hebrew lines end in a broken character (a question-mark diamond). Use `WIDE=3000` to read them whole.
 - `UI_MISSING` (course.js) lists lines with no translation, but a line that half-matches a pattern can slip through: check the screen too.

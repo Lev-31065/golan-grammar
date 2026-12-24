@@ -2422,3 +2422,30 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-guide-where { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .mk-rent-due { color: #b02a22; font-weight: 700; }
 .mk-row-have { background: #eaf8e3; border-radius: 10px; }
+
+/* 🎮 Other players, 💬 talk, 🤝 trade (market-online.js, step 7) */
+.mk-chat-btn { position: relative; background: #d4f1ff; }
+.mk-chat-count { position: absolute; z-index: 3; right: -4px; bottom: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #0b84d8; color: #fff; font: 800 11px/18px Rubik, sans-serif; font-style: normal; text-align: center; padding: 0 4px; border: 2px solid #fff; }
+.mk-chat-dot { position: absolute; z-index: 3; right: -2px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: #e63946; border: 2px solid #fff; }
+.mk-player-face { background: #d4f1ff; border: 3px solid #19c3ff; }
+.mk-player-info { display: flex; flex-direction: column; gap: 4px; }
+.mk-player-tag { display: inline-block; align-self: flex-start; background: #0b84d8; color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 13px; }
+.mk-chat-log { max-height: 30vh; overflow-y: auto; background: #f6fbff; border: 1px solid #cfe6f5; border-radius: 12px; padding: 6px 8px; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.mk-chat-msg { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.mk-chat-msg.mine .mk-chat-who { color: #b07a00; }
+.mk-chat-who { color: #0b84d8; font-size: 13px; white-space: nowrap; }
+.mk-chat-text { display: flex; flex-direction: column; }
+.mk-chat-text .mk-n { opacity: 0.65; font-size: 11px; }
+.mk-chat-type { display: flex; gap: 6px; margin: 4px 0 8px; }
+.mk-chat-input { flex: 1; min-width: 0; font: 500 16px Rubik, sans-serif; padding: 8px 12px; border-radius: 12px; border: 2px solid #9ccbe8; }
+.mk-chat-phrases { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.mk-chat-phrase { display: flex; flex-direction: column; align-items: center; background: #fff; border: 2px solid #cfe6f5; border-radius: 12px; padding: 6px 10px; cursor: pointer; font: inherit; }
+.mk-chat-phrase .mk-t { font-size: 15px; }
+.mk-chat-phrase .mk-n { font-size: 11px; opacity: 0.65; }
+.mk-card-on { outline: 3px solid #19c3ff; background: #eaf8ff; }
+.mk-trade-money { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.mk-trade-val { min-width: 56px; text-align: center; }
+.mk-trade-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 10px; }
+.mk-trade-side { background: #f6fbff; border: 1px solid #cfe6f5; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.mk-trade-head { font-size: 14px; }
+.mk-trade-line { display: flex; align-items: center; gap: 6px; font-size: 13px; }

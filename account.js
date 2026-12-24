@@ -67,6 +67,9 @@ window.addEventListener("DOMContentLoaded", () => {
 
 // Someone logged in (user) or out (null).
 async function handleUser(user) {
+  // Market Traders' shared world signs every phone in anonymously (market-online.js). That is NOT a real login:
+  // no saved progress, no decks, "Log in" stays on the home screen. (A real login replaces it.)
+  if (user && user.is_anonymous) { account.anon = user; user = null; } else if (user) account.anon = null;
   const sameUser = (account.user && account.user.id) === (user && user.id);
   account.user = user;
   if (!sameUser) {
