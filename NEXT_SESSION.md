@@ -1,7 +1,17 @@
 # Next session
 
-## DO FIRST (2026-12-24, after 24h)
-Live: **v 2026-12-24h** (after the push). Restaurants are in (STATE.md "Latest"): Shlomi's Hummus + Yael's Café with a terrace in Jerusalem's stone courtyard, one restaurant in town in the other countries, order in the learned language and eat there (market-food.js).
+## DO FIRST (2026-12-24, after 24i)
+Live: **v 2026-12-24i** (after the push). **Restaurant jobs, step 1** (STATE.md "Latest"): inside any restaurant tap 💼 Work here: dishwasher → waiter → cook, a job interview, shifts of 4–5 rounds in the learned language, pay + tips + a free staff meal, ⭐ levels (market-work.js).
+- Daniel has tried neither 24h (restaurants) nor 24i yet. Ask: is the pay right (₪30 / ₪36 + tips / ₪55 a shift, vs meals ₪18–60)? Too easy / too hard? Should shifts be shorter or longer (`MK_WORK.rounds`)? Unlock speed (`need` in `MK_JOBS`, levels `MK_WORK.levels`)?
+- **Restaurant jobs plan** (agreed in 24i, one step at a time, Daniel tests after each):
+  1. DONE (24i): job board, interview, dishwasher / waiter / cook, pay, levels, 👤 Me "My jobs", the guide's idea.
+  2. 💵 Cashier (customers pay; give change with the coins and notes from the stall: count in the language) and 🛵 Delivery (carry an order through the map to a house door, a timer; uses the existing walking + the order-board idea). Both are already on the board as 🔜.
+  3. Work you can SEE: other players see you in an apron at the restaurant (market-online.js cards), and 🎩 Shift manager (after ⭐3 cook: give the other workers orders, a bigger wage).
+  4. Rent and run your OWN restaurant: buy ingredients at the shuk / from suppliers (market-supply.js), cook the dishes (the cook round), set prices, hire workers (market-hire.js), customers come to the terrace.
+- Still open from 24h: meal prices, more restaurants (HaEgoz gardens), the glow / courtyards / street size.
+
+## Before (2026-12-24i): after 24h
+Live: **v 2026-12-24h** (pushed as commit 4f8bef4 and checked live on 2026-12-24; Daniel has not tried it yet). Restaurants are in (STATE.md "Latest"): Shlomi's Hummus + Yael's Café with a terrace in Jerusalem's stone courtyard, one restaurant in town in the other countries, order in the learned language and eat there (market-food.js).
 - Daniel said (24h): "get rid of all of the alley shops underneath mahane yehuda". The rental alleys were already gone in 24g, so if he still sees rows of shops, his phone has the old version (reload). The only shops left below the shuk are the barber, the clothes shop and the 2 restaurants. If he wants the barber / clothes moved too, ask where (e.g. onto HaEgoz Street).
 - Ask Daniel: are the meals priced right (₪18–60, +25 to +85 🍎)? Enough dishes? Should a player be able to RENT and run a restaurant later (cook dishes from shuk ingredients, serve customers)? More restaurants in HaEgoz's gardens?
 - Still open from 24g: street size / rents, is the glow strong enough, are the courtyards too empty.

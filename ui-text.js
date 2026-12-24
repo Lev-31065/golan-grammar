@@ -1024,4 +1024,68 @@ A stall on HaEgoz Street, number {} | Un puesto en la calle HaEgoz, número {} |
 🧭 Show me a restaurant | 🧭 Muéstrame un restaurante | 🧭 Zeig mir ein Restaurant
 You're hungry and have no food. Eat a meal at a restaurant! | Tienes hambre y no tienes comida. ¡Come en un restaurante! | Du hast Hunger und nichts zu essen. Iss im Restaurant!
 Restaurant | Restaurante | Restaurant
+# ----- Market Traders 24i: restaurant jobs (market-work.js) -----
+🍽️ Menu | 🍽️ Menú | 🍽️ Speisekarte
+💼 Work here | 💼 Trabajar aquí | 💼 Hier arbeiten
+💼 Pick a job. You get paid at the end of each shift{}. | 💼 Elige un trabajo. Te pagan al final de cada turno{}. | 💼 Such dir einen Job aus. Du bekommst am Ende jeder Schicht Geld{}.
+, and your first shift today comes with a free meal | , y tu primer turno de hoy trae una comida gratis | , und zu deiner ersten Schicht heute gibt es ein Gratis-Essen
+💼 Pick a job. You get paid at the end of each shift. | 💼 Elige un trabajo. Te pagan al final de cada turno. | 💼 Such dir einen Job aus. Du bekommst am Ende jeder Schicht Geld.
+🧽 The chef calls out what's needed; you wash it and hand it over. {} a shift. | 🧽 El chef dice lo que necesita; tú lo lavas y se lo das. {} por turno. | 🧽 Die Küche ruft, was sie braucht; du spülst es und gibst es ab. {} pro Schicht.
+🍽️ Greet the customers, write down what they order and serve it. {} a shift + tips. | 🍽️ Saluda a los clientes, apunta lo que piden y sírveselo. {} por turno + propinas. | 🍽️ Begrüße die Gäste, schreib auf, was sie bestellen, und bring es ihnen. {} pro Schicht + Trinkgeld.
+👨‍🍳 Read the recipe on the wall and put the right things in the pan. {} a shift. | 👨‍🍳 Lee la receta en la pared y pon en la sartén lo correcto. {} por turno. | 👨‍🍳 Lies das Rezept an der Wand und gib das Richtige in die Pfanne. {} pro Schicht.
+🔜 Coming soon! | 🔜 ¡Muy pronto! | 🔜 Kommt bald!
+⭐{}: {} more shifts to ⭐{}. | ⭐{}: faltan {} turnos para ⭐{}. | ⭐{}: noch {} Schichten bis ⭐{}.
+⭐{}: the top! | ⭐{}: ¡lo más alto! | ⭐{}: ganz oben!
+🔒 Work {} shifts as a {} first ({}/{}). | 🔒 Primero trabaja {} turnos de {} ({}/{}). | 🔒 Arbeite zuerst {} Schichten als {} ({}/{}).
+Dishwasher | Lavaplatos | Tellerwäscher
+Waiter | Mesero | Kellner
+Waitress | Mesera | Kellnerin
+Cook | Cocinero | Koch
+🤝 Job interview ({}/{}): pick the right answer. | 🤝 Entrevista de trabajo ({}/{}): elige la respuesta correcta. | 🤝 Vorstellungsgespräch ({}/{}): Wähle die richtige Antwort.
+🎉 You got the job! Start your first shift. | 🎉 ¡Te dieron el trabajo! Empieza tu primer turno. | 🎉 Du hast den Job! Fang deine erste Schicht an.
+🍎 Too hungry to work: eat first (the 🍽️ Menu tab). | 🍎 Tienes demasiada hambre para trabajar: come primero (la pestaña 🍽️ Menú). | 🍎 Zu hungrig zum Arbeiten: Iss zuerst (der Reiter 🍽️ Speisekarte).
+💈 Waiters must look neat: get a haircut and wash your clothes first. | 💈 Los meseros deben verse arreglados: primero córtate el pelo y lava tu ropa. | 💈 Kellner müssen ordentlich aussehen: Lass dir zuerst die Haare schneiden und wasch deine Kleidung.
+Your shift starts! | ¡Empieza tu turno! | Deine Schicht beginnt!
+🧽 What does the chef need? Tap a dirty dish to wash it (tap twice for two), then hand them over. | 🧽 ¿Qué necesita el chef? Toca un traste sucio para lavarlo (dos toques = dos) y luego dáselos. | 🧽 Was braucht die Küche? Tippe auf schmutziges Geschirr, um es zu spülen (zweimal tippen = zwei), dann gib es ab.
+🧽 Wash something first: tap the dirty dishes. | 🧽 Primero lava algo: toca los trastes sucios. | 🧽 Spül zuerst etwas: Tippe auf das schmutzige Geschirr.
+❌ Not what the chef asked for. Listen again and wash the right ones. | ❌ Eso no es lo que pidió el chef. Escucha otra vez y lava los correctos. | ❌ Das wurde nicht verlangt. Hör noch mal zu und spül das Richtige.
+🍽️ A customer sat down. Greet them and ask what they'd like. | 🍽️ Se sentó un cliente. Salúdalo y pregúntale qué quiere. | 🍽️ Ein Gast hat sich hingesetzt. Begrüße ihn und frag, was er möchte.
+📝 What did they order? Tap it on the menu, then send it to the kitchen. | 📝 ¿Qué pidieron? Tócalo en el menú y mándalo a la cocina. | 📝 Was wurde bestellt? Tippe es auf der Karte an und schick es in die Küche.
+📝 Tap what they ordered first. | 📝 Primero toca lo que pidieron. | 📝 Tippe zuerst an, was bestellt wurde.
+❌ That's not what they ordered. Listen again (🔁) and fix the order. | ❌ Eso no es lo que pidieron. Escucha otra vez (🔁) y corrige la orden. | ❌ Das wurde nicht bestellt. Hör noch mal zu (🔁) und korrigiere die Bestellung.
+🍳 The kitchen is making it… | 🍳 La cocina lo está preparando… | 🍳 Die Küche macht es gerade…
+🔔 The food is ready: serve it! | 🔔 La comida está lista: ¡sírvela! | 🔔 Das Essen ist fertig: Servier es!
+💵 A tip: {}! | 💵 Una propina: ¡{}! | 💵 Trinkgeld: {}!
+💵 A tip: {} (half, because of the mistake). | 💵 Una propina: {} (la mitad, por el error). | 💵 Trinkgeld: {} (die Hälfte, wegen des Fehlers).
+👨‍🍳 Read the recipe on the wall and tap what goes in the pan. | 👨‍🍳 Lee la receta en la pared y toca lo que va en la sartén. | 👨‍🍳 Lies das Rezept an der Wand und tippe an, was in die Pfanne kommt.
+👨‍🍳 Read the recipe on the wall and find each thing by its picture. | 👨‍🍳 Lee la receta en la pared y encuentra cada cosa por su dibujo. | 👨‍🍳 Lies das Rezept an der Wand und finde jedes Ding an seinem Bild.
+🔥 Sizzling… | 🔥 Chisporroteando… | 🔥 Es brutzelt…
+🔔 It's done: ring the bell! | 🔔 Ya está: ¡toca la campana! | 🔔 Fertig: Läute die Glocke!
+💵 +{} for your work. | 💵 +{} por tu trabajo. | 💵 +{} für deine Arbeit.
+💼 My jobs | 💼 Mis trabajos | 💼 Meine Jobs
+Restaurants are hiring! Tap 💼 Work here inside a restaurant: wash dishes, wait tables, cook. | ¡Los restaurantes buscan gente! Toca 💼 Trabajar aquí dentro de un restaurante: lava trastes, atiende mesas, cocina. | Restaurants suchen Leute! Tippe in einem Restaurant auf 💼 Hier arbeiten: spülen, kellnern, kochen.
+1 shift | 1 turno | 1 Schicht
+{} shifts | {} turnos | {} Schichten
+{} a shift | {} por turno | {} pro Schicht
+⭐{} · 1 shift · {} a shift | ⭐{} · 1 turno · {} por turno | ⭐{} · 1 Schicht · {} pro Schicht
+⭐{} · {} shifts · {} a shift | ⭐{} · {} turnos · {} por turno | ⭐{} · {} Schichten · {} pro Schicht
+💵 Earned from work: {} | 💵 Ganado trabajando: {} | 💵 Mit Arbeit verdient: {}
+▶️ Start a shift | ▶️ Empezar un turno | ▶️ Schicht beginnen
+🤝 Ask for the job | 🤝 Pedir el trabajo | 🤝 Nach dem Job fragen
+🛑 Stop working | 🛑 Dejar de trabajar | 🛑 Aufhören
+🔁 Say it again | 🔁 Otra vez | 🔁 Noch mal
+↩️ Start over | ↩️ Empezar de nuevo | ↩️ Von vorn
+📝 Send the order to the kitchen | 📝 Mandar la orden a la cocina | 📝 Bestellung an die Küche schicken
+📖 What does the recipe say? | 📖 ¿Qué dice la receta? | 📖 Was steht im Rezept?
+💼 Other jobs | 💼 Otros trabajos | 💼 Andere Jobs
+▶️ Another shift ({}) | ▶️ Otro turno ({}) | ▶️ Noch eine Schicht ({})
+💵 {} pay = {}. | 💵 {} de pago = {}. | 💵 {} Lohn = {}.
+💵 {} pay + {} tips = {}. | 💵 {} de pago + {} de propinas = {}. | 💵 {} Lohn + {} Trinkgeld = {}.
+💵 {} pay + {} for no mistakes = {}. | 💵 {} de pago + {} por no equivocarte = {}. | 💵 {} Lohn + {} für null Fehler = {}.
+💵 {} pay + {} tips + {} for no mistakes = {}. | 💵 {} de pago + {} de propinas + {} por no equivocarte = {}. | 💵 {} Lohn + {} Trinkgeld + {} für null Fehler = {}.
+🍽️ Free staff meal: +{} 🍎. | 🍽️ Comida gratis del personal: +{} 🍎. | 🍽️ Gratis-Personalessen: +{} 🍎.
+⭐ Level up: ⭐{}! More pay, harder work. | ⭐ ¡Subiste a ⭐{}! Más pago, trabajo más difícil. | ⭐ Aufgestiegen: ⭐{}! Mehr Lohn, schwerere Arbeit.
+🔓 New job: {} {}! | 🔓 ¡Trabajo nuevo: {} {}! | 🔓 Neuer Job: {} {}!
+👋 You stopped before doing any work. | 👋 Paraste antes de trabajar. | 👋 Du hast aufgehört, bevor du gearbeitet hast.
+Short on money? Get a job at a restaurant: wash dishes, wait tables, cook! | ¿Te falta dinero? Consigue trabajo en un restaurante: lava trastes, atiende mesas, ¡cocina! | Knapp bei Kasse? Such dir einen Job im Restaurant: spülen, kellnern, kochen!
 `;

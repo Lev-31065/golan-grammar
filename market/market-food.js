@@ -102,19 +102,26 @@ function mkFoodBye(sc, thanks) {
 
 // ---------- 🍽️ The restaurant's scene ----------
 
-function mkOpenFoodPlace(id) {
+// opts.quiet = coming back from a shift (market-work.js: no hello, not counted as a visit); opts.tab = "work" there.
+function mkOpenFoodPlace(id, opts = {}) {
   const P = mkFoodPlace(id);
   if (!P || mk.busy) return;
   const person = mkFoodPerson(P);
   mk.scene = { kind: "food", place: P, person, mood: "happy", enterAt: performance.now(), talkUntil: 0, step: "menu", pick: null, dish: null };
   const sc = mk.scene;
   mkOpenSceneShell(P.name[0], P.name[1]);
-  mkSay(mkFoodLine("hello"), "happy");
+  if (!opts.quiet) mkSay(mkFoodLine("hello"), "happy");
+  mkFoodMenu(sc);
+  if (!opts.quiet) { const s = mkSave(); s.stats.restaurants = (s.stats.restaurants || 0) + 1; }
+}
+// The menu on the counter (also when the 🍽️ Menu tab is tapped again: market-work.js).
+function mkFoodMenu(sc) {
+  sc.step = "menu"; sc.pick = null; sc.dish = null;
+  const P = sc.place;
   mkGoods(P.menu.map((d) => mkFoodDish(P, d)), (d) => mkFoodPick(sc, d), { tag: (d) => mkDigits(d.price) });
   const f = Math.round(mkBody().food);
   mkHintIn(`🍽️ Tap a dish on the menu. You eat it right here. (You're ${f}% full.)`, `🍽️ לוֹחֲצִים עַל מָנָה בַּתַּפְרִיט. אוֹכְלִים אוֹתָהּ כָּאן. (אַתֶּם שְׂבֵעִים ${f}%.)`);
   mkFoodBye(sc);
-  const s = mkSave(); s.stats.restaurants = (s.stats.restaurants || 0) + 1;
 }
 function mkFoodPick(sc, d) {
   if (mk.scene !== sc || !["menu", "ask", "ate"].includes(sc.step)) return;
