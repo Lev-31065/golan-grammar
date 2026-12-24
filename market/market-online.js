@@ -20,7 +20,7 @@
 //   links or app names; at most MK_NET.maxLen letters, one line per MK_NET.gap seconds; 🔇 mute someone (s.muted).
 //   Incoming typed lines are checked again (a changed copy of the game can't skip the filter).
 
-const MK_NET = { posEvery: 0.2, beat: 3, maxLen: 80, gap: 2, bubble: 6, log: 40, offerWait: 90, near: 14 };
+const MK_NET = { channel: "mk-world", watch: 8, posEvery: 0.2, beat: 3, maxLen: 80, gap: 2, bubble: 6, log: 40, offerWait: 90, near: 14 };
 const mkNet = { on: false, ch: null, est: null, estCh: null, uid: null, country: null, others: new Map(), log: [], unread: 0,
   lastPos: "", posT: 0, beatT: 0, lookKey: "", sentAt: -99, trade: null, offerIn: null, pending: [], estates: {} };
 
@@ -97,46 +97,72 @@ function mkMuted() { const s = mkSave(); if (!s.muted || typeof s.muted !== "obj
 // ---------- Connecting ----------
 
 async function mkOnlineStart() {
-  if (mkNet.on && mkNet.country === mk.country) return;
+  if (mkNet.on && mkNet.ch) {
+    // (another country: same channel; my card says where I am now, and that country's rentals are loaded)
+    if (mkNet.country !== mk.country) { mkNet.country = mk.country; mkOnlineEstates(); mkOnlineMeChanged(); }
+    return;
+  }
+  if (mkNet.starting) return;
+  mkNet.starting = true;
+  try { await mkOnlineJoin(); } finally { mkNet.starting = false; }
+}
+async function mkOnlineJoin() {
   mkOnlineStop();
-  if (typeof supa === "undefined" || !supa) return;
+  if (typeof supa === "undefined" || !supa) { mkNet.status = "nolib"; return; }
+  mkNet.status = "signin";
   try {
     let { data } = await supa.auth.getSession();
     let user = data && data.session ? data.session.user : null;
     if (!user) {
       const res = await supa.auth.signInAnonymously();
-      if (res.error) { reportProblem(res.error, "market online sign-in"); return; }
+      if (res.error) { mkNet.status = "signin-fail"; mkNet.why = String(res.error.message || res.error).slice(0, 80); reportProblem(res.error, "market online sign-in"); return; }
       user = res.data.user;
     }
-    if (!mk.on) return;
-    mkNet.uid = user.id; mkNet.country = mk.country; mkNet.on = true;
+    if (!mk.on) { mkNet.status = ""; return; }
+    // uid = the login (rentals are kept under it); sid = THIS phone, this time (presence + messages): two phones on the
+    // same login are still two players.
+    mkNet.uid = user.id; mkNet.sid = user.id.slice(0, 8) + "-" + Math.random().toString(36).slice(2, 10);
+    mkNet.country = mk.country; mkNet.on = true; mkNet.status = "joining"; mkNet.why = "";
     mkOnlineEstates();
-    const ch = supa.channel("mk-world-" + mk.country, { config: { broadcast: { self: false }, presence: { key: user.id } } });
+    // ONE channel for every country (since 24e): players in another country are listed in 💬, not drawn.
+    const ch = supa.channel(MK_NET.channel, { config: { broadcast: { self: false }, presence: { key: mkNet.sid } } });
     mkNet.ch = ch;
     ch.on("presence", { event: "sync" }, mkOnlinePresence);
     ch.on("broadcast", { event: "m" }, ({ payload }) => { try { mkOnlineMessage(payload || {}); } catch (error) { reportProblem(error, "market online message"); } });
-    ch.subscribe((status) => {
-      if (status === "SUBSCRIBED") { mkNet.lookKey = ""; mkOnlineTrack(); mkNet.lastPos = ""; }
+    ch.subscribe((status, err) => {
+      if (mkNet.ch !== ch) return;
+      if (status === "SUBSCRIBED") { mkNet.status = "on"; mkNet.lookKey = ""; mkOnlineTrack(); mkNet.lastPos = ""; mkOnlineButton(); }
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") { mkNet.status = "lost"; mkNet.why = err ? String(err.message || err).slice(0, 80) : status; mkOnlineButton(); }
     });
-  } catch (error) { reportProblem(error, "market online"); }
+  } catch (error) { mkNet.status = "lost"; mkNet.why = String(error && error.message || error).slice(0, 80); reportProblem(error, "market online"); }
 }
+// Every few seconds: lost the connection (the phone slept, the internet dropped)? Join again.
+function mkOnlineWatch() {
+  if (!mk.on || mkNet.starting) return;
+  const st = mkNet.ch && mkNet.ch.state;
+  const broken = !mkNet.ch ? mkNet.status !== "nolib" : (st === "closed" || st === "errored" || mkNet.status === "lost");
+  if (!broken) return;
+  mkNet.on = false;
+  mkOnlineStart();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && mk.on) { mkNet.watchT = 99; } });
 function mkOnlineStop() {
   try { if (mkNet.ch) supa.removeChannel(mkNet.ch); } catch {}
   try { if (mkNet.estCh) supa.removeChannel(mkNet.estCh); } catch {}
-  mkNet.ch = null; mkNet.estCh = null; mkNet.on = false; mkNet.others.clear(); mkNet.trade = null;
+  mkNet.ch = null; mkNet.estCh = null; mkNet.on = false; mkNet.others.clear(); mkNet.trade = null; mkNet.status = mkNet.status === "nolib" ? "nolib" : "";
   mkOnlineButton();
 }
 function mkSend(payload) {
   if (!mkNet.ch) return;
-  try { mkNet.ch.send({ type: "broadcast", event: "m", payload: { ...payload, from: mkNet.uid } }); } catch {}
+  try { mkNet.ch.send({ type: "broadcast", event: "m", payload: { ...payload, from: mkNet.sid } }); } catch {}
 }
 // My card for the others: name, look, place.
 function mkOnlineTrack() {
   if (!mkNet.ch || !mk.zone) return;
   const look = typeof mkMyLook === "function" ? mkMyLook() : null;
   const me = typeof mkMe === "function" ? mkMe() : {};
-  const card = { name: me.name || "?", look, z: mk.zone.id, at: Date.now() };
-  const key = JSON.stringify([card.name, look, card.z]);
+  const card = { name: me.name || "?", look, z: mk.zone.id, c: mk.country, at: Date.now() };
+  const key = JSON.stringify([card.name, look, card.z, card.c]);
   if (key === mkNet.lookKey) return;
   mkNet.lookKey = key;
   try { mkNet.ch.track(card); } catch {}
@@ -148,7 +174,7 @@ function mkOnlinePresence() {
   const state = mkNet.ch.presenceState();
   const seen = new Set();
   for (const [id, list] of Object.entries(state)) {
-    if (id === mkNet.uid || !list || !list.length) continue;
+    if (id === mkNet.sid || !list || !list.length) continue;
     const card = list[list.length - 1];
     seen.add(id);
     let o = mkNet.others.get(id);
@@ -156,7 +182,7 @@ function mkOnlinePresence() {
     o.name = String(card.name || "?").slice(0, 20);
     if (typeof mkNameProblem === "function" && mkNameProblem(o.name)) o.name = "🎮";
     o.look = card.look && typeof card.look === "object" ? card.look : null;
-    o.z = card.z;
+    o.z = card.z; o.c = card.c || null;
   }
   for (const id of [...mkNet.others.keys()]) if (!seen.has(id)) mkNet.others.delete(id);
   mkOnlineButton();
@@ -165,6 +191,8 @@ function mkOnlinePresence() {
 // ---------- Every frame ----------
 
 function mkOnlineTick(dt) {
+  mkNet.watchT = (mkNet.watchT || 0) + dt;
+  if (mkNet.watchT >= MK_NET.watch) { mkNet.watchT = 0; mkOnlineWatch(); }
   if (!mkNet.on || !mk.zone) return;
   // my position
   mkNet.posT += dt; mkNet.beatT += dt;
@@ -200,8 +228,8 @@ if (typeof mkTick === "function") {
 
 function mkOnlineMessage(m) {
   const from = m.from;
-  if (!from || from === mkNet.uid) return;
-  if (m.to && m.to !== mkNet.uid) return; // (for someone else)
+  if (!from || from === mkNet.sid) return;
+  if (m.to && m.to !== mkNet.sid) return; // (for someone else)
   const o = mkNet.others.get(from);
   if (m.t === "pos") {
     if (!o) return;
@@ -304,14 +332,16 @@ function mkSayTyped(text) {
 function mkMySay(line) {
   mkNet.mySay = { line, at: mk.time };
   const me = typeof mkMe === "function" ? mkMe() : {};
-  mkNet.log.push({ who: me.name || "?", id: mkNet.uid, line, at: Date.now(), mine: true });
+  mkNet.log.push({ who: me.name || "?", id: mkNet.sid, line, at: Date.now(), mine: true });
   if (mkNet.log.length > MK_NET.log) mkNet.log.shift();
   mkChatRefresh();
 }
 
 // ---------- Drawing the others (and speech bubbles) ----------
 
-function mkOthersHere() { return [...mkNet.others.values()].filter((o) => o.x != null && o.z === (mk.zone && mk.zone.id)); }
+function mkOthersHere() { return [...mkNet.others.values()].filter((o) => o.x != null && o.c === mk.country && o.z === (mk.zone && mk.zone.id)); }
+// Everyone in MY country (anywhere in it).
+function mkOthersCountry() { return [...mkNet.others.values()].filter((o) => o.c === mk.country); }
 MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   if (!mkNet.on) return;
   const t = MK.tile;
@@ -424,6 +454,44 @@ function mkOpenPlayer(id) {
 
 // ---------- 💬 Chat ----------
 
+// Who is online, and is this phone connected? (the top of 💬: if Daniel's sister isn't there, this says why)
+const MK_FLAGS = { il: "🇮🇱", mx: "🇲🇽", us: "🇺🇸", de: "🇩🇪" };
+function mkOnlineWho() {
+  const box = mkNode("div", "mk-chat-who-box");
+  const line = mkNode("p", "mk-panel-sub");
+  const st = mkNet.status || "";
+  if (st === "on" && mkNet.on) {
+    const here = mkOthersHere().length, all = mkOthersCountry().length;
+    setBilingual(line, `🟢 Connected. 🎮 Players here: ${here} · in this country: ${all}. Everyone here sees what you say.`, `🟢 מְחֻבָּרִים. 🎮 שַׂחְקָנִים כָּאן: ${here} · בַּמְּדִינָה: ${all}. כֻּלָּם כָּאן רוֹאִים מָה שֶׁאוֹמְרִים.`);
+  } else if (st === "signin" || st === "joining" || mkNet.starting) {
+    setBilingual(line, "🟡 Connecting to the other players…", "🟡 מִתְחַבְּרִים לַשַּׂחְקָנִים הָאֲחֵרִים…");
+  } else if (st === "nolib") {
+    setBilingual(line, "🔴 Not connected (no internet when the game opened?). Close the game and open it again.", "🔴 לֹא מְחֻבָּרִים (לֹא הָיָה אִינְטֶרְנֶט כְּשֶׁהַמִּשְׂחָק נִפְתַּח?). סוֹגְרִים וּפוֹתְחִים שׁוּב.");
+  } else {
+    setBilingual(line, `🔴 Not connected right now${mkNet.why ? ` (${mkNet.why})` : ""}. Trying again by itself… You can still play alone.`, `🔴 לֹא מְחֻבָּרִים כָּרֶגַע${mkNet.why ? ` (${mkNet.why})` : ""}. מְנַסִּים שׁוּב לְבַד… אֶפְשָׁר לְשַׂחֵק לְבַד.`);
+  }
+  box.append(line);
+  // everyone online: here / elsewhere in my country / in another country
+  const list = [...mkNet.others.values()];
+  if (mkNet.on && list.length) {
+    const ul = mkNode("div", "mk-chat-people");
+    const zoneName = (c, z) => { const n = MK_COUNTRIES[c] && MK_COUNTRIES[c].zones && MK_COUNTRIES[c].zones[z]; return n ? n[1] || n[0] : ""; };
+    list.sort((a, b) => (b.c === mk.country) - (a.c === mk.country) || String(a.name).localeCompare(String(b.name)));
+    for (const o of list.slice(0, 12)) {
+      const chip = mkNode("span", "mk-chat-person" + (o.c === mk.country && o.z === (mk.zone && mk.zone.id) ? " here" : ""));
+      const where = o.c !== mk.country ? `${MK_FLAGS[o.c] || "🌍"} ${zoneName(o.c, o.z)}` : o.z === (mk.zone && mk.zone.id) ? "📍" : zoneName(o.c, o.z);
+      chip.textContent = `🎮 ${o.name} · ${where}`; // (textContent: names are never HTML)
+      ul.append(chip);
+    }
+    box.append(ul);
+    if (list.some((o) => o.c !== mk.country)) {
+      const tip = mkNode("p", "mk-panel-tip");
+      setBilingual(tip, "To play together you need the same country: a course in the same language.", "כְּדֵי לְשַׂחֵק יַחַד צְרִיכִים אֶת אוֹתָהּ מְדִינָה: קוּרְס בְּאוֹתָהּ שָׂפָה.");
+      box.append(tip);
+    }
+  }
+  return box;
+}
 function mkChatOpen() { const panel = document.getElementById("mk-panel"); return panel && !panel.hidden && panel.dataset.chat === "1"; }
 function mkOpenChat2() {
   const panel = mkPanel("💬", "Talk", "שִׂיחָה");
@@ -431,11 +499,7 @@ function mkOpenChat2() {
   panel.dataset.chat = "1";
   mkNet.unread = 0; mkOnlineButton();
   const body = panel.querySelector(".mk-panel-body");
-  const here = mkOthersHere().length, all = mkNet.others.size;
-  const who = mkNode("p", "mk-panel-sub");
-  if (!mkNet.on) setBilingual(who, "Not connected right now (no internet?). You can still play alone.", "לֹא מְחֻבָּרִים כָּרֶגַע (אֵין אִינְטֶרְנֶט?). אֶפְשָׁר לְשַׂחֵק לְבַד.");
-  else setBilingual(who, `🎮 Players here: ${here} · in this country: ${all}. Everyone here sees what you say.`, `🎮 שַׂחְקָנִים כָּאן: ${here} · בַּמְּדִינָה: ${all}. כֻּלָּם כָּאן רוֹאִים מָה שֶׁאוֹמְרִים.`);
-  body.append(who);
+  body.append(mkOnlineWho());
   const log = mkNode("div", "mk-chat-log"); log.id = "mk-chat-log"; body.append(log);
   mkChatRefresh();
   // the keyboard
@@ -512,14 +576,26 @@ function mkOnlineButton() {
     const guide = document.getElementById("mk-guide");
     if (guide) guide.after(b); else tools.prepend(b);
   }
-  b.hidden = !mkNet.on;
-  const here = mkNet.on ? mkOthersHere().length : 0;
+  // (always there while playing: not connected = faded with a ⚠️, so it's clear why nobody shows up)
+  b.hidden = !mk.on || mkNet.status === "nolib";
+  const on = mkNet.on && mkNet.status === "on";
+  const here = on ? mkOthersHere().length : 0, far = on ? mkOthersCountry().length - here : 0;
+  b.classList.toggle("off", !on);
   b.replaceChildren(document.createTextNode("💬"));
   if (here) b.append(mkNode("i", "mk-chat-count", String(here)));
+  else if (far > 0) b.append(mkNode("i", "mk-chat-count far", String(far)));
+  if (!on) b.append(mkNode("i", "mk-chat-warn", "⚠️"));
   if (mkNet.unread) b.append(mkNode("i", "mk-chat-dot"));
 }
-// (refresh the count now and then: players walk in and out of my place)
-setInterval(() => { try { if (mk.on && mkNet.on) mkOnlineButton(); } catch {} }, 2000);
+// (refresh the count now and then: players walk in and out of my place; the open 💬 panel's list too)
+setInterval(() => {
+  try {
+    if (!mk.on) return;
+    mkOnlineButton();
+    const box = document.querySelector("#mk-panel .mk-chat-who-box");
+    if (box && mkChatOpen()) box.replaceWith(mkOnlineWho());
+  } catch {}
+}, 2000);
 
 // ---------- 🤝 Trading ----------
 
@@ -671,6 +747,8 @@ function mkShowOffer(f) {
 
 async function mkOnlineEstates() {
   const c = mk.country;
+  try { if (mkNet.estCh) supa.removeChannel(mkNet.estCh); } catch {}
+  mkNet.estCh = null;
   try {
     const { data, error } = await supa.from("mk_estates").select("estate,owner,owner_name,paid_to").eq("country", c);
     if (error) return; // (the table isn't there yet: everything works as before)

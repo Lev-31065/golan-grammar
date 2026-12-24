@@ -813,6 +813,27 @@ Bald | Pelón | Glatze
 Not enough money: it costs {}. | No te alcanza: cuesta {}. | Nicht genug Geld: Es kostet {}.
 The barber | La peluquería | Der Friseur
 Which haircut? | ¿Qué corte? | Welcher Haarschnitt?
+💈 Tap a haircut to see it on you in the mirror ({}). | 💈 Toca un corte para verlo en ti en el espejo ({}). | 💈 Tippe auf einen Haarschnitt, um ihn im Spiegel an dir zu sehen ({}).
+💈 Tap a haircut to see it on you in the mirror ({}). Yours still looks good for {} more days. | 💈 Toca un corte para verlo en ti en el espejo ({}). El tuyo se ve bien {} días más. | 💈 Tippe auf einen Haarschnitt, um ihn im Spiegel an dir zu sehen ({}). Deiner sieht noch {} Tage gut aus.
+👀 That's you in the mirror. Like it? Ask for it! | 👀 Ese eres tú en el espejo. ¿Te gusta? ¡Pídelo! | 👀 Das bist du im Spiegel. Gefällt es dir? Frag danach!
+✂️ A new haircut! Look in the mirror. | ✂️ ¡Un corte nuevo! Mírate en el espejo. | ✂️ Ein neuer Haarschnitt! Schau in den Spiegel.
+👋 Thanks, bye! | 👋 ¡Gracias, adiós! | 👋 Danke, tschüss!
+📦 Your order: {} for {}. You have it: hand it over! | 📦 Tu encargo: {} por {}. Ya lo tienes: ¡entrégalo! | 📦 Dein Auftrag: {} für {}. Du hast es: Gib es ab!
+📦 Order done: +{} and ❤️ | 📦 Encargo entregado: +{} y ❤️ | 📦 Auftrag erledigt: +{} und ❤️
+💰 Sold {} × {}: +{} | 💰 Vendiste {} × {}: +{} | 💰 Verkauft: {} × {}: +{}
+{} Weight: {} kg · light: you walk fast! (speed {}%) | {} Peso: {} kg · ligero: ¡caminas rápido! (velocidad {}%) | {} Gewicht: {} kg · leicht: Du gehst schnell! (Tempo {}%)
+{} Weight: {} kg · OK (speed {}%) | {} Peso: {} kg · bien (velocidad {}%) | {} Gewicht: {} kg · okay (Tempo {}%)
+{} Weight: {} kg · heavy: you walk slower (speed {}%) | {} Peso: {} kg · pesado: caminas más lento (velocidad {}%) | {} Gewicht: {} kg · schwer: Du gehst langsamer (Tempo {}%)
+{} Weight: {} kg · very heavy: you walk very slowly! Sell or store some (speed {}%) | {} Peso: {} kg · muy pesado: ¡caminas muy lento! Vende o guarda algo (velocidad {}%) | {} Gewicht: {} kg · sehr schwer: Du gehst ganz langsam! Verkauf oder lagere etwas (Tempo {}%)
+🟡 Connecting to the other players… | 🟡 Conectando con los otros jugadores… | 🟡 Verbinde mit den anderen Spielern…
+🔴 Not connected (no internet when the game opened?). Close the game and open it again. | 🔴 Sin conexión (¿no había internet al abrir el juego?). Cierra el juego y ábrelo otra vez. | 🔴 Nicht verbunden (kein Internet beim Öffnen?). Schließ das Spiel und öffne es wieder.
+🔴 Not connected right now. Trying again by itself… You can still play alone. | 🔴 Sin conexión ahora. Lo intenta otra vez solo… Puedes seguir jugando solo. | 🔴 Gerade nicht verbunden. Versucht es von selbst wieder… Du kannst allein weiterspielen.
+🔴 Not connected right now ({}). Trying again by itself… You can still play alone. | 🔴 Sin conexión ahora ({}). Lo intenta otra vez solo… Puedes seguir jugando solo. | 🔴 Gerade nicht verbunden ({}). Versucht es von selbst wieder… Du kannst allein weiterspielen.
+To play together you need the same country: a course in the same language. | Para jugar juntos necesitan el mismo país: un curso en el mismo idioma. | Zum Zusammenspielen braucht ihr dasselbe Land: einen Kurs in derselben Sprache.
+🪓 This is Gidi's wood yard. Buy an axe here, then chop the trees with the 🪓 sign along the forest paths! | 🪓 Este es el aserradero de Gidi. Compra aquí un hacha y luego corta los árboles con el letrero 🪓 junto a los caminos del bosque. | 🪓 Das ist Gidis Holzplatz. Kauf hier eine Axt und fäll dann die Bäume mit dem 🪓-Schild an den Waldwegen!
+🧺 A fruit tree with ripe fruit! Tap the tree: you walk to it, answer a question, and the fruit goes in your bag. Then it grows back. | 🧺 ¡Un árbol con fruta madura! Toca el árbol: caminas hasta él, respondes una pregunta y la fruta va a tu mochila. Luego vuelve a crecer. | 🧺 Ein Obstbaum mit reifem Obst! Tippe auf den Baum: Du gehst hin, beantwortest eine Frage, und das Obst kommt in deine Tasche. Dann wächst es nach.
+🪓 Trees with the 🪓 sign can be chopped for wood. First buy an axe from Gidi the lumberjack (by the bus stop in the Jerusalem Forest). | 🪓 Los árboles con el letrero 🪓 se pueden cortar para leña. Primero compra un hacha a Gidi, el leñador (junto a la parada en el bosque de Jerusalén). | 🪓 Bäume mit dem 🪓-Schild kann man für Holz fällen. Kauf zuerst eine Axt bei Gidi, dem Holzfäller (an der Bushaltestelle im Jerusalemer Wald).
+🪓 You have an axe: tap a tree with the 🪓 sign to chop it (2 questions). Sell the logs to the carpenter! | 🪓 Tienes un hacha: toca un árbol con el letrero 🪓 para cortarlo (2 preguntas). ¡Vende los troncos al carpintero! | 🪓 Du hast eine Axt: Tippe auf einen Baum mit dem 🪓-Schild, um ihn zu fällen (2 Fragen). Verkauf die Stämme an den Schreiner!
 ✂️ Cut it! ({}) | ✂️ ¡Córtalo! ({}) | ✂️ Schneiden! ({})
 ✂️ A new haircut! {} | ✂️ ¡Corte nuevo! {} | ✂️ Ein neuer Haarschnitt! {}
 Your haircut still looks good (it grows out in {} days). | Tu corte todavía se ve bien (crece en {} días). | Dein Haarschnitt sieht noch gut aus (er wächst in {} Tagen raus).

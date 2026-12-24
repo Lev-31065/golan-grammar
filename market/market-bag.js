@@ -90,6 +90,7 @@ function mkOpenBag(group, sortBy) {
   const sum = mkNode("p", "mk-panel-sub");
   setBilingual(sum, `Money: ${mkDigits(s.money)} · Things worth about ${mkDigits(total)}`, `כֶּסֶף: ${mkDigits(s.money)} · דְּבָרִים בְּשׁוֹוִי ${mkDigits(total)} בְּעֵרֶךְ`);
   body.append(sum);
+  if (typeof mkLoadLine === "function") { const w = mkNode("p", "mk-panel-tip"); const [en, he] = mkLoadLine(); setBilingual(w, en, he); body.append(w); } // (how heavy: market-needs.js)
   // how full the bag is
   const bar = mkNode("div", "mk-bagbar");
   const fill = mkNode("i");

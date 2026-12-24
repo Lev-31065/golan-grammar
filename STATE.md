@@ -1,8 +1,19 @@
 # State
 
-**Session 2026-12-24: 24a = Market Traders 4 step 6 (the supply network, more ways through Jerusalem), 24b = a lane of 8 houses going down from Nachlaot, 24c = rent by the month, the guide, ground lines, the forest trail, Spanish / German, 24d = step 7, the shared world (see other players, talk, trade). Live on GitHub after the push.**
+**Session 2026-12-24: 24a = Market Traders 4 step 6 (the supply network, more ways through Jerusalem), 24b = a lane of 8 houses going down from Nachlaot, 24c = rent by the month, the guide, ground lines, the forest trail, Spanish / German, 24d = step 7, the shared world (see other players, talk, trade), 24e = Daniel's list after trying 24d (the world really connects, a real barber shop, the shuk square + alleys, weight, signs, a new forest). Live on GitHub after the push.**
 
-## Latest (2026-12-24d): THE SHARED WORLD (step 7)
+## Latest (2026-12-24e): DANIEL'S LIST AFTER TRYING 24d
+- **The shared world never connected on real phones in 24d**: `SOLO_GAMES.market = { start: mkStart }` kept the plain mkStart, so the start wrappers of market-online.js (and hire / supply) never ran. Now `start: (...args) => mkStart(...args)`. Also: ONE channel `mk-world` for every country (cards carry the country), a per-phone id `mkNet.sid` (two phones on one login still see each other), reconnect by itself every 8 s, and 💬 always shows: 🟢 / 🟡 / 🔴 status, everyone online with their country's flag, and "you need the same course" tip.
+- **The barber is a real shop** (market-salon.js): a shop front in the alleys (stone house, window with a mirror and red chair, striped awning, sign in the learned language, barber's pole, Moshe in the door). Inside: face to face, the haircuts are cards with your own face, the big mirror shows the one you picked, you ask for it, he says the price, ✅ deal. The clothes shop has its own front too (Rivka; the panel inside as before).
+- **The shuk is a square** (fountain, benches, olive pots) with **alleys below it**: 8 columns × 4 rows of stall slots, the open ones rentable as `alley-x-y` shops (rent by row, ₪90–170), 4 heaps of crates, lamps. Renting one online tested: a second phone sees the renter's name, letting go frees it.
+- **Dialogues**: selling to a shopkeeper from the board / supply now says real sentences ("Here we pay ₪260 for each one", counts in words), orders make sense (85% are things that shop uses), a delivered order: "Oh, you're here! Do you have …?" → "Here's ₪64", +❤️. Buttons fade while waiting so they're not tapped twice.
+- **Weight**: everything in the bag weighs something (kg per kind); empty = very fast (×1.6), 90 kg = very slow (×0.35); a 🪶 / 🚶 / 🎒 / 🐢 tag on the bag button, the weight line in the bag.
+- **Bus stop**: a pulsing blue zone with 🚌 around the stop; a tap anywhere in it opens the buses.
+- **Fruit and wood are obvious**: 🧺 signs over ripe fruit trees, 🪓 over trees you can chop (🔒 without an axe), first-time tips, an orange "Axe 🪓" sign over Gidi's wood yard.
+- **The Jerusalem Forest** rebuilt (44 × 34): the wood yard right by the bus stop, one wide main path north, 3 long side paths into the woods, ~25 trees to chop, an orchard, a spring, a campfire clearing. Every spot reachable.
+- **Test runs had rented 2 real places** (n-small and oc-west, as "Dani") in the live world. The test rig now blocks estate writes (only `s=est&rent=1` may, and it lets go after) and its character is "Test". Daniel must free them once (SQL in NEXT_SESSION.md).
+
+## Before (2026-12-24d): THE SHARED WORLD (step 7)
 - Every phone that opens Market Traders joins the same world as everyone else in that country (no sign-up: an anonymous Supabase account).
 - Other players are easy to spot: a glowing blue ring under their feet, a blue 🎮 name tag, blue dots on the mini-map, and a number on the 💬 button.
 - 💬 Talk: 37 ready phrases in 5 groups (hello, trading, friendly, questions, bye), each in the learned language with the translation under it, or type up to 80 letters. Speech bubbles show over the player's head. No phone numbers, emails, links, app names or bad words get through (checked on both phones). 🔇 mute anyone.

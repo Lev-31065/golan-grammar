@@ -2050,6 +2050,7 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 }
 .mk-act .mk-t { font-size: 17px; }
 .mk-act .mk-n, .mk-act .en { font-size: 12px; opacity: 0.75; }
+.mk-act.mk-wait { opacity: 0.45; } /* (tapped: waiting for the next line) */
 .mk-act.mk-good-act { background: #2f7d4f; color: #fff; box-shadow: 0 2px 0 #1e5233; }
 .mk-act.mk-quiet { background: #efe4d0; }
 .mk-act.mk-say-opt { background: #fff8e6; border: 2px solid #e2cfae; }
@@ -2427,6 +2428,12 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-chat-btn { position: relative; background: #d4f1ff; }
 .mk-chat-count { position: absolute; z-index: 3; right: -4px; bottom: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #0b84d8; color: #fff; font: 800 11px/18px Rubik, sans-serif; font-style: normal; text-align: center; padding: 0 4px; border: 2px solid #fff; }
 .mk-chat-dot { position: absolute; z-index: 3; right: -2px; top: -2px; width: 12px; height: 12px; border-radius: 50%; background: #e63946; border: 2px solid #fff; }
+.mk-chat-count.far { background: #8aa4b8; } /* (players elsewhere in my country, not here) */
+.mk-chat-btn.off { background: #e8e8e8; } /* (not connected) */
+.mk-chat-warn { position: absolute; z-index: 3; left: -4px; bottom: -4px; font-size: 12px; font-style: normal; line-height: 1; }
+.mk-chat-people { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 6px; }
+.mk-chat-person { font: 600 12px Rubik, sans-serif; background: #eef6fb; border: 1px solid #b8d6ea; color: #1d4f73; border-radius: 10px; padding: 2px 8px; }
+.mk-chat-person.here { background: #d4f1ff; border-color: #0b84d8; }
 .mk-player-face { background: #d4f1ff; border: 3px solid #19c3ff; }
 .mk-player-info { display: flex; flex-direction: column; gap: 4px; }
 .mk-player-tag { display: inline-block; align-self: flex-start; background: #0b84d8; color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 13px; }
@@ -2449,3 +2456,7 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-trade-side { background: #f6fbff; border: 1px solid #cfe6f5; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 .mk-trade-head { font-size: 14px; }
 .mk-trade-line { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+/* the bag's weight sign (market-needs.js mkShowLoad): 🪶 light … 🐢 heavy */
+#mk-bag { position: relative; }
+.mk-load-tag { position: absolute; z-index: 3; right: -5px; bottom: -5px; font-size: 13px; font-style: normal; line-height: 1; background: #fff; border-radius: 50%; padding: 1px; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+#mk-bag.mk-heavy { background: #ffd9c7; }

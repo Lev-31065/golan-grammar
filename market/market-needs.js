@@ -105,10 +105,60 @@ function mkNewStartNews() {
 
 // ---------- Hunger, every frame ----------
 
+// ---------- 🎒 How heavy is my bag? (2026-12-24e) ----------
+// Daniel: "Walking with a lot of stuff should slow me down a lot, and without a lot of stuff should be very fast."
+// Each kind of thing weighs something (about kg each); the total sets the speed: an empty bag = MK_LOAD.fast × the
+// normal speed, and it goes down to MK_LOAD.slow × with MK_LOAD.heavy kg or more. (Hunger still slows you on top.)
+const MK_WEIGHT = { wood: 5, furniture: 4, fixture: 6, mud: 3, salt: 2, home: 2, tool: 1.5, decor: 1.5, stone: 1.2, crystal: 1, fossil: 1,
+  drink: 1, petfood: 1, craft: 1, produce: 0.6, food: 0.6, cloth: 0.6, music: 0.6, book: 0.6, beach: 0.5, clothes: 0.5, beauty: 0.5,
+  antique: 0.5, clothing: 0.4, sweet: 0.4, flower: 0.4, toy: 0.4, spice: 0.3, souvenir: 0.3, supply: 0.3, shell: 0.2, pettoy: 0.2,
+  nature: 0.1, jewelry: 0.1, coin: 0.05, ticket: 0 };
+const MK_LOAD = { fast: 1.6, slow: 0.35, light: 4, heavy: 90 }; // (kg: up to light = full speed; heavy = slowest)
+function mkLoad() {
+  const s = mkSave();
+  let kg = 0;
+  for (const [id, n] of Object.entries(s.inv || {})) {
+    if (!(n > 0)) continue;
+    const it = mkItem(id);
+    if (!it) continue;
+    const w = typeof it.kg === "number" ? it.kg : (MK_WEIGHT[it.cat] ?? 0.5);
+    kg += w * n;
+  }
+  return Math.round(kg * 10) / 10;
+}
+// 1.6 (empty) … 1 at about 20 kg … 0.35 at 90 kg and more (a gentle curve: the first kilos cost the most)
+function mkLoadK(kg = mkLoad()) {
+  if (kg <= MK_LOAD.light) return MK_LOAD.fast;
+  const t = Math.min(1, (kg - MK_LOAD.light) / (MK_LOAD.heavy - MK_LOAD.light));
+  return MK_LOAD.fast - (MK_LOAD.fast - MK_LOAD.slow) * Math.sqrt(t);
+}
+// (worked out at most twice a second: the bag doesn't change while walking)
+function mkLoadNow() {
+  const now = performance.now();
+  if (!mk.loadAt || now - mk.loadAt > 500) { mk.loadAt = now; mk.loadKg = mkLoad(); mk.loadK = mkLoadK(mk.loadKg); mkShowLoad(); }
+  return mk.loadK || 1;
+}
+function mkLoadIcon(k) { return k >= 1.3 ? "🪶" : k >= 0.95 ? "🚶" : k >= 0.6 ? "🎒" : "🐢"; }
+// A little sign on the 🎒 button: 🪶 light and fast … 🐢 heavy and slow.
+function mkShowLoad() {
+  const b = document.getElementById("mk-bag");
+  if (!b) return;
+  let tag = b.querySelector(".mk-load-tag");
+  if (!tag) { tag = mkNode("i", "mk-load-tag"); b.append(tag); }
+  const icon = mkLoadIcon(mk.loadK || 1);
+  if (tag.textContent !== icon) tag.textContent = icon;
+  b.classList.toggle("mk-heavy", (mk.loadK || 1) < 0.6);
+}
+function mkLoadLine() {
+  const kg = mkLoad(), k = mkLoadK(kg), pct = Math.round(k * 100);
+  const word = k >= 1.3 ? ["light: you walk fast!", "קַל: הוֹלְכִים מַהֵר!"] : k >= 0.95 ? ["OK", "בְּסֵדֶר"] : k >= 0.6 ? ["heavy: you walk slower", "כָּבֵד: הוֹלְכִים לְאַט יוֹתֵר"] : ["very heavy: you walk very slowly! Sell or store some", "כָּבֵד מְאוֹד: הוֹלְכִים לְאַט מְאוֹד! מוֹכְרִים אוֹ שׂוֹמְרִים בַּבַּיִת"];
+  return [`${mkLoadIcon(k)} Weight: ${kg} kg · ${word[0]} (speed ${pct}%)`, `${mkLoadIcon(k)} מִשְׁקָל: ${kg} ק״ג · ${word[1]} (מְהִירוּת ${pct}%)`];
+}
+
 function mkSpeedK() {
   if (!mk.country || !progress.mk || !progress.mk.c || !progress.mk.c[mk.country]) return 1;
   const f = mkBody().food;
-  return f < MK.starving ? 0.6 : f < MK.hungry ? 0.82 : 1;
+  return (f < MK.starving ? 0.6 : f < MK.hungry ? 0.82 : 1) * mkLoadNow();
 }
 
 function mkNeedsTick(dt) {
@@ -124,6 +174,7 @@ function mkNeedsTick(dt) {
   if (mk.needsT > 0.5) {
     mk.needsT = 0;
     mkShowNeeds();
+    mkLoadNow(); // (the 🪶/🐢 sign on the bag)
     mkMyLook();
     if (mk.lookKey !== mkMyLookCache.key) { mk.lookKey = mkMyLookCache.key; mkShowMeButton(); }
   }
@@ -372,7 +423,13 @@ function mkPlaceServices(z) {
       if (at) { mkMakeSolid(z, at[0], at[1]); add("board", [at[0], at[1] + 1], [at[0], at[1], 1, 1]); }
     }
   }
-  if (il) { add("barber", [5, 19], [3, 20, 5, 2]); add("clothes", [24, 19], [22, 20, 5, 2]); return; }
+  if (il) { // (2026-12-24e: real shops in the alleys below the shuk, market-map.js MKM_ALLEYS; drawn by market-salon.js)
+    for (const s of (typeof mkmAlleySlots === "function" ? mkmAlleySlots() : []).filter((q) => q.kind === "salon")) {
+      z.points.push({ kind: "service", svc: s.svc, x: s.x + 2, y: s.y + 3, box: [s.x, s.y, 5, 3], front: true });
+      mkNoFindAt(z, s.x + 2, s.y + 3);
+    }
+    return;
+  }
   if (z.id !== "town") return;
   // other countries: two shop fronts along a house wall in town
   const fronts = [];
@@ -421,6 +478,7 @@ MK_OVER_EXTRAS.push((ctx) => {
       if (n) mkDrawBubbleIcon(ctx, (p.box[0] + 0.5) * t, (p.box[1] - 0.7) * t + Math.sin(mk.time * 3) * 3, "📋", n);
       continue;
     }
+    if (p.front) continue; // (a real shop front: market-salon.js draws it, sign and all)
     const cx = (p.box[0] + p.box[2] / 2) * t, top = p.box[1] * t + t * 0.15;
     mkDrawShopSign(ctx, cx, top, `${S.icon} ${name}`, S.sign);
     if (p.svc === "barber") mkDrawBarberPole(ctx, (p.box[0] + p.box[2] - 0.2) * t, (p.box[1] + 0.4) * t);

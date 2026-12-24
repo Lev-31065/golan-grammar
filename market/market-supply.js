@@ -276,12 +276,32 @@ const MK_QTY_LINES = {
   en: { buy: ["How many would you like?", "כמה אתם רוצים?"], sell: ["How many do you have?", "כמה יש לכם?"], out: ["Sold out! I've run out of {item}.", "אזל! נגמר לי {item}."] },
 };
 function mkQtyLine(key, v) { return mkFill((MK_QTY_LINES[mkLang()] || MK_QTY_LINES.en)[key], v); }
+// A shop says what it pays for each one (when the shopkeeper has no line of their own for it). No "I" in Hebrew: the
+// shopkeeper can be a man or a woman.
+const MK_SUP_SAY = {
+  he: { pay: [["מְשַׁלְּמִים כָּאן {price} עַל כָּל אֶחָד.", "Here we pay {price} for each one."], ["{price} לְכָל אֶחָד, מְצֻיָּן!", "{price} for each one, great!"]] },
+  es: { pay: [["Te pago {price} por cada uno.", "I'll pay you {price} for each one."], ["¡{price} por cada uno!", "{price} for each one!"]] },
+  en: { pay: [["I'll pay {price} for each one.", "משלמים כאן {price} על כל אחד."], ["{price} for each one. Deal?", "{price} לכל אחד. עסקה?"]] },
+  de: { pay: [["Ich zahle {price} pro Stück.", "משלמים כאן {price} על כל אחד."], ["{price} pro Stück, super!", "{price} לכל אחד, מצוין!"]] },
+};
+function mkSupSay(key, v) { const L = MK_SUP_SAY[mkLang()] || MK_SUP_SAY.en; return mkFill(mkPick(L[key]), v); }
+// A number of THINGS as words ("שִׁבְעָה", "siete", "seven", "sieben"): not a price (Daniel's game said "seven shekels"
+// when you picked 7 things to sell).
+function mkCountWords(n) {
+  n = Math.max(1, Math.round(n));
+  const lang = mkLang();
+  if (lang === "he") return mkHeNumber(n);
+  if (lang === "es") return mkEsNumber(n);
+  if (lang === "de") return n === 1 ? "eins" : mkDePrice(n).replace(/ Euro$/, "");
+  return n === 1 ? "one" : mkEnPrice(n).replace(/ dollars$/, "");
+}
 // Bulk: 5 or more = 10% off each, 10 or more = 20% off each.
 function mkBulkOff(n) { return n >= 10 ? 0.2 : n >= 5 ? 0.1 : 0; }
 
 // Ask how many, show the choices (1, 5, 10, all) with their totals, then done(n, total).
 function mkQtyStep(o, done, back) {
   const sc = mk.scene;
+  let used = false; // (one choice only: a second tap while the next line comes does nothing)
   const total = (n) => (o.sell ? o.unit * n : Math.max(1, Math.round(o.unit * n * (1 - mkBulkOff(n)))));
   const money = mkSave().money;
   let choices = [...new Set([1, 5, 10, o.max])].filter((n) => n >= 1 && n <= o.max).sort((a, b) => a - b);
@@ -296,8 +316,9 @@ function mkQtyStep(o, done, back) {
       const all = n === o.max && n > 1 && o.sell;
       return { english: `${all ? "All: " : ""}${n} = ${mkDigits(total(n))}${off ? ` (−${off * 100}%)` : ""}`, hebrew: `${all ? "הַכֹּל: " : ""}${n} = ${mkDigits(total(n))}${off ? ` (‎−${off * 100}%)` : ""}`,
         cls: n === choices[choices.length - 1] ? "mk-good-act" : "", go: () => {
-          if (mk.scene !== sc) return;
-          mkISay({ t: mkWords(n, mk.country), n: String(n) });
+          if (mk.scene !== sc || used) return;
+          used = true;
+          mkISay({ t: mkCountWords(n), n: String(n) });
           playSound("key", 0.8);
           mkLater(0.7, () => mk.scene === sc && done(n, total(n)));
         } };
@@ -375,7 +396,8 @@ function mkOfferSupply(item) {
   mkISay(mkPhrase("sell"));
   mkLater(1.2, () => {
     if (mk.scene !== sc) return;
-    mkSay(mkTheir(person, "buy", { item, price: sc.bid }), "think");
+    const own = person.lines && person.lines.buy && person.lines.buy.length;
+    mkSay(own ? mkTheir(person, "buy", { item, price: sc.bid }) : mkSupSay("pay", { item, price: sc.bid }), "think");
     mkSellChoices();
     mkHintIn(`They pay ${mkDigits(sc.bid)} for each one, and can take up to ${room}.`, `מְשַׁלְּמִים ${mkDigits(sc.bid)} עַל כָּל אֶחָד, וְלוֹקְחִים עַד ${room}.`);
   });
@@ -402,6 +424,7 @@ if (typeof mkSoldToTrader === "function") {
       playSound("score");
       mkSay(mkTheir(person, "thanks", { item: sup.item }), "laugh");
       mkFloat(`+${mkDigits(total)}`);
+      mkHintIn(`💰 Sold ${n} × ${mkEnName(sup.item)}: +${mkDigits(total)}`, `💰 מְכַרְתֶּם ${n} × ${sup.item.t}: +${mkDigits(total)}`);
       mkLater(1.4, () => { if (mk.scene === sc) mkTraderMode("sell"); });
     }, () => mkTraderMode("sell"));
   };
@@ -544,5 +567,25 @@ if (typeof mkStart === "function") {
     } catch (error) { reportProblem(error, "market supply news"); }
     });
     return out;
+  };
+}
+
+// ---------- 📋 Orders that make sense (2026-12-24e) ----------
+// Daniel tried an order and the spice seller wanted a SHELF UNIT for ₪298. Now a shop orders mostly a material it
+// really uses (flour for the bakery, wood for the carpenter…), several of a cheap one; never stall furniture or home
+// things. Handing it over also fills their stock (market-life.js mkDeliver).
+if (typeof mkRequestItem === "function") {
+  const mkRequestItemSupplyBefore = mkRequestItem;
+  mkRequestItem = function (person) {
+    const needs = mkSupplyOf(person.id).map((n) => mkItem(n.id)).filter((it) => it && it.price <= 250 && it.cat !== "ticket");
+    if (needs.length && Math.random() < 0.85) {
+      const it = mkPick(needs);
+      const n = it.price < 10 ? 4 + Math.floor(Math.random() * 3) : it.price < 30 ? 2 + Math.floor(Math.random() * 2) : 1;
+      return { item: it.id, n, reward: Math.round(it.price * n * 1.5 + 10) };
+    }
+    const r = mkRequestItemSupplyBefore(person);
+    const it = r && mkItem(r.item);
+    if (it && ["fixture", "decor", "home"].includes(it.cat)) return null;
+    return r;
   };
 }

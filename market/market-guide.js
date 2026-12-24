@@ -299,3 +299,59 @@ function mkOpenGuide() {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
 })();
+
+// ---------- 🚌 The bus stop: a big, clear place to tap (2026-12-24e) ----------
+// Daniel: "The bus stop should show buses wherever I click in the range. There is a problem where the areas needed to
+// click are not clear." Before, only the 3 × 3 squares around the sign opened the buses. Now the whole stop (the sign,
+// the shelter and the pavement round them) is painted on the ground as a blue zone with 🚌, and a tap anywhere in it
+// walks you to the sign and opens the buses. (The 📋 board next to it still opens the board: its tap comes first.)
+function mkStopArea(z) {
+  if (!z) return null;
+  if (z.stopArea !== undefined) return z.stopArea;
+  const stop = z.points.find((p) => p.kind === "stop");
+  if (!stop) { z.stopArea = null; return null; }
+  let x0 = stop.x - 2, y0 = stop.y - 1, x1 = stop.x + 3, y1 = stop.y + 2; // (squares: x0 ≤ x < x1)
+  for (const th of z.things) { // the shelter (and the bus sign itself) belong to it
+    if ((th.kind === "shelter" || th.kind === "busstop") && Math.abs(th.x + th.w / 2 - stop.x) < 6 && Math.abs(th.y - stop.y) < 3) {
+      x0 = Math.min(x0, th.x); y0 = Math.min(y0, th.y); x1 = Math.max(x1, th.x + th.w); y1 = Math.max(y1, th.y + th.h + 1);
+    }
+  }
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(z.w, x1); y1 = Math.min(z.h, y1);
+  z.stopArea = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, stop };
+  return z.stopArea;
+}
+function mkDrawStopArea(ctx) {
+  if (!mk.zone || mk.scene || (typeof mkInHouse === "function" && mkInHouse())) return;
+  const a = mkStopArea(mk.zone);
+  if (!a) return;
+  const t = MK.tile, x = a.x * t + 3, y = a.y * t + 3, w = a.w * t - 6, h = a.h * t - 6, r = t * 0.35;
+  const pulse = 0.5 + 0.5 * Math.sin(mk.time * 2.2);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  ctx.fillStyle = `rgba(40, 130, 230, ${0.1 + 0.05 * pulse})`;
+  ctx.fill();
+  ctx.setLineDash([t * 0.25, t * 0.15]);
+  ctx.lineDashOffset = -mk.time * t * 0.3;
+  ctx.lineWidth = Math.max(2, t * 0.06);
+  ctx.strokeStyle = `rgba(30, 110, 210, ${0.55 + 0.25 * pulse})`;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // a 🚌 badge on the zone's corner
+  const bx = x + t * 0.38, by = y + t * 0.38;
+  ctx.fillStyle = "rgba(30, 110, 210, 0.92)"; mkEllipse(ctx, bx, by, t * 0.3, t * 0.3); ctx.fill();
+  ctx.font = `${Math.round(t * 0.34)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("🚌", bx, by + 1);
+  ctx.restore();
+}
+if (typeof mkDrawGroundLines === "function") {
+  const mkDrawGroundLinesBeforeStop = mkDrawGroundLines;
+  mkDrawGroundLines = function (ctx) { try { mkDrawStopArea(ctx); } catch (error) { reportProblem(error, "market stop area"); } return mkDrawGroundLinesBeforeStop(ctx); };
+}
+MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
+  const a = mkStopArea(mk.zone);
+  if (!a || tx < a.x || ty < a.y || tx >= a.x + a.w || ty >= a.y + a.h) return false;
+  mkWalkTo(a.stop.x, a.stop.y, mkOpenTravel);
+  return true;
+});

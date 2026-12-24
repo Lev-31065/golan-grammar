@@ -1,8 +1,14 @@
 # Next session
 
 ## Where we stopped (2026-12-24, end)
+Live: **v 2026-12-24e** (after the push). Daniel's list after trying 24d, all done (STATE.md "Latest"): the shared world really connects (24d's start wrapper bug), a real barber shop (market-salon.js), the shuk square + alleys with ~30 rentable stalls, speed by weight, a bus-stop zone, fruit / 🪓 signs (market-gather.js), a new Jerusalem Forest.
+- **Daniel must free 2 rentals a test run left in the live world** (Supabase → SQL Editor → Run): `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name in ('Dani', 'Test');` If one of HIS players is really named Dani, that phone just claims its place again next time it opens (mkOnlineSync).
+- Tests must NEVER write estates to the live server: t.js stubs `supa.rpc` for mk_claim / renew / release (except `s=est&rent=1`, which lets go after).
+- Next: Daniel and his sister both reload (they need 24e), pick the SAME course, open Market Traders: 💬 shows 🟢 and each other's name. Ideas for later: shared shop stocks, a 🚩 report button, a friends list, the clothes shop as a scene like the barber, more alleys.
+
+## Before (2026-12-24d)
 Live: **v 2026-12-24d** (after the push). **Step 7 = the shared world** (market-online.js): other players with a blue ring + 🎮 name tag + mini-map dots, 💬 talk (37 phrases or a keyboard, filtered for safety, 🔇 mute), 🤝 trade (see their bag, offer things + money, they accept). Details in AGENTS.md.
-- **Daniel must run supabase/market.sql once** (Supabase → SQL Editor → paste → Run) for shared rentals ("<name>'s house", nobody can rent a place someone else rents). Talking and trading already work without it.
+- **(DONE 2026-12-24) Daniel must run supabase/market.sql once** (Supabase → SQL Editor → paste → Run) for shared rentals ("<name>'s house", nobody can rent a place someone else rents). Talking and trading already work without it.
 - Next: Daniel and his sister play on two phones at once (same course): do they see each other, can they talk and trade? Ideas for later: shop stocks shared on the server, house-only Nachlaot streets when every house is rented, a 🚩 report button, a friends list.
 
 ## Before (2026-12-24, later)

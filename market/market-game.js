@@ -161,6 +161,8 @@ function mkFill(line, v = {}) {
 function mkPhrase(key, v) { return mkFill(mkPick(MK_SAY[mkLang()][key]), v); }
 // One of a person's lines (or one of mine if they have none).
 function mkTheir(person, key, v, fallback) {
+  // ({name} in their own line, with no other name given = their own name: "Tell all your friends about {name}!")
+  if (person && person.name && !(v && v.name)) v = { ...(v || {}), name: person.name };
   const lines = person && person.lines && person.lines[key];
   if (lines && lines.length) return mkFill(mkPick(lines), v);
   return fallback ? mkPhrase(fallback, v) : { t: "…", n: "…" };
@@ -1213,7 +1215,18 @@ function mkActions(list) {
     b.type = "button";
     if (a.line) mkTwo(b, a.line, { noGloss: a.noGloss });
     else setBilingual(b, a.english, a.hebrew);
-    b.addEventListener("click", () => { if (b.disabled) return; try { a.go(b); } catch (error) { reportProblem(error, "market action"); } });
+    b.addEventListener("click", () => {
+      if (b.disabled) return;
+      try { a.go(b); } catch (error) { reportProblem(error, "market action"); }
+      // (2026-12-24e, Daniel: "the dialogue … is really messed up": the old answers stayed tappable while the next
+      // line was coming, so a second tap sold or delivered twice. Still the same buttons after the tap = they wait,
+      // faded, until the next answers come; a choice that changes nothing gets them back after a few seconds.)
+      if (b.isConnected && box.contains(b)) {
+        const these = [...box.children];
+        for (const x of these) { x.disabled = true; x.classList.add("mk-wait"); }
+        setTimeout(() => { for (const x of these) if (x.isConnected) { x.disabled = false; x.classList.remove("mk-wait"); } }, 4000);
+      }
+    });
     box.append(b);
   }
   return box;
@@ -2031,13 +2044,15 @@ document.getElementById("mk-bubble").addEventListener("click", () => {
   const peek = document.querySelector("#mk-bubble .mk-peek");
   if (peek) peek.remove();
 });
-document.getElementById("mk-exit").addEventListener("click", mkLeave);
+document.getElementById("mk-exit").addEventListener("click", () => mkLeave()); // (an arrow: later files wrap mkLeave, and a plain name would keep the first one)
 document.getElementById("mk-scene-back").addEventListener("click", () => mkCloseScene());
 document.getElementById("mk-bag").addEventListener("click", () => mkOpenBag());
 document.getElementById("mk-book").addEventListener("click", () => mkOpenBook()); // 📜 my tasks and my people (market-life.js)
 document.getElementById("mk-album").addEventListener("click", mkOpenAlbum);
-document.getElementById("mk-panel-close").addEventListener("click", mkClosePanel);
+document.getElementById("mk-panel-close").addEventListener("click", () => mkClosePanel()); // (an arrow, same reason)
 window.addEventListener("resize", () => { if (mk.on) mkResize(); });
 
 // ▶ on Market Traders' page starts it (game.js asks SOLO_GAMES, site.js).
-SOLO_GAMES.market = { start: mkStart };
+// (An ARROW, not "start: mkStart": later files (hire, supply, online) wrap mkStart, and a plain name would keep the
+// first, unwrapped one. Until 2026-12-24e that is why phones never joined the shared world.)
+SOLO_GAMES.market = { start: (...args) => mkStart(...args) };

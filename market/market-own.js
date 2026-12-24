@@ -41,6 +41,10 @@ const MK_ESTATE = {
       { id: `lane-${i * 2 + 1}`, kind: "house", rent: 70 + i * 10, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 1}`, `A house in the lane, number ${i * 2 + 1}`], box: [36, 23 + i * 4, 6, 3], door: [39, 26 + i * 4] },
       { id: `lane-${i * 2 + 2}`, kind: "house", rent: 75 + i * 10, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 2}`, `A house in the lane, number ${i * 2 + 2}`], box: [45, 23 + i * 4, 6, 3], door: [47, 26 + i * 4] },
     ]),
+    // the alleys below the shuk (2026-12-24e, market-map.js MKM_ALLEYS): open stalls to rent; nearer the shuk's square = dearer
+    ...(typeof mkmAlleySlots === "function" ? mkmAlleySlots() : []).filter((s) => s.kind === "rent").map((s, i) => ({
+      id: `alley-${s.x}-${s.y}`, kind: "shop", rent: ({ 19: 160, 23: 140, 27: 120, 31: 100, 35: 90 }[s.y] || 100) + (s.x >= 75 ? 10 : 0),
+      name: [`דּוּכָן בַּסִּמְטָאוֹת, מִסְפָּר ${i + 1}`, `A stall in the alleys, number ${i + 1}`], stall: [s.x, s.y] })),
   ],
   mx: [{ id: "market", kind: "shop", rent: 180, name: ["Un puesto en el mercado", "A stall in the market"] },
     { id: "home", kind: "house", rent: 200, name: ["La casa al final de la calle", "The house at the end of the street"] }],
@@ -107,7 +111,8 @@ MK_ZONE_EXTRAS.push((z) => {
       for (let x = bx; x < bx + 5; x++) { for (let y = by; y < by + 4; y++) mkClearSquare(z, x, y); }
       for (let x = bx; x < bx + 5; x++) for (let y = by; y < by + 3; y++) mkMakeSolid(z, x, y);
       for (let x = bx; x < bx + 5; x++) mkNoFindAt(z, x, by + 3);
-      z.things.push({ kind: "mine", x: bx, y: by, w: 5, h: 3, island: true, area: "town", n: z.things.length });
+      const area = (z.areas.find((a) => bx >= a.x && bx < a.x + a.w) || { id: "town" }).id;
+      z.things.push({ kind: "mine", x: bx, y: by, w: 5, h: 3, island: true, area, n: z.things.length });
       z.points.push({ kind: "space", est: e.id, x: bx + 2, y: by + 3, box: [bx, by, 5, 3], goods: [bx + 0.3, by + 1.96, 4.4, 0.42],
         keeper: { x: bx + 2.5, y: by + 2.28, dir: "down", clip: by + 1.92 }, label: [bx + 2.5, by + 0.05] });
     } else if (e.box) { // a house in Nachlaot: tap its roof, you go to its door

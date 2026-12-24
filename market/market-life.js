@@ -193,9 +193,13 @@ function mkTraderOpened(person) {
       mkLater(1.6, () => {
         if (mk.scene !== sc) return;
         sc.step = "favor";
-        mkHintIn(`You have the ${task.n > 1 ? task.n + " × " : ""}${mkEnName(item)} they asked for!`, `יֵשׁ לָכֶם אֶת מָה שֶׁבִּקְּשׁוּ!`);
+        // (2026-12-24e, Daniel: the dialogue was "really messed up": they never said a word about the order. Now they
+        // notice it, I hand it over with the SAME line the button shows, and they pay saying how much.)
+        mkSay(mkOrderLine("see", { item, askForm: true }), "happy");
+        mkHintIn(`📦 Your order: ${task.n > 1 ? task.n + " × " : ""}${mkEnName(item)} for ${mkDigits(task.reward)}. You have it: hand it over!`, `📦 הַהַזְמָנָה: ${task.n > 1 ? task.n + " × " : ""}${item.t} בְּ-${mkDigits(task.reward)}. יֵשׁ לָכֶם: מוֹסְרִים!`);
+        const handOver = mkPhrase("deliver", { item, askForm: true });
         mkActions([
-          { line: mkPhrase("deliver", { item, askForm: true }), cls: "mk-good-act", go: () => mkDeliver(person, task) },
+          { line: handOver, cls: "mk-good-act", go: () => mkDeliver(person, task, handOver) },
           { english: "Later", hebrew: "אַחַר כָּךְ", cls: "mk-quiet", go: () => mkTraderMode(person.crafts ? "make" : "buy") },
         ]);
         mkGoods([item], () => {}, { tag: () => `×${task.n}` });
@@ -234,21 +238,44 @@ function mkTraderOpened(person) {
   return false;
 }
 
-function mkDeliver(person, task) {
+// What a shopkeeper says about an order (no "I" verbs in Hebrew: they can be a man or a woman; the female forms are
+// for talking to a girl).
+const MK_ORDER_SAY = {
+  he: { see: [["אָה, הִגַּעְתָּ! יֵשׁ לְךָ {item} בִּשְׁבִילִי?", "Oh, you're here! Do you have {item} for me?", "אָה, הִגַּעְתְּ! יֵשׁ לָךְ {item} בִּשְׁבִילִי?"]],
+    pay: [["תּוֹדָה רַבָּה! הִנֵּה {price}, כְּמוֹ שֶׁסִּכַּמְנוּ.", "Thank you so much! Here's {price}, as we agreed."], ["מְצֻיָּן, בְּדִיּוּק מָה שֶׁהָיָה חָסֵר! הִנֵּה {price}.", "Great, just what was missing! Here's {price}."]] },
+  es: { see: [["¡Ah, llegaste! ¿Tienes {item} para mí?", "Oh, you're here! Do you have {item} for me?"]],
+    pay: [["¡Muchas gracias! Aquí tienes {price}, como quedamos.", "Thank you so much! Here's {price}, as we agreed."], ["¡Perfecto, justo lo que faltaba! Aquí tienes {price}.", "Perfect, just what was missing! Here's {price}."]] },
+  en: { see: [["Oh, you're here! Do you have {item} for me?", "הנה הגעת! יש לך {item} בשבילי?"]],
+    pay: [["Thank you so much! Here's {price}, as we agreed.", "תודה רבה! הנה {price}, כמו שסיכמנו."], ["Great, just what I needed! Here's {price}.", "מצוין, בדיוק מה שהיה חסר! הנה {price}."]] },
+  de: { see: [["Ah, da bist du! Hast du {item} für mich?", "הנה הגעת! יש לך {item} בשבילי?"]],
+    pay: [["Vielen Dank! Hier sind {price}, wie abgemacht.", "תודה רבה! הנה {price}, כמו שסיכמנו."], ["Super, genau das hat gefehlt! Hier sind {price}.", "מצוין, בדיוק מה שהיה חסר! הנה {price}."]] },
+};
+function mkOrderLine(key, v) { const L = MK_ORDER_SAY[mkLang()] || MK_ORDER_SAY.en; return mkFill(mkPick(L[key]), v); }
+
+function mkDeliver(person, task, said) {
   const s = mkSave();
+  if (!s.tasks.includes(task) || mkCount(task.item) < task.n) return; // (already handed over: a second tap does nothing)
   const item = mkItem(task.item);
-  mkISay(mkPhrase("deliver", { item, askForm: true }));
+  const sc = mk.scene;
+  mkActions([]); // (no answers while they answer)
+  mkISay(said || mkPhrase("deliver", { item, askForm: true }));
   mkAdd(task.item, -task.n);
   s.tasks = s.tasks.filter((x) => x !== task);
   mkMoney(task.reward);
   s.stats.favors = (s.stats.favors || 0) + 1;
+  // (a shop that uses it as a material: its stock goes up too, market-supply.js)
+  if (typeof mkSupplyOf === "function" && mkSupplyOf(person.id).some((n) => n.id === task.item)) { const st = mkStock(person.id, task.item); st.v = Math.min(MK_SUP.cap, st.v + task.n); }
   mkStore();
   mkLater(1.2, () => {
-    mkSay(mkTheir(person, "requestThanks", { item }, "requestThanks"), "laugh");
+    if (mk.scene !== sc) return;
+    mkSay(mkOrderLine("pay", { item, price: task.reward }), "laugh");
     playSound("win");
     mkFloat(`+${mkDigits(task.reward)} ❤️`);
-    mkFriendAdd(person, 100);
-    mkLater(2, () => mk.scene && mk.scene.person === person && mkTraderMode(person.crafts ? "make" : "buy"));
+    mkHintIn(`📦 Order done: +${mkDigits(task.reward)} and ❤️`, `📦 הַהַזְמָנָה נִמְסְרָה: +${mkDigits(task.reward)} וְ-❤️`);
+    mkLater(2.4, () => { // (after their thank-you: a new heart may bring a line of its own)
+      mkFriendAdd(person, 100);
+      mkLater(2.2, () => mk.scene === sc && mkTraderMode(person.crafts ? "make" : "buy"));
+    });
   });
 }
 
