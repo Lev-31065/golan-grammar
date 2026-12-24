@@ -1,9 +1,17 @@
 # Next session
 
-## Where we stopped (2026-12-24, late)
+## DO FIRST (2026-12-24, after 24g)
+Live: **v 2026-12-24g** (after the push). Daniel's list after 24f, steps 1–4 done (STATE.md "Latest"): the alley stalls are gone (courtyards + fruit trees instead), HaEgoz Street = a covered street right of the shuk with 6 stalls, growing a section by itself when 30% or less of the shuk's stalls are free, and ripe fruit trees glow.
+- **Next = RESTAURANTS** (Daniel, 2026-12-24): tables and chairs outside, a cook or waiter, a menu to order from; a natural place to eat when hungry, and maybe one a player can rent and run later. The spot is ready: the stone courtyard's corner x 88–97, y 28–35 (market-map.js `mkmShukAlleys`; the far fruit tree `far0` lands there now, so make those squares solid / taken first). More restaurants could go in HaEgoz gardens.
+- Ask Daniel: is the street the right size (6 stalls to start, rents ₪550–700)? Do the glowing trees stand out enough (`mkDrawFruitGlowGround` / `mkDrawFruitGlowOver` in market-gather.js)? The courtyards too empty / too full?
+- Growth: up to 8 sections (`MKM_EGOZ.max`). Daniel said he can also just tell Claude when it needs more.
+- Daniel ran the SQL line (2026-12-24): the old "Dani"/"Test" rentals are freed. His cut-off "and we can also make…" was probably about restaurants (his words): no need to ask.
+
+## Before (2026-12-24g): Daniel's list after 24f (his words)
+"can you make less shops for sale, there are way too many. The map should be shops for sale on the street, so maybe instead you could extend mahane yehuda to the right, so there will be more shops and more walking space. If the game ever gets full and there aren't so many shops left, you should just keep on extending mahane yehuda to the right but for now just a few shops for sale is good. The rest of the area can be like courtyard and fruit trees and stuff. It's not so clear how to pick fruit trees, maybe they could glow or something." Then: "The main thing is that mahane yehuda can keep growing to the right with more shopps for rent whenever maybe only 30% of shops are available in mahane yehuda, some more should be automatically added if possible, or I can tell you whenever it needs to be updated." All done in 24g, except restaurants.
+
+## Before (2026-12-24f)
 Live: **v 2026-12-24f** (after the push). Daniel's list after trying 24e, all done (STATE.md "Latest"): a big order board on an amber square below the bus stop, a fainter bus line, rent × 4 + a cheap village of 4 cottages by the forest, the forest = bushes + ~8 identical trees (8 questions, a stump after), half-price buses that also cost going back, people who buy from you or give you a ride, a clothes shop you bargain in (42 pieces, 4 tabs).
-- **STILL TO DO by Daniel: the SQL line below (2 test rentals "Dani" block the small Nachlaot flat and an Old City stall).** The 24f rent test failed on n-small for exactly that reason (the game correctly took it back: "someone else rents it").
-- Daniel's message was cut off after "and we can also make": ask what he meant.
 - Next: Daniel tries 24f (are rents too high now? is 8 questions per tree too many? does bargaining feel right: `MK_CLOTH_BARGAIN`; chances: `MK_CHANCE`).
 
 ## Before (2026-12-24e)

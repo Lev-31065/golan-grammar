@@ -11,7 +11,7 @@
 // • Over Gidi's wood yard, while you have no axe: a big orange "Axe 🪓" sign.
 // The forest itself (one long main path, side paths with trees to chop) is mkmHills in market-map.js.
 
-const MK_GATHER_SIGN = { range: 12, tipRange: 3.5 }; // (squares: signs are shown this close; the first-time hint this close)
+const MK_GATHER_SIGN = { range: 12, tipRange: 5 }; // (squares: signs are shown this close; the first-time hint this close)
 const MK_GATHER_ICON = { branch: "🪵", mud: "🪣", salt: "🧂" };
 const MK_AXE_SIGN = { he: "גַּרְזֶן 🪓", es: "Hacha 🪓", en: "Axe 🪓", de: "Axt 🪓" };
 
@@ -155,5 +155,80 @@ if (typeof mkTick === "function") {
     mkTickBeforeGather(dt);
     mk.gatherTipT = (mk.gatherTipT || 0) + dt;
     if (mk.gatherTipT > 0.6) { mk.gatherTipT = 0; try { mkGatherTips(); } catch (error) { reportProblem(error, "market gather tips"); } }
+  };
+}
+
+// ---------- Ripe fruit trees GLOW (2026-12-24g) ----------
+// Daniel: "It's not so clear how to pick fruit trees, maybe they could glow or something."
+// • Under every fruit tree with ripe fruit: a warm golden light on the ground and a ring that grows and fades, again
+//   and again (drawn with the finds, under people's feet). Over the tree: its leaves light up softly and little
+//   sparkles twinkle round it (on top). Picked trees don't glow until the fruit is back.
+// • Until I have picked fruit once (s.tips.picked): a 👆 "Tap!" bobs beside the 🧺 sign of the ripe trees near me.
+const MK_FRUIT_GLOW = { tapRange: 6 }; // (squares: the 👆 shows this close)
+function mkRipeFruitTrees() {
+  const z = mk.zone;
+  if (!z || mk.scene || (typeof mkInHouse === "function" && mkInHouse())) return [];
+  return z.points.filter((p) => p.kind === "gather" && MK_GATHER[p.res] && MK_GATHER[p.res].fruit && mkGatherState(p).ready);
+}
+function mkDrawFruitGlowGround(ctx) {
+  const t = MK.tile;
+  for (const p of mkRipeFruitTrees()) {
+    const cx = (p.x + 0.5) * t, cy = (p.y + 0.85) * t, pulse = 0.5 + 0.5 * Math.sin(mk.time * 3 + p.x);
+    ctx.save();
+    const R = t * (1.15 + 0.15 * pulse);
+    const light = ctx.createRadialGradient(cx, cy, t * 0.15, cx, cy, R);
+    light.addColorStop(0, `rgba(255,214,80,${0.5 + 0.25 * pulse})`); light.addColorStop(1, "rgba(255,214,80,0)");
+    ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    const k = (mk.time * 0.7 + p.x * 0.13 + p.y * 0.07) % 1; // (a ring that grows and fades)
+    ctx.strokeStyle = `rgba(255,190,40,${0.95 * (1 - k)})`; ctx.lineWidth = Math.max(2, t * 0.07);
+    ctx.beginPath(); ctx.ellipse(cx, cy, t * (0.45 + 0.85 * k), t * (0.25 + 0.47 * k), 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+}
+function mkDrawFruitGlowOver(ctx) {
+  const t = MK.tile, s = mkSave(), tips = (s.tips && typeof s.tips === "object") ? s.tips : {};
+  const mx = mk.me.x / t, my = mk.me.y / t;
+  for (const p of mkRipeFruitTrees()) {
+    const cx = (p.x + 0.5) * t, cy = (p.y + 0.85) * t - t * 1.0, pulse = 0.5 + 0.5 * Math.sin(mk.time * 3 + p.x);
+    ctx.save();
+    // the leaves light up (added light: brighter, never covers the tree)
+    ctx.globalCompositeOperation = "lighter";
+    const halo = ctx.createRadialGradient(cx, cy, t * 0.1, cx, cy, t * 1.05);
+    halo.addColorStop(0, `rgba(255,200,70,${0.22 + 0.16 * pulse})`); halo.addColorStop(1, "rgba(255,200,70,0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, t * 1.05, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+    // sparkles twinkling round the leaves
+    for (let i = 0; i < 4; i++) {
+      const a = mk.time * 0.9 + i * (Math.PI / 2) + p.x, tw = Math.max(0, Math.sin(mk.time * 4 + i * 1.7 + p.y));
+      if (tw < 0.15) continue;
+      const sx = cx + Math.cos(a) * t * 0.62, sy = cy + Math.sin(a) * t * 0.42, r = t * 0.09 * tw;
+      ctx.fillStyle = `rgba(255,248,200,${0.95 * tw})`;
+      ctx.beginPath(); ctx.moveTo(sx, sy - r * 2); ctx.lineTo(sx + r * 0.5, sy - r * 0.5); ctx.lineTo(sx + r * 2, sy); ctx.lineTo(sx + r * 0.5, sy + r * 0.5);
+      ctx.lineTo(sx, sy + r * 2); ctx.lineTo(sx - r * 0.5, sy + r * 0.5); ctx.lineTo(sx - r * 2, sy); ctx.lineTo(sx - r * 0.5, sy - r * 0.5); ctx.closePath(); ctx.fill();
+    }
+    // 👆 "tap me", until the first fruit is picked
+    if (!tips.picked && Math.hypot(p.x + 0.5 - mx, p.y + 0.5 - my) <= MK_FRUIT_GLOW.tapRange) {
+      const top = (p.y + 0.85) * t - 1.15 * t, bob = Math.sin(mk.time * 5) * t * 0.08;
+      ctx.font = `${Math.round(t * 0.38)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("👆", cx + t * 0.5, top + t * 0.45 + bob);
+    }
+    ctx.restore();
+  }
+}
+if (typeof mkDrawFinds === "function") {
+  const mkDrawFindsBeforeGlow = mkDrawFinds;
+  mkDrawFinds = function (ctx) {
+    try { mkDrawFruitGlowGround(ctx); } catch (error) { reportProblem(error, "market fruit glow"); }
+    return mkDrawFindsBeforeGlow(ctx);
+  };
+}
+MK_OVER_EXTRAS.unshift((ctx) => mkDrawFruitGlowOver(ctx)); // (first: under the 🧺 signs)
+if (typeof mkGather === "function") {
+  const mkGatherBeforeGlow = mkGather;
+  mkGather = function (p) {
+    const out = mkGatherBeforeGlow(p);
+    try { if (p && MK_GATHER[p.res] && MK_GATHER[p.res].fruit) { const s = mkSave(); if (!s.tips || typeof s.tips !== "object") s.tips = {}; s.tips.picked = 1; } } catch {}
+    return out;
   };
 }

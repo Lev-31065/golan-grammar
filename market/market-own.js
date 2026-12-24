@@ -41,10 +41,13 @@ const MK_ESTATE = {
       { id: `lane-${i * 2 + 1}`, kind: "house", rent: 70 + i * 10, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 1}`, `A house in the lane, number ${i * 2 + 1}`], box: [36, 23 + i * 4, 6, 3], door: [39, 26 + i * 4] },
       { id: `lane-${i * 2 + 2}`, kind: "house", rent: 75 + i * 10, up: true, name: [`בַּיִת בַּסִּמְטָה, מִסְפָּר ${i * 2 + 2}`, `A house in the lane, number ${i * 2 + 2}`], box: [45, 23 + i * 4, 6, 3], door: [47, 26 + i * 4] },
     ]),
-    // the alleys below the shuk (2026-12-24e, market-map.js MKM_ALLEYS): open stalls to rent; nearer the shuk's square = dearer
-    ...(typeof mkmAlleySlots === "function" ? mkmAlleySlots() : []).filter((s) => s.kind === "rent").map((s, i) => ({
-      id: `alley-${s.x}-${s.y}`, kind: "shop", rent: ({ 19: 160, 23: 140, 27: 120, 31: 100, 35: 90 }[s.y] || 100) + (s.x >= 75 ? 10 : 0),
-      name: [`דּוּכָן בַּסִּמְטָאוֹת, מִסְפָּר ${i + 1}`, `A stall in the alleys, number ${i + 1}`], stall: [s.x, s.y] })),
+    // HaEgoz Street, going right from the shuk (2026-12-24g, market-map.js MKM_EGOZ; replaced the ~30 stalls in the
+    // alleys, "alley-x-y"): 6 stalls a section, `egoz` = the section. Every possible section is listed here; the map
+    // only has the sections the shuk needs now (mkShukSections), and only those stalls are built.
+    ...(typeof MKM_EGOZ === "undefined" ? [] : Array.from({ length: MKM_EGOZ.max }, (_, k) => MKM_EGOZ.stalls.map(([dx, y], i) => ({
+      id: `egoz-${k}-${i + 1}`, kind: "shop", egoz: k, rent: Math.max(110, MKM_EGOZ.rent[i] - k * 10),
+      name: [`דּוּכָן בִּרְחוֹב הָאֱגוֹז, מִסְפָּר ${k * 6 + i + 1}`, `A stall on HaEgoz Street, number ${k * 6 + i + 1}`],
+      stall: [MKM_EGOZ.x + k * MKM_EGOZ.sec + dx, y] }))).flat()),
     // the village by the Jerusalem Forest (2026-12-24f, market-map.js mkmHills): 4 cottages, cheap (but the bus costs)
     ...[[45, 22], [50, 22], [45, 27], [50, 27]].map(([x, y], i) => ({
       id: `village-${i + 1}`, kind: "house", zone: "hills", rent: [25, 28, 30, 35][i], up: true,
@@ -61,8 +64,9 @@ const MK_RENT_WARN_DAYS = 5; // (the last days of the month: "renew your rent!")
 const MK_FOR_SALE = { he: "לְהַשְׂכָּרָה", es: "Se renta", en: "For rent", de: "Zu vermieten" };
 const MK_PER_MONTH = { he: "לְחֹדֶשׁ", es: "al mes", en: "a month", de: "im Monat" };
 
-function mkEstates() { return MK_ESTATE[mk.country] || []; }
-function mkEstate(id) { return mkEstates().find((e) => e.id === id) || null; }
+// The places for rent that are on the map now (HaEgoz Street: only the sections built so far), and any one by its id.
+function mkEstates() { return (MK_ESTATE[mk.country] || []).filter((e) => e.egoz === undefined || e.egoz < mkEgozBuilt()); }
+function mkEstate(id) { return (MK_ESTATE[mk.country] || []).find((e) => e.id === id) || null; }
 function mkOwn() {
   const s = mkSave();
   if (!s.own || typeof s.own !== "object") s.own = { shop: null, house: null };
@@ -71,6 +75,13 @@ function mkOwn() {
   for (const kind of ["shop", "house"]) {
     const key = kind + "To";
     if (own[kind] && !own[key]) { own[key] = mkMonthEnd(mkMonthEnd(Date.now())); own.rentNews = 1; }
+  }
+  // (2026-12-24g: the stalls in the alleys are gone. Someone renting one moves to a stall on HaEgoz Street, paid the same,
+  // with the same things in it; if someone else rents that one online, mkOnlineMine gives the things back as usual.)
+  if (own.shop && /^alley-/.test(own.shop) && mk.country === "il") {
+    const free = MK_ESTATE.il.find((e) => e.egoz === 0 && !mkEstateOwner(e.id));
+    own.shop = free ? free.id : null;
+    if (free) own.movedNews = 1; else own.shopTo = 0;
   }
   return own;
 }
@@ -114,6 +125,7 @@ MK_ZONE_EXTRAS.push((z) => {
   if (z.country !== "il") return;
   for (const e of MK_ESTATE.il) {
     if ((e.zone || "market") !== z.id || (z.id === "market" && !z.areas)) continue; // (the village's cottages are in the forest)
+    if (e.egoz !== undefined && e.egoz >= (z.egozN || 0)) continue; // (HaEgoz Street: only the sections this map has)
     if (e.stall) { // a stall on the Old City square, like the one in the shuk (5 × 3, you stand in front)
       const [bx, by] = e.stall;
       for (let x = bx; x < bx + 5; x++) { for (let y = by; y < by + 4; y++) mkClearSquare(z, x, y); }
@@ -143,6 +155,51 @@ function mkSyncEstate(z) {
 }
 MK_SPRITE_EXTRAS.unshift(() => mkSyncEstate(mk.zone)); // (first, every frame: cheap)
 MK_ZONE_EXTRAS.push((z) => mkSyncEstate(z));
+
+// ---------- Machane Yehuda grows to the right (2026-12-24g) ----------
+// Daniel: "The main thing is that mahane yehuda can keep growing to the right with more shops for rent whenever maybe
+// only 30% of shops are available in mahane yehuda, some more should be automatically added."
+// How many sections HaEgoz Street needs (market-map.js MKM_EGOZ): at least `min`; enough to show every stall someone
+// rents (me, or anyone online); and while 30% or less of the shuk's stalls (the old shuk stall + the street's) are
+// free, one more. Every phone sees the same rentals (market-online.js), so every phone builds the same street.
+function mkShukRented(e) { return mkOwnsShop(e.id) || Boolean(mkEstateOwner(e.id)); }
+function mkShukSections() {
+  if (typeof MKM_EGOZ === "undefined" || typeof mk === "undefined" || mk.country !== "il") return 1;
+  const E = MKM_EGOZ, street = MK_ESTATE.il.filter((e) => e.egoz !== undefined), shuk = MK_ESTATE.il.find((e) => e.id === "shuk");
+  let n = E.min;
+  for (const e of street) if (mkShukRented(e)) n = Math.max(n, e.egoz + 1);
+  while (n < E.max) {
+    const open = street.filter((e) => e.egoz < n).concat(shuk ? [shuk] : []);
+    const free = open.filter((e) => !mkShukRented(e)).length;
+    if (free > open.length * E.freeShare) break;
+    n++;
+  }
+  return Math.min(n, E.max);
+}
+// How many sections the map has now.
+function mkEgozBuilt() {
+  const z = (mk.zones && mk.zones.market) || (mk.zoneData && mk.zoneData.market);
+  return (z && z.egozN) || (typeof MKM_EGOZ !== "undefined" ? MKM_EGOZ.min : 1);
+}
+// Every few seconds: does the street need more sections? Then build Jerusalem again (only ever bigger while playing,
+// so nobody's stall or place disappears under them; it can get smaller the next time the game starts).
+function mkShukGrowCheck() {
+  if (!mk.on || mk.country !== "il") return;
+  const z = mk.zones && mk.zones.market;
+  if (!z || !z.egozN) return;
+  const want = mkShukSections();
+  if (want <= z.egozN) return;
+  if (mk.zone === z && (mk.busy || mk.scene || mk.home)) return; // (wait for a quiet moment)
+  delete mk.zones.market;
+  if (mk.zoneData) delete mk.zoneData.market;
+  if (mk.zone !== z) return; // (somewhere else: Jerusalem is built again when I come back)
+  const fresh = mkZone("market");
+  mk.zone = fresh;
+  mk.lines = null; // (the lines on the ground are worked out again: market-guide.js)
+  mkSyncEstate(fresh);
+  if (want > z.egozN) mkHint("🏗️ Machane Yehuda is growing: HaEgoz Street has new stalls for rent (on the right of the shuk)!", "🏗️ מַחֲנֵה יְהוּדָה גָּדֵל: בִּרְחוֹב הָאֱגוֹז יֵשׁ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה (מִימִין לַשּׁוּק)!");
+}
+setInterval(() => { try { mkShukGrowCheck(); } catch (error) { reportProblem(error, "market shuk grows"); } }, 4000);
 
 // My shop's point, wherever it is (market-bag.js draws my things on it).
 function mkMyShopPoint() { return mk.zone ? mk.zone.points.find((p) => p.kind === "mine") : null; }
@@ -413,6 +470,11 @@ function mkRentGoneNews(lost) {
 // Old players who bought before rent existed: told once.
 function mkRentNews() {
   const own = mkOwn();
+  if (own.movedNews === 1 && !mk.busy && !mk.scene) { // (2026-12-24g: the alleys' stalls are gone)
+    own.movedNews = 2; mkStore();
+    mkHint("🏗️ The alleys below the shuk are courtyards now. Your stall moved to HaEgoz Street (right of the shuk), with all your things, paid the same.", "🏗️ הַסִּמְטָאוֹת מִתַּחַת לַשּׁוּק הֵן חֲצֵרוֹת עַכְשָׁו. הַדּוּכָן שֶׁלָּכֶם עָבַר לִרְחוֹב הָאֱגוֹז (מִימִין לַשּׁוּק), עִם כָּל הַדְּבָרִים, וְשָׁלוּם כְּמוֹ קֹדֶם.");
+    return;
+  }
   if (own.rentNews !== 1) return;
   own.rentNews = 2; mkStore();
   mkHint("🏷️ Shops and homes are rented by the month now. Yours is free until the end of next month; then 🔁 renew it (👤 Me).", "🏷️ חֲנֻיּוֹת וּבָתִּים מֻשְׂכָּרִים עַכְשָׁו לְפִי חֹדֶשׁ. שֶׁלָּכֶם בְּחִנָּם עַד סוֹף הַחֹדֶשׁ הַבָּא; אַחַר כָּךְ מְחַדְּשִׁים 🔁 (👤 אֲנִי).");

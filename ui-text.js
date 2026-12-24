@@ -1010,4 +1010,8 @@ You don't have everything they want. | No tienes todo lo que quiere. | Du hast n
 ⏳ Swapping… | ⏳ Cambiando… | ⏳ Tauschen…
 No thanks | No, gracias | Nein danke
 Someone else rents {} now. Its things are in your bag: find another 🏷️. | Ahora alguien más renta {}. Sus cosas están en tu mochila: busca otro 🏷️. | Jemand anderes mietet jetzt {}. Die Sachen sind in deiner Tasche: Such dir ein anderes 🏷️.
+# ----- Market Traders 24g: HaEgoz Street, courtyards, glowing fruit trees -----
+🏗️ Machane Yehuda is growing: HaEgoz Street has new stalls for rent (on the right of the shuk)! | 🏗️ ¡Machane Yehuda está creciendo: la calle HaEgoz tiene puestos nuevos para rentar (a la derecha del shuk)! | 🏗️ Machane Yehuda wächst: In der HaEgoz-Straße gibt es neue Stände zu mieten (rechts vom Schuk)!
+🏗️ The alleys below the shuk are courtyards now. Your stall moved to HaEgoz Street (right of the shuk), with all your things, paid the same. | 🏗️ Los callejones debajo del shuk ahora son patios. Tu puesto se pasó a la calle HaEgoz (a la derecha del shuk), con todas tus cosas y pagado igual. | 🏗️ Die Gassen unter dem Schuk sind jetzt Höfe. Dein Stand ist in die HaEgoz-Straße umgezogen (rechts vom Schuk), mit all deinen Sachen, genauso bezahlt.
+A stall on HaEgoz Street, number {} | Un puesto en la calle HaEgoz, número {} | Ein Stand in der HaEgoz-Straße, Nummer {}
 `;
