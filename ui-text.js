@@ -1014,4 +1014,14 @@ Someone else rents {} now. Its things are in your bag: find another 🏷️. | A
 🏗️ Machane Yehuda is growing: HaEgoz Street has new stalls for rent (on the right of the shuk)! | 🏗️ ¡Machane Yehuda está creciendo: la calle HaEgoz tiene puestos nuevos para rentar (a la derecha del shuk)! | 🏗️ Machane Yehuda wächst: In der HaEgoz-Straße gibt es neue Stände zu mieten (rechts vom Schuk)!
 🏗️ The alleys below the shuk are courtyards now. Your stall moved to HaEgoz Street (right of the shuk), with all your things, paid the same. | 🏗️ Los callejones debajo del shuk ahora son patios. Tu puesto se pasó a la calle HaEgoz (a la derecha del shuk), con todas tus cosas y pagado igual. | 🏗️ Die Gassen unter dem Schuk sind jetzt Höfe. Dein Stand ist in die HaEgoz-Straße umgezogen (rechts vom Schuk), mit all deinen Sachen, genauso bezahlt.
 A stall on HaEgoz Street, number {} | Un puesto en la calle HaEgoz, número {} | Ein Stand in der HaEgoz-Straße, Nummer {}
+# ----- Market Traders 24h: restaurants -----
+🍽️ Tap a dish on the menu. You eat it right here. (You're {}% full.) | 🍽️ Toca un platillo del menú. Te lo comes aquí mismo. (Estás {}% lleno.) | 🍽️ Tippe auf ein Gericht auf der Karte. Du isst es gleich hier. (Du bist zu {}% satt.)
+🍽️ +{} 🍎 for {}. Like it? Order it! | 🍽️ +{} 🍎 por {}. ¿Te gusta? ¡Pídelo! | 🍽️ +{} 🍎 für {}. Gefällt's dir? Bestell es!
+😊 You're full! Come back when you're hungry. | 😊 ¡Ya estás lleno! Vuelve cuando tengas hambre. | 😊 Du bist satt! Komm wieder, wenn du Hunger hast.
+😋 Eating… | 😋 Comiendo… | 😋 Am Essen…
+😋 Yum! You're {}% full now. | 😋 ¡Qué rico! Ahora estás {}% lleno. | 😋 Lecker! Jetzt bist du zu {}% satt.
+🍽️ Or eat a real meal at a restaurant (from {}): it fills you up much more! | 🍽️ O come una comida de verdad en un restaurante (desde {}): ¡te llena mucho más! | 🍽️ Oder iss eine richtige Mahlzeit im Restaurant (ab {}): Sie macht viel satter!
+🧭 Show me a restaurant | 🧭 Muéstrame un restaurante | 🧭 Zeig mir ein Restaurant
+You're hungry and have no food. Eat a meal at a restaurant! | Tienes hambre y no tienes comida. ¡Come en un restaurante! | Du hast Hunger und nichts zu essen. Iss im Restaurant!
+Restaurant | Restaurante | Restaurant
 `;

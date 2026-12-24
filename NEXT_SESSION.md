@@ -1,7 +1,13 @@
 # Next session
 
-## DO FIRST (2026-12-24, after 24g)
-Live: **v 2026-12-24g** (after the push). Daniel's list after 24f, steps 1–4 done (STATE.md "Latest"): the alley stalls are gone (courtyards + fruit trees instead), HaEgoz Street = a covered street right of the shuk with 6 stalls, growing a section by itself when 30% or less of the shuk's stalls are free, and ripe fruit trees glow.
+## DO FIRST (2026-12-24, after 24h)
+Live: **v 2026-12-24h** (after the push). Restaurants are in (STATE.md "Latest"): Shlomi's Hummus + Yael's Café with a terrace in Jerusalem's stone courtyard, one restaurant in town in the other countries, order in the learned language and eat there (market-food.js).
+- Daniel said (24h): "get rid of all of the alley shops underneath mahane yehuda". The rental alleys were already gone in 24g, so if he still sees rows of shops, his phone has the old version (reload). The only shops left below the shuk are the barber, the clothes shop and the 2 restaurants. If he wants the barber / clothes moved too, ask where (e.g. onto HaEgoz Street).
+- Ask Daniel: are the meals priced right (₪18–60, +25 to +85 🍎)? Enough dishes? Should a player be able to RENT and run a restaurant later (cook dishes from shuk ingredients, serve customers)? More restaurants in HaEgoz's gardens?
+- Still open from 24g: street size / rents, is the glow strong enough, are the courtyards too empty.
+
+## Before (2026-12-24h): after 24g
+Live then: **v 2026-12-24g**. Daniel's list after 24f, steps 1–4 done (STATE.md "Latest"): the alley stalls are gone (courtyards + fruit trees instead), HaEgoz Street = a covered street right of the shuk with 6 stalls, growing a section by itself when 30% or less of the shuk's stalls are free, and ripe fruit trees glow.
 - **Next = RESTAURANTS** (Daniel, 2026-12-24): tables and chairs outside, a cook or waiter, a menu to order from; a natural place to eat when hungry, and maybe one a player can rent and run later. The spot is ready: the stone courtyard's corner x 88–97, y 28–35 (market-map.js `mkmShukAlleys`; the far fruit tree `far0` lands there now, so make those squares solid / taken first). More restaurants could go in HaEgoz gardens.
 - Ask Daniel: is the street the right size (6 stalls to start, rents ₪550–700)? Do the glowing trees stand out enough (`mkDrawFruitGlowGround` / `mkDrawFruitGlowOver` in market-gather.js)? The courtyards too empty / too full?
 - Growth: up to 8 sections (`MKM_EGOZ.max`). Daniel said he can also just tell Claude when it needs more.

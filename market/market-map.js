@@ -322,7 +322,7 @@ function mkmNachlaotLane(B, J) {
 // full … just keep on extending mahane yehuda to the right but for now just a few shops for sale is good. The rest of
 // the area can be like courtyard and fruit trees and stuff."
 // So now: below the square, two COURTYARDS (a garden with fruit trees and a fountain on the left, a stone courtyard on
-// the right with the barber 💈 and the clothes shop 👕; its right corner is kept open for a restaurant), and the stalls
+// the right with the barber 💈, the clothes shop 👕 and, since 24h, two restaurants with tables outside), and the stalls
 // for rent are on a new covered street going RIGHT from the shuk: HaEgoz Street (MKM_EGOZ, a real street of Machane
 // Yehuda). It is built in SECTIONS of 6 stalls; every phone works out how many from who rents what (market-own.js
 // mkShukSections: one more section whenever 30% or less of the shuk's stalls are free), so the map grows by itself.
@@ -334,6 +334,13 @@ const MKM_ALLEYS = { salons: { barber: [75, 23], clothes: [81, 23] } };
 function mkmAlleySlots() {
   return Object.entries(MKM_ALLEYS.salons).map(([svc, [x, y]]) => ({ x, y, kind: "salon", svc }));
 }
+// The restaurants (2026-12-24h, Daniel: "get rid of all of the alley shops underneath mahane yehuda and there you can do
+// courtyard and resturants"): two shop fronts in the stone courtyard (5 × 3, the door below the middle) and the tables
+// outside on the terrace in front of them (solid squares; market-food.js draws them and the people eating).
+const MKM_FOOD = {
+  places: { hummus: [87, 23], cafe: [93, 23] },
+  tables: [[90, 29], [93, 29], [96, 29], [90, 32], [93, 32], [96, 32], [90, 35], [93, 35], [96, 35]],
+};
 // HaEgoz Street: starts at x (right of the shuk), sec = a section's width (3 stalls a row, 2 rows), end = the low wall
 // closing it. stalls = [x in the section, y] of the 6 stalls (5 × 3, you stand below); rent = their monthly rent
 // (shekels before MK_RENT_K; 10 less for each section further away). freeShare: open a new section when this share
@@ -375,15 +382,19 @@ function mkmShukAlleys(B, J) {
   B.prop("sheshbesh", 58, 32); B.prop("planter", 60, 24); B.prop("planter", 65, 24);
   B.deco("catbowl", 71, 37);
   B.lamp(57.5, 30.2); B.lamp(67.5, 30.2);
-  // ---- the stone courtyard (x 74–98, y 23–37): the barber and the clothes shop (their fronts: market-salon.js) ----
+  // ---- the stone courtyard (x 74–98, y 23–37): the barber, the clothes shop (their fronts: market-salon.js) and two
+  // restaurants with tables outside (2026-12-24h: market-food.js draws the fronts, the tables and the people eating) ----
   for (const [x, y] of Object.values(MKM_ALLEYS.salons)) { B.solid(x, y, 5, 3); B.noFind(x, y + 3, 5, 1); }
-  B.block("court", 87, 23, 5, 3, { tree: "fig" }); B.block("court", 93, 23, 5, 3, { tree: "lemon" });
+  for (const [x, y] of Object.values(MKM_FOOD.places)) { B.solid(x, y, 5, 3); B.noFind(x, y + 3, 5, 1); }
+  B.solid(92, 23, 1, 3); // (the wall between the two restaurants)
+  for (const [x, y] of MKM_FOOD.tables) B.solid(x, y, 1, 1);
+  B.noFind(88, 27, 10, 10);
+  z.foodTables = MKM_FOOD.tables.map(([x, y]) => [x, y]);
   B.block("tree", 79, 31, 1, 1, { k: "carob", s: 1.1 });
   B.prop("olivepot", 75, 28); B.prop("olivepot", 85, 28);
   B.prop("bench", 76, 35, { w2: true }); B.prop("bench", 81, 35, { w2: true }); B.prop("sheshbesh", 84, 32);
   B.thing("laundry", 74, 29, 12, 1, { y0: 28.4, y1: 28.6 });
-  // (the corner x 88–97, y 28–35 is kept open: a restaurant will go there)
-  B.prop("pots", 88, 28); B.prop("pots", 97, 28); B.prop("pots", 88, 36); B.prop("pots", 97, 36);
+  B.prop("pots", 88, 28); B.prop("pots", 88, 36); B.prop("pots", 97, 36);
   B.lamp(80.5, 26.6); B.lamp(92.5, 26.6); B.lamp(80.5, 37.6); B.lamp(92.5, 37.6);
   for (let k = 0; k < 4; k++) B.deco(r() < 0.5 ? "drain" : "leaves", 74 + Math.floor(r() * 24), 26 + Math.floor(r() * 12));
   z.people.push([64, 27, "streets"], [86, 30, "market"]);

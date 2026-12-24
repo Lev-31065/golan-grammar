@@ -11,7 +11,8 @@
 //   orders? things a shop needs? enough for a stall? rent due?) and gives up to 4 ideas, each with "🧭 Show me", plus
 //   "Where is…" buttons for the bus stop, the board, my home, my stall, the barber, the clothes shop, a fruit tree and
 //   the lumberjack. Show me = the 🧭 trail (market-world.js) + walking there.
-// • New nav targets for the 🧭 trail: "@stop", "@svc:<board|barber|clothes>", "@est:<id>", "@gather:<gid>" (mkNavPoint).
+// • New nav targets for the 🧭 trail: "@stop", "@svc:<board|barber|clothes>", "@est:<id>", "@gather:<gid>", "@food" or
+//   "@food:<restaurant>" (mkNavPoint). 2026-12-24h: hungry with no food → a restaurant if I can pay; 📍 Restaurant.
 
 // ---------- Places to go ----------
 
@@ -23,6 +24,7 @@ function mkGuidePoint(z, what) {
   if (kind === "svc") { const p = z.points.find((q) => q.kind === "service" && q.svc === arg); return p ? { x: p.x, y: p.y, box: p.box, kind: "service" } : null; }
   if (kind === "est") { const p = z.points.find((q) => q.est === arg); return p ? { x: p.x, y: p.y, kind: p.kind } : null; }
   if (kind === "gather") { const p = z.points.find((q) => q.kind === "gather" && q.gid === arg); return p ? { x: p.stand[0], y: p.stand[1], kind: "gather" } : null; }
+  if (kind === "food") { const p = z.points.find((q) => q.kind === "food" && (!arg || q.place === arg)); return p ? { x: p.x, y: p.y, box: p.box, kind: "food" } : null; } // (restaurants: market-food.js)
   return null;
 }
 if (typeof mkNavPoint === "function") {
@@ -176,6 +178,7 @@ function mkGuideIdeas() {
   // 1. hungry
   if (b.food < MK.hungry) {
     if (typeof mkEdibles === "function" && mkEdibles().length) ideas.push({ icon: "🍽️", en: "You're hungry! Eat something from your bag.", he: "אַתֶּם רְעֵבִים! אוֹכְלִים מַשֶּׁהוּ מֵהַתִּיק.", btn: ["🍽️ Eat", "🍽️ אוֹכְלִים"], go: () => { mkClosePanel(); mkOpenFood(); } });
+    else if (typeof mkFoodCheapest === "function" && s.money >= mkFoodCheapest() && mkGuideZoneOf("food")) ideas.push({ icon: "🍽️", en: "You're hungry and have no food. Eat a meal at a restaurant!", he: "אַתֶּם רְעֵבִים וְאֵין אֹכֶל. אוֹכְלִים אֲרוּחָה בְּמִסְעָדָה!", go: () => mkGuideGo(mkGuideZoneOf("food"), "@food") });
     else { const f = fruitTree(); if (f) ideas.push({ icon: "🌳", en: "You're hungry and have no food. Pick fruit from a tree!", he: "אַתֶּם רְעֵבִים וְאֵין אֹכֶל. קוֹטְפִים פְּרִי מֵעֵץ!", go: () => mkGuideGo(f[0], f[1]) }); }
   }
   // 2. rent due
@@ -264,6 +267,7 @@ function mkOpenGuide() {
     own.shop ? ["🏪", "My stall", "הַדּוּכָן שֶׁלִּי", "est:" + own.shop, "@est:" + own.shop] : null,
     ["💈", "Barber", "מִסְפָּרָה", "svc:barber", "@svc:barber"],
     ["👕", "Clothes shop", "חֲנוּת בְּגָדִים", "svc:clothes", "@svc:clothes"],
+    ["🍽️", "Restaurant", "מִסְעָדָה", "food", "@food"],
   ].filter(Boolean);
   for (const [icon, en, he, what, nav] of places) {
     const zid = mkGuideZoneOf(what);

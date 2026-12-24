@@ -266,6 +266,7 @@ function mkOpenFood() {
     const p = mkNode("p", "mk-panel-sub");
     setBilingual(p, `Nothing to eat in your bag. Pick fruit from a tree 🌳 (${mk.country === "il" ? "in the Old City square" : "in town"}) or buy food at a stall.`, `אֵין מָה לֶאֱכֹל בַּתִּיק. קוֹטְפִים פְּרִי מֵעֵץ 🌳 (${mk.country === "il" ? "בַּכִּכָּר שֶׁל הָעִיר הָעַתִּיקָה" : "בָּעִיר"}) אוֹ קוֹנִים אֹכֶל בְּדוּכָן.`);
     body.append(p);
+    if (typeof mkFoodPlaceRow === "function") mkFoodPlaceRow(body); // (the way to a restaurant: market-food.js)
     return;
   }
   const grid = mkNode("div", "mk-grid");
@@ -279,6 +280,7 @@ function mkOpenFood() {
   }
   const head = mkNode("p", "mk-panel-sub"); setBilingual(head, "Tap something to eat it:", "לוֹחֲצִים עַל מַשֶּׁהוּ כְּדֵי לֶאֱכֹל:");
   body.append(head, grid);
+  if (typeof mkFoodPlaceRow === "function") mkFoodPlaceRow(body);
 }
 function mkNeedBar(icon, en, he, value) {
   const row = mkNode("div", "mk-need-row");
