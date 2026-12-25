@@ -34,7 +34,7 @@ const MK_ESTATE = {
     { id: "shuk", kind: "shop", rent: 220, name: ["דּוּכָן בַּשּׁוּק", "A stall in the shuk"] },
     { id: "n-red", kind: "house", rent: 120, name: ["הַבַּיִת הָאָדֹם בְּנַחְלָאוֹת", "The red house in Nachlaot"], box: [35, 17, 6, 6], door: [38, 16] },
     { id: "n-long", kind: "house", rent: 150, name: ["הַבַּיִת הָאָרֹךְ בְּנַחְלָאוֹת", "The long house in Nachlaot"], box: [47, 17, 8, 6], door: [51, 16] },
-    { id: "big", kind: "house", rent: 350, name: ["הַבַּיִת הַגָּדוֹל לְיַד הַשּׁוּק", "The big house by the shuk"], walkin: true },
+    { id: "big", kind: "house", rent: 350, name: ["הַבַּיִת הַגָּדוֹל לְיַד הַשּׁוּק", "The big house by the shuk"] },
     // the lane down from Nachlaot (2026-12-24, market-map.js mkmNachlaotLane): 4 houses on each side, the door on the
     // front path below the house (up = the door is above where you stand)
     ...[0, 1, 2, 3].flatMap((i) => [
@@ -136,7 +136,7 @@ MK_ZONE_EXTRAS.push((z) => {
       z.points.push({ kind: "space", est: e.id, x: bx + 2, y: by + 3, box: [bx, by, 5, 3], goods: [bx + 0.3, by + 1.96, 4.4, 0.42],
         keeper: { x: bx + 2.5, y: by + 2.28, dir: "down", clip: by + 1.92 }, label: [bx + 2.5, by + 0.05] });
     } else if (e.box) { // a house in Nachlaot: tap its roof, you go to its door
-      z.points.push({ kind: "house", est: e.id, x: e.door[0], y: e.door[1], box: e.box, door: [e.door[0], e.door[1] + (e.up ? -1 : 1)] });
+      z.points.push({ kind: "house", est: e.id, x: e.door[0], y: e.door[1], box: e.box, door: [e.door[0], e.door[1] + (e.up ? 0 : 1)] });
       mkNoFindAt(z, e.door[0], e.door[1]);
     }
   }
@@ -195,7 +195,6 @@ function mkShukGrowCheck() {
   if (mk.zone !== z) return; // (somewhere else: Jerusalem is built again when I come back)
   const fresh = mkZone("market");
   mk.zone = fresh;
-  mk.lines = null; // (the lines on the ground are worked out again: market-guide.js)
   mkSyncEstate(fresh);
   if (want > z.egozN) mkHint("🏗️ Machane Yehuda is growing: HaEgoz Street has new stalls for rent (on the right of the shuk)!", "🏗️ מַחֲנֵה יְהוּדָה גָּדֵל: בִּרְחוֹב הָאֱגוֹז יֵשׁ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה (מִימִין לַשּׁוּק)!");
 }
@@ -309,8 +308,9 @@ function mkOpenEstate(id) {
   body.append(mkTwo(mkNode("h3", "mk-estate-name"), { t: e.name[0], n: e.name[1] }));
   const about = mkNode("p", "mk-panel-sub");
   if (e.kind === "shop") setBilingual(about, "A stall of your own: put your things on its tables, and customers come to buy them.", "דּוּכָן מִשֶּׁלָּכֶם: שָׂמִים דְּבָרִים עַל הַשֻּׁלְחָנוֹת, וְלָקוֹחוֹת בָּאִים לִקְנוֹת.");
-  else setBilingual(about, e.walkin ? "A big house you walk right into: a home for you and your pets, to fill with furniture." : "A home for you and your pets, to fill with furniture.", e.walkin ? "בַּיִת גָּדוֹל שֶׁנִּכְנָסִים אֵלָיו בַּהֲלִיכָה: בַּיִת לָכֶם וְלַחַיּוֹת, לְמַלֵּא בְּרָהִיטִים." : "בַּיִת לָכֶם וְלַחַיּוֹת, לְמַלֵּא בְּרָהִיטִים.");
+  else setBilingual(about, "A home for you and your pets, to fill with furniture.", "בַּיִת לָכֶם וְלַחַיּוֹת, לְמַלֵּא בְּרָהִיטִים.");
   body.append(about);
+  if (e.kind === "house" && typeof mkHouseRoomsLine === "function") { const r = mkNode("p", "mk-panel-sub"); const line = mkHouseRoomsLine(e); setBilingual(r, line.en, line.he); body.append(r); }
   if (owner) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Someone already rents this one. Look for a 🏷️ sign.", "מִישֶׁהוּ כְּבָר שׂוֹכֵר אֶת זֶה. מְחַפְּשִׂים שֶׁלֶט 🏷️."); body.append(p); return; }
   const priceEl = mkNode("p", "mk-estate-price");
   setBilingual(priceEl, `${mkDigits(rent)} a month`, `${mkDigits(rent)} לְחֹדֶשׁ`);

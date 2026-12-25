@@ -833,7 +833,7 @@ function mkTap(wx, wy) {
     if (p.kind === "trader") { mkWalkTo(p.x, p.y, () => { mk.me.dir = mk.zone.things.find((th) => th.trader === p.id && th.face === "up") ? "down" : "up"; mkOpenTrader(p.id); }); return; }
     if (p.kind === "mine") { mkWalkTo(p.x, p.y, () => { mk.me.dir = "up"; mkOpenStall(); }); return; }
     if (p.kind === "stop") { mkWalkTo(p.x, p.y, mkOpenTravel); return; }
-    if (p.kind === "home") { mkWalkTo(p.x, p.y, () => { if (!p.walkin && typeof mkOpenHome === "function") mkOpenHome(); }); return; } // my house (market-home.js; walkin = a house on the map you just walk into: market-house.js)
+    if (p.kind === "home") { mkWalkTo(p.x, p.y, () => { if (typeof mkOpenHome === "function") mkOpenHome(); }); return; } // my house: go in (market-rooms.js)
     if (p.kind === "exit") { mkWalkTo(p.x, p.y); return; }
   }
   // behind the Dead Sea gate without a ticket?

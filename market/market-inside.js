@@ -30,7 +30,13 @@ function mkIndoorOf(zoneId) {
   return P ? { key, kind: "food", place: key, P } : null;
 }
 // The place outside the shops (Jerusalem: the big place; other countries: the town).
-function mkIndoorOut() { return mk.country === "il" ? "market" : "town"; }
+// (a house: the place it stands in, market-rooms.js)
+function mkIndoorOut(I) {
+  if (I && I.kind === "house") return mkHouseZoneOf(I.est);
+  return mk.country === "il" ? "market" : "town";
+}
+// The door mat's square in the room I'm in (a house has its own).
+function mkIndoorDoor() { const I = mkIndoorHere(); return (I && I.door) || MK_INDOOR.door; }
 function mkIndoorHere() { return mk.zone && mk.zone.indoor ? mk.zone.indoor : null; }
 // The shop's name [learned language, the other one] and its icon.
 function mkIndoorName(I) {
@@ -137,7 +143,8 @@ function mkIndoorEnter(zoneId) {
   if (!mkIndoorOf(zoneId) || mk.busy || mk.scene) return false;
   const goal = mk.goal;
   mkGoTo(zoneId, mk.zone.id);
-  const [dx, dy] = MK_INDOOR.door, t = MK.tile;
+  mkSave().zone = mkIndoorHere().out; // (closing the game inside: start again in the place outside)
+  const [dx, dy] = mkIndoorDoor(), t = MK.tile;
   mk.me.x = (dx + 0.5) * t; mk.me.y = (dy - 0.5) * t; mk.me.dir = "up";
   mk.me.path = []; mk.me.then = null;
   mk.crossedAt = mk.time; mkIndoorState.fadeAt = mk.time;
@@ -155,7 +162,7 @@ function mkIndoorLeave() {
   const from = mk.zone.id, goal = mk.goal, t = MK.tile;
   const out = mkZone(I.out);
   const door = out.points.find((p) => p.kind === "exit" && p.to === from);
-  const svc = out.points.find((p) => (I.svc && p.kind === "service" && p.svc === I.svc) || (I.place && p.kind === "food" && p.place === I.place));
+  const svc = out.points.find((p) => (I.svc && p.kind === "service" && p.svc === I.svc) || (I.place && p.kind === "food" && p.place === I.place) || (I.est && p.est === I.est));
   mkGoTo(I.out, null);
   const at = door ? [door.x, door.y + 1] : svc ? [svc.x, svc.y] : null;
   if (at && !mkSolid(mk.zone, at[0], at[1])) { mk.me.x = (at[0] + 0.5) * t; mk.me.y = (at[1] + 0.5) * t; }
@@ -190,8 +197,7 @@ if (typeof mkWalkRoute === "function") {
     const fi = mkIndoorOf(from), ti = mkIndoorOf(to);
     if (!fi && !ti) return mkWalkRouteBeforeIndoor(from, to);
     if (from === to) return [from];
-    const out = mkIndoorOut();
-    const mid = mkWalkRouteBeforeIndoor(fi ? out : from, ti ? out : to);
+    const mid = mkWalkRouteBeforeIndoor(fi ? mkIndoorOut(fi) : from, ti ? mkIndoorOut(ti) : to);
     if (!mid) return null;
     return [...(fi ? [from] : []), ...mid, ...(ti ? [to] : [])];
   };
@@ -235,7 +241,7 @@ if (typeof mkShowPlace === "function") {
   const mkShowPlaceBeforeIndoor = mkShowPlace;
   mkShowPlace = function () {
     const I = mkIndoorHere();
-    if (!I) return mkShowPlaceBeforeIndoor();
+    if (!I || I.kind === "house") return mkShowPlaceBeforeIndoor(); // (a house says "My home")
     mk.shownPlace = mk.zone.id;
     const { name, icon } = mkIndoorName(I);
     const el = document.getElementById("mk-place");
@@ -279,7 +285,7 @@ MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
     return true;
   }
   // the door mat (and the squares just inside it): out
-  const [dx, dy] = MK_INDOOR.door;
+  const [dx, dy] = mkIndoorDoor();
   if (Math.abs(tx - dx) <= 1 && ty >= dy) { mkWalkTo(dx, dy); return true; }
   return false;
 });
@@ -568,7 +574,7 @@ function mkIndoorDrawCook(ctx, I) {
 MK_OVER_EXTRAS.push((ctx) => {
   const I = mkIndoorHere(), t = MK.tile;
   if (I && !mk.scene) {
-    const [dx, dy] = MK_INDOOR.door;
+    const [dx, dy] = mkIndoorDoor();
     ctx.globalAlpha = 0.75 + Math.sin(mk.time * 3) * 0.2;
     ctx.font = `${Math.round(t * 0.3)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("🚪", (dx + 0.5) * t, (dy + 0.62) * t);

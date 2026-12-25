@@ -911,8 +911,10 @@ function mkhPawPrint(ctx, x, y, s) {
 
 // ════════════════════════════════════ 3. MY HOUSE ════════════════════════════════════
 
-// How many places of each kind the house has.
-const MK_HOME_SPOTS = { wall: 4, window: 1, top: 3, floor: 8 };
+// How many places of each kind the biggest house has (2026-12-25a: houses have rooms, a small one uses only the first
+// ones: market-rooms.js mkHousePlaces).
+const MK_HOME_SPOTS = { wall: 12, window: 3, top: 3, floor: 21 };
+const MK_HOME_FULL = 16; // (this many filled places = as cozy as it gets, in any house)
 
 // My house in the save (made the first time).
 function mkHomeSave() {
@@ -1043,9 +1045,9 @@ function mkHomeWalkers() { return typeof mkPetsWithMe === "function" ? mkPetsWit
 // How cozy my home is: 0–5 hearts (full places, and a pet bed when pets live here).
 function mkHomeCozy() {
   const h = mkHomeSave();
-  let filled = 0, total = 0;
-  for (const kind of Object.keys(MK_HOME_SPOTS)) for (let i = 0; i < MK_HOME_SPOTS[kind]; i++) { total++; if (h[kind][i] && mkItem(h[kind][i])) filled++; }
-  let score = filled / total * 4.4;
+  let filled = 0;
+  for (const kind of Object.keys(MK_HOME_SPOTS)) for (let i = 0; i < MK_HOME_SPOTS[kind]; i++) { if (h[kind][i] && mkItem(h[kind][i])) filled++; }
+  let score = Math.min(1, filled / MK_HOME_FULL) * 4.4;
   if (h.floor.some((id) => id === "home-petbed")) score += 0.6;
   return Math.max(0, Math.min(5, Math.round(score)));
 }

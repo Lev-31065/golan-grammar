@@ -248,15 +248,15 @@ function mkAreaHere() {
 }
 
 // ----- Jerusalem: the Old City, Agripas & Nachlaot and the shuk, side by side as ONE place (100 × 23) -----
-// Between Nachlaot and the shuk a street comes in from the top, with the bus stop right above my stall; my house is at
-// the bottom between them (market-house.js draws its inside and what's in it).
+// Between Nachlaot and the shuk a street comes in from the top, with the bus stop right above my stall; the big
+// house is at the bottom between them (market-rooms.js).
 // Below the old bottom edge (Daniel 2026-12-24: "maybe vertical street in nachlaot going up or down would be better"): a
 // lane goes DOWN from the Nachlaot street (x 42–44) with houses for sale on both sides (MK_ESTATE.il lane-1…8), each
 // with a little front path; the rest of the new rows are Jerusalem rooftops. (lane: x, width; houses: 4 rows each)
 const MKM_JERUSALEM = {
   w: 100, h: 23, below: 16, lane: [42, 3],
   parts: [["town", 0], ["streets", 32], ["market", 66]],
-  house: { x: 58, y: 15, w: 16, h: 8, door: [71, 2] }, // the walls' outside (market-house.js mkmMyHouse); door = [x, width] in the top wall
+  house: { x: 58, y: 15, w: 16, h: 8 }, // the big house and its garden (market-rooms.js mkmBigHouse)
 };
 function mkmJerusalem(c, zoneId) {
   const J = MKM_JERUSALEM;
@@ -290,8 +290,8 @@ function mkmJerusalem(c, zoneId) {
   B.prop("bin", 75, 3);
   B.prop("lamppost", 64, 3);
   B.lamp(64.5, 2.6); B.lamp(74.5, 2.6);
-  // my house
-  if (typeof mkmMyHouse === "function") mkmMyHouse(B, J.house);
+  // the big house by the shuk, with its garden
+  if (typeof mkmBigHouse === "function") mkmBigHouse(B, J.house);
   mkmNachlaotLane(B, J);
   return B.finish();
 }

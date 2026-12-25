@@ -4,9 +4,8 @@
 // showing the path to the bus stop … Maybe there could be a guide button which brings a guide who can give you ideas
 // and show you where to go."
 //
-// • Lines on the ground (mkDrawGroundLines, called by mkDrawMap under the people): a soft gold line to MY HOME (when I
-//   rent one) and a soft blue line to the BUS STOP (the 📋 order board stands right beside it). Each is a path the
-//   way you'd walk (mkPath), refreshed every second, faded near me so it doesn't cover my feet.
+// • (The lines on the ground to my home, my shop and the bus stop were taken out on 2026-12-25: Daniel's sister didn't like
+//   them. 🧭 Show me still draws its trail when you ask for it.)
 // • 🧭 Guide (a button in #mk-tools): a guide (one per country: MK_GUIDE) looks at how I'm doing (hungry? scruffy?
 //   orders? things a shop needs? enough for a stall? rent due?) and gives up to 4 ideas, each with "🧭 Show me", plus
 //   "Where is…" buttons for the bus stop, the board, my home, my stall, the barber, the clothes shop, a fruit tree and
@@ -55,9 +54,8 @@ function mkGuideGo(zid, navId) {
   if (p && typeof mkGoToPoint === "function") mkGoToPoint(zid, p.box && navId[0] !== "@" ? p : { x: p.x, y: p.y });
 }
 
-// ---------- Lines on the ground: home and the bus stop ----------
+// ---------- A path toward a place ----------
 
-const MK_LINES = { every: 1, home: "rgba(240,170,20,", shop: "rgba(46,170,90,", bus: "rgba(40,150,240,", alpha: 0.6, busK: 0.4 }; // (busK: the bus line is fainter and thinner, Daniel 2026-12-24)
 // The path from me toward a target (in this place, or to the way out toward the place it's in).
 function mkLineTo(zoneId, findPoint) {
   const z = mk.zone, me = [Math.floor(mk.me.x / MK.tile), Math.floor(mk.me.y / MK.tile)];
@@ -79,10 +77,6 @@ function mkLineTo(zoneId, findPoint) {
   }
   return mkPath(z, me, target);
 }
-function mkHomeZone() {
-  const own = typeof mkOwn === "function" ? mkOwn() : null;
-  return own && own.house ? mkEstZone(own.house) : null;
-}
 // The place (zone) where an estate is (my home, my shop).
 function mkEstZone(id) {
   for (const zid of mkZoneList()) {
@@ -91,62 +85,10 @@ function mkEstZone(id) {
   }
   return null;
 }
-function mkGroundLines() {
-  const L = mk.lines || (mk.lines = { at: -99, zone: null, home: null, shop: null, bus: null });
-  if (mk.time - L.at < MK_LINES.every && L.zone === mk.zone.id) return L;
-  L.at = mk.time; L.zone = mk.zone.id;
-  try {
-    const own = typeof mkOwn === "function" ? mkOwn() : null;
-    L.home = own && own.house ? mkLineTo(mkHomeZone(), (z) => { const p = z.points.find((q) => q.est === own.house); return p ? { x: p.x, y: p.y } : null; }) : null;
-    // (24j, Daniel: "Another line should go towards my shop": green, to where I stand in front of my stall)
-    L.shop = own && own.shop ? mkLineTo(mkEstZone(own.shop), (z) => { const p = z.points.find((q) => q.est === own.shop); return p ? { x: p.x, y: p.y } : null; }) : null;
-    const stopZone = mk.zone.points.some((p) => p.kind === "stop") ? mk.zone.id : mkGuideZoneOf("stop");
-    L.bus = mkLineTo(stopZone, (z) => mkGuidePoint(z, "stop"));
-  } catch (error) { reportProblem(error, "market ground lines"); L.home = L.shop = L.bus = null; }
-  return L;
-}
-function mkDrawGroundLines(ctx) {
-  if (!mk.zone || mk.scene || (typeof mkInHouse === "function" && mkInHouse())) return;
-  const L = mkGroundLines();
-  const t = MK.tile;
-  const one = (path, color, side, icon, k = 1) => {
-    if (!path || path.length < 3) return;
-    const off = side * t * 0.1;
-    const pts = path.map(([x, y]) => [(x + 0.5) * t + off, (y + 0.62) * t + off]);
-    ctx.save();
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    // soft and wide underneath, a thin dashed line on top (moving slowly toward the target)
-    for (const [w, a, dash] of [[t * 0.2 * k, MK_LINES.alpha * 0.35 * k, null], [t * 0.07 * Math.sqrt(k), MK_LINES.alpha * k, [t * 0.22, t * 0.16]]]) {
-      ctx.strokeStyle = color + a + ")";
-      ctx.lineWidth = w;
-      ctx.setLineDash(dash || []);
-      if (dash) ctx.lineDashOffset = -mk.time * t * 0.5;
-      ctx.beginPath();
-      // start a little away from me (so the line doesn't cover my feet), smooth corners
-      ctx.moveTo(pts[1][0], pts[1][1]);
-      for (let i = 2; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
-      }
-      const last = pts[pts.length - 1];
-      ctx.lineTo(last[0], last[1]);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    // a small sign at the end
-    const [ex, ey] = pts[pts.length - 1];
-    ctx.globalAlpha = 0.85 * Math.min(1, k + 0.3);
-    ctx.fillStyle = color + "0.9)"; mkEllipse(ctx, ex, ey, t * 0.2, t * 0.2); ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.font = `${Math.round(t * 0.24)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(icon, ex, ey + 1);
-    ctx.restore();
-  };
-  one(L.bus, MK_LINES.bus, -1, "🚌", MK_LINES.busK);
-  one(L.shop, MK_LINES.shop, 0, "🏪");
-  one(L.home, MK_LINES.home, 1, "🏠");
-}
+// What is painted on the ground under the people. (2026-12-25a: the lines to my home, my shop and the bus stop are gone:
+// "my sister really doesn't like them". Other files add their own things by wrapping this: the blue bus-stop area below,
+// the order board's square in market-street.js, the waiter's line in market-waiter.js.)
+function mkDrawGroundLines() {}
 
 // ---------- 🧭 The guide ----------
 

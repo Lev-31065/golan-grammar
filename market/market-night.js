@@ -323,7 +323,7 @@ function mknReserved(z) {
     if (p.kind === "exit") { add(p.x + (p.x === 0 ? 1 : -1), p.y); }
   }
   for (const [x, y] of z.people || []) add(x, y);
-  if (z.house) { const H = z.house; for (let y = H.y - 1; y < H.y + H.h; y++) for (let x = H.x; x < H.x + H.w; x++) add(x, y); } // (my house, and in front of its door)
+  if (z.yard) { const H = z.yard; for (let y = H.y - 1; y < H.y + H.h; y++) for (let x = H.x; x < H.x + H.w; x++) add(x, y); } // (the big house and its garden)
   return set;
 }
 // The nearest free square to (x, y) (in squares, keeps the part after the point); null = none near.

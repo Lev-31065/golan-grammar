@@ -15,7 +15,8 @@
 // The shift object is the same one market-work.js uses (mk.scene.kind = "work", job "wait"), with map: true. While I
 // walk it is mk.wshift (mk.scene = null); while I talk at a table it is also mk.scene. Talking to the owner during a
 // shift lets me stop (paid for the tables done). Taking the bus away pays for what I did and ends it.
-// The ground lines to home / the bus / my shop are hidden while I work (only the waiter's line shows).
+// (2026-12-25a, Daniel: "I should probably have to go back to the cashier to get my wages to the manager or whoever":)
+//   6. After the last table (or 🛑 Stop) I walk back to the owner inside, ask for my wages and get paid there.
 
 const MK_WAITER = { cook: 4.5, away: 1 }; // cook = seconds the kitchen takes; away = squares to step away before a table talks again
 
@@ -124,7 +125,7 @@ function mkWaiterOpenTalk(sc, person) {
 // At the table: take the order (or, carrying the food, serve it).
 function mkWaiterAtTable(sc) {
   if (!mkWaiterOpenTalk(sc, sc.guest || sc.person)) return;
-  sc.away = false;
+  sc.away = false; sc.step = "table";
   if (sc.wstep === "carry") { mkWaiterServe(sc); return; }
   if (sc.wstep !== "table") { // (I came without the food)
     mkSay(mkWorkLine("custHi"), "think");
@@ -158,9 +159,8 @@ function mkWaiterServe(sc) {
       mkWorkBar(sc);
       mkLater(2.4, () => {
         if (sc.paid) return;
-        if (sc.done >= sc.rounds) { // (the last table: the boss pays me, right here)
-          if (mk.scene !== sc) mkWaiterOpenTalk(sc, sc.owner);
-          if (mk.scene === sc) mkWorkEnd(sc, false);
+        if (sc.done >= sc.rounds) { // (the last table: back to the owner for my wages)
+          mkWaiterToWages(sc);
           return;
         }
         sc.round = sc.done + 1; sc.roundOops = 0;
@@ -168,6 +168,39 @@ function mkWaiterServe(sc) {
       });
     });
   } }, mkWorkStopAct(sc)]);
+}
+// 💵 Done (or stopping): my wages wait at the owner's counter, inside.
+function mkWaiterToWages(sc) {
+  if (!sc || sc.paid) return;
+  if (mk.scene === sc) mkCloseScene(true);
+  sc.wstep = "wages"; sc.away = true;
+  document.getElementById("mk-goods").replaceChildren();
+  mkHint("💵 Now go to the owner, inside, to get your wages!", "💵 עַכְשָׁו הוֹלְכִים לְבַעַל הַמָּקוֹם, בִּפְנִים, לְקַבֵּל אֶת הַמַּשְׂכּוֹרֶת!");
+  playSound("score", 0.6);
+  mkWaiterBar();
+}
+// At the owner: ask for my wages, get paid.
+function mkWaiterAtBoss(sc) {
+  if (!mkWaiterOpenTalk(sc, sc.owner)) return;
+  sc.away = false; sc.step = "boss";
+  document.getElementById("mk-goods").replaceChildren();
+  const ask = mkWorkLine("askWages");
+  mkSay(mkWorkLine("wagesHi"), "happy");
+  mkHintIn("💵 Ask for your wages.", "💵 מְבַקְּשִׁים אֶת הַמַּשְׂכּוֹרֶת.");
+  mkActions([{ line: ask, cls: "mk-good-act", go: () => {
+    mkActions([]);
+    mkISay(ask);
+    mkLater(1.6, () => { if (mk.scene === sc) mkWorkEnd(sc, sc.done < sc.rounds); });
+  } }]);
+}
+// 🛑 Stop working: something to be paid for → walk to the owner; nothing done yet, or already talking to them → right away.
+if (typeof mkWorkStopAct === "function") {
+  const mkWorkStopActBeforeWaiter = mkWorkStopAct;
+  mkWorkStopAct = function (sc) {
+    const act = mkWorkStopActBeforeWaiter(sc);
+    if (!sc || !sc.map) return act;
+    return { ...act, go: () => { if (sc.step !== "boss" && sc.done > 0) mkWaiterToWages(sc); else mkWorkEnd(sc, true); } };
+  };
 }
 // The kitchen's pass (market-inside.js calls this when it is tapped).
 function mkIndoorPassTap(I) {
@@ -191,6 +224,7 @@ function mkWaiterAtPass(sc) {
 function mkIndoorTalkHook(I) {
   const sc = mk.wshift;
   if (!mkWaiterOn() || I.place !== sc.place.id) return false;
+  if (sc.wstep === "wages") { mkWaiterAtBoss(sc); return true; }
   if (!mkWaiterOpenTalk(sc, sc.owner)) return true;
   sc.step = "boss";
   mkSay(mkWorkLine("shiftStart"), "happy");
@@ -201,7 +235,6 @@ function mkIndoorTalkHook(I) {
 function mkWaiterClear() {
   mk.wshift = null;
   mkWaiterBar();
-  if (mk.lines) mk.lines.at = -99;
 }
 
 // ---------- Every frame: arriving, the kitchen, leaving the place ----------
@@ -210,6 +243,12 @@ function mkWaiterClear() {
 function mkWaiterTarget(sc) {
   if (!sc || !sc.table) return null;
   if (sc.wstep === "table" || sc.wstep === "carry") return { zone: sc.table.zone, x: sc.table.seat[0], y: sc.table.seat[1], table: true };
+  if (sc.wstep === "wages") {
+    let z = null;
+    try { z = mkZone(`in-${sc.place.id}`); } catch { return null; }
+    const k = z && z.indoor && z.indoor.keeper;
+    return k ? { zone: z.id, x: k.stand[0], y: k.stand[1], boss: true } : null;
+  }
   if (sc.wstep === "kitchen" || sc.wstep === "cooking" || sc.wstep === "pickup") {
     let z = null;
     try { z = mkZone(`in-${sc.place.id}`); } catch { return null; }
@@ -223,8 +262,9 @@ function mkWaiterTick() {
   // (far away from the restaurant: the bus, the forest… → paid for what I did, the shift ends)
   const here = mk.zone.id, P = sc.place;
   if (here !== `in-${P.id}` && here !== (typeof mkIndoorOut === "function" ? mkIndoorOut() : "market")) {
-    const r = mkWorkPayout(sc, true);
-    mkHint(r.total ? `💵 +${mkDigits(r.total)} for your work. (You left in the middle of the shift.)` : "👋 You left in the middle of the shift.", r.total ? `💵 +${mkDigits(r.total)} עַל הָעֲבוֹדָה. (יְצָאתֶם בְּאֶמְצַע הַמִּשְׁמֶרֶת.)` : "👋 יְצָאתֶם בְּאֶמְצַע הַמִּשְׁמֶרֶת.");
+    const all = sc.done >= sc.rounds, r = mkWorkPayout(sc, !all);
+    if (all) mkHint(`💵 +${mkDigits(r.total)}: your wages for the shift.`, `💵 +${mkDigits(r.total)}: הַמַּשְׂכּוֹרֶת עַל הַמִּשְׁמֶרֶת.`);
+    else mkHint(r.total ? `💵 +${mkDigits(r.total)} for your work. (You left in the middle of the shift.)` : "👋 You left in the middle of the shift.", r.total ? `💵 +${mkDigits(r.total)} עַל הָעֲבוֹדָה. (יְצָאתֶם בְּאֶמְצַע הַמִּשְׁמֶרֶת.)` : "👋 יְצָאתֶם בְּאֶמְצַע הַמִּשְׁמֶרֶת.");
     mkWaiterClear();
     return;
   }
@@ -242,6 +282,7 @@ function mkWaiterTick() {
   if (!on) { if (Math.abs(me[0] - T.x) + Math.abs(me[1] - T.y) >= MK_WAITER.away) sc.away = true; return; }
   if (mk.me.path.length) return;
   if (T.table && sc.away) { mk.me.dir = sc.table.x < T.x ? "left" : "right"; mkWaiterAtTable(sc); }
+  else if (T.boss && sc.away) { mk.me.dir = "up"; mkWaiterAtBoss(sc); }
   else if (T.pass && (sc.wstep === "kitchen" || sc.wstep === "pickup")) { mk.me.dir = "up"; mkWaiterAtPass(sc); }
 }
 MK_SPRITE_EXTRAS.push(() => { try { mkWaiterTick(); } catch (error) { reportProblem(error, "market waiter"); } });
@@ -266,6 +307,7 @@ function mkWaiterTask(sc) {
     cooking: { en: "🍳 The cook is making it…", he: "🍳 הַטַּבָּח מֵכִין…" },
     pickup: { en: "🔔 The food is ready: take it from the kitchen's pass.", he: "🔔 הָאוֹכֶל מוּכָן: לוֹקְחִים אוֹתוֹ מֵהַחַלּוֹן שֶׁל הַמִּטְבָּח." },
     carry: { en: `🍽️ Bring the food to table ${n}.`, he: `🍽️ מְבִיאִים אֶת הָאוֹכֶל לְשׁוּלְחָן ${n}.` },
+    wages: { en: "💵 Go to the owner inside to get your wages.", he: "💵 הוֹלְכִים לְבַעַל הַמָּקוֹם, בִּפְנִים, לְקַבֵּל אֶת הַמַּשְׂכּוֹרֶת." },
     served: { en: "💵 Well done!", he: "💵 כׇּל הַכָּבוֹד!" },
   })[sc.wstep] || { en: "🍽️ Your shift starts!", he: "🍽️ הַמִּשְׁמֶרֶת מַתְחִילָה!" };
 }
@@ -282,12 +324,14 @@ function mkWaiterBar() {
       const s = mk.wshift;
       if (!mkWaiterOn() || mk.busy || mk.scene) return;
       playSound("tick", 0.5);
-      if (mkWaiterOpenTalk(s, s.owner)) mkWorkEnd(s, true);
+      if (s.done > 0) { if (s.wstep !== "wages") mkWaiterToWages(s); } // (paid at the owner's counter)
+      else if (mkWaiterOpenTalk(s, s.owner)) mkWorkEnd(s, true);
     });
     bar.append(stop);
     mkEl.append(bar);
   }
   bar.hidden = false;
+  bar.querySelector(".mk-wshift-stop").hidden = sc.wstep === "wages";
   const top = bar.querySelector(".mk-wshift-top");
   top.replaceChildren(mkNode("span", "mk-work-job", mkJob("wait").icon));
   for (let i = 1; i <= sc.rounds; i++) top.append(mkNode("span", "mk-work-dot" + (i <= sc.done ? " done" : i === sc.done + 1 ? " now" : "")));
@@ -374,7 +418,7 @@ function mkIndoorDrawPass(ctx, I, it) {
   const t = MK.tile, list = (sc.order || []).slice(0, 3);
   list.forEach((d, i) => { const img = mkFoodImg(d), s = t * 0.42; if (img.complete && img.naturalWidth) ctx.drawImage(img, (it.bell - 1.3 + i * 0.42) * t - s / 2, it.y * t - s * 0.72, s, s); });
 }
-// The waiter's line (soft, gold): the ground lines to home / the bus / my shop are hidden while I work.
+// The waiter's line (soft, gold).
 if (typeof mkDrawGroundLines === "function") {
   const mkDrawGroundLinesBeforeWaiter = mkDrawGroundLines;
   mkDrawGroundLines = function (ctx) {

@@ -1131,4 +1131,12 @@ A home for you and your pets, to fill with furniture. | Un hogar para ti y tus m
 💵 Well done! | 💵 ¡Bien hecho! | 💵 Gut gemacht!
 🍽️ Your shift starts! | 🍽️ ¡Empieza tu turno! | 🍽️ Deine Schicht beginnt!
 🛑 Stop | 🛑 Parar | 🛑 Stopp
+# ----- Market Traders 25a: houses with rooms (market-rooms.js), wages from the owner (market-waiter.js) -----
+🚪 3 rooms: a living room with a kitchen, a bedroom and a bathroom. | 🚪 3 cuartos: una sala con cocina, un dormitorio y un baño. | 🚪 3 Zimmer: ein Wohnzimmer mit Küche, ein Schlafzimmer und ein Badezimmer.
+🚪 4 rooms: a living room, a kitchen, a bedroom and a bathroom. | 🚪 4 cuartos: una sala, una cocina, un dormitorio y un baño. | 🚪 4 Zimmer: ein Wohnzimmer, eine Küche, ein Schlafzimmer und ein Badezimmer.
+🚪 6 rooms: a living room, a kitchen, a bedroom, a kids' room, a playroom and a bathroom. | 🚪 6 cuartos: una sala, una cocina, un dormitorio, un cuarto de niños, un cuarto de juegos y un baño. | 🚪 6 Zimmer: ein Wohnzimmer, eine Küche, ein Schlafzimmer, ein Kinderzimmer, ein Spielzimmer und ein Badezimmer.
+💵 Now go to the owner, inside, to get your wages! | 💵 ¡Ahora ve con el dueño, adentro, por tu pago! | 💵 Geh jetzt drinnen zum Chef und hol dir deinen Lohn!
+💵 Ask for your wages. | 💵 Pide tu pago. | 💵 Frag nach deinem Lohn.
+💵 Go to the owner inside to get your wages. | 💵 Ve con el dueño, adentro, por tu pago. | 💵 Geh drinnen zum Chef und hol dir deinen Lohn.
+💵 +{}: your wages for the shift. | 💵 +{}: tu pago por el turno. | 💵 +{}: dein Lohn für die Schicht.
 `;

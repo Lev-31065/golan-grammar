@@ -1,17 +1,11 @@
-// market-house.js — MARKET TRADERS: MY HOUSE, ON THE MAP (v 2026-12-23b).
-// Daniel's sister: "My house should be at the bottom about between the nachlaot area and the shuk. It should be regular
-// walking there just like the shuk instead of the weird house layout." Written by Claude.
+// market-house.js — MARKET TRADERS: MY HOUSE, ON THE MAP (v 2026-12-23b; rooms since 2026-12-25a). Written by Claude.
 //
-// The house is a real building in Jerusalem's big place (market-map.js mkmJerusalem → mkmMyHouse here): stone walls,
-// a door in the top wall right under my stall, and NO roof, so you see inside from above, like everything else on the
-// map. You walk in through the door and around the room. Inside: patterned floor tiles, the back wall with 4 places
-// for pictures, the window (curtains), the dresser (3 places on top) and 8 places on the floor. They're the same
-// places and the same saved things as before (market-home.js: s.home = { wall: [4], window: [1], top: [3], floor: [8] }),
-// so nothing anyone already put in their home is lost. Tap a place (an empty one shows a "+" while you're inside) →
-// the same panel as before: pick a thing from your bag, or put it back. Big things on the floor block the way.
-// My pets that stay home walk around inside, nap (in the pet bed if there is one), climb the cat tree, eat from the
-// bowls, watch the fish. Tap one → its scene. Inside, three buttons at the bottom: 🐾 my pets (who stays home),
-// 🛍️ where to buy things for a home, and 🏠 how cozy it is.
+// What's in my house and how it behaves: the places for pictures, windows, the dresser and the floor (saved in
+// s.home = { wall, window, top, floor }, market-home.js mkHomeSave; the first ones are the same places as always, so
+// nothing anyone put in their home is lost), the furniture that blocks the way, and my pets who live there (they walk
+// from room to room through the doorways, nap, climb the cat tree, eat, watch the fish). The rooms themselves (walls,
+// floors, kitchen, bathroom, where each place is) are built in market-rooms.js: z.house = { x, y, w, h, ix, iy, iw, ih,
+// est, layout }. Tap a place (an empty one shows a "+") → a panel: pick a thing from your bag, or put it back.
 //
 // Hooks (market-game.js calls them if they exist): mkHouseTick(dt) every frame; mkDrawHouseBack(ctx) before the
 // people are drawn (the back wall, the window, the dresser, rugs, empty places); mkHouseSprites(sprites, ctx) (the
@@ -39,87 +33,8 @@ const MKH_LAYOUT = {
   bowls: [12.4, 4.86],
 };
 
-// ---------- Building it (called by mkmJerusalem in market-map.js) ----------
-// H = { x, y, w, h, door: [x, width] }: the outside of the walls. The top wall is 2 squares thick (its inside face is
-// what you see), the others 1.
-function mkmMyHouse(B, H) {
-  const { x, y, w, h } = H, [dx, dw] = H.door;
-  // Anything the streets or the shuk put on this spot goes (pots, bins, a bush): the house stands here.
-  B.z.things = B.z.things.filter((th) => !(th.x >= x && th.x < x + w && th.y >= y && th.y < y + h));
-  if (B.z.decals) B.z.decals = B.z.decals.filter((d) => !(d.x >= x && d.x < x + w && d.y >= y && d.y < y + h));
-  B.z.petSpots = (B.z.petSpots || []).filter((p) => !(p[0] >= x && p[0] < x + w && p[1] >= y && p[1] < y + h));
-  B.z.people = (B.z.people || []).filter((p) => !(p[0] >= x && p[0] < x + w && p[1] >= y && p[1] < y + h));
-  B.open(x, y, w, h);
-  B.solid(x, y, w, 2); B.open(dx, y, dw, 2);           // the back wall, with the doorway
-  B.solid(x, y, 1, h); B.solid(x + w - 1, y, 1, h);     // the sides
-  B.solid(x, y + h - 1, w, 1);                          // the front
-  const L = MKH_LAYOUT, ix = x + 1, iy = y + 2;
-  for (const [tx, ty] of L.dresser.tiles) B.solid(ix + tx, iy + ty);
-  B.thing("myhouse", x, y, w, h, { door: [dx, dw] });
-  B.noFind(x, y - 1, w, h + 1); B.noWalk(x, y, w, h); // (no finds, and the crowd stays out of my house)
-  B.point({ kind: "home", est: H.est || "big", x: dx, y: iy, box: [dx, y, dw, 2], walkin: true, door2: [dx, y - 1], house: [x, y, w, h] });
-  B.lamp(ix + 3, iy + 2.2); B.lamp(ix + 9, iy + 2.2);
-  B.z.house = { x, y, w, h, door: [dx, dw], ix, iy, iw: w - 2, ih: h - 3, est: H.est || "big" };
-}
-
-// The static part, drawn once into the map's picture: the floor, the walls, the doorway.
-function mkmMyHouseDraw(ctx, th, R) {
-  const t = MK.tile, rand = mkRand("myhouse" + R.z.country);
-  const S = (typeof MK_HOME_STYLE !== "undefined" && MK_HOME_STYLE[R.z.country]) || { tiles: ["#e3d3b4", "#9a4f3a", "#3f6f6a", "#c9ae84"] };
-  const X = th.x * t, Y = th.y * t, W = th.w * t, Hh = th.h * t;
-  const [dx, dw] = th.door, DX = dx * t, DW = dw * t;
-  const wall = R.S.walls[1] || "#e4d2ae", look = R.S.look;
-  const cap = mkmMix(wall, "#ffffff", 0.35), capDark = mkmMix(wall, "#000000", 0.22);
-  // the floor: patterned tiles (Jerusalem's old "balatot"), or the country's floor
-  const fx = X + t * 0.55, fy = Y + t * 1.9, fw = W - t * 1.1, fh = Hh - t * 2.4;
-  ctx.save(); ctx.beginPath(); ctx.rect(fx, fy, fw, fh); ctx.clip();
-  ctx.translate(fx, fy); ctx.scale(0.42, 0.42);
-  try {
-    if (S.floor === "planks" || S.floor === "chevron") mkHomePlanks(ctx, 0, 0, fw / 0.42, fh / 0.42, S.wood || "#9a6a42", rand);
-    else mkHomeTiles(ctx, 0, 0, fw / 0.42, fh / 0.42, S.tiles || ["#c8744a", "#b5643c", "#d28a5c", "#a85a36"], rand, S.floor === "barro" ? "barro" : "balatot");
-  } catch (error) { if (typeof reportProblem === "function") reportProblem(error, "house floor"); }
-  ctx.restore();
-  // soft shadows on the floor along the walls
-  mkmVGrad(ctx, fx, fy, fw, t * 0.6, [[0, "rgba(40,25,15,0.35)"], [1, "rgba(40,25,15,0)"]]);
-  ctx.fillStyle = "rgba(40,25,15,0.18)"; ctx.fillRect(fx, fy, t * 0.25, fh);
-  // the back wall: its top (seen from above), then its inside face (stone), a baseboard; the doorway is open
-  const faceTop = Y + t * 0.5, faceH = t * 1.45;
-  const segs = [[X, DX], [DX + DW, X + W]];
-  for (const [a, b] of segs) {
-    if (b <= a) continue;
-    mkmWallFace(ctx, a, faceTop, b - a, faceH, wall, look, rand);
-    ctx.fillStyle = cap; ctx.fillRect(a, Y, b - a, t * 0.5);
-    ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(a, Y, b - a, 2);
-    ctx.fillStyle = capDark; ctx.fillRect(a, faceTop - 3, b - a, 3);
-    ctx.fillStyle = "#8a6a48"; ctx.fillRect(a, faceTop + faceH - 5, b - a, 5); // the baseboard
-    ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(a, faceTop + faceH, b - a, 2);
-  }
-  // the doorway: a stone frame, the blue door standing open against the wall, a doormat
-  ctx.fillStyle = mkmMix(wall, "#000000", 0.1); ctx.fillRect(DX - 4, Y, 4, faceTop + faceH - Y); ctx.fillRect(DX + DW, Y, 4, faceTop + faceH - Y);
-  ctx.fillStyle = cap; ctx.fillRect(DX - 6, Y - 3, 8, t * 0.5); ctx.fillRect(DX + DW - 2, Y - 3, 8, t * 0.5);
-  ctx.fillStyle = "#c9b48e"; ctx.fillRect(DX, faceTop + faceH - 6, DW, 6); // the threshold stone
-  const doorC = (R.S.doors && R.S.doors[0]) || "#2f6f9a";
-  ctx.fillStyle = mkmMix(doorC, "#000000", 0.15); ctx.fillRect(DX + DW + 4, faceTop + 4, t * 0.32, faceH - 10);
-  ctx.fillStyle = doorC; ctx.fillRect(DX + DW + 6, faceTop + 6, t * 0.26, faceH - 14);
-  ctx.fillStyle = "#e8c25a"; mkEllipse(ctx, DX + DW + 6 + t * 0.2, faceTop + faceH * 0.55, 2.2, 2.2); ctx.fill();
-  ctx.fillStyle = "#8a4a2a"; mkRoundRect(ctx, DX + 6, faceTop + faceH + 4, DW - 12, t * 0.5, 5); ctx.fill();
-  ctx.strokeStyle = "rgba(255,230,190,0.55)"; ctx.lineWidth = 1.5; mkRoundRect(ctx, DX + 10, faceTop + faceH + 8, DW - 20, t * 0.5 - 8, 4); ctx.stroke();
-  // the side walls and the front wall: their tops, seen from above
-  const side = (sx) => {
-    ctx.fillStyle = cap; ctx.fillRect(sx, Y, t * 0.45, Hh);
-    ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.fillRect(sx, Y, 2, Hh);
-    ctx.fillStyle = capDark; ctx.fillRect(sx + t * 0.45 - 2, Y, 2, Hh);
-    for (let yy = Y + t * 0.3; yy < Y + Hh; yy += t * 0.55) { ctx.fillStyle = "rgba(90,70,40,0.18)"; ctx.fillRect(sx, yy, t * 0.45, 1.2); }
-  };
-  side(X + t * 0.1); side(X + W - t * 0.55);
-  const fy2 = Y + Hh - t * 0.62;
-  ctx.fillStyle = cap; ctx.fillRect(X + t * 0.1, fy2, W - t * 0.2, t * 0.36);
-  ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.fillRect(X + t * 0.1, fy2, W - t * 0.2, 2);
-  mkmWallFace(ctx, X + t * 0.1, fy2 + t * 0.36, W - t * 0.2, Hh - (fy2 - Y) - t * 0.36, wall, look, rand); // its outside face
-  // a little plant by the door, outside
-  if (typeof mkmPot === "function") { try { mkmPot(ctx, DX - t * 0.45, Y - t * 0.05, 18, "terra", rand); } catch {} }
-}
-if (typeof MKM_KINDS !== "undefined") MKM_KINDS.myhouse = { draw: mkmMyHouseDraw };
+// The layout of the house I'm in (market-rooms.js: every house has its own rooms), else the old one above.
+function mkHouseLayout() { const H = mk.zone && mk.zone.house; return (H && H.layout) || MKH_LAYOUT; }
 
 // ---------- Where things are (map units) ----------
 
@@ -132,7 +47,7 @@ function mkInHouse() {
 }
 // The places of the house, with what's in each, in map units: like mkHomeScene (market-home.js) but on the map.
 function mkHouseScene() {
-  const H = mkHouse(), t = MK.tile, L = MKH_LAYOUT, h = mkHomeSave(), list = [];
+  const H = mkHouse(), t = MK.tile, L = mkHouseLayout(), h = mkHomeSave(), list = [];
   if (!H) return list;
   const X = (v) => (H.ix + v) * t, Y = (v) => (H.iy + v) * t;
   const typeOf = (it) => (it && it.art && MK_HOME_TYPE[it.art.type]) || null;
@@ -141,8 +56,7 @@ function mkHouseScene() {
     const size = Math.min(L.wallCap, (T && T.size) || L.wallCap) * MKH_F, cap = L.wallCap * MKH_F;
     list.push({ kind: "wall", i, it, x: X(x), y: Y(y), size, cap, rect: [X(x) - cap * 0.45, Y(y) - cap * 0.45, X(x) + cap * 0.45, Y(y) + cap * 0.45] });
   });
-  const w = L.win;
-  list.push({ kind: "window", i: 0, it: mkItem(h.window[0]), x: X(w.x), y: Y(w.top + w.h / 2), rect: [X(w.x - w.w / 2) - 6, Y(w.top) - 4, X(w.x + w.w / 2) + 6, Y(w.top + w.h) + 4] });
+  (L.wins || [L.win]).forEach((w, i) => list.push({ kind: "window", i, w, it: mkItem(h.window[i]), x: X(w.x), y: Y(w.top + w.h / 2), rect: [X(w.x - w.w / 2) - 6, Y(w.top) - 4, X(w.x + w.w / 2) + 6, Y(w.top + w.h) + 4] }));
   const D = L.dresser, dSize = D.size * MKH_F, topBase = Y(D.base) - dSize * 0.29;
   L.top.forEach((dx, i) => {
     const it = mkItem(h.top[i]), T = typeOf(it), cap = L.topCap * MKH_F;
@@ -249,7 +163,7 @@ function mkHouseFreeSpot(H) {
   return [(H.ix + H.iw / 2) * MK.tile, (H.iy + H.ih - 0.5) * MK.tile];
 }
 function mkHousePetThink(pet, st, H, scene) {
-  const t = MK.tile, L = MKH_LAYOUT;
+  const t = MK.tile, L = mkHouseLayout();
   const find = (type) => scene.find((sp) => sp.kind === "floor" && sp.it && sp.it.art && sp.it.art.type === type);
   const bed = find("petbed"), tree = find("cattree"), toy = find("toybox"), tank = find("fishtank"), cage = find("birdcage");
   if (mkh.bed === pet) mkh.bed = null;
@@ -272,6 +186,21 @@ function mkHousePetThink(pet, st, H, scene) {
   else if (act === "climb") { st.tx = tree.x - 0.3 * tree.size; st.ty = tree.base + 4; st.target = tree; }
   else if (act === "watch") { st.tx = tank.x + (Math.random() - 0.5) * t * 0.5; st.ty = tank.base + t * 0.55; }
   else if (act === "cage") { st.tx = cage.x + t * 0.3; st.ty = cage.base + 4; st.target = cage; }
+}
+// The way there around the walls and the furniture (2026-12-25a: houses have rooms now): st.route = points to walk by.
+function mkHousePetRoute(st) {
+  const z = mk.zone, t = MK.tile, tile = (x, y) => [Math.floor(x / t), Math.floor(y / t)];
+  st.route = null;
+  const a = tile(st.x, st.y);
+  let b = tile(st.tx, st.ty);
+  if (a[0] === b[0] && a[1] === b[1]) return;
+  if (mkSolid(z, b[0], b[1])) { // (a bed, the cat tree…: the free square nearest to it)
+    const near = [[0, 1], [-1, 0], [1, 0], [0, -1], [-1, 1], [1, 1]].map(([dx, dy]) => [b[0] + dx, b[1] + dy]).filter(([x, y]) => !mkSolid(z, x, y));
+    if (near.length) b = near[0];
+  }
+  const path = mkPath(z, a, b);
+  if (path) st.route = path.slice(0, -1).map(([x, y]) => [(x + 0.5) * t, (y + 0.7) * t]);
+  else { st.act = "sit"; st.target = null; st.tx = st.x; st.ty = st.y; } // (no way there: stay)
 }
 function mkHousePetArrive(pet, st) {
   const T = mkh.t, rand = (a, b) => a + Math.random() * (b - a);
@@ -297,11 +226,13 @@ function mkHouseMovePets(dt, H, scene) {
       st = { zone: mk.zone, x, y, tx: x, ty: y, dir: "down", step: 0, pose: "sit", until: mkh.t + 0.5 + Math.random() * 2, going: false, act: "sit" };
       mkh.pets.set(pet, st);
     }
-    if (!st.going && mkh.t > st.until) { st.sortY = null; mkHousePetThink(pet, st, H, scene); }
+    if (!st.going && mkh.t > st.until) { st.sortY = null; mkHousePetThink(pet, st, H, scene); mkHousePetRoute(st); }
     if (st.going) {
-      const dx = st.tx - st.x, dy = st.ty - st.y, d = Math.hypot(dx, dy);
+      const via = st.route && st.route[0], gx = via ? via[0] : st.tx, gy = via ? via[1] : st.ty;
+      const dx = gx - st.x, dy = gy - st.y, d = Math.hypot(dx, dy);
       const speed = (pet.kind === "tortoise" ? 0.35 : pet.kind === "hedgehog" ? 0.7 : pet.kind === "parrot" ? 0.9 : 1.15) * MK.tile;
-      if (d < 2) { st.x = st.tx; st.y = st.ty; mkHousePetArrive(pet, st); }
+      if (d < 2 && via) { st.x = gx; st.y = gy; st.route.shift(); }
+      else if (d < 2) { st.x = st.tx; st.y = st.ty; mkHousePetArrive(pet, st); }
       else {
         const sp = Math.min(d, speed * dt);
         st.x += dx / d * sp; st.y += dy / d * sp;
@@ -335,10 +266,11 @@ function mkHouseEmpty(ctx, kind, sp) {
 function mkDrawHouseBack(ctx) {
   const H = mkHouse();
   if (!H || !mkHouseInView(H, mk.cam)) return;
-  const t = MK.tile, L = MKH_LAYOUT, scene = mkHouseScene(), plus = mkInHouse();
+  const t = MK.tile, L = mkHouseLayout(), scene = mkHouseScene(), plus = mkInHouse();
   const n = typeof mkNight === "function" ? Math.max(0, Math.min(1, mkNight())) : 0;
-  // the window: the sky (by the clock), a frame, the sill
-  const w = L.win, wx = (H.ix + w.x - w.w / 2) * t, wy = (H.iy + w.top) * t, ww = w.w * t, wh = w.h * t;
+  // the windows: the sky (by the clock), a frame, the sill
+  for (const w of L.wins || [L.win]) {
+  const wx = (H.ix + w.x - w.w / 2) * t, wy = (H.iy + w.top) * t, ww = w.w * t, wh = w.h * t;
   ctx.save();
   ctx.beginPath(); ctx.moveTo(wx, wy + wh); ctx.lineTo(wx, wy + ww / 2); ctx.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0); ctx.lineTo(wx + ww, wy + wh); ctx.closePath();
   const sky = ctx.createLinearGradient(0, wy, 0, wy + wh);
@@ -354,9 +286,11 @@ function mkDrawHouseBack(ctx) {
   ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy + 4); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh * 0.58); ctx.lineTo(wx + ww, wy + wh * 0.58); ctx.stroke();
   ctx.fillStyle = "#d8c9a8"; ctx.fillRect(wx - 5, wy + wh - 2, ww + 10, 5);
   ctx.restore();
+  }
   const hourNow = typeof mkHour === "function" ? mkHour() : 10;
   for (const sp of scene) {
     if (sp.kind === "window") {
+      const ww = sp.w.w * t, wy = (H.iy + sp.w.top) * t;
       if (sp.it) { const S2 = ww * 1.4; mkHouseDrawThing(ctx, sp.it, sp.x, wy - t * 0.12 + S2 * 0.44, S2, false, { room: true }); }
       else if (plus) mkHouseEmpty(ctx, "wall", { ...sp, cap: t * 0.7 });
     } else if (sp.kind === "wall") {
@@ -389,15 +323,6 @@ function mkDrawHouseBack(ctx) {
     ctx.fillStyle = col; mkEllipse(ctx, bx + ox, by, 7, 3.2); ctx.fill();
     ctx.fillStyle = ox < 0 ? "#8a5a32" : "#9fd8f2"; mkEllipse(ctx, bx + ox, by - 1, 5, 1.8); ctx.fill();
   }
-  // the house's name over the door (outside)
-  const [ddx, ddw] = H.door, lx = (ddx + ddw / 2) * t, ly = (H.y - 0.15) * t;
-  const name = typeof mkHomeName === "function" ? mkHomeName() : ["🏠", ""];
-  ctx.font = `700 ${Math.round(t * 0.26)}px Rubik, sans-serif`; ctx.textAlign = "center"; ctx.direction = mkRtl() ? "rtl" : "ltr";
-  const label = `🏠 ${name[0]}`, lw = ctx.measureText(label).width + 14;
-  ctx.fillStyle = "rgba(232,244,255,0.95)"; mkRoundRect(ctx, lx - lw / 2, ly - t * 0.24, lw, t * 0.34, 6); ctx.fill();
-  ctx.strokeStyle = "rgba(42,93,138,0.7)"; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.fillStyle = "#173a5e"; ctx.fillText(label, lx, ly);
-  ctx.direction = "ltr"; ctx.textAlign = "start";
 }
 
 // The furniture that stands, and my pets at home: sorted with the people (back to front).
@@ -450,11 +375,11 @@ function mkHouseTap(wx, wy) {
   const hit = scene.find((sp) => !sp.under && inRect(sp)) || scene.find((sp) => sp.under && inRect(sp, 6));
   if (hit) {
     const tiles = hit.kind === "floor" ? hit.tiles : [];
-    mkHouseWalkThen(tiles, hit.x, hit.kind === "wall" || hit.kind === "window" ? (H.iy + 0.5) * t : hit.base, () => mkHomeOpenSpot(hit.kind, hit.i));
+    mkHouseWalkThen(tiles, hit.x, hit.kind === "wall" || hit.kind === "window" ? hit.y + 1.42 * t : hit.base, () => mkHomeOpenSpot(hit.kind, hit.i));
     return true;
   }
   // the dresser itself: its first empty place
-  const D = MKH_LAYOUT.dresser, dX = (H.ix + D.x) * t, dB = (H.iy + D.base) * t, size = D.size * MKH_F;
+  const D = mkHouseLayout().dresser, dX = (H.ix + D.x) * t, dB = (H.iy + D.base) * t, size = D.size * MKH_F;
   if (Math.abs(wx - dX) < size * 0.47 && wy > dB - size * 0.4 && wy < dB + 4) {
     const h = mkHomeSave(); const i = Math.max(0, h.top.findIndex((id) => !id));
     mkHouseWalkThen(D.tiles.map(([a, b]) => [H.ix + a, H.iy + b]), dX, dB, () => mkHomeOpenSpot("top", i));

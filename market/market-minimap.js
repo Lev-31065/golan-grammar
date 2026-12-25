@@ -78,7 +78,8 @@ function mkDrawHomeDoor(ctx) {
     }
     // a doormat
     ctx.fillStyle = "#8a5a2b"; mkRoundRect(ctx, cx - w * 0.45, base + 2, w * 0.9, t * 0.16, 3); ctx.fill();
-    // the sign above: 🏠 + the name
+    // the sign above: 🏠 + the name (a rented house already has its gold sign: market-own.js)
+    if (p.est) { ctx.restore(); continue; }
     const name = mkHomeName()[0];
     ctx.font = `800 ${Math.round(t * 0.28)}px Rubik, sans-serif`;
     ctx.textAlign = "center"; ctx.direction = mkRtl() ? "rtl" : "ltr";
