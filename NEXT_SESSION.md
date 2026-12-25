@@ -1,7 +1,21 @@
 # Next session
 
-## DO FIRST (2026-12-24, after 24k)
-Live: **v 2026-12-24k** (after the push; 24j and 24k go up together). Daniel's ask after 24j (his words): "bring the haircut shop, clothes shop, and resturants further up so they are closer to the shuk. Make them better graphics and buldings that you actually walk into and find the people to talk to, sort of like the houses. Then upgrade working as a waiter so you actually have to walk to the table number, go back to the kitchen, and return with food once its ready. People can sit at the tables you have set up outside, and some sublte lines can show the way. The line to go home/bus stop/shop should be gone when you are working."
+## DO FIRST (2026-12-25, after 25b)
+**v 2026-12-25b**: what it has is in STATE.md "Latest". If the live rules.js doesn't show 2026-12-25b, it still has to be uploaded.
+- Ask Daniel: did inviting work between two real phones (it was only tested with pretend players)? Is the door easy now? Any Hebrew still in the plural (which line)?
+- **Next, one at a time (Daniel tests after each)**: 1. a new Old City neighborhood + streets of houses that are not for rent (for deliveries); 2. jobs step 2: 🛵 delivery + 💵 cashier (the pattern: market-waiter.js).
+
+## Before (2026-12-25b): after 25a
+Live: **v 2026-12-25a** (uploaded and checked live on 2026-12-25). What it has: STATE.md "Latest".
+- Ask Daniel: does his sister like it without the lines? Are the rooms the right size? Does walking to the owner for wages feel right?
+- **"Test" rentals** (if not done; they end by themselves on Dec 31): Supabase → SQL Editor → Run: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
+- **Next, one at a time (Daniel tests after each)**:
+  1. Being invited into someone's house (market-online.js: a 🚪 invite; they walk into my `in-house-<estate id>` zone and see my furniture).
+  2. A new Old City neighborhood + streets of houses that are not for rent (for deliveries).
+  3. Jobs step 2: 🛵 delivery + 💵 cashier (the waiter's map shift in market-waiter.js is the pattern).
+
+## Before (2026-12-25a): after 24k
+Live: **v 2026-12-24k** (24j and 24k uploaded together and checked live on 2026-12-24; gg commits 0030879 + fd87ef8). Daniel's ask after 24j (his words): "bring the haircut shop, clothes shop, and resturants further up so they are closer to the shuk. Make them better graphics and buldings that you actually walk into and find the people to talk to, sort of like the houses. Then upgrade working as a waiter so you actually have to walk to the table number, go back to the kitchen, and return with food once its ready. People can sit at the tables you have set up outside, and some sublte lines can show the way. The line to go home/bus stop/shop should be gone when you are working."
 - **24k = DONE**: the shops moved up to the square under the shuk with new stone fronts; walk-in insides for the barber, the clothes shop and every restaurant (market-inside.js: zones `in-<key>`, 13 × 10); the waiter's shift on the map (market-waiter.js: numbered tables, the kitchen's pass inside, a tray, a gold line; the other ground lines hidden while working). See STATE.md.
 - **"Test" rentals** (from 24j, still to do if not done): Supabase → SQL Editor → Run: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
 - **Next, one at a time (Daniel tests after each)**:

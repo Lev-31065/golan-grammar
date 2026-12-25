@@ -237,7 +237,7 @@ function mkOpenGuide() {
   }
   body.append(chips);
   const tip = mkNode("p", "mk-panel-tip");
-  setBilingual(tip, "The lines on the ground always lead home 🏠 (gold) and to the bus stop 🚌 (blue).", "הַקַּוִּים עַל הָאֲדָמָה תָּמִיד מוֹבִילִים הַבַּיְתָה 🏠 (זָהָב) וְלַתַּחֲנָה 🚌 (כָּחֹל).");
+  setBilingual(tip, "Tap a place, and a trail shows you the way there.", "לוֹחֲצִים עַל מָקוֹם, וְהַשְּׁבִיל מַרְאֶה אֶת הַדֶּרֶךְ לְשָׁם.");
   body.append(tip);
 }
 

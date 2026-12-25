@@ -101,7 +101,7 @@ const MK_FRIDAY = {
       ["Happy Friday!", "שישי שמח!"],
       ["Pizza night tonight!", "הערב ערב פיצה!"],
       ["Weekend, here we come!", "סוף שבוע, אנחנו באים!"],
-      ["Going to the game tonight?", "הולכים הערב למשחק?"],
+      ["Going to the game tonight?", "הולך הערב למשחק?"],
       ["So crowded today!", "כל כך צפוף היום!"],
     ],
   },

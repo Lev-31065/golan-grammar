@@ -707,7 +707,7 @@ const MK_SHOP_HELLO = {
   thanks: { he: ["תִּתְחַדֵּשׁ! אַתָּה נִרְאֶה מְצֻיָּן!", "Enjoy it! You look great!", "תִּתְחַדְּשִׁי! אַתְּ נִרְאֵית מְצֻיָּן!"], es: ["¡Te ves genial!", "You look great!"], en: ["You look great!", "אַתֶּם נִרְאִים מְצֻיָּן!"], de: ["Du siehst super aus!", "אַתֶּם נִרְאִים מְצֻיָּן!"] },
 };
 function mkShopLine(key) {
-  const L = MK_SHOP_HELLO[key][mkLang()] || MK_SHOP_HELLO[key].en;
+  const L = mkTalkPick("shop", key, MK_SHOP_HELLO[key][mkLang()] || MK_SHOP_HELLO[key].en);
   const fem = typeof myGender !== "undefined" && myGender === "f";
   return { t: fem && L[2] ? L[2] : L[0], n: L[1] };
 }

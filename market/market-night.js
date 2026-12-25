@@ -76,13 +76,13 @@ const MK_NIGHT_LINES = {
     { he: "תּוֹדָה רַבָּה! אַתָּה מַלְאָךְ!", heF: "תּוֹדָה רַבָּה! אַתְּ מַלְאָךְ!", en: "Thank you so much! You're an angel!", es: "¡Muchas gracias! ¡Eres un ángel!", de: "Vielen Dank! Du bist ein Engel!" },
     { he: "תּוֹדָה! הַשִּׁיר הַבָּא בִּשְׁבִילְךָ!", heF: "תּוֹדָה! הַשִּׁיר הַבָּא בִּשְׁבִילֵךְ!", en: "Thanks! The next song is for you!", es: "¡Gracias! ¡La próxima canción es para ti!", de: "Danke! Das nächste Lied ist für dich!" },
     { he: "יֵשׁ לְךָ בַּקָּשָׁה? אֲנַחְנוּ מְנַגְּנִים הַכֹּל!", heF: "יֵשׁ לָךְ בַּקָּשָׁה? אֲנַחְנוּ מְנַגְּנִים הַכֹּל!", en: "Any song requests? We play everything!", es: "¿Quieres pedir una canción? ¡Tocamos de todo!", de: "Hast du einen Liedwunsch? Wir spielen alles!" },
-    { he: "תּוֹדָה! בּוֹאוּ לִרְקֹד אִתָּנוּ!", en: "Thank you! Come dance with us!", es: "¡Gracias! ¡Ven a bailar con nosotros!", de: "Danke! Komm, tanz mit uns!" },
+    { he: "תּוֹדָה! בּוֹא לִרְקֹד אִתָּנוּ!", heF: "תּוֹדָה! בּוֹאִי לִרְקֹד אִתָּנוּ!", en: "Thank you! Come dance with us!", es: "¡Gracias! ¡Ven a bailar con nosotros!", de: "Danke! Komm, tanz mit uns!" },
   ],
   broke: [
     { he: "זֶה בְּסֵדֶר, הָעִקָּר שֶׁאַתָּה פֹּה!", heF: "זֶה בְּסֵדֶר, הָעִקָּר שֶׁאַתְּ פֹּה!", en: "That's okay, the main thing is that you're here!", es: "¡No pasa nada, lo importante es que estás aquí!", de: "Kein Problem, Hauptsache, du bist da!" },
   ],
   dance: [
-    { he: "בּוֹאוּ לִרְקֹד!", en: "Come dance!", es: "¡Vamos a bailar!", de: "Komm tanzen!" },
+    { he: "בּוֹא לִרְקֹד!", heF: "בּוֹאִי לִרְקֹד!", en: "Come dance!", es: "¡Vamos a bailar!", de: "Komm tanzen!" },
     { he: "יַאלְלָה, כֻּלָּם לָרְחָבָה!", en: "Come on, everyone on the dance floor!", es: "¡Ándale, todos a la pista!", de: "Los, alle auf die Tanzfläche!" },
     { he: "אֵיזֶה שִׁיר מַדְהִים!", en: "What an amazing song!", es: "¡Qué canción tan buena!", de: "Was für ein tolles Lied!" },
     { he: "וָאוּ, אֵיזֶה רִקּוּד!", en: "Wow, what a dance!", es: "¡Guau, qué manera de bailar!", de: "Wow, was für ein Tanz!" },
@@ -90,22 +90,22 @@ const MK_NIGHT_LINES = {
   chat: [
     { he: "עֶרֶב טוֹב! אֵיזֶה לַיְלָה יָפֶה!", en: "Good evening! What a beautiful night!", es: "¡Buenas noches! ¡Qué noche tan bonita!", de: "Guten Abend! Was für eine schöne Nacht!" },
     { he: "הַמּוּזִיקָה פֹּה מְעֻלָּה!", en: "The music here is great!", es: "¡La música aquí está buenísima!", de: "Die Musik hier ist super!" },
-    { he: "שְׁבוּ אִתָּנוּ קְצָת!", en: "Sit with us for a bit!", es: "¡Siéntate un rato con nosotros!", de: "Setz dich ein bisschen zu uns!" },
+    { he: "שֵׁב אִתָּנוּ קְצָת!", heF: "שְׁבִי אִתָּנוּ קְצָת!", en: "Sit with us for a bit!", es: "¡Siéntate un rato con nosotros!", de: "Setz dich ein bisschen zu uns!" },
   ],
   fire: [
-    { he: "בּוֹאוּ, יֵשׁ מָקוֹם לְיַד הַמְּדוּרָה!", en: "Come, there's room by the fire!", es: "¡Ven, hay lugar junto a la fogata!", de: "Komm, am Feuer ist noch Platz!" },
+    { he: "בּוֹא, יֵשׁ מָקוֹם לְיַד הַמְּדוּרָה!", heF: "בּוֹאִי, יֵשׁ מָקוֹם לְיַד הַמְּדוּרָה!", en: "Come, there's room by the fire!", es: "¡Ven, hay lugar junto a la fogata!", de: "Komm, am Feuer ist noch Platz!" },
     { he: "מִי רוֹצֶה מַרְשְׁמֶלּוֹ?", en: "Who wants a marshmallow?", es: "¿Quién quiere un malvavisco?", de: "Wer will ein Marshmallow?" },
   ],
   stars: [
-    { he: "תִּרְאוּ! אֶפְשָׁר לִרְאוֹת אֶת שַׁבְּתַאי וְאֶת הַטַּבָּעוֹת שֶׁלּוֹ!", en: "Look! You can see Saturn and its rings!", es: "¡Mira! ¡Se ve Saturno con sus anillos!", de: "Schau! Man sieht den Saturn mit seinen Ringen!" },
+    { he: "תִּרְאֶה! רוֹאִים אֶת שַׁבְּתַאי וְאֶת הַטַּבָּעוֹת שֶׁלּוֹ!", heF: "תִּרְאִי! רוֹאִים אֶת שַׁבְּתַאי וְאֶת הַטַּבָּעוֹת שֶׁלּוֹ!", en: "Look! You can see Saturn and its rings!", es: "¡Mira! ¡Se ve Saturno con sus anillos!", de: "Schau! Man sieht den Saturn mit seinen Ringen!" },
     { he: "הִנֵּה שְׁבִיל הֶחָלָב!", en: "There's the Milky Way!", es: "¡Ahí está la Vía Láctea!", de: "Da ist die Milchstraße!" },
   ],
   show: [
-    { he: "תִּרְאוּ אֶת הָאוֹרוֹת עַל הַחוֹמָה!", en: "Look at the lights on the wall!", es: "¡Mira las luces en la muralla!", de: "Schau dir die Lichter an der Mauer an!" },
+    { he: "תִּרְאֶה אֶת הָאוֹרוֹת עַל הַחוֹמָה!", heF: "תִּרְאִי אֶת הָאוֹרוֹת עַל הַחוֹמָה!", en: "Look at the lights on the wall!", es: "¡Mira las luces en la muralla!", de: "Schau dir die Lichter an der Mauer an!" },
     { he: "אֵיזֶה יֹפִי! כָּל הַצְּבָעִים!", en: "So beautiful! All the colors!", es: "¡Qué bonito! ¡Todos los colores!", de: "Wie schön! All die Farben!" },
   ],
   juggler: [
-    { he: "תּוֹדָה! תִּסְתַּכְּלוּ עַכְשָׁו!", en: "Thanks! Now watch this!", es: "¡Gracias! ¡Ahora mira esto!", de: "Danke! Jetzt pass auf!" },
+    { he: "תּוֹדָה! תִּסְתַּכֵּל עַכְשָׁו!", heF: "תּוֹדָה! תִּסְתַּכְּלִי עַכְשָׁו!", en: "Thanks! Now watch this!", es: "¡Gracias! ¡Ahora mira esto!", de: "Danke! Jetzt pass auf!" },
   ],
   // the food stands (their own language only + the translation)
   pita: [{ he: "פִּיתָה חַמָּה עִם זַעְתָּר! יְשָׁר מֵהַטָּאבּוּן!", en: "Hot pita with za'atar! Fresh from the oven!" }, { he: "סַחְלָב חַם! מְחַמֵּם אֶת הַלֵּב!", en: "Hot sahlab! It warms your heart!" }],
@@ -113,7 +113,7 @@ const MK_NIGHT_LINES = {
   trompo: [{ es: "¡Tacos al pastor! ¡Bien calientitos!", en: "Tacos al pastor! Nice and hot!" }, { es: "¿Con piña y cilantro?", en: "With pineapple and cilantro?" }],
   elote: [{ es: "¡Elotes y esquites! ¿Con limón y chile?", en: "Corn on the cob and in a cup! With lime and chili?" }],
   churro: [{ es: "¡Churros calientitos con azúcar y canela!", en: "Hot churros with sugar and cinnamon!" }, { es: "¿Quieres uno con chocolate?", en: "Do you want one with chocolate?" }],
-  truck: [{ en: "Hot noodles! Get them while they're hot!", he: "נוּדְלְס חַמִּים! קְחוּ כָּל עוֹד הֵם חַמִּים!" }, { en: "Want some fries with that?", he: "רוֹצִים גַּם צִ'יפְּס?" }],
+  truck: [{ en: "Hot noodles! Get them while they're hot!", he: "נוּדְלְס חַמִּים! קַח כָּל עוֹד הֵם חַמִּים!", heF: "נוּדְלְס חַמִּים! קְחִי כָּל עוֹד הֵם חַמִּים!" }, { en: "Want some fries with that?", he: "רוֹצֶה גַּם צִ'יפְּס?", heF: "רוֹצָה גַּם צִ'יפְּס?" }],
   grill: [{ de: "Bratwurst! Frisch vom Grill!", he: "נַקְנִיקִיָּה! טְרִיָּה מֵהַגְּרִיל!" }, { de: "Mit Senf oder Ketchup?", he: "עִם חַרְדָּל אוֹ קֶטְשׁוֹפּ?" }],
 };
 

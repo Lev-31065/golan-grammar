@@ -1980,6 +1980,8 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
   background: rgba(30, 22, 12, 0.85); color: #fff8e7; padding: 8px 14px; border-radius: 14px; margin: 0;
   display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 15px; z-index: 3;
 }
+/* (taps go through the message to the door or whatever is under it) */
+.mk-hint { pointer-events: none; }
 .mk-hint .en, .mk-hint .he + .en { font-size: 12px; opacity: 0.8; }
 /* My house on the map (market-house.js): 🐾 pets, 🛍️ where to buy, 🏠 cozy, while I'm inside */
 .mk-house-bar { position: absolute; left: 10px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 3; max-width: calc(100% - 20px); }
@@ -2437,6 +2439,7 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-chat-person.here { background: #d4f1ff; border-color: #0b84d8; }
 .mk-player-face { background: #d4f1ff; border: 3px solid #19c3ff; }
 .mk-player-info { display: flex; flex-direction: column; gap: 4px; }
+.mk-player-info .mk-shop-say { flex: none; }
 .mk-player-tag { display: inline-block; align-self: flex-start; background: #0b84d8; color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 13px; }
 .mk-chat-log { max-height: 30vh; overflow-y: auto; background: #f6fbff; border: 1px solid #cfe6f5; border-radius: 12px; padding: 6px 8px; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
 .mk-chat-msg { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }

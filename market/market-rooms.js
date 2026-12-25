@@ -155,7 +155,7 @@ mkOpenHome = function () {
 // The rent ended (or I gave it up) while I'm inside: out I go.
 MK_SPRITE_EXTRAS.push(() => {
   const I = mkIndoorHere();
-  if (I && I.kind === "house" && !mk.busy && !mk.scene && !mkOwnsHouse(I.est)) mkIndoorLeave();
+  if (I && I.kind === "house" && !mk.busy && !mk.scene && !mkOwnsHouse(I.est) && !(mk.visit && mk.visit.est === I.est)) mkIndoorLeave();
 });
 // Tap the fridge, the bathtub… → hear its name.
 MK_TAP_EXTRAS.push((wx, wy) => {
@@ -202,7 +202,7 @@ function mkmHouseRoomsDraw(ctx, th, R) {
   const t = MK.tile, z = R.z, P = z.indoor.plan, W = th.w, H = th.h, c = z.country, rand = mkRand("rooms" + th.key);
   const solid = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !P.rooms.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
   const M = t * 0.28, top = "#5a4636", topLit = "#75604c"; // (M: the floor reaches a bit into the wall squares, so walls look thin)
-  ctx.fillStyle = "#1d2a33"; ctx.fillRect(0, 0, W * t, H * t);
+  ctx.fillStyle = "#0f0c0a"; ctx.fillRect(0, 0, W * t, H * t);
   // the walls seen from above: everything inside the house, then the rooms are cut out of it
   ctx.fillStyle = top; mkRoundRect(ctx, t * 0.35, 0, (W - 0.7) * t, (H - 0.55) * t, 5); ctx.fill();
   const looks = {};

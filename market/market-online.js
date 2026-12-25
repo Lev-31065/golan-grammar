@@ -25,16 +25,16 @@ const mkNet = { on: false, ch: null, est: null, estCh: null, uid: null, country:
   lastPos: "", posT: 0, beatT: 0, lookKey: "", sentAt: -99, trade: null, offerIn: null, pending: [], estates: {} };
 
 // ---------- The phrases (in the 4 learned languages; he + en are also each other's translation) ----------
-// heF = the Hebrew when the speaker is a girl.
+// heF = the Hebrew when the speaker is a girl; toF = the Hebrew when the player who hears it is a girl.
 const MK_CHAT = [
   { g: "hello", en: "Hi!", es: "¡Hola!", de: "Hallo!", he: "שָׁלוֹם!" },
   { g: "hello", en: "Good morning!", es: "¡Buenos días!", de: "Guten Morgen!", he: "בֹּקֶר טוֹב!" },
   { g: "hello", en: "How are you?", es: "¿Cómo estás?", de: "Wie geht's?", he: "מָה נִשְׁמָע?" },
   { g: "hello", en: "I'm fine, thanks!", es: "¡Bien, gracias!", de: "Gut, danke!", he: "בְּסֵדֶר, תּוֹדָה!" },
   { g: "hello", en: "Nice to meet you!", es: "¡Mucho gusto!", de: "Freut mich!", he: "נָעִים מְאוֹד!" },
-  { g: "hello", en: "Welcome!", es: "¡Bienvenidos!", de: "Willkommen!", he: "בְּרוּכִים הַבָּאִים!" },
-  { g: "trade", en: "Do you want to trade?", es: "¿Quieres cambiar?", de: "Willst du tauschen?", he: "רוֹצִים לְהַחֲלִיף?" },
-  { g: "trade", en: "What do you have?", es: "¿Qué tienes?", de: "Was hast du?", he: "מָה יֵשׁ לָכֶם?" },
+  { g: "hello", en: "Welcome!", es: "¡Qué gusto verte!", de: "Willkommen!", he: "בָּרוּךְ הַבָּא!", toF: "בְּרוּכָה הַבָּאָה!" },
+  { g: "trade", en: "Do you want to trade?", es: "¿Quieres cambiar?", de: "Willst du tauschen?", he: "רוֹצֶה לְהַחְלִיף?", toF: "רוֹצָה לְהַחְלִיף?" },
+  { g: "trade", en: "What do you have?", es: "¿Qué tienes?", de: "Was hast du?", he: "מָה יֵשׁ לְךָ?", toF: "מָה יֵשׁ לָךְ?" },
   { g: "trade", en: "I need this!", es: "¡Necesito esto!", de: "Das brauche ich!", he: "אֲנִי צָרִיךְ אֶת זֶה!", heF: "אֲנִי צְרִיכָה אֶת זֶה!" },
   { g: "trade", en: "How much?", es: "¿Cuánto?", de: "Wie viel?", he: "כַּמָּה?" },
   { g: "trade", en: "That's too expensive.", es: "Es muy caro.", de: "Das ist zu teuer.", he: "זֶה יָקָר מִדַּי." },
@@ -42,35 +42,44 @@ const MK_CHAT = [
   { g: "trade", en: "No, thanks.", es: "No, gracias.", de: "Nein, danke.", he: "לֹא, תּוֹדָה." },
   { g: "trade", en: "Let me think.", es: "Déjame pensar.", de: "Lass mich überlegen.", he: "רֶגַע, אֲנִי חוֹשֵׁב.", heF: "רֶגַע, אֲנִי חוֹשֶׁבֶת." },
   { g: "trade", en: "I'm sending you an offer.", es: "Te mando una oferta.", de: "Ich schicke dir ein Angebot.", he: "אֲנִי שׁוֹלֵחַ הַצָּעָה.", heF: "אֲנִי שׁוֹלַחַת הַצָּעָה." },
-  { g: "trade", en: "Come to my stall!", es: "¡Ven a mi puesto!", de: "Komm zu meinem Stand!", he: "בּוֹאוּ לַדּוּכָן שֶׁלִּי!" },
+  { g: "trade", en: "Come to my stall!", es: "¡Ven a mi puesto!", de: "Komm zu meinem Stand!", he: "בּוֹא לַדּוּכָן שֶׁלִּי!", toF: "בּוֹאִי לַדּוּכָן שֶׁלִּי!" },
   { g: "trade", en: "I sell fruit.", es: "Vendo fruta.", de: "Ich verkaufe Obst.", he: "אֲנִי מוֹכֵר פֵּרוֹת.", heF: "אֲנִי מוֹכֶרֶת פֵּרוֹת." },
   { g: "trade", en: "I have wood.", es: "Tengo madera.", de: "Ich habe Holz.", he: "יֵשׁ לִי עֵצִים." },
   { g: "friend", en: "Thank you!", es: "¡Gracias!", de: "Danke!", he: "תּוֹדָה!" },
   { g: "friend", en: "You're welcome!", es: "¡De nada!", de: "Gern geschehen!", he: "בְּבַקָּשָׁה!" },
   { g: "friend", en: "Cool!", es: "¡Qué padre!", de: "Cool!", he: "סַבָּבָה!" },
   { g: "friend", en: "Nice clothes!", es: "¡Qué buena ropa!", de: "Schöne Klamotten!", he: "בְּגָדִים יָפִים!" },
-  { g: "friend", en: "Follow me!", es: "¡Sígueme!", de: "Folge mir!", he: "בּוֹאוּ אַחֲרַי!" },
-  { g: "friend", en: "Wait for me!", es: "¡Espérame!", de: "Warte auf mich!", he: "חַכּוּ לִי!" },
+  { g: "friend", en: "Follow me!", es: "¡Sígueme!", de: "Folge mir!", he: "בּוֹא אַחֲרַי!", toF: "בּוֹאִי אַחֲרַי!" },
+  { g: "friend", en: "Wait for me!", es: "¡Espérame!", de: "Warte auf mich!", he: "חַכֵּה לִי!", toF: "חַכִּי לִי!" },
   { g: "friend", en: "Sorry!", es: "¡Perdón!", de: "Entschuldigung!", he: "סְלִיחָה!" },
   { g: "friend", en: "Haha!", es: "¡Jaja!", de: "Haha!", he: "חָחָחָה!" },
   { g: "ask", en: "Where is the bus stop?", es: "¿Dónde está la parada?", de: "Wo ist die Haltestelle?", he: "אֵיפֹה הַתַּחֲנָה?" },
-  { g: "ask", en: "Where are you?", es: "¿Dónde estás?", de: "Wo bist du?", he: "אֵיפֹה אַתֶּם?" },
+  { g: "ask", en: "Where are you?", es: "¿Dónde estás?", de: "Wo bist du?", he: "אֵיפֹה אַתָּה?", toF: "אֵיפֹה אַתְּ?" },
   { g: "ask", en: "I'm hungry.", es: "Tengo hambre.", de: "Ich habe Hunger.", he: "אֲנִי רָעֵב.", heF: "אֲנִי רְעֵבָה." },
   { g: "ask", en: "Where can I find wood?", es: "¿Dónde hay madera?", de: "Wo gibt es Holz?", he: "אֵיפֹה יֵשׁ עֵצִים?" },
-  { g: "ask", en: "Do you have a stall?", es: "¿Tienes un puesto?", de: "Hast du einen Stand?", he: "יֵשׁ לָכֶם דּוּכָן?" },
+  { g: "ask", en: "Do you have a stall?", es: "¿Tienes un puesto?", de: "Hast du einen Stand?", he: "יֵשׁ לְךָ דּוּכָן?", toF: "יֵשׁ לָךְ דּוּכָן?" },
   { g: "ask", en: "Yes!", es: "¡Sí!", de: "Ja!", he: "כֵּן!" },
   { g: "ask", en: "No.", es: "No.", de: "Nein.", he: "לֹא." },
   { g: "bye", en: "See you later!", es: "¡Nos vemos!", de: "Bis später!", he: "לְהִתְרָאוֹת!" },
   { g: "bye", en: "Bye!", es: "¡Adiós!", de: "Tschüss!", he: "בַּי!" },
   { g: "bye", en: "Good night!", es: "¡Buenas noches!", de: "Gute Nacht!", he: "לַיְלָה טוֹב!" },
   { g: "bye", en: "Have a nice weekend!", es: "¡Buen fin de semana!", de: "Schönes Wochenende!", he: "סוֹף שָׁבוּעַ נָעִים!" },
+  // (since 25b; always add new ones at the end: a phone sends the phrase's number)
+  { g: "friend", en: "Come to my house!", es: "¡Ven a mi casa!", de: "Komm zu mir nach Hause!", he: "בּוֹא אֵלַי הַבַּיְתָה!", toF: "בּוֹאִי אֵלַי הַבַּיְתָה!" },
+  { g: "friend", en: "What a beautiful house!", es: "¡Qué casa tan bonita!", de: "Was für ein schönes Haus!", he: "אֵיזֶה בַּיִת יָפֶה!" },
+  { g: "friend", en: "Your pet is so cute!", es: "¡Qué linda tu mascota!", de: "Dein Haustier ist so süß!", he: "אֵיזוֹ חַיָּה חֲמוּדָה יֵשׁ לְךָ!", toF: "אֵיזוֹ חַיָּה חֲמוּדָה יֵשׁ לָךְ!" },
+  { g: "friend", en: "Well done!", es: "¡Muy bien!", de: "Gut gemacht!", he: "כָּל הַכָּבוֹד!" },
+  { g: "friend", en: "Let's go together!", es: "¡Vamos juntos!", de: "Gehen wir zusammen!", he: "בּוֹא נֵלֵךְ בְּיַחַד!", toF: "בּוֹאִי נֵלֵךְ בְּיַחַד!" },
+  { g: "ask", en: "What are you doing?", es: "¿Qué haces?", de: "Was machst du?", he: "מָה אַתָּה עוֹשֶׂה?", toF: "מָה אַתְּ עוֹשָׂה?" },
+  { g: "ask", en: "Can you help me?", es: "¿Me ayudas?", de: "Kannst du mir helfen?", he: "אַתָּה יָכוֹל לַעֲזֹר לִי?", toF: "אַתְּ יְכוֹלָה לַעֲזֹר לִי?" },
+  { g: "ask", en: "Where is your house in the game?", es: "¿Dónde está tu casa?", de: "Wo ist dein Haus?", he: "אֵיפֹה הַבַּיִת שֶׁלְּךָ?", toF: "אֵיפֹה הַבַּיִת שֶׁלָּךְ?" },
 ];
 const MK_CHAT_GROUPS = [["hello", "👋 Hello", "👋 שָׁלוֹם"], ["trade", "🤝 Trading", "🤝 מִסְחָר"], ["friend", "😊 Friendly", "😊 חֲבֵרִי"], ["ask", "❓ Questions", "❓ שְׁאֵלוֹת"], ["bye", "👋 Bye", "👋 בַּי"]];
 // A phrase as { t: the learned language, n: the translation }.
-function mkChatLine(i, fem) {
+function mkChatLine(i, fem, toFem) {
   const p = MK_CHAT[i];
   if (!p) return null;
-  const L = mkLang(), he = fem && p.heF ? p.heF : p.he;
+  const L = mkLang(), he = fem && p.heF ? p.heF : toFem && p.toF ? p.toF : p.he;
   const t = L === "he" ? he : p[L] || p.en;
   const n = L === "he" || L === "es" ? p.en : he; // (the English course and the German one read Hebrew under it)
   return { t, n: n === t ? "" : n };
@@ -239,7 +248,7 @@ function mkOnlineMessage(m) {
   if (m.t === "say") {
     if (!o || mkMuted()[from]) return;
     let line;
-    if (typeof m.p === "number") line = mkChatLine(m.p, m.f);
+    if (typeof m.p === "number") line = mkChatLine(m.p, m.f, typeof myGender !== "undefined" && myGender === "f"); // (said to me)
     else { const text = String(m.text || "").slice(0, MK_NET.maxLen); if (mkChatProblem(text)) return; line = { t: text, n: "" }; }
     if (!line) return;
     o.say = { line, at: mk.time };
@@ -256,12 +265,12 @@ function mkOnlineMessage(m) {
   if (m.t === "offer") {
     if (!o || mkMuted()[from]) { mkSend({ t: "decline", to: from, tid: m.tid }); return; }
     const offer = { tid: m.tid, from, name: o.name, give: mkCleanBag(m.give), want: mkCleanBag(m.want), giveMoney: Math.max(0, Math.round(Number(m.giveMoney) || 0)), wantMoney: Math.max(0, Math.round(Number(m.wantMoney) || 0)), at: Date.now() };
-    if (mk.busy || mk.scene) { mkNet.pending.push(offer); mkHint(`🤝 ${o.name} sent you a trade offer!`, `🤝 ${o.name} שָׁלְחוּ לָכֶם הַצָּעַת הַחְלָפָה!`); }
+    if (mk.busy || mk.scene) { mkNet.pending.push(offer); mkHint(`🤝 ${o.name} sent you a trade offer!`, `🤝 ${o.name} ${mkOneOf(o, "שָׁלַח", "שָׁלְחָה")} לָכֶם הַצָּעַת הַחְלָפָה!`); }
     else mkShowOffer(offer);
     return;
   }
   const t = mkNet.trade;
-  if (m.t === "decline" && t && t.tid === m.tid) { t.state = "no"; mkTradeRefresh(); mkHint(`${t.name} said no thanks.`, `${t.name} אָמְרוּ לֹא תּוֹדָה.`); return; }
+  if (m.t === "decline" && t && t.tid === m.tid) { t.state = "no"; mkTradeRefresh(); mkHint(`${t.name} said no thanks.`, `${t.name} ${mkOneOf(mkNet.others.get(t.with), "אָמַר", "אָמְרָה")} לֹא תּוֹדָה.`); return; }
   if (m.t === "accept" && t && t.tid === m.tid && t.state === "sent") {
     // (they still have it: now I check mine, and swap on my phone)
     if (!mkHasAll(t.give, t.giveMoney)) { mkSend({ t: "fail", to: from, tid: m.tid }); t.state = "fail"; mkTradeRefresh(); return; }
@@ -280,7 +289,7 @@ function mkOnlineMessage(m) {
     playSound("win");
     return;
   }
-  if (m.t === "fail" && mkNet.offerIn && mkNet.offerIn.tid === m.tid) { mkNet.offerIn = null; mkHint("The trade didn't work: they don't have it any more.", "הַהַחְלָפָה לֹא הִצְלִיחָה: אֵין לָהֶם אֶת זֶה יוֹתֵר."); }
+  if (m.t === "fail" && mkNet.offerIn && mkNet.offerIn.tid === m.tid) { mkNet.offerIn = null; mkHint("The trade didn't work: they don't have it any more.", "הַהַחְלָפָה לֹא הִצְלִיחָה: אֵין שָׁם אֶת זֶה יוֹתֵר."); }
 }
 
 // What I can trade: my bag minus what I keep (🔒).
@@ -310,11 +319,20 @@ function mkSwap(give, giveMoney, get, getMoney) {
 
 // ---------- Saying something ----------
 
+// Is the player nearest to me a girl? (what I say is mostly for them)
+function mkTalkToFem() {
+  const t = MK.tile, d = (o) => Math.hypot(o.x - mk.me.x / t, o.y - mk.me.y / t);
+  const o = mkOthersHere().sort((a, b) => d(a) - d(b))[0];
+  return Boolean(o && o.look && o.look.g === "f");
+}
+// Hebrew about one player: he / she.
+function mkOneOf(o, he, she) { return o && o.look && o.look.g === "f" ? she : he; }
+
 function mkSayPhrase(i) {
   if (Math.abs(mk.time - mkNet.sentAt) < 0.8) return;
   mkNet.sentAt = mk.time;
   const fem = typeof myGender !== "undefined" && myGender === "f";
-  const line = mkChatLine(i, fem);
+  const line = mkChatLine(i, fem, mkTalkToFem());
   mkSend({ t: "say", p: i, f: fem, z: mk.zone.id });
   mkMySay(line);
   try { mkSpeak(line.t); } catch {}
@@ -435,7 +453,7 @@ function mkOpenPlayer(id) {
   if (o.look && typeof mkPortraitPic === "function") face.src = mkPortraitPic(o.look, "pl-" + id + JSON.stringify(o.look).length);
   const info = mkNode("div", "mk-player-info");
   const tag = mkNode("span", "mk-player-tag"); setBilingual(tag, "🎮 A real player", "🎮 שַׂחְקָן אֲמִתִּי"); info.append(tag);
-  const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "Say hi, or trade things with them.", "אוֹמְרִים שָׁלוֹם, אוֹ מַחְלִיפִים אִתָּם דְּבָרִים."); info.append(p);
+  const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "Talk, trade things, or invite them to your home.", "אֶפְשָׁר לְדַבֵּר, לְהַחְלִיף דְּבָרִים וּלְהַזְמִין הַבַּיְתָה."); info.append(p);
   top.append(face, info); body.append(top);
   const btns = mkNode("div", "mk-guide-where");
   const trade = mkNode("button", "mk-chipbtn on"); trade.type = "button"; setBilingual(trade, "🤝 Trade", "🤝 הַחְלָפָה");
@@ -448,7 +466,7 @@ function mkOpenPlayer(id) {
   btns.append(trade, talk, mute);
   body.append(btns);
   const tip = mkNode("p", "mk-panel-tip");
-  setBilingual(tip, "🔇 Mute = you won't see their messages or offers. Never share your phone number, address or other apps.", "🔇 הַשְׁתָּקָה = לֹא רוֹאִים אֶת הַהוֹדָעוֹת וְהַהַצָּעוֹת שֶׁלָּהֶם. אַף פַּעַם לֹא נוֹתְנִים מִסְפַּר טֶלֶפוֹן, כְּתוֹבֶת אוֹ אַפְּלִיקַצְיוֹת אֲחֵרוֹת.");
+  setBilingual(tip, "🔇 Mute = you won't see their messages or offers. Never share your phone number, address or other apps.", "🔇 הַשְׁתָּקָה = לֹא רוֹאִים אֶת הַהוֹדָעוֹת וְהַהַצָּעוֹת שֶׁל הַשַּׂחְקָן הַזֶּה. אַף פַּעַם לֹא נוֹתְנִים מִסְפַּר טֶלֶפוֹן, כְּתוֹבֶת אוֹ אַפְּלִיקַצְיוֹת אֲחֵרוֹת.");
   body.append(tip);
 }
 
@@ -478,9 +496,11 @@ function mkOnlineWho() {
     const zoneName = (c, z) => { const n = MK_COUNTRIES[c] && MK_COUNTRIES[c].zones && MK_COUNTRIES[c].zones[z]; return n ? n[1] || n[0] : ""; };
     list.sort((a, b) => (b.c === mk.country) - (a.c === mk.country) || String(a.name).localeCompare(String(b.name)));
     for (const o of list.slice(0, 12)) {
-      const chip = mkNode("span", "mk-chat-person" + (o.c === mk.country && o.z === (mk.zone && mk.zone.id) ? " here" : ""));
-      const where = o.c !== mk.country ? `${MK_FLAGS[o.c] || "🌍"} ${zoneName(o.c, o.z)}` : o.z === (mk.zone && mk.zone.id) ? "📍" : zoneName(o.c, o.z);
+      const chip = mkNode("button", "mk-chat-person" + (o.c === mk.country && o.z === (mk.zone && mk.zone.id) ? " here" : ""));
+      const where = o.c !== mk.country ? `${MK_FLAGS[o.c] || "🌍"} ${zoneName(o.c, o.z)}` : o.z === (mk.zone && mk.zone.id) ? "📍" : String(o.z).startsWith("in-house-") ? "🏠" : String(o.z).startsWith("in-") ? "🏪" : zoneName(o.c, o.z);
       chip.textContent = `🎮 ${o.name} · ${where}`; // (textContent: names are never HTML)
+      chip.type = "button";
+      if (o.c === mk.country) chip.addEventListener("click", () => mkOpenPlayer(o.id)); else chip.disabled = true;
       ul.append(chip);
     }
     box.append(ul);
@@ -522,7 +542,7 @@ function mkOpenChat2() {
     MK_CHAT.forEach((p, i) => {
       if (p.g !== g) return;
       const b = mkNode("button", "mk-chat-phrase"); b.type = "button";
-      mkTwo(b, mkChatLine(i, fem));
+      mkTwo(b, mkChatLine(i, fem, mkTalkToFem()));
       b.addEventListener("click", () => { mkSayPhrase(i); playSound("tick", 0.5); });
       list.append(b);
     });
@@ -631,7 +651,7 @@ function mkTradeRefresh() {
     // what they have
     head(`👀 What ${t.name} has (tap what you want)`, `👀 מָה יֵשׁ לְ${t.name} (לוֹחֲצִים עַל מָה שֶׁרוֹצִים)`);
     if (!t.theirs) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "⏳ Looking in their bag…", "⏳ מְצִיצִים בַּתִּיק…"); body.append(p); }
-    else if (!Object.keys(t.theirs).length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, t.noAnswer ? "No answer: maybe they left." : "Their bag is empty.", t.noAnswer ? "אֵין תְּשׁוּבָה: אוּלַי הֵם הָלְכוּ." : "הַתִּיק שֶׁלָּהֶם רֵיק."); body.append(p); }
+    else if (!Object.keys(t.theirs).length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, t.noAnswer ? "No answer: maybe they left." : "Their bag is empty.", t.noAnswer ? "אֵין תְּשׁוּבָה: אוּלַי כְּבָר אֵין שָׁם אַף אֶחָד." : "הַתִּיק הַזֶּה רֵיק."); body.append(p); }
     else {
       const grid = mkNode("div", "mk-grid");
       for (const [id, n] of Object.entries(t.theirs)) {
@@ -665,7 +685,7 @@ function mkTradeRefresh() {
       r.append(minus, val, plus); body.append(r);
     };
     money("💰 You pay", "💰 אַתֶּם מְשַׁלְּמִים", "giveMoney", mkSave().money);
-    money(`💰 ${t.name} pays`, `💰 ${t.name} מְשַׁלְּמִים`, "wantMoney", t.theirMoney || 0);
+    money(`💰 ${t.name} pays`, `💰 ${t.name} ${mkOneOf(mkNet.others.get(t.with), "מְשַׁלֵּם", "מְשַׁלֶּמֶת")}`, "wantMoney", t.theirMoney || 0);
     const ready = sum(t.want).length + sum(t.give).length + t.giveMoney + t.wantMoney > 0;
     const send = mkNode("button", "mk-btn mk-maker-done"); send.type = "button"; send.disabled = !ready;
     setBilingual(send, "📨 Send the offer", "📨 שׁוֹלְחִים אֶת הַהַצָּעָה");
@@ -685,7 +705,7 @@ function mkTradeRefresh() {
     if (t.state === "sent") setBilingual(p, `⏳ Waiting for ${t.name} to answer…`, `⏳ מְחַכִּים לַתְּשׁוּבָה שֶׁל ${t.name}…`);
     else if (t.state === "done") setBilingual(p, "🤝 Deal! The things are in your bag.", "🤝 עִסְקָה! הַדְּבָרִים בַּתִּיק.");
     else if (t.state === "fail") setBilingual(p, "The trade didn't work: something was missing.", "הַהַחְלָפָה לֹא הִצְלִיחָה: מַשֶּׁהוּ חָסַר.");
-    else setBilingual(p, t.timeout ? "No answer. Try again later." : `${t.name} said no thanks.`, t.timeout ? "אֵין תְּשׁוּבָה. נַסּוּ שׁוּב אַחַר כָּךְ." : `${t.name} אָמְרוּ לֹא תּוֹדָה.`);
+    else setBilingual(p, t.timeout ? "No answer. Try again later." : `${t.name} said no thanks.`, t.timeout ? "אֵין תְּשׁוּבָה. נַסּוּ שׁוּב אַחַר כָּךְ." : `${t.name} ${mkOneOf(mkNet.others.get(t.with), "אָמַר", "אָמְרָה")} לֹא תּוֹדָה.`);
     body.append(p);
     if (t.state !== "sent") {
       const again = mkNode("button", "mk-btn"); again.type = "button"; setBilingual(again, "🔁 Another offer", "🔁 הַצָּעָה אַחֶרֶת");
@@ -720,13 +740,13 @@ function mkTradeSummary(get, getMoney, give, giveMoney) {
 // An offer came: show it, accept or no thanks.
 function mkShowOffer(f) {
   if (Date.now() - f.at > MK_NET.offerWait * 1000) return;
-  const panel = mkPanel("🤝", `${f.name} offers a trade`, `${f.name} מַצִּיעִים הַחְלָפָה`);
+  const panel = mkPanel("🤝", `${f.name} offers a trade`, `${f.name} ${mkOneOf(mkNet.others.get(f.from), "מַצִּיעַ", "מַצִּיעָה")} הַחְלָפָה`);
   panel.classList.add("mk-wide");
   const body = panel.querySelector(".mk-panel-body");
   // (their "give" is what I get)
   body.append(mkTradeSummary(f.give, f.giveMoney, f.want, f.wantMoney));
   const ok = mkHasAll(f.want, f.wantMoney);
-  if (!ok) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "You don't have everything they want.", "אֵין לָכֶם אֶת כָּל מָה שֶׁהֵם רוֹצִים."); body.append(p); }
+  if (!ok) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "You don't have everything they want.", "אֵין לָכֶם אֶת כָּל הַדְּבָרִים לָעִסְקָה הַזֹּאת."); body.append(p); }
   const yes = mkNode("button", "mk-btn mk-maker-done"); yes.type = "button"; yes.disabled = !ok;
   setBilingual(yes, "🤝 Accept", "🤝 מַסְכִּימִים");
   yes.addEventListener("click", () => {

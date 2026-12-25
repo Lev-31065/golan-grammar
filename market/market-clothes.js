@@ -102,7 +102,7 @@ const MK_CLOTH_SAY = {
   wash: { he: ["הִנֵּה, נָקִי וְרֵיחָנִי!", "Here, clean and fresh!"], es: ["¡Listo, limpia y oliendo rico!", "Here, clean and fresh!"], en: ["Here you go, clean and fresh!", "הנה, נקי וריחני!"], de: ["Bitte, sauber und frisch!", "הנה, נקי וריחני!"] },
 };
 function mkClothLine(key, v = {}) {
-  const L = MK_CLOTH_SAY[key][mkLang()] || MK_CLOTH_SAY[key].en;
+  const L = mkTalkPick("cloth", key, MK_CLOTH_SAY[key][mkLang()] || MK_CLOTH_SAY[key].en);
   const fem = typeof myGender !== "undefined" && myGender === "f";
   let t = fem && L[2] ? L[2] : L[0], n = L[1];
   for (const k of ["price", "offer"]) if (v[k] !== undefined) { t = t.split(`{${k}}`).join(mkWords(v[k], mk.country)); n = n.split(`{${k}}`).join(mkDigits(v[k])); }

@@ -959,7 +959,7 @@ Bus stop | Parada del camión | Bushaltestelle
 My home | Mi casa | Mein Zuhause
 My stall | Mi puesto | Mein Stand
 🪓 Lumberjack (axe) | 🪓 Leñador (hacha) | 🪓 Holzfäller (Axt)
-The lines on the ground always lead home 🏠 (gold) and to the bus stop 🚌 (blue). | Las líneas en el suelo siempre te llevan a casa 🏠 (dorada) y a la parada del camión 🚌 (azul). | Die Linien auf dem Boden führen immer nach Hause 🏠 (gold) und zur Bushaltestelle 🚌 (blau).
+Tap a place, and a trail shows you the way there. | Toca un lugar y un camino te muestra cómo llegar. | Tippe auf einen Ort, und eine Spur zeigt dir den Weg dorthin.
 👋 Hello | 👋 Hola | 👋 Hallo
 🤝 Trading | 🤝 Comercio | 🤝 Handeln
 😊 Friendly | 😊 Amistoso | 😊 Freundlich
@@ -1139,4 +1139,31 @@ A home for you and your pets, to fill with furniture. | Un hogar para ti y tus m
 💵 Ask for your wages. | 💵 Pide tu pago. | 💵 Frag nach deinem Lohn.
 💵 Go to the owner inside to get your wages. | 💵 Ve con el dueño, adentro, por tu pago. | 💵 Geh drinnen zum Chef und hol dir deinen Lohn.
 💵 +{}: your wages for the shift. | 💵 +{}: tu pago por el turno. | 💵 +{}: dein Lohn für die Schicht.
+# ----- Market Traders 25b: inviting players into homes (market-visit.js) -----
+Talk, trade things, or invite them to your home. | Habla, intercambia cosas o invita a tu casa. | Rede, tausche Sachen oder lade zu dir nach Hause ein.
+💌 {} invites you home | 💌 {} te invita a su casa | 💌 {} lädt dich nach Hause ein
+💌 {} invites you home! | 💌 ¡{} te invita a su casa! | 💌 {} lädt dich nach Hause ein!
+💌 You invited {} to your home! | 💌 ¡Invitaste a {} a tu casa! | 💌 Du hast {} zu dir nach Hause eingeladen!
+You already asked. Wait a moment. | Ya preguntaste. Espera un momento. | Du hast schon gefragt. Warte kurz.
+You already knocked. Wait a moment. | Ya tocaste. Espera un momento. | Du hast schon geklopft. Warte kurz.
+🚪 Knock knock! Waiting for {}… | 🚪 ¡Toc, toc! Esperando a {}… | 🚪 Klopf, klopf! Warten auf {}…
+🚪 {} is at your door | 🚪 {} está en tu puerta | 🚪 {} steht vor deiner Tür
+🚪 {} is at your door! | 🚪 ¡{} está en tu puerta! | 🚪 {} steht vor deiner Tür!
+🚪 Let them in | 🚪 Abrir la puerta | 🚪 Tür öffnen
+🚪 Knock on the door | 🚪 Tocar la puerta | 🚪 An die Tür klopfen
+🚪 Visit their home | 🚪 Visitar su casa | 🚪 Zu Hause besuchen
+🚪 Go out | 🚪 Salir | 🚪 Hinausgehen
+🏠 Go there | 🏠 Ir allí | 🏠 Hingehen
+🏠 Invite to my home | 🏠 Invitar a mi casa | 🏠 Zu mir einladen
+🎮 Invite | 🎮 Invitar | 🎮 Einladen
+🎮 Invite a player | 🎮 Invitar a un jugador | 🎮 Jemanden einladen
+Who should come to your home? | ¿Quién viene a tu casa? | Wer soll zu dir kommen?
+Nobody else is playing here right now. When a friend opens the game in this country, you can invite them. | Nadie más está jugando aquí ahora. Cuando alguien abra el juego en este país, podrás invitarlo. | Gerade spielt hier sonst niemand. Wenn jemand das Spiel in diesem Land öffnet, kannst du ihn einladen.
+{} isn't there any more. | {} ya no está. | {} ist nicht mehr da.
+{} can't right now. Maybe later! | {} no puede ahora. ¡Quizás más tarde! | {} kann gerade nicht. Vielleicht später!
+Welcome to {}'s home! Tap things to hear their names. | ¡Bienvenido a la casa de {}! Toca las cosas para oír sus nombres. | Willkommen bei {}! Tippe auf die Sachen, um ihre Namen zu hören.
+🎉 {} is here! | 🎉 ¡{} está aquí! | 🎉 {} ist da!
+🎉 {} is in your home! Go home to meet. | 🎉 ¡{} está en tu casa! Ve a tu casa para verse. | 🎉 {} ist bei dir zu Hause! Geh nach Hause, um euch zu treffen.
+👋 {} went out. | 👋 {} se fue. | 👋 {} ist gegangen.
+👋 {} closed the house. See you next time! | 👋 {} cerró la casa. ¡Hasta la próxima! | 👋 {} hat das Haus geschlossen. Bis zum nächsten Mal!
 `;

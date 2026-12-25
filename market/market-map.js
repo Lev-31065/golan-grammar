@@ -610,14 +610,21 @@ function mkmStreets(c, zoneId, joined) {
   B.noFind(32, 9, 2, 4);
   // Nachlaot's low houses at the bottom, with courtyards, a fig tree and laundry
   if (J) {
-    // (on the left a lane goes down to the Old City's souk; on the right is my house)
-    B.block("bld", 3, 17, 6, H - 17, { face: 1.9, floors: 1, tone: 4, nach: true, red: true });
-    B.block("bld", 0, 20, 3, H - 20, { face: 1.2, floors: 1, tone: 1, nach: true });
+    // (on the left a lane goes down to the Old City's souk; on the right is the big house)
+    // (2026-12-25b, Daniel: "the two biggest and most upward houses in nachlaot do not have an alley in front of their
+    // doors" + "between the biggest house and the nachlaot neighborhood there should be a walking path through": the
+    // houses end one row earlier, so an alley (y 22) runs in front of their doors, from the lane to the new path, x 23–25)
+    const D = H - 18; // (how deep the houses are: down to the alley)
+    B.block("bld", 3, 17, 6, D, { face: 1.9, floors: 1, tone: 4, nach: true, red: true });
+    B.block("bld", 0, 20, 3, D - 3, { face: 1.2, floors: 1, tone: 1, nach: true });
     // (2026-12-24: the fig courtyard became the top of a lane going down, with more houses: mkmJerusalem)
-    B.block("court", 9, 17, 1, H - 17, {});
-    B.block("court", 13, 17, 2, H - 17, { tree: "fig" });
-    B.block("bld", 15, 17, 8, H - 17, { face: 1.9, floors: 1, tone: 0, nach: true });
-    B.block("court", 23, 17, 3, H - 17, { tree: "lemon" });
+    B.block("court", 9, 17, 1, D, {});
+    B.block("court", 13, 17, 2, D, { tree: "fig" });
+    B.block("bld", 15, 17, 8, D, { face: 1.9, floors: 1, tone: 0, nach: true });
+    // the path between Nachlaot and the big house, from the street down to the gardens
+    B.path("dirt", [[24.5, 16.6], [24.5, 23.4]], 1.8);
+    B.prop("planter", 23, 18); B.prop("planter", 23, 20); B.lamp(25.6, 19.5);
+    B.noFind(0, H - 1, 26, 1);
   } else {
     B.block("bld", 0, 17, 9, 5, { face: 1.9, floors: 1, tone: 4, nach: true, red: true });
     B.block("court", 9, 17, 6, 5, { tree: "fig" });
@@ -632,8 +639,7 @@ function mkmStreets(c, zoneId, joined) {
   if (!J) { B.prop("pots", 30, 16); B.prop("planter", 32, 16); }
   B.deco("catbowl", 23, 16);
   B.thing("laundry", 9, 18, 6, 1, { y0: 17.35, y1: 17.55 });
-  if (J) B.thing("laundry", 23, 18, 3, 1, { y0: 17.5, y1: 17.35 });
-  else B.thing("laundry", 25, 18, 4, 1, { y0: 17.5, y1: 17.35 });
+  if (!J) B.thing("laundry", 25, 18, 4, 1, { y0: 17.5, y1: 17.35 });
   // Agripas: a scooter, bins, a lamp post; the left end is closed by a parked delivery tricycle
   B.prop("scooter", 15, 5); B.prop("bin", 24, 5); B.prop("bin", 7, 5);
   B.prop("lamppost", 8, 8); B.prop("lamppost", 24, 8);

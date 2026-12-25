@@ -85,13 +85,13 @@ function mkFoodCheapest() { let low = Infinity; for (const P of mkFoodPlaces()) 
 
 // [the learned language, its translation, the learned language said by / to a girl]
 const MK_FOOD_SAY = {
-  hello: { he: ["בְּרוּכִים הַבָּאִים! הִנֵּה הַתַּפְרִיט. מָה תִּרְצֶה?", "Welcome! Here's the menu. What would you like?", "בְּרוּכִים הַבָּאִים! הִנֵּה הַתַּפְרִיט. מָה תִּרְצִי?"], es: ["¡Bienvenido! Aquí está el menú. ¿Qué vas a querer?", "Welcome! Here's the menu. What would you like?", "¡Bienvenida! Aquí está el menú. ¿Qué vas a querer?"], en: ["Welcome! Here's the menu. What would you like?", "בְּרוּכִים הַבָּאִים! הִנֵּה הַתַּפְרִיט. מָה תִּרְצוּ?"], de: ["Willkommen! Hier ist die Speisekarte. Was möchtest du?", "בְּרוּכִים הַבָּאִים! הִנֵּה הַתַּפְרִיט. מָה תִּרְצוּ?"] },
+  hello: { he: ["בָּרוּךְ הַבָּא! הִנֵּה הַתַּפְרִיט. מָה תִּרְצֶה?", "Welcome! Here's the menu. What would you like?", "בְּרוּכָה הַבָּאָה! הִנֵּה הַתַּפְרִיט. מָה תִּרְצִי?"], es: ["¡Bienvenido! Aquí está el menú. ¿Qué vas a querer?", "Welcome! Here's the menu. What would you like?", "¡Bienvenida! Aquí está el menú. ¿Qué vas a querer?"], en: ["Welcome! Here's the menu. What would you like?", "בְּרוּכִים הַבָּאִים! הִנֵּה הַתַּפְרִיט. מָה תִּרְצוּ?"], de: ["Willkommen! Hier ist die Speisekarte. Was möchtest du?", "בְּרוּכִים הַבָּאִים! הִנֵּה הַתַּפְרִיט. מָה תִּרְצוּ?"] },
   served: { he: ["בְּתֵאָבוֹן!", "Enjoy your meal!"], es: ["¡Buen provecho!", "Enjoy your meal!"], en: ["Enjoy your meal!", "בְּתֵאָבוֹן!"], de: ["Guten Appetit!", "בְּתֵאָבוֹן!"] },
   more: { he: ["טָעִים? רוֹצֶה עוֹד מַשֶּׁהוּ?", "Was it good? Anything else?", "טָעִים? רוֹצָה עוֹד מַשֶּׁהוּ?"], es: ["¿Qué tal? ¿Algo más?", "How was it? Anything else?"], en: ["How was it? Anything else?", "טָעִים? עוֹד מַשֶּׁהוּ?"], de: ["Hat's geschmeckt? Noch etwas?", "טָעִים? עוֹד מַשֶּׁהוּ?"] },
   full: { he: ["אַתָּה כְּבָר שָׂבֵעַ! תָּבוֹא שׁוּב כְּשֶׁתִּהְיֶה רָעֵב.", "You're already full! Come back when you're hungry.", "אַתְּ כְּבָר שְׂבֵעָה! תָּבוֹאִי שׁוּב כְּשֶׁתִּהְיִי רְעֵבָה."], es: ["¡Ya estás lleno! Vuelve cuando tengas hambre.", "You're already full! Come back when you're hungry.", "¡Ya estás llena! Vuelve cuando tengas hambre."], en: ["You're already full! Come back when you're hungry.", "אַתֶּם כְּבָר שְׂבֵעִים! תַּחְזְרוּ כְּשֶׁתִּהְיוּ רְעֵבִים."], de: ["Du bist ja schon satt! Komm wieder, wenn du Hunger hast.", "אַתֶּם כְּבָר שְׂבֵעִים! תַּחְזְרוּ כְּשֶׁתִּהְיוּ רְעֵבִים."] },
 };
 function mkFoodLine(key) {
-  const L = MK_FOOD_SAY[key][mkLang()] || MK_FOOD_SAY[key].en;
+  const L = mkTalkPick("food", key, MK_FOOD_SAY[key][mkLang()] || MK_FOOD_SAY[key].en);
   const fem = typeof myGender !== "undefined" && myGender === "f";
   return { t: fem && L[2] ? L[2] : L[0], n: L[1] };
 }

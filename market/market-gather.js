@@ -32,7 +32,7 @@ function mkDrawGatherSign(ctx, cx, cy, icon, opts = {}) {
   ctx.globalAlpha = opts.faded ? 0.8 : 1;
   // a little stem down to the tree, a round white badge with the icon
   ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = Math.max(1.5, t * 0.035);
-  ctx.beginPath(); ctx.moveTo(cx, cy + r); ctx.lineTo(cx, cy + r + t * 0.18); ctx.stroke();
+  if (opts.stem !== false) { ctx.beginPath(); ctx.moveTo(cx, cy + r); ctx.lineTo(cx, cy + r + t * 0.18); ctx.stroke(); }
   ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
   ctx.fillStyle = opts.color || "#ffffff";
   mkEllipse(ctx, cx, cy, r, r); ctx.fill();
@@ -67,10 +67,10 @@ MK_OVER_EXTRAS.push((ctx) => {
     const info = mkGatherInfo(p);
     if (!info) continue;
     const state = mkGatherState(p);
-    const cx = (p.x + 0.5) * t, top = (p.y + 0.85) * t - (info.tall ? 3.05 : 1.15) * t;
+    const cx = (p.x + 0.5) * t, top = (p.y + 0.85) * t - (info.g.fruit ? 0.02 : info.tall ? 3.05 : 1.15) * t; // (a fruit tree's 🧺 is at its foot: trees are different heights. 2026-12-25b)
     if (!state.ready) { mkDrawGrowClock(ctx, cx, top + t * 0.15, state.grow); continue; }
     const bob = Math.sin(mk.time * 3 + p.x * 0.7 + p.y) * t * 0.06;
-    mkDrawGatherSign(ctx, cx, top + bob, info.icon, { faded: info.locked, lock: info.locked, ring: info.g.fruit ? "#e08a1e" : "#2f7d4f" });
+    mkDrawGatherSign(ctx, cx, top + bob, info.icon, { stem: !info.g.fruit, faded: info.locked, lock: info.locked, ring: info.g.fruit ? "#e08a1e" : "#2f7d4f" });
   }
   // Gidi's wood yard: a big sign while I have no axe
   if (z.id === "hills" && !mkHasTool("axe")) {
@@ -208,7 +208,7 @@ function mkDrawFruitGlowOver(ctx) {
     }
     // 👆 "tap me", until the first fruit is picked
     if (!tips.picked && Math.hypot(p.x + 0.5 - mx, p.y + 0.5 - my) <= MK_FRUIT_GLOW.tapRange) {
-      const top = (p.y + 0.85) * t - 1.15 * t, bob = Math.sin(mk.time * 5) * t * 0.08;
+      const top = (p.y + 0.85) * t - 0.42 * t, bob = Math.sin(mk.time * 5) * t * 0.08;
       ctx.font = `${Math.round(t * 0.38)}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("👆", cx + t * 0.5, top + t * 0.45 + bob);

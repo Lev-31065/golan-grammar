@@ -926,9 +926,13 @@ function mkDrawMap() {
   const W = mkCanvas.width, H = mkCanvas.height;
   const vw = W / s, vh = H / s, mapW = z.w * t, mapH = z.h * t;
   // (the camera may look into the places next door: one continuous map, market-world.js)
-  const [spanL, spanR] = typeof mkWorldSpanX === "function" ? mkWorldSpanX() : [0, mapW];
+  let [spanL, spanR] = typeof mkWorldSpanX === "function" ? mkWorldSpanX() : [0, mapW];
+  // Inside a shop or a house the camera may go past the walls (dark there), so the door at the bottom is never under
+  // the buttons (2026-12-25b, Daniel: "I am having trouble clicking the door to go out"). MK_INDOOR.see = screen px.
+  let spanT = 0, spanB = mapH;
+  if (z.indoor) { const px = mk.cam.dpr / s, see = MK_INDOOR.see; spanL -= see[3] * px; spanR += see[1] * px; spanT -= see[0] * px; spanB += see[2] * px; }
   const fitX = (x) => vw >= spanR - spanL ? spanL + (spanR - spanL - vw) / 2 : Math.max(spanL, Math.min(spanR - vw, x));
-  const fitY = (y) => vh >= mapH ? (mapH - vh) / 2 : Math.max(0, Math.min(mapH - vh, y));
+  const fitY = (y) => vh >= spanB - spanT ? spanT + (spanB - spanT - vh) / 2 : Math.max(spanT, Math.min(spanB - vh, y));
   // The camera = on me, moved by however far the map was dragged (mk.cam.ox / oy, map units: mkLook below).
   mkLookFloat();
   const baseX = fitX(mk.me.x - vw / 2), baseY = fitY(mk.me.y - vh / 2); // (on me, but not past the map's edges)
@@ -937,7 +941,7 @@ function mkDrawMap() {
   mkLookButton(Math.hypot(mk.cam.ox, mk.cam.oy) > t * 0.8); // 🎯 "back to me" while looking somewhere else
   mk.cam.x = cx; mk.cam.y = cy;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#1d2a33"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = z.indoor ? "#0f0c0a" : "#1d2a33"; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(s, 0, 0, s, -cx * s, -cy * s);
   ctx.imageSmoothingEnabled = true;
   const view = { x: cx, y: cy, w: vw, h: vh };

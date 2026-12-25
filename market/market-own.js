@@ -28,12 +28,12 @@
 
 const MK_ESTATE = {
   il: [
-    { id: "n-small", kind: "house", rent: 90, name: ["דִּירָה קְטַנָּה בְּנַחְלָאוֹת", "A small flat in Nachlaot"], box: [32, 20, 3, 3], door: [33, 19] },
+    { id: "n-small", kind: "house", rent: 90, name: ["דִּירָה קְטַנָּה בְּנַחְלָאוֹת", "A small flat in Nachlaot"], up: true, box: [32, 20, 3, 2], door: [33, 22] },
     { id: "oc-west", kind: "shop", rent: 120, name: ["דּוּכָן בָּעִיר הָעַתִּיקָה", "A stall in the Old City"], stall: [2, 6] },
     { id: "oc-east", kind: "shop", rent: 120, name: ["דּוּכָן בָּעִיר הָעַתִּיקָה", "A stall in the Old City"], stall: [26, 6] },
     { id: "shuk", kind: "shop", rent: 220, name: ["דּוּכָן בַּשּׁוּק", "A stall in the shuk"] },
-    { id: "n-red", kind: "house", rent: 120, name: ["הַבַּיִת הָאָדֹם בְּנַחְלָאוֹת", "The red house in Nachlaot"], box: [35, 17, 6, 6], door: [38, 16] },
-    { id: "n-long", kind: "house", rent: 150, name: ["הַבַּיִת הָאָרֹךְ בְּנַחְלָאוֹת", "The long house in Nachlaot"], box: [47, 17, 8, 6], door: [51, 16] },
+    { id: "n-red", kind: "house", rent: 120, name: ["הַבַּיִת הָאָדֹם בְּנַחְלָאוֹת", "The red house in Nachlaot"], up: true, box: [35, 17, 6, 5], door: [38, 22] },
+    { id: "n-long", kind: "house", rent: 150, name: ["הַבַּיִת הָאָרֹךְ בְּנַחְלָאוֹת", "The long house in Nachlaot"], up: true, box: [47, 17, 8, 5], door: [51, 22] },
     { id: "big", kind: "house", rent: 350, name: ["הַבַּיִת הַגָּדוֹל לְיַד הַשּׁוּק", "The big house by the shuk"] },
     // the lane down from Nachlaot (2026-12-24, market-map.js mkmNachlaotLane): 4 houses on each side, the door on the
     // front path below the house (up = the door is above where you stand)

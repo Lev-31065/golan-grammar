@@ -17,7 +17,9 @@
 // • The fronts outside are drawn here too (mkDrawShopFront: two floors of Jerusalem stone, the sign, arched windows
 //   with awnings, lanterns and the open door in the middle), for market-salon.js and market-food.js.
 
-const MK_INDOOR = { w: 13, h: 10, door: [6, 9], zoom: 1.12, fade: 0.45 };
+const MK_INDOOR = { w: 13, h: 10, door: [6, 9], zoom: 1.12, fade: 0.45, see: [70, 40, 260, 40] };
+// (see = how far past the walls the camera may look, in screen px: top, right, bottom, left)
+const MK_GO_OUT = { he: "יְצִיאָה", es: "Salida", en: "Exit", de: "Ausgang" };
 
 // ---------- Which shop is a zone? ----------
 
@@ -190,6 +192,20 @@ if (typeof mkCrossTo === "function") {
     return mkCrossToBeforeIndoor(exit);
   };
 }
+// Tapping the door, near it or the "Exit" sign under it = walk out. (First of all taps: furniture never takes it.)
+function mkIndoorDoorTap(wx, wy) {
+  if (!mkIndoorHere()) return false;
+  const [dx, dy] = mkIndoorDoor(), t = MK.tile;
+  if (Math.abs(wx - (dx + 0.5) * t) > t * 1.6 || wy < (dy - 0.15) * t || wy > (dy + 2.4) * t) return false;
+  mk.goal = null;
+  if (!mkWalkTo(dx, dy)) mkIndoorLeave();
+  return true;
+}
+if (typeof mkTap === "function") {
+  const mkTapBeforeDoor = mkTap;
+  mkTap = function (wx, wy) { if (!mk.busy && !mk.scene && mkIndoorDoorTap(wx, wy)) return; return mkTapBeforeDoor(wx, wy); };
+}
+
 // The way between places goes through a shop's door too.
 if (typeof mkWalkRoute === "function") {
   const mkWalkRouteBeforeIndoor = mkWalkRoute;
@@ -297,7 +313,7 @@ function mkmIndoorRoom(ctx, th, R) {
   const t = MK.tile, W = th.w, H = th.h;
   const I = R.z.indoor, L = mkIndoorLook(I), rand = mkRand("room" + th.key);
   const [dx] = MK_INDOOR.door;
-  ctx.fillStyle = "#1d2a33"; ctx.fillRect(0, 0, W * t, H * t); // (outside the walls: dark, like around the map)
+  ctx.fillStyle = "#0f0c0a"; ctx.fillRect(0, 0, W * t, H * t); // (outside the walls: dark, like around the map)
   // the floor (rows 2 … H-2, and the doorway)
   ctx.save();
   ctx.beginPath(); ctx.rect(t, 2 * t, (W - 2) * t, (H - 3) * t); ctx.rect(dx * t, (H - 1) * t, t, t * 0.55); ctx.clip();
@@ -575,10 +591,16 @@ MK_OVER_EXTRAS.push((ctx) => {
   const I = mkIndoorHere(), t = MK.tile;
   if (I && !mk.scene) {
     const [dx, dy] = mkIndoorDoor();
-    ctx.globalAlpha = 0.75 + Math.sin(mk.time * 3) * 0.2;
+    ctx.globalAlpha = 1;
     ctx.font = `${Math.round(t * 0.3)}px "Segoe UI Emoji", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("🚪", (dx + 0.5) * t, (dy + 0.62) * t);
-    ctx.globalAlpha = 1; ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+    ctx.globalAlpha = 1;
+    // a big "Exit" sign under the door, outside the walls (tap it, or anywhere near the door: mkIndoorDoorTap)
+    const word = `🚪 ${MK_GO_OUT[mkLang()] || MK_GO_OUT.en}`, sx = (dx + 0.5) * t, sy = (dy + 1.25) * t;
+    ctx.font = `800 ${Math.round(t * 0.32)}px Rubik, "Segoe UI Emoji", sans-serif`; ctx.direction = mkRtl() ? "rtl" : "ltr";
+    const sw = ctx.measureText(word).width + t * 0.5, sh = t * 0.62;
+    ctx.fillStyle = "#ffd35c"; mkRoundRect(ctx, sx - sw / 2, sy - sh / 2, sw, sh, sh / 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(sx - 8, sy - sh / 2 + 1); ctx.lineTo(sx, sy - sh / 2 - 9); ctx.lineTo(sx + 8, sy - sh / 2 + 1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#3a2608"; ctx.fillText(word, sx, sy + 1); ctx.direction = "inherit"; ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
   }
   const u = (mk.time - mkIndoorState.fadeAt) / MK_INDOOR.fade;
   if (u >= 0 && u < 1) {

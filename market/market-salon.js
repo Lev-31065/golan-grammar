@@ -52,7 +52,7 @@ const MK_SALON_SAY = {
   poor: { he: ["אוֹי, חָסֵר כֶּסֶף? אֵין בְּעָיָה, תַּחְזֹר אַחַר כָּךְ.", "Oh, not enough money? No problem, come back later.", "אוֹי, חָסֵר כֶּסֶף? אֵין בְּעָיָה, תַּחְזְרִי אַחַר כָּךְ."], es: ["Ay, ¿no te alcanza? No pasa nada, vuelve luego.", "Oh, not enough? No problem, come back later."], en: ["Oh, not enough money? No problem, come back later.", "אוי, חסר כסף? אין בעיה, תחזרו אחר כך."], de: ["Oh, reicht das Geld nicht? Kein Problem, komm später wieder.", "אוי, חסר כסף? אין בעיה, תחזרו אחר כך."] },
 };
 function mkSalonLine(key, v = {}) {
-  const L = MK_SALON_SAY[key][mkLang()] || MK_SALON_SAY[key].en;
+  const L = mkTalkPick("salon", key, MK_SALON_SAY[key][mkLang()] || MK_SALON_SAY[key].en);
   const fem = typeof myGender !== "undefined" && myGender === "f";
   let t = fem && L[2] ? L[2] : L[0], n = L[1];
   if (v.style) { t = t.split("{style}").join(v.style.t); n = n.split("{style}").join(v.style.n); }

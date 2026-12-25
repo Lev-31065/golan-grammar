@@ -170,7 +170,7 @@ const MK_WORK_SAY = {
   dishWrong: { he: ["לֹא, לֹא! בִּקַּשְׁתִּי {items}.", "No, no! I asked for {items}."], es: ["¡No, no! Te pedí {items}.", "No, no! I asked for {items}."], en: ["No, no! I asked for {items}.", "לא, לא! ביקשתי {items}."], de: ["Nein, nein! Ich wollte {items}.", "לא, לא! ביקשתי {items}."] },
   // 🍽️ waiter (custOrder / custWrong: fem = the customer is a woman)
   custHi: { he: ["שָׁלוֹם!", "Hello!"], es: ["¡Buenas!", "Hello!"], en: ["Hi there!", "שלום!"], de: ["Guten Tag!", "שלום!"] },
-  waitGreet: { he: ["שָׁלוֹם! מָה תִּרְצוּ לְהַזְמִין?", "Hello! What would you like to order?"], es: ["¡Buenas! ¿Qué le sirvo?", "Hello! What can I get you?"], en: ["Hi! What would you like to order?", "שלום! מה תרצו להזמין?"], de: ["Hallo! Was darf es sein?", "שלום! מה תרצו להזמין?"] },
+  waitGreet: { he: ["שָׁלוֹם! מָה תִּרְצֶה לְהַזְמִין?", "Hello! What would you like to order?", "שָׁלוֹם! מָה תִּרְצִי לְהַזְמִין?"], es: ["¡Buenas! ¿Qué le sirvo?", "Hello! What can I get you?"], en: ["Hi! What would you like to order?", "שלום! מה להביא לך?"], de: ["Hallo! Was darf es sein?", "שלום! מה להביא לך?"] },
   custHuh: { he: ["סְלִיחָה? מָה?", "Excuse me? What?"], es: ["¿Perdón? ¿Cómo?", "Sorry? What?"], en: ["Sorry? What was that?", "סליחה? מה?"], de: ["Wie bitte?", "סליחה? מה?"] },
   custOrder: { he: ["אֲנִי רוֹצֶה {items}, בְּבַקָּשָׁה.", "I'd like {items}, please.", "אֲנִי רוֹצָה {items}, בְּבַקָּשָׁה."], es: ["Quiero {items}, por favor.", "I'd like {items}, please."], en: ["I'd like {items}, please.", "אני רוצה {items}, בבקשה."], de: ["Ich hätte gern {items}, bitte.", "אני רוצה {items}, בבקשה."] },
   custWrong: { he: ["לֹא, הִזְמַנְתִּי {items}.", "No, I ordered {items}."], es: ["No, pedí {items}.", "No, I ordered {items}."], en: ["No, I ordered {items}.", "לא, הזמנתי {items}."], de: ["Nein, ich habe {items} bestellt.", "לא, הזמנתי {items}."] },
@@ -193,7 +193,8 @@ const MK_WORK_SAY = {
 // A line: { t, n }. v.items = [{ t, n }] (already in each language), v.dish, v.price, v.name, v.job, v.fem.
 function mkWorkLine(key, v = {}) {
   const rows = MK_WORK_SAY[key], L = mkLang();
-  const row = rows[L] || rows.en;
+  let row = rows[L] || rows.en;
+  if (rows[L]) row = mkTalkPick("work", key, row, v.items ? key + v.items.map((x) => x.t).join() : undefined); // (more ways to say it: market-talk.js)
   const fem = v.fem !== undefined ? v.fem : typeof myGender !== "undefined" && myGender === "f";
   let t = fem && row[2] ? row[2] : row[0], n = row[1] || "";
   const G = mkGlossLang() || L;
@@ -551,7 +552,7 @@ function mkWaitRound(sc) {
 function mkWaitGreet(sc) {
   sc.step = "greet";
   document.getElementById("mk-goods").replaceChildren();
-  const right = mkWorkLine("waitGreet");
+  const right = mkWorkLine("waitGreet", { fem: Boolean(sc.person && sc.person.look && sc.person.look.g === "f") });
   const wrong = shuffle(["w_bus", "w_cost", "w_bye", "w_hot"]).slice(0, 2).map((k) => mkWorkLine(k));
   const opts = shuffle([{ line: right, ok: true }, ...wrong.map((line) => ({ line }))]);
   mkActions([...opts.map((o) => ({ line: o.line, go: () => {
