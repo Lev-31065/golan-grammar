@@ -238,7 +238,8 @@ function mkmJoin(B, sub, ox, oy) {
 // Which part of the place is square x, y in? → its id ("market", "streets", "town"), or the place's own id.
 function mkAreaAt(z, x, y) {
   if (!z || !z.areas) return z ? z.id : "market";
-  const a = z.areas.find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+  const hit = (q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h;
+  const a = z.areas.find((q) => q.over && hit(q)) || z.areas.find(hit); // (over: a neighborhood inside a part, market-quarter.js)
   return a ? a.id : z.id;
 }
 // The part I'm standing in now.
@@ -299,7 +300,8 @@ function mkmJerusalem(c, zoneId) {
 // The lane down from Nachlaot: rooftops left and right, 4 houses on each side facing a front path, a bench at the end.
 function mkmNachlaotLane(B, J) {
   const top = J.h, H = J.h + J.below, [lx, lw] = J.lane;
-  B.block("roofs", 0, top, lx - 6, J.below, {});
+  if (typeof mkmQuarter === "function") mkmQuarter(B, J); // (2026-12-25c: the Jewish Quarter, market-quarter.js; it was rooftops)
+  else B.block("roofs", 0, top, lx - 6, J.below, {});
   mkmShukAlleys(B, J); // (right of the lane: the alleys of stalls below the shuk, 2026-12-24e; they were rooftops)
   for (let i = 0; i < 4; i++) {
     const y = top + i * 4;
@@ -685,7 +687,7 @@ function mkmOldCity(c, zoneId, joined) {
   B.block("bld", 16, 12, 7, 4, { face: 2.5, floors: 2, tone: 3, souk: true, roofTop: true });
   B.block("bld", 25, 12, 7, 4, { face: 2.5, floors: 2, tone: 0, souk: true, roofTop: true });
   B.thing("soukroof", 0, 16, 32, 4, {});
-  B.block("bld", 0, 20, 32, H - 20, { face: 0.9, floors: 0, tone: 2, low: true });
+  if (!J || typeof mkmQuarter !== "function") B.block("bld", 0, 20, 32, H - 20, { face: 0.9, floors: 0, tone: 2, low: true });
   B.prop("carpets", 4, 16); B.prop("lamps", 9, 16); B.prop("spicesacks", 20, 16); B.prop("ceramics", 26, 16);
   if (!J) B.exit(31, 7, "streets", "right");
   B.solid(0, 5, 1, 7); B.thing("edge", 0, 5, 1, 7, { side: "left" });

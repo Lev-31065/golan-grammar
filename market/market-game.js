@@ -505,7 +505,7 @@ function mkNewSpot() {
     at = [x, y];
   }
   if (!at) return;
-  const area = typeof mkAreaAt === "function" ? mkAreaAt(z, at[0], at[1]) : z.id;
+  const part = typeof mkAreaAt === "function" ? mkAreaAt(z, at[0], at[1]) : z.id, area = part === "quarter" ? "town" : part; // (the Jewish Quarter: the Old City's finds)
   const pool = mkItems().filter((it) => (it.found || []).includes(area));
   if (!pool.length) return;
   // how rare: common most of the time
@@ -1305,7 +1305,7 @@ function mkFixed(person) { return person.style === "fixed"; }
 // The asking price for an item at this stall (their markup, my friendship with them, and where we are).
 function mkStartPrice(person, item) {
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
-  const place = { market: 1, streets: 0.94, town: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id] || 1; // (the side streets are a bit cheaper)
+  const place = { market: 1, streets: 0.94, town: 1.08, quarter: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id] || 1; // (the side streets are a bit cheaper)
   const markup = typeof person.markup === "number" ? person.markup : 1.3;
   const friend = typeof mkDealBonus === "function" ? mkDealBonus(person.id) : 0; // regular partners pay less (🤝 market-supply.js)
   const scarce = typeof mkScarce === "function" ? mkScarce(person, item) : 1; // (dearer when its materials run low)

@@ -1,6 +1,11 @@
 # Next session
 
-## DO FIRST (2026-12-25, after 25b)
+## DO FIRST (2026-12-25, after 25c)
+**v 2026-12-25c** = the Jewish Quarter (STATE.md "Latest"). If the live rules.js doesn't show 2026-12-25c, it still has to be uploaded.
+- Ask Daniel: does he like the neighborhood (size, looks, knocking)? And from 25b: did inviting work between two real phones? Is the door easy? Any Hebrew still in the plural?
+- **Next (after he tests)**: jobs step 2: 🛵 delivery (from a restaurant to a house number: `mk.zone.homes`, market-quarter.js) + 💵 cashier. The pattern: market-waiter.js.
+
+## Before (2026-12-25c): after 25b
 **v 2026-12-25b**: what it has is in STATE.md "Latest". If the live rules.js doesn't show 2026-12-25b, it still has to be uploaded.
 - Ask Daniel: did inviting work between two real phones (it was only tested with pretend players)? Is the door easy now? Any Hebrew still in the plural (which line)?
 - **Next, one at a time (Daniel tests after each)**: 1. a new Old City neighborhood + streets of houses that are not for rent (for deliveries); 2. jobs step 2: 🛵 delivery + 💵 cashier (the pattern: market-waiter.js).

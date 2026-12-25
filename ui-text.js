@@ -1139,6 +1139,11 @@ A home for you and your pets, to fill with furniture. | Un hogar para ti y tus m
 💵 Ask for your wages. | 💵 Pide tu pago. | 💵 Frag nach deinem Lohn.
 💵 Go to the owner inside to get your wages. | 💵 Ve con el dueño, adentro, por tu pago. | 💵 Geh drinnen zum Chef und hol dir deinen Lohn.
 💵 +{}: your wages for the shift. | 💵 +{}: tu pago por el turno. | 💵 +{}: dein Lohn für die Schicht.
+# ----- Market Traders 25c: the Jewish Quarter (market-quarter.js) -----
+🚪 Knock knock! House number {}. | 🚪 ¡Toc, toc! Casa número {}. | 🚪 Klopf, klopf! Hausnummer {}.
+🌙 It's late, everyone is asleep. Come back in the morning. | 🌙 Es tarde, todos duermen. Vuelve por la mañana. | 🌙 Es ist spät, alle schlafen. Komm morgen früh wieder.
+🚪 Nobody is home today. Try another house. | 🚪 Hoy no hay nadie en casa. Prueba con otra casa. | 🚪 Heute ist niemand zu Hause. Versuch es bei einem anderen Haus.
+🕍 A new neighborhood! Tap a house to knock on its door. | 🕍 ¡Un barrio nuevo! Toca una casa para llamar a la puerta. | 🕍 Ein neues Viertel! Tippe auf ein Haus, um anzuklopfen.
 # ----- Market Traders 25b: inviting players into homes (market-visit.js) -----
 Talk, trade things, or invite them to your home. | Habla, intercambia cosas o invita a tu casa. | Rede, tausche Sachen oder lade zu dir nach Hause ein.
 💌 {} invites you home | 💌 {} te invita a su casa | 💌 {} lädt dich nach Hause ein

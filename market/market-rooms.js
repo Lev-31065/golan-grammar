@@ -328,7 +328,7 @@ mkIndoorDrawItem = function (ctx, it, I) {
 // The word of the thing I tapped, for a moment.
 MK_OVER_EXTRAS.push((ctx) => {
   const r = mk.roomWord, I = mkIndoorHere();
-  if (!r || !I || I.kind !== "house" || mk.time - r.at > 2.6) return;
+  if (!r || (r.zone ? r.zone !== mk.zone : !I || I.kind !== "house") || mk.time - r.at > 2.6) return; // (zone: someone behind a door outside, market-quarter.js)
   const t = MK.tile;
   ctx.save(); ctx.globalAlpha = Math.min(1, (2.6 - (mk.time - r.at)) * 2);
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = mkRtl() ? "rtl" : "ltr";

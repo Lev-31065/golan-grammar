@@ -325,7 +325,7 @@ function mkDrawBigMap(canvas, box) {
     ctx.font = `900 ${Math.max(13, Math.min(24, cssW / 40))}px Rubik, sans-serif`;
     ctx.textAlign = "center"; ctx.direction = mkRtl() ? "rtl" : "ltr";
     ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 4;
-    const lx = X(q, A.x + A.w / 2), ly = Y(q, A.y + A.h) - 10;
+    const lx = X(q, A.x + A.w / 2), ly = Y(q, A.nameH || A.y + A.h) - 10;
     ctx.strokeText(`${MK_ZONE_ICONS[A.id] || ""} ${n[0]}`, lx, ly); ctx.fillText(`${MK_ZONE_ICONS[A.id] || ""} ${n[0]}`, lx, ly);
     ctx.direction = "ltr";
   }
