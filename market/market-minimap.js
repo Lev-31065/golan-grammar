@@ -39,6 +39,8 @@ function mkPointName(p) {
   }
   if (p.kind === "home") { const n = mkHomeName(); return [n[0], n[1], "🏠"]; }
   if (p.kind === "stop") return ["", "", "🚌"];
+  if (p.kind === "food") { const P = mkFoodPlace(p.place); return P ? ["", "", P.icon] : null; } // (26c: restaurants, and places for sale)
+  if (p.kind === "rest") { const r = mkRest(); return !r ? ["", "", "🏷️"] : r.id === p.rest ? ["", "", "⭐🍽️"] : null; }
   if (p.kind === "exit" && !p.door) { // (a shop door: no arrow, market-inside.js)
     const n = MK_COUNTRIES[mk.country].zones[p.to] || [p.to, ""];
     return [n[0], n[1], (MK_ZONE_ICONS[p.to] || "") + (p.x === 0 ? " ⬅" : " ➡")];
@@ -158,6 +160,7 @@ function mkMinimapFrame() {
     else if (p.kind === "mine") icon("⭐", x, y - 2 * dpr, 13 * dpr);
     else if (p.kind === "home") icon("🏠", x, y - 2 * dpr, 12 * dpr);
     else if (p.kind === "stop") icon("🚌", x, y, 10 * dpr);
+    else if (p.kind === "food" || p.kind === "rest") { const nm = mkPointName(p); if (nm) icon(nm[2], x, y, 9 * dpr); }
     else if (p.kind === "exit" && !p.door && p.y === Math.min(...z.points.filter((q) => q.kind === "exit" && q.to === p.to).map((q) => q.y))) {
       ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1d2a33"; ctx.lineWidth = 1 * dpr;
       const dir = p.x === 0 ? -1 : 1, ax = p.x === 0 ? 5 * dpr : W - 5 * dpr, ay = (p.y + 1) * t * k;
@@ -366,7 +369,7 @@ function mkDrawBigMap(canvas, box) {
   for (const q of parts) {
     const order = [...q.z.points].sort((a, b) => ({ mine: 0, home: 1 }[a.kind] ?? 2) - ({ mine: 0, home: 1 }[b.kind] ?? 2));
     for (const p of order) {
-      if (!["trader", "gate", "mine", "home", "stop"].includes(p.kind)) continue;
+      if (!["trader", "gate", "mine", "home", "stop", "food", "rest"].includes(p.kind)) continue;
       const cx = p.box ? X(q, p.box[0] + p.box[2] / 2) : X(q, p.x + 0.5);
       const cy = p.box ? Y(q, p.box[1]) + 4 : Y(q, p.y);
       label(q, p, cx, cy, p.kind);

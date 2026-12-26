@@ -46,7 +46,7 @@ const MK_HIRE_SAY = {
 // Names: [learned, other] per country (girls, boys).
 const MK_HIRE_NAMES = {
   il: { f: [["נוֹעָה", "Noa"], ["מַיָּה", "Maya"], ["תָּמָר", "Tamar"], ["שִׁירָה", "Shira"], ["יָעֵל", "Yael"], ["רוֹנִי", "Roni"]], m: [["אִיתַי", "Itai"], ["יוֹנָתָן", "Yonatan"], ["עוֹמֶר", "Omer"], ["אָבִי", "Avi"], ["דָּוִד", "David"], ["אָרִיאֵל", "Ariel"]] },
-  mx: { f: [["Lupita", "לוּפִּיטָה"], ["Sofía", "סוֹפִיָּה"], ["Valeria", "וָלֶרְיָה"], ["Ximena", "חִימֶנָה"]], m: [["Diego", "דְּיֶגוֹ"], ["Mateo", "מָתֶאוֹ"], ["Santiago", "סַנְטְיָאגוֹ"], ["Emiliano", "אֶמִילְיָאנוֹ"]] },
+  mx: { f: [["Lupita", "Lupita"], ["Sofía", "Sofía"], ["Valeria", "Valeria"], ["Ximena", "Ximena"]], m: [["Diego", "Diego"], ["Mateo", "Mateo"], ["Santiago", "Santiago"], ["Emiliano", "Emiliano"]] },
   us: { f: [["Emma", "אֶמָּה"], ["Olivia", "אוֹלִיבְיָה"], ["Ava", "אֵיבָה"], ["Harper", "הַארְפֶּר"]], m: [["Liam", "לִיאַם"], ["Noah", "נוֹאָה"], ["Ethan", "אִיתָן"], ["Mason", "מֵייסוֹן"]] },
   de: { f: [["Lena", "לֵנָה"], ["Mia", "מִיָּה"], ["Hanna", "חַנָּה"], ["Emma", "אֶמָּה"]], m: [["Paul", "פָּאוּל"], ["Felix", "פֶלִיקְס"], ["Jonas", "יוֹנָס"], ["Lukas", "לוּקָס"]] },
 };

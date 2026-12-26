@@ -1,16 +1,18 @@
 # Next session
 
-## DO FIRST (session ended 2026-12-26, after 26b)
-**Where we stopped:** v **2026-12-26b** is live: 20 homes in each of the other countries' towns (market-homes.js). Before it, 26a: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
+## DO FIRST (session ended 2026-12-26, after 26c)
+**Where we stopped:** v **2026-12-26c** is live: my own restaurant (market-myrest.js) and 2 more restaurants per country. Before it, 26b: 20 homes in each of the other countries' towns (market-homes.js). Before it, 26a: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
 
 **Ask Daniel (not tested by him yet):**
+- 26c: are the prices right (places ₪2,000 / ₪4,500, `MK_REST`; ingredients, `MK_REST_COST`)? Is running it yourself fun, and is hiring worth it? Any odd Hebrew?
 - 26a: is Exit easy now on his phone? Did the shelf go down where he wants it? Is a delivery shift fun? (26b made the rides outside Jerusalem longer: long enough now?) Pay right (delivery ₪45 + tips, cashier ₪48 + tips, manager ₪85; `MK_JOBS` in market-work.js)? Any odd Hebrew?
 - 25b: did inviting each other home work on two real phones (only tested with pretend players)?
 
 **Next steps, one at a time (he tests after each):**
-1. My own restaurant (jobs step 4, market-work.js top comment).
+1. Other players can see my restaurant and eat there (needs new SQL that Daniel runs in Supabase; until then `s.rest` is only in the player's save).
 
 **Small things:**
+- Test rig: the old `waiter` test in t.js never waits for timers and always stops at the first table; use `T=2&s=wait` (t2.js), which plays a whole shift. `rest` needs 40000 ms of virtual time; check for the DONE line.
 - "Test" rentals (if not done; they end by themselves on Dec 31): Supabase → SQL Editor → Run: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
 - Tests: block sign-ins too (`supabase.co/auth/`), many runs in a row hit the live sign-in limit.
 

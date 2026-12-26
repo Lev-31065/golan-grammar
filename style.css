@@ -2511,3 +2511,13 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-tight .mk-good-name, .mk-tight .mk-good-name * { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.1; }
 .mk-goods.mk-tight .mk-good-name .mk-t { font-size: 10.5px; letter-spacing: -0.2px; }
 .mk-goods.mk-tight .mk-good-name { padding-left: 1px; padding-right: 1px; }
+
+/* Market Traders 26c: my own restaurant (market-myrest.js) */
+.mk-indoor-bar .mk-rest-btn { background: #fff; font-weight: 700; }
+.mk-rest-price { min-width: 46px; text-align: center; font-size: 14px; direction: ltr; }
+.mk-rest-row { flex-wrap: wrap; }
+.mk-rest-row .mk-row-mid { flex-basis: 60%; }
+.mk-rest-row .mk-row-btns { flex-basis: 100%; justify-content: center; gap: 12px; }
+.mk-rest-row .mk-chipbtn { min-width: 36px; min-height: 36px; justify-content: center; font-size: 17px; font-weight: 800; }
+.mk-rest-color { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #d8c7a6; cursor: pointer; }
+.mk-rest-color.on { box-shadow: 0 0 0 4px #2b1d10; }

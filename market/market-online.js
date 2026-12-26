@@ -170,7 +170,7 @@ function mkOnlineTrack() {
   if (!mkNet.ch || !mk.zone) return;
   const look = typeof mkMyLook === "function" ? mkMyLook() : null;
   const me = typeof mkMe === "function" ? mkMe() : {};
-  const card = { name: me.name || "?", look, z: mk.zone.id, c: mk.country, at: Date.now() };
+  const card = { name: me.name || "?", look, z: mkNetZone(), c: mk.country, at: Date.now() };
   const key = JSON.stringify([card.name, look, card.z, card.c]);
   if (key === mkNet.lookKey) return;
   mkNet.lookKey = key;
@@ -208,10 +208,10 @@ function mkOnlineTick(dt) {
   if (mkNet.posT >= MK_NET.posEvery) {
     mkNet.posT = 0;
     const t = MK.tile;
-    const pos = [Math.round(mk.me.x / t * 20) / 20, Math.round(mk.me.y / t * 20) / 20, mk.me.dir, mk.zone.id].join(",");
+    const pos = [Math.round(mk.me.x / t * 20) / 20, Math.round(mk.me.y / t * 20) / 20, mk.me.dir, mkNetZone()].join(",");
     if (pos !== mkNet.lastPos || mkNet.beatT > MK_NET.beat) {
       mkNet.lastPos = pos; mkNet.beatT = 0;
-      mkSend({ t: "pos", x: mk.me.x / t, y: mk.me.y / t, d: mk.me.dir, z: mk.zone.id });
+      mkSend({ t: "pos", x: mk.me.x / t, y: mk.me.y / t, d: mk.me.dir, z: mkNetZone() });
       mkOnlineTrack();
     }
   }
@@ -333,7 +333,7 @@ function mkSayPhrase(i) {
   mkNet.sentAt = mk.time;
   const fem = typeof myGender !== "undefined" && myGender === "f";
   const line = mkChatLine(i, fem, mkTalkToFem());
-  mkSend({ t: "say", p: i, f: fem, z: mk.zone.id });
+  mkSend({ t: "say", p: i, f: fem, z: mkNetZone() });
   mkMySay(line);
   try { mkSpeak(line.t); } catch {}
 }
@@ -343,7 +343,7 @@ function mkSayTyped(text) {
   if (Math.abs(mk.time - mkNet.sentAt) < MK_NET.gap) { mkHint("Wait a moment before the next message.", "מְחַכִּים רֶגַע לִפְנֵי הַהוֹדָעָה הַבָּאָה."); return false; }
   mkNet.sentAt = mk.time;
   const clean = String(text).replace(/\s+/g, " ").trim();
-  mkSend({ t: "say", text: clean, z: mk.zone.id });
+  mkSend({ t: "say", text: clean, z: mkNetZone() });
   mkMySay({ t: clean, n: "" });
   return true;
 }
@@ -357,6 +357,9 @@ function mkMySay(line) {
 
 // ---------- Drawing the others (and speech bubbles) ----------
 
+// The place I'm in, for the others. My own restaurant is only mine (each player's "in-my1" is another room): nobody
+// else is in it (market-myrest.js).
+function mkNetZone() { const id = mk.zone.id; return id.startsWith("in-my") ? `${id}-${mkNet.uid || "me"}` : id; }
 function mkOthersHere() { return [...mkNet.others.values()].filter((o) => o.x != null && o.c === mk.country && o.z === (mk.zone && mk.zone.id)); }
 // Everyone in MY country (anywhere in it).
 function mkOthersCountry() { return [...mkNet.others.values()].filter((o) => o.c === mk.country); }

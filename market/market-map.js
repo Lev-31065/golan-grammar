@@ -345,6 +345,25 @@ const MKM_FOOD = {
   places: { hummus: [87, 16], cafe: [93, 16] },
   tables: [[88, 21], [91, 21], [94, 21], [97, 21], [88, 24], [91, 24], [94, 24], [97, 24]],
 };
+// More restaurants, and empty places to buy (2026-12-26c): shop fronts (5 × 3) in a row, [place, x, y]. A place called
+// my1 / my2 is for sale: buy it and it's your own restaurant (market-myrest.js). Their tables are inside.
+// Jerusalem: in the stone courtyard below the terrace; other countries: a street of food below the town square.
+const MKM_FOOD_ROW = {
+  il: [["sabich", 75, 28], ["my1", 81, 28], ["my2", 88, 28], ["pizza", 94, 28]],
+  mx: [["taqueria", 1, 17], ["my1", 7, 17], ["my2", 20, 17], ["mariscos", 26, 17]],
+  us: [["burger", 1, 17], ["my1", 7, 17], ["my2", 20, 17], ["noodle", 26, 17]],
+  de: [["imbiss", 1, 17], ["my1", 7, 17], ["my2", 20, 17], ["konditorei", 26, 17]],
+};
+function mkmFoodRow(B) {
+  const row = MKM_FOOD_ROW[B.z.country] || [];
+  for (const [key, x, y] of row) {
+    B.solid(x, y, 5, 3); B.noFind(x, y + 3, 5, 1);
+    B.open(x + 2, y + 2); // (the doorway: step into it = go inside)
+    B.point({ kind: "exit", door: true, to: `in-${key}`, x: x + 2, y: y + 2 });
+    if (row.some((q) => q[1] === x + 6)) B.solid(x + 5, y, 1, 3); // (the wall between two houses)
+    B.lamp(x - 0.5, y + 3.4); B.lamp(x + 5.5, y + 3.4);
+  }
+}
 // HaEgoz Street: starts at x (right of the shuk), sec = a section's width (3 stalls a row, 2 rows), end = the low wall
 // closing it. stalls = [x in the section, y] of the 6 stalls (5 × 3, you stand below); rent = their monthly rent
 // (shekels before MK_RENT_K; 10 less for each section further away). freeShare: open a new section when this share
@@ -395,19 +414,19 @@ function mkmShukAlleys(B, J) {
   B.prop("sheshbesh", 58, 32); B.prop("planter", 60, 24); B.prop("planter", 65, 24);
   B.deco("catbowl", 71, 37);
   B.lamp(57.5, 30.2); B.lamp(67.5, 30.2);
-  // ---- the stone courtyard below (x 74–98, y 26–37): the fountain (it was on the square), a carob tree, benches,
-  // laundry on a line ----
-  B.block("fountain", 91, 30, 2, 2, { look: "il" });
-  B.block("tree", 79, 31, 1, 1, { k: "carob", s: 1.1 });
-  B.block("tree", 97, 28, 1, 1, { k: "almond", s: 0.9 });
-  B.prop("olivepot", 75, 28); B.prop("olivepot", 85, 28); B.prop("olivepot", 88, 33);
-  B.prop("bench", 76, 35, { w2: true }); B.prop("bench", 81, 35, { w2: true }); B.prop("sheshbesh", 84, 32);
-  B.prop("bench", 90, 34, { w2: true }); B.prop("bench", 95, 34, { w2: true });
-  B.thing("laundry", 74, 29, 12, 1, { y0: 28.4, y1: 28.6 });
-  B.prop("pots", 88, 28); B.prop("pots", 88, 36); B.prop("pots", 97, 36);
-  B.lamp(80.5, 26.6); B.lamp(92.5, 27.6); B.lamp(80.5, 37.6); B.lamp(92.5, 37.6);
-  for (let k = 0; k < 4; k++) B.deco(r() < 0.5 ? "drain" : "leaves", 74 + Math.floor(r() * 24), 27 + Math.floor(r() * 11));
-  z.people.push([64, 27, "streets"], [86, 30, "market"]);
+  // ---- the stone courtyard below (x 74–98, y 26–37): 4 more shop fronts (2026-12-26c: two restaurants and two places
+  // for sale, a passage between them at x 86–87), below them the fountain, a carob tree, benches ----
+  mkmFoodRow(B);
+  B.block("fountain", 86, 34, 2, 2, { look: "il" });
+  B.block("tree", 78, 34, 1, 1, { k: "carob", s: 1.1 });
+  B.block("tree", 95, 34, 1, 1, { k: "almond", s: 0.9 });
+  B.prop("olivepot", 80, 31); B.prop("olivepot", 93, 31); B.prop("olivepot", 74, 33);
+  B.prop("bench", 75, 36, { w2: true }); B.prop("bench", 81, 35, { w2: true }); B.prop("sheshbesh", 84, 36);
+  B.prop("bench", 90, 35, { w2: true }); B.prop("bench", 97, 36, { w2: true });
+  B.prop("pots", 99, 31); B.prop("pots", 89, 37);
+  B.lamp(80.5, 37.6); B.lamp(92.5, 37.6);
+  for (let k = 0; k < 4; k++) B.deco(r() < 0.5 ? "drain" : "leaves", 74 + Math.floor(r() * 24), 32 + Math.floor(r() * 6));
+  z.people.push([64, 27, "streets"], [87, 32, "market"]);
 }
 
 // HaEgoz Street: n sections of 6 stalls (the stalls themselves are built by market-own.js: MK_ESTATE.il "egoz-k-i"),
@@ -856,7 +875,7 @@ function mkmDeadSea(c, zoneId) {
 }
 
 // ----- A town square (Mexico City, Seattle, Berlin): 2 shops, a cart, a fountain; below it a neighborhood of homes
-// (32 × 44: the square is the top 16 rows, the homes are in market-homes.js) -----
+// (32 × 51: the square is the top 16 rows, then the food street, then the homes: market-homes.js) -----
 function mkmTown(c, zoneId) {
   const B = mkmBuilder(c, zoneId, 32, MKH.rows), z = B.z;
   const roster = MK_ROSTER[c].town;
@@ -870,7 +889,11 @@ function mkmTown(c, zoneId) {
   // MY HOUSE (market-home.js, 2026-12-23): a door in the last house on the street
   B.point({ kind: "home", est: "home", x: 27, y: 5, box: [27, 3, 1, 3], door: [27, 5] }); // (Market Traders 4: for sale, market-own.js)
   B.block("fountain", 15, 10, 2, 2, { look: c });
-  // the bottom: a row of trees and benches, then the homes
+  // the bottom: a row of trees and benches, a street of restaurants (2026-12-26c), then the homes
+  B.ground("sidewalk", [0, 16, 32, 7]);
+  B.solid(0, 16, 1, 7); B.thing("edge", 0, 16, 1, 7, { side: "left" });
+  B.solid(31, 16, 1, 7); B.thing("edge", 31, 16, 1, 7, { side: "right" });
+  mkmFoodRow(B);
   mkmHomes(B);
   for (const x of [2, 8, 23, 29]) B.block("tree", x, 15, 1, 1, { k: c === "mx" ? "jacaranda" : c === "us" ? "maple" : "linden", s: 1 });
   B.prop("bench", 4, 15, { w2: true }); B.prop("bench", 25, 15, { w2: true });

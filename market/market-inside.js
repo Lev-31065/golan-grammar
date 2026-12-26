@@ -459,7 +459,9 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   const t = MK.tile;
   for (const it of I.items) sprites.push({ y: (it.y + it.h) * t - 2, draw: () => { try { mkIndoorDrawItem(ctx, it, I); } catch (error) { reportProblem(error, "market indoor " + it.f); } } });
   const k = I.keeper;
-  if (k) sprites.push({ y: k.y * t, draw: () => {
+  const mine = Boolean(I.P && I.P.mine); // (my own restaurant: only the people I hired are there, market-myrest.js)
+  if (k && mine && !I.P.person) sprites.push({ y: k.y * t, draw: () => mkRestDrawDesk(ctx, k) });
+  else if (k) sprites.push({ y: k.y * t, draw: () => {
     try {
       ctx.save();
       if (k.clip) { ctx.beginPath(); ctx.rect(k.x * t - t, k.y * t - t * 2.2, t * 2, (k.clip - k.y) * t + t * 2.2); ctx.clip(); }
@@ -472,7 +474,7 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
       }
     } catch (error) { reportProblem(error, "market indoor keeper"); }
   } });
-  if (I.cook) sprites.push({ y: 1.2 * t, draw: () => { try { mkIndoorDrawCook(ctx, I); } catch (error) { reportProblem(error, "market indoor cook"); } } });
+  if (I.cook && (!mine || mkRestHas("cook"))) sprites.push({ y: 1.2 * t, draw: () => { try { mkIndoorDrawCook(ctx, I); } catch (error) { reportProblem(error, "market indoor cook"); } } });
 });
 // Someone sitting (a customer waiting, a diner): the seated picture of market-night.js.
 function mkIndoorSitter(i) {
@@ -705,7 +707,7 @@ function mkDrawShopFront(ctx, p, o) {
     ctx.restore();
     ctx.fillStyle = "#d9d9d9"; mkRoundRect(ctx, px - pw / 2 - 2, py - 4, pw + 4, 6, 3); ctx.fill(); mkRoundRect(ctx, px - pw / 2 - 2, py + ph - 2, pw + 4, 6, 3); ctx.fill();
   }
-  if (o.kind === "food") {
+  if (o.kind === "food" && !o.empty) {
     const mx = doorX + doorW + t * 0.5, my = base - t * 0.55;
     ctx.fillStyle = "#6b4a2e"; ctx.beginPath(); ctx.moveTo(mx - t * 0.2, base); ctx.lineTo(mx - t * 0.12, my); ctx.lineTo(mx + t * 0.12, my); ctx.lineTo(mx + t * 0.2, base); ctx.lineWidth = 3; ctx.strokeStyle = "#6b4a2e"; ctx.stroke();
     ctx.fillStyle = "#2d3a33"; mkRoundRect(ctx, mx - t * 0.17, my - 2, t * 0.34, t * 0.4, 3); ctx.fill();
@@ -715,6 +717,11 @@ function mkDrawShopFront(ctx, p, o) {
 }
 // What you see through a shop's window.
 function mkDrawShopWindow(ctx, o, x, y, w, h, side) {
+  if (o.empty) { // (nobody there yet: paper on the glass, market-myrest.js)
+    ctx.fillStyle = "#d9cdb4"; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(120,100,70,0.35)"; ctx.lineWidth = 1; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x, y + h * k / 4); ctx.lineTo(x + w, y + h * k / 4 - 3); ctx.stroke(); }
+    return;
+  }
   const t = MK.tile;
   if (o.kind === "barber") {
     if (side === 0) { // a mirror and a red chair

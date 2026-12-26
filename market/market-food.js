@@ -7,6 +7,8 @@
 //   🧆 and Yael's café ☕, shop fronts drawn in code (a stone house, the sign, an awning, tables in the window, the
 //   cook in the open door), and a terrace in front: tables with umbrellas, people eating, a waiter walking around.
 //   Other countries: one restaurant on a street in town (a sign over a house door, like the barber there).
+//   2026-12-26c: 2 more in every country, with shop fronts of their own (market-map.js MKM_FOOD_ROW), between them
+//   places for sale (market-myrest.js).
 // • Inside (mk.scene.kind = "food", like the barber's scene): the waiter greets you, the menu is cards with the
 //   dishes' pictures and prices, you order in the language you learn ("I'd like a plate of hummus, please"), they say
 //   the price, ✅ deal pays (mkPayService), the plate comes, you eat it right there (+🍎, much more than a fruit).
@@ -35,6 +37,23 @@ const MK_FOOD_PLACES = {
         { id: "malabi", t: "מַלַבִּי", n: "malabi (rose pudding)", ask: "מַלַבִּי", emoji: "🍮", price: 16, fill: 15 },
         { id: "coffee", t: "קָפֶה הָפוּךְ", n: "a latte (café hafuch)", ask: "קָפֶה הָפוּךְ", emoji: "☕", price: 14, fill: 6 },
       ] },
+    { id: "sabich", icon: "🥙", name: ["הַסַּבִּיחַ שֶׁל רָמִי", "Rami's Sabich"], sign: "סַבִּיחַ", color: "#6a3d8f", awning: ["#8e5bb5", "#fff8e6"], wall: ["#efe6f5", "#d3c1e0"], tile: "#6a3d8f",
+      person: { name: ["רָמִי", "Rami"], look: { g: "m", age: "adult", skin: "s4", hair: "curly", hairColor: "black", beard: "none", hat: "none", glasses: true, shirt: "#8e5bb5", apron: "#ffffff", extra: "none" } },
+      menu: [
+        { id: "sabich", t: "סַבִּיחַ", n: "sabich (pita with eggplant and egg)", ask: "סַבִּיחַ", emoji: "🥙", price: 28, fill: 55 },
+        { id: "shawarma", t: "שָׁוַארְמָה בְּפִיתָה", n: "shawarma in a pita", ask: "שָׁוַארְמָה בְּפִיתָה", emoji: "🌯", price: 44, fill: 75 },
+        { id: "chips", t: "צִ׳יפְּס", n: "french fries", ask: "צִ׳יפְּס", emoji: "🍟", price: 18, fill: 30 },
+        { id: "minttea", t: "תֵּה עִם נַעְנַע", n: "mint tea", ask: "תֵּה עִם נַעְנַע", emoji: "🍵", price: 10, fill: 5 },
+      ] },
+    { id: "pizza", icon: "🍕", name: ["הַפִּיצָה שֶׁל סִיגָל", "Sigal's Pizza"], sign: "פִּיצָה", color: "#b3262a", awning: ["#d0342c", "#ffffff"], wall: ["#fbeede", "#ecd2ad"], tile: "#3f7d3a",
+      person: { name: ["סִיגָל", "Sigal"], look: { g: "f", age: "adult", skin: "s3", hair: "curly", hairColor: "red", beard: "none", hat: "none", glasses: false, shirt: "#3f7d3a", apron: "#ffffff", extra: "none" } },
+      menu: [
+        { id: "slice", t: "מְשׁוּלַּשׁ פִּיצָה", n: "a slice of pizza", ask: "מְשׁוּלַּשׁ פִּיצָה", art: { art: "dish", shape: "pizza" }, price: 20, fill: 40 },
+        { id: "pasta", t: "פַּסְטָה בְּרוֹטֶב עַגְבָנִיּוֹת", n: "pasta in tomato sauce", ask: "פַּסְטָה בְּרוֹטֶב עַגְבָנִיּוֹת", art: { art: "dish", shape: "noodles" }, price: 42, fill: 70 },
+        { id: "omelette", t: "חֲבִיתָה", n: "an omelette", ask: "חֲבִיתָה", emoji: "🍳", price: 26, fill: 45 },
+        { id: "icecream", t: "גְּלִידָה", n: "ice cream", ask: "גְּלִידָה", emoji: "🍨", price: 16, fill: 15 },
+        { id: "juice", t: "מִיץ תַּפּוּחִים", n: "apple juice", ask: "מִיץ תַּפּוּחִים", emoji: "🧃", price: 10, fill: 5 },
+      ] },
   ],
   mx: [
     { id: "fonda", icon: "🍲", name: ["Fonda Doña Rosa", "Doña Rosa's Kitchen"], sign: "Fonda", color: "#c2410c", awning: ["#e76f51", "#ffd166"], wall: ["#fbe3c4", "#f0b98a"], tile: "#2f6fb5",
@@ -44,6 +63,22 @@ const MK_FOOD_PLACES = {
         { id: "pozole", t: "el pozole", n: "pozole (hominy soup)", ask: "un pozole", art: { art: "dish", shape: "soup" }, price: 42, fill: 65 },
         { id: "arroz", t: "el arroz con pollo", n: "rice with chicken", ask: "un arroz con pollo", art: { art: "dish", shape: "rice" }, price: 38, fill: 60 },
         { id: "agua", t: "el agua de jamaica", n: "hibiscus water", ask: "un agua de jamaica", emoji: "🥤", price: 10, fill: 5 },
+      ] },
+    { id: "taqueria", icon: "🌮", name: ["Taquería El Güero", "El Güero's Taco Shop"], sign: "Taquería", color: "#2f7d4f", awning: ["#3a9d5f", "#ffffff"], wall: ["#e9f3dc", "#c4dba6"], tile: "#c2410c",
+      person: { name: ["El Güero", "El Güero"], look: { g: "m", age: "adult", skin: "s2", hair: "short", hairColor: "blond", beard: "mustache", hat: "none", glasses: false, shirt: "#ffffff", apron: "#2f7d4f", extra: "none" } },
+      menu: [
+        { id: "quesadilla", t: "la quesadilla", n: "a quesadilla", ask: "una quesadilla", emoji: "🫓", price: 24, fill: 45 },
+        { id: "guacamole", t: "el guacamole", n: "guacamole", ask: "un guacamole", emoji: "🥑", price: 26, fill: 35 },
+        { id: "torta", t: "la torta de carne", n: "a meat sandwich (torta)", ask: "una torta de carne", art: { art: "dish", shape: "sandwich" }, price: 36, fill: 65 },
+        { id: "horchata", t: "el agua de horchata", n: "horchata (rice drink)", ask: "un agua de horchata", emoji: "🥛", price: 10, fill: 6 },
+      ] },
+    { id: "mariscos", icon: "🐟", name: ["Mariscos La Ola", "The Wave Seafood"], sign: "Mariscos", color: "#1f6f9a", awning: ["#2f8fc0", "#ffffff"], wall: ["#e2f1f7", "#b5d8e8"], tile: "#1f6f9a",
+      person: { name: ["Marisol", "Marisol"], look: { g: "f", age: "adult", skin: "s4", hair: "ponytail", hairColor: "black", beard: "none", hat: "none", glasses: false, shirt: "#2f8fc0", apron: "#ffffff", extra: "none" } },
+      menu: [
+        { id: "tacosfish", t: "los tacos de pescado", n: "fish tacos", ask: "unos tacos de pescado", art: { art: "dish", shape: "taco" }, price: 38, fill: 60 },
+        { id: "ceviche", t: "el ceviche", n: "ceviche (fish in lime juice)", ask: "un ceviche", art: { art: "dish", shape: "salad" }, price: 46, fill: 55 },
+        { id: "caldo", t: "el caldo de pescado", n: "fish soup", ask: "un caldo de pescado", art: { art: "dish", shape: "soup" }, price: 40, fill: 65 },
+        { id: "limonada", t: "la limonada", n: "lemonade", ask: "una limonada", emoji: "🍹", price: 10, fill: 5 },
       ] },
   ],
   us: [
@@ -56,6 +91,22 @@ const MK_FOOD_PLACES = {
         { id: "pancakes", t: "pancakes", n: "פַּנְקֵייקְס", ask: "the pancakes", emoji: "🥞", price: 30, fill: 50 },
         { id: "coffee", t: "coffee", n: "קָפֶה", ask: "a coffee", emoji: "☕", price: 12, fill: 6 },
       ] },
+    { id: "burger", icon: "🍔", name: ["Big Al's Burgers", "הַהַמְבּוּרְגֶּר שֶׁל אַל"], sign: "Burgers", color: "#d9822b", awning: ["#f2a33a", "#ffffff"], wall: ["#fff1d9", "#f3d3a0"], tile: "#7a2e2e",
+      person: { name: ["Big Al", "בִּיג אַל"], look: { g: "m", age: "adult", skin: "s5", hair: "bald", hairColor: "black", beard: "short", hat: "none", glasses: false, shirt: "#7a2e2e", apron: "#ffffff", extra: "none" } },
+      menu: [
+        { id: "cheeseburger", t: "a cheeseburger", n: "צִ׳יזְבּוּרְגֶּר", ask: "a cheeseburger", emoji: "🍔", price: 38, fill: 65 },
+        { id: "fries", t: "french fries", n: "צִ׳יפְּס", ask: "some french fries", emoji: "🍟", price: 16, fill: 30 },
+        { id: "hotdog", t: "a hot dog", n: "נַקְנִיקִיָּה בְּלַחְמָנִיָּה", ask: "a hot dog", art: { art: "dish", shape: "hotdog" }, price: 22, fill: 40 },
+        { id: "milkshake", t: "a strawberry milkshake", n: "מִילְקְשֵׁייק תּוּת", ask: "a strawberry milkshake", emoji: "🥤", price: 18, fill: 15 },
+      ] },
+    { id: "noodle", icon: "🍜", name: ["Pike Street Noodles", "הָאִטְרִיּוֹת שֶׁל פַּייק סְטְרִיט"], sign: "Noodles", color: "#2a6f6f", awning: ["#2f8f8a", "#ffe9c9"], wall: ["#e6f2ee", "#bcd9d0"], tile: "#c1121f",
+      person: { name: ["Mei", "מֵיי"], look: { g: "f", age: "adult", skin: "s2", hair: "bun", hairColor: "black", beard: "none", hat: "none", glasses: true, shirt: "#c1121f", apron: "#2b2b2b", extra: "none" } },
+      menu: [
+        { id: "noodlesoup", t: "chicken noodle soup", n: "מְרַק עוֹף עִם אִטְרִיּוֹת", ask: "the chicken noodle soup", emoji: "🍜", price: 36, fill: 65 },
+        { id: "friedrice", t: "fried rice", n: "אוֹרֶז מְטוּגָּן", ask: "the fried rice", art: { art: "dish", shape: "rice" }, price: 32, fill: 55 },
+        { id: "sushi", t: "sushi", n: "סוּשִׁי", ask: "the sushi", emoji: "🍣", price: 48, fill: 60 },
+        { id: "lemonade", t: "lemonade", n: "לִימוֹנָדָה", ask: "a lemonade", emoji: "🍋", price: 10, fill: 5 },
+      ] },
   ],
   de: [
     { id: "gasthaus", icon: "🍽️", name: ["Gasthaus zur Linde", "פּוּנְדַק הַתִּרְזָה"], sign: "Gasthaus", color: "#3f5d3a", awning: ["#4a7c59", "#f4efe6"], wall: ["#f3ead8", "#d9c7a2"], tile: "#6b4a2e",
@@ -66,6 +117,22 @@ const MK_FOOD_PLACES = {
         { id: "spaetzle", t: "die Käsespätzle", n: "שְׁפֶּצְלֶה בִּגְבִינָה (אִטְרִיּוֹת)", ask: "Käsespätzle", art: { art: "dish", shape: "noodles" }, price: 40, fill: 65 },
         { id: "salat", t: "der Salat", n: "סָלָט", ask: "einen Salat", art: { art: "dish", shape: "salad" }, price: 20, fill: 25 },
         { id: "schorle", t: "die Apfelschorle", n: "מִיץ תַּפּוּחִים עִם סוֹדָה", ask: "eine Apfelschorle", emoji: "🧃", price: 10, fill: 5 },
+      ] },
+    { id: "imbiss", icon: "🥙", name: ["Aylas Imbiss", "דּוּכַן הָאוֹכֶל שֶׁל אַיְלָה"], sign: "Imbiss", color: "#b3262a", awning: ["#d0342c", "#ffe066"], wall: ["#fbeede", "#ecd2ad"], tile: "#b3262a",
+      person: { name: ["Ayla", "אַיְלָה"], look: { g: "f", age: "adult", skin: "s3", hair: "long", hairColor: "black", beard: "none", hat: "none", glasses: false, shirt: "#d0342c", apron: "#2b2b2b", extra: "none" } },
+      menu: [
+        { id: "doener", t: "der Döner", n: "דּוֹנֶר (בָּשָׂר בְּלֶחֶם)", ask: "einen Döner", emoji: "🥙", price: 32, fill: 65 },
+        { id: "currywurst", t: "die Currywurst", n: "נַקְנִיקִיָּה בְּקָארִי", ask: "eine Currywurst", art: { art: "dish", shape: "hotdog" }, price: 24, fill: 45 },
+        { id: "pommes", t: "die Pommes", n: "צִ׳יפְּס", ask: "Pommes", emoji: "🍟", price: 16, fill: 30 },
+        { id: "limonade", t: "die Limonade", n: "לִימוֹנָדָה", ask: "eine Limonade", emoji: "🍋", price: 10, fill: 5 },
+      ] },
+    { id: "konditorei", icon: "🍰", name: ["Café Morgenrot", "קָפֶה מוֹרְגֶּנְרוֹט"], sign: "Café", color: "#8a5a7a", awning: ["#b57a9e", "#ffffff"], wall: ["#f8eaf1", "#e3c3d3"], tile: "#8a5a32",
+      person: { name: ["Matthias", "מַתִּיאַס"], look: { g: "m", age: "old", skin: "s1", hair: "short", hairColor: "gray", beard: "short", hat: "none", glasses: true, shirt: "#b57a9e", apron: "#ffffff", extra: "none" } },
+      menu: [
+        { id: "apfelkuchen", t: "der Apfelkuchen", n: "עוּגַת תַּפּוּחִים", ask: "ein Stück Apfelkuchen", emoji: "🥧", price: 18, fill: 30 },
+        { id: "omelett", t: "das Omelett", n: "חֲבִיתָה", ask: "ein Omelett", emoji: "🍳", price: 30, fill: 50 },
+        { id: "kaesebrot", t: "das Käsebrot", n: "לֶחֶם עִם גְּבִינָה", ask: "ein Käsebrot", art: { art: "dish", shape: "sandwich" }, price: 20, fill: 40 },
+        { id: "kaffee", t: "der Kaffee", n: "קָפֶה", ask: "einen Kaffee", emoji: "☕", price: 12, fill: 6 },
       ] },
   ],
 };
@@ -294,6 +361,12 @@ if (typeof mkDrawScene2 === "function") {
 MK_ZONE_EXTRAS.push((z) => {
   const list = MK_FOOD_PLACES[z.country];
   if (!list) return;
+  const row = z.id === (z.country === "il" ? "market" : "town") && (z.country !== "il" || z.areas) ? MKM_FOOD_ROW[z.country] : [];
+  const front = ([key, x, y]) => {
+    if (!list.some((P) => P.id === key)) return; // (a place for sale: market-myrest.js)
+    z.points.push({ kind: "food", place: key, x: x + 2, y: y + 3, box: [x, y, 5, 3], front: true });
+    mkNoFindAt(z, x + 2, y + 3);
+  };
   if (z.country === "il") {
     if (z.id !== "market" || !z.areas || typeof MKM_FOOD === "undefined") return;
     for (const P of list) {
@@ -303,6 +376,7 @@ MK_ZONE_EXTRAS.push((z) => {
       z.points.push({ kind: "food", place: P.id, x: x + 2, y: y + 3, box: [x, y, 5, 3], front: true });
       mkNoFindAt(z, x + 2, y + 3);
     }
+    row.forEach(front);
     return;
   }
   if (z.id !== "town") return;
@@ -310,6 +384,7 @@ MK_ZONE_EXTRAS.push((z) => {
   // (the strictest rule first: far from other doors, room in front; then less strict, so there is always one)
   const tries = [[4, true], [3, true], [3, false], [2, false], [1, false]];
   for (const P of list) {
+    if (row.some((q) => q[0] === P.id)) continue;
     let at = null;
     for (const [near, room] of tries) {
       for (const th of z.things) {
@@ -325,6 +400,7 @@ MK_ZONE_EXTRAS.push((z) => {
     z.points.push({ kind: "food", place: P.id, x: at[0], y: at[1], box: [at[0] - 1, at[1] - 2, 3, 2] });
     mkNoFindAt(z, at[0], at[1]);
   }
+  row.forEach(front); // (after the one on the square, so 🧭 goes to that one first)
 });
 
 // Tapping a restaurant (its front, its sign or the square at its door): walk there and go in.

@@ -103,12 +103,13 @@ function mkIndoorBar() {
   mkEl.classList.toggle("mk-indoors", show);
   if (!show) { if (mkRowEl) mkRowEl.hidden = true; return; }
   if (!mkRowEl) { mkRowEl = mkNode("div", "mk-indoor-bar"); mkEl.append(mkRowEl); }
-  const home = mkInHouse(), key = [home, COURSE.id].join("|");
+  const home = mkInHouse(), mine = Boolean(I.P && I.P.mine), key = [home, mine, COURSE.id].join("|");
   if (mkRowEl.dataset.key !== key) {
     mkRowEl.dataset.key = key; mkRowEl.replaceChildren();
     const add = (cls, en, he, go) => { const b = mkNode("button", "mk-house-btn " + cls); b.type = "button"; setBilingual(b, en, he); b.addEventListener("click", () => { if (mk.busy || mk.scene) return; try { unlockSpeech(); } catch {} go(); }); mkRowEl.append(b); };
     add("mk-out-btn", "🚪 Exit", "🚪 יְצִיאָה", mkGoOut);
     if (home) { add("", "🪑 Put down", "🪑 לָשִׂים", mkPutDownOpen); add("", "🏠 My home", "🏠 הַבַּיִת שֶׁלִּי", mkMyHomeOpen); }
+    if (mine) { add("mk-rest-btn", "📋 My restaurant", "📋 הַמִּסְעָדָה שֶׁלִּי", mkRestPanel); add("mk-rest-btn", "▶️ Open", "▶️ פּוֹתְחִים", mkRestServe); }
   }
   if (mkv.bar && mkv.bar.parentNode !== mkRowEl) mkRowEl.append(mkv.bar); // (a guest's nice words)
   mkRowEl.hidden = false;

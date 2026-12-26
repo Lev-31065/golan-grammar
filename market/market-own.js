@@ -236,13 +236,14 @@ MK_OVER_EXTRAS.push((ctx) => {
   }
 });
 function mkMyHouseWord() { return { he: "הַבַּיִת שֶׁלִּי", es: "Mi casa", en: "My house", de: "Mein Haus" }[mkLang()] || "My house"; }
-function mkDrawSaleSign(ctx, cx, y, price) {
+// (plain = a price to pay once, for sale: market-myrest.js)
+function mkDrawSaleSign(ctx, cx, y, price, plain) {
   const t = MK.tile;
   ctx.save();
   const bob = Math.sin(mk.time * 2 + cx) * 2;
   ctx.font = `800 ${Math.round(t * 0.26)}px Rubik, sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = mkRtl() ? "rtl" : "ltr";
-  const top = `🏷️ ${MK_FOR_SALE[mkLang()] || MK_FOR_SALE.en}`, bottom = `${mkDigits(price)} ${MK_PER_MONTH[mkLang()] || MK_PER_MONTH.en}`;
+  const top = `🏷️ ${plain || MK_FOR_SALE[mkLang()] || MK_FOR_SALE.en}`, bottom = plain ? mkDigits(price) : `${mkDigits(price)} ${MK_PER_MONTH[mkLang()] || MK_PER_MONTH.en}`;
   const w = Math.max(ctx.measureText(top).width, ctx.measureText(bottom).width) + 20, h = t * 0.72;
   const x0 = cx - w / 2, y0 = y - h / 2 + bob;
   ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;

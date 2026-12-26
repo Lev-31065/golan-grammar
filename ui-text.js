@@ -1214,4 +1214,68 @@ Cozy home: {}/5. More things = cozier. | Casa acogedora: {}/5. Más cosas = más
 ✅ That's the right change. | ✅ Es el cambio correcto. | ✅ Das Wechselgeld stimmt.
 {} What happened? Tap the worker who can help. | {} ¿Qué pasó? Toca al trabajador que puede ayudar. | {} Was ist passiert? Tippe auf die Person, die helfen kann.
 {} Tell them what to do. | {} Dile qué hacer. | {} Sag der Person, was zu tun ist.
+📋 My restaurant | 📋 Mi restaurante | 📋 Mein Restaurant
+My restaurant | Mi restaurante | Mein Restaurant
+🍽️ My restaurant | 🍽️ Mi restaurante | 🍽️ Mein Restaurant
+🧑‍🍳 My restaurant | 🧑‍🍳 Mi restaurante | 🧑‍🍳 Mein Restaurant
+🏷️ Restaurant for sale | 🏷️ Restaurante en venta | 🏷️ Restaurant zu verkaufen
+▶️ Open | ▶️ Abrir | ▶️ Öffnen
+🧺 First buy ingredients: tap 📋 My restaurant. | 🧺 Primero compra ingredientes: toca 📋 Mi restaurante. | 🧺 Kauf zuerst Zutaten: Tippe auf 📋 Mein Restaurant.
+🏷️ You can have one restaurant in each country. 📋 My restaurant → Sell. | 🏷️ Puedes tener un restaurante en cada país. 📋 Mi restaurante → Vender. | 🏷️ Du kannst in jedem Land ein Restaurant haben. 📋 Mein Restaurant → Verkaufen.
+🏷️ Room for {} dishes on the menu. You pay once, and it's yours. | 🏷️ Caben {} platillos en el menú. Pagas una vez y es tuyo. | 🏷️ Platz für {} Gerichte auf der Karte. Du zahlst einmal, dann gehört es dir.
+🏷️ It costs {}. You need {} more: work in a restaurant or sell at the market. | 🏷️ Cuesta {}. Te faltan {}: trabaja en un restaurante o vende en el mercado. | 🏷️ Es kostet {}. Dir fehlen {}: Arbeite in einem Restaurant oder verkaufe auf dem Markt.
+🔑 You have {}. Buy it for {}? | 🔑 Tienes {}. ¿Lo compras por {}? | 🔑 Du hast {}. Kaufst du es für {}?
+🎉 It's yours! Next: buy ingredients, then open. | 🎉 ¡Es tuyo! Ahora compra ingredientes y luego abre. | 🎉 Es gehört dir! Jetzt Zutaten kaufen, dann öffnen.
+🔑 Go in | 🔑 Entrar | 🔑 Hineingehen
+{} more happy customers for the next star. | Faltan {} clientes contentos para la próxima estrella. | Noch {} zufriedene Gäste bis zum nächsten Stern.
+Customers so far: {}. Earned: {}. | Clientes hasta ahora: {}. Ganaste: {}. | Gäste bisher: {}. Verdient: {}.
+▶️ Open for customers | ▶️ Abrir para los clientes | ▶️ Für Gäste öffnen
+▶️ Open (buy ingredients first) | ▶️ Abrir (primero compra ingredientes) | ▶️ Öffnen (zuerst Zutaten kaufen)
+🧺 Buy ingredients | 🧺 Comprar ingredientes | 🧺 Zutaten kaufen
+🧺 Buy ingredients ({} running out) | 🧺 Comprar ingredientes ({} por acabarse) | 🧺 Zutaten kaufen ({} gehen aus)
+🍽️ Menu and prices ({}/{}) | 🍽️ Menú y precios ({}/{}) | 🍽️ Karte und Preise ({}/{})
+🧑‍🍳 Workers ({}/2) | 🧑‍🍳 Trabajadores ({}/2) | 🧑‍🍳 Personal ({}/2)
+🎨 Name and color | 🎨 Nombre y color | 🎨 Name und Farbe
+🏷️ Sell the restaurant ({}) | 🏷️ Vender el restaurante ({}) | 🏷️ Restaurant verkaufen ({})
+Sure? The menu, the workers and the food go too. Tap again. | ¿Seguro? También se van el menú, los trabajadores y la comida. Toca otra vez. | Sicher? Karte, Personal und Essen sind dann auch weg. Tippe noch mal.
+🏷️ Sold for {}. | 🏷️ Vendido por {}. | 🏷️ Verkauft für {}.
+✅ Your cook and your waiter also serve customers while you're away, as long as there are ingredients. | ✅ Tu cocinero y tu mesero también atienden cuando no estás, mientras haya ingredientes. | ✅ Dein Koch und dein Kellner bedienen auch, wenn du weg bist, solange Zutaten da sind.
+💡 With a cook and a waiter, the restaurant earns money also while you're away. | 💡 Con un cocinero y un mesero, el restaurante gana dinero también cuando no estás. | 💡 Mit einem Koch und einem Kellner verdient das Restaurant auch Geld, wenn du weg bist.
+Menu and prices | Menú y precios | Karte und Preise
+A higher price = more money, but some customers will leave. More ⭐ = they agree to pay more. | Precio más alto = más dinero, pero algunos clientes se irán. Más ⭐ = aceptan pagar más. | Höherer Preis = mehr Geld, aber manche Gäste gehen. Mehr ⭐ = sie zahlen auch mehr.
+{} · costs {} to make · enough for {} | {} · cuesta {} prepararlo · alcanza para {} | {} · kostet {} in der Küche · reicht für {}
+The menu is full ({} dishes). Take one off (✕) to add another. | El menú está lleno ({} platillos). Quita uno (✕) para agregar otro. | Die Karte ist voll ({} Gerichte). Nimm eins weg (✕), um ein anderes hinzuzufügen.
+➕ Add a dish | ➕ Agregar un platillo | ➕ Gericht hinzufügen
+↩️ Back | ↩️ Volver | ↩️ Zurück
+Name and color | Nombre y color | Name und Farbe
+Workers | Trabajadores | Personal
+They keep a share of every sale. No other pay. | Se quedan con una parte de cada venta. No hay otro pago. | Sie behalten einen Teil von jedem Verkauf. Sonst kein Lohn.
+Slow, small tips · keeps {}% | Lento, propinas chicas · se queda con {}% | Langsam, wenig Trinkgeld · behält {}%
+Good, nice tips · keeps {}% | Bueno, buenas propinas · se queda con {}% | Gut, gutes Trinkgeld · behält {}%
+The best, big tips · keeps {}% | El mejor, propinas grandes · se queda con {}% | Spitze, viel Trinkgeld · behält {}%
+🧺 A box of {}: {}. In your kitchen: {}. | 🧺 Una caja de {}: {}. En tu cocina: {}. | 🧺 Eine Kiste mit {}: {}. In deiner Küche: {}.
+🧺 The list: everything that's running out ({} boxes, {}). Or tap one thing. | 🧺 La lista: todo lo que se está acabando ({} cajas, {}). O toca una cosa. | 🧺 Die Liste: alles, was ausgeht ({} Kisten, {}). Oder tippe auf eine Sache.
+🧺 You have enough of everything. Tap a thing to buy another box. | 🧺 Tienes suficiente de todo. Toca una cosa para comprar otra caja. | 🧺 Du hast genug von allem. Tippe auf eine Sache, um noch eine Kiste zu kaufen.
+🧺 1 box: {}. You have {}. | 🧺 1 caja: {}. Tienes {}. | 🧺 1 Kiste: {}. Du hast {}.
+🧺 {} boxes: {}. You have {}. | 🧺 {} cajas: {}. Tienes {}. | 🧺 {} Kisten: {}. Du hast {}.
+🧺 Nothing to cook with: first buy ingredients (📋 My restaurant). | 🧺 No hay con qué cocinar: primero compra ingredientes (📋 Mi restaurante). | 🧺 Nichts zum Kochen da: Kauf zuerst Zutaten (📋 Mein Restaurant).
+🍎 You're too hungry to work: eat something first. | 🍎 Tienes demasiada hambre para trabajar: come algo primero. | 🍎 Du bist zu hungrig zum Arbeiten: Iss zuerst etwas.
+🛑 Close the restaurant | 🛑 Cerrar el restaurante | 🛑 Restaurant schließen
+🍽️ Your waiter takes the order… | 🍽️ Tu mesero toma la orden… | 🍽️ Dein Kellner nimmt die Bestellung auf…
+🍳 Your cook is making it… | 🍳 Tu cocinero lo está preparando… | 🍳 Dein Koch macht es gerade…
+😕 They wanted this: {}, but {} is too much. Lower the price in 📋. | 😕 Quería esto: {}, pero {} es demasiado. Baja el precio en 📋. | 😕 Gewünscht war: {}, aber {} ist zu viel. Senke den Preis in 📋.
+💵 The menu says: {}. Tell them the price. | 💵 El menú dice: {}. Dile el precio. | 💵 Auf der Karte steht: {}. Sag den Preis.
+💵 {} + {} tip − {} for your workers. | 💵 {} + {} de propina − {} para tus trabajadores. | 💵 {} + {} Trinkgeld − {} für dein Personal.
+💵 {} + {} tip! | 💵 ¡{} + {} de propina! | 💵 {} + {} Trinkgeld!
+⭐ Your restaurant has {} stars now! Customers agree to pay more. | ⭐ ¡Tu restaurante ya tiene {} estrellas! Los clientes aceptan pagar más. | ⭐ Dein Restaurant hat jetzt {} Sterne! Die Gäste zahlen auch mehr.
+💵 You earned {}. The ingredients cost {}. | 💵 Ganaste {}. Los ingredientes costaron {}. | 💵 Du hast {} verdient. Die Zutaten kosteten {}.
+😕 {} left: too expensive. | 😕 {} se fueron: demasiado caro. | 😕 {} gegangen: zu teuer.
+🧺 The ingredients ran out. | 🧺 Se acabaron los ingredientes. | 🧺 Die Zutaten sind alle.
+▶️ More customers | ▶️ Más clientes | ▶️ Mehr Gäste
+💰 From the till of your restaurant: +{}! | 💰 De la caja de tu restaurante: ¡+{}! | 💰 Aus der Kasse deines Restaurants: +{}!
+🧺 Your restaurant ran out of ingredients: buy more (📋 there). | 🧺 En tu restaurante se acabaron los ingredientes: compra más (📋 ahí). | 🧺 In deinem Restaurant sind die Zutaten alle: Kauf neue (📋 dort).
+🍽️ While you were away, your restaurant served {} customers: {} waits in the till. | 🍽️ Mientras no estabas, tu restaurante atendió a {} clientes: {} te esperan en la caja. | 🍽️ Während du weg warst, hatte dein Restaurant {} Gäste: {} warten in der Kasse.
+None yet. An empty place costs {}, once, and then it's yours. | Todavía no. Un local vacío cuesta {}, una sola vez, y es tuyo. | Noch keins. Ein leeres Lokal kostet {}, einmal, dann gehört es dir.
+You have enough money to buy your own restaurant! | ¡Tienes suficiente dinero para comprar tu propio restaurante! | Du hast genug Geld für dein eigenes Restaurant!
+Your restaurant's till has {}. | En la caja de tu restaurante hay {}. | In der Kasse deines Restaurants sind {}.
 `;

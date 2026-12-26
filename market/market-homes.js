@@ -2,13 +2,14 @@
 // Daniel: more houses that are not for rent, so deliveries outside Jerusalem are longer.
 //
 // It stands below the town square (Mexico City: La Roma, Seattle: Capitol Hill, Berlin: Bergmannkiez), where only a row
-// of rooftops was: the town grew from 20 to 44 rows (market-map.js mkmTown calls mkmHomes). 4 streets, 20 houses with
+// of rooftops was: the town grew from 20 to 44 rows (market-map.js mkmTown calls mkmHomes), 51 with the food street (26c). 4 streets, 20 houses with
 // numbers, a little square in the middle. The openings between the streets take turns (middle, sides, middle, sides),
 // so a ride goes back and forth. The area's id is "quarter", like Jerusalem's Jewish Quarter: finds, prices, the music
 // and knocking on doors (market-quarter.js) work the same. z.homes = [{ id: "mx-1", no, x, y, box, who, talk }].
 
 const MKH = {
-  rows: 44, // the town's height with the neighborhood
+  rows: 51, // the town's height with the neighborhood
+  down: 7,  // the food street between the square and the homes (2026-12-26c): everything below is this many rows lower
   // [y of the roof, first x, widths…]: each house is 3 rows deep, its door faces down; 3 rows of street below it
   streets: [
     [17, [[0, 5], [5, 4], [9, 5], [18, 5], [23, 4], [27, 5]]], // (the way in from the town: x 14–17)
@@ -130,11 +131,17 @@ const MKH_TALK = {
 
 // ---------- Building it (market-map.js mkmTown calls it) ----------
 
-function mkmHomes(B) {
-  const z = B.z, c = z.country, K = MKH.look[c], W = z.w, top = 17, H = z.h;
+function mkmHomes(B0) {
+  const z = B0.z, c = z.country, K = MKH.look[c], W = z.w, top = 17, D = MKH.down, H = z.h - D;
+  // (the rows here are counted without the food street: B puts everything D rows lower)
+  const B = {
+    ground: (k, [x, y, w, h], m) => B0.ground(k, [x, y + D, w, h], m), solid: (x, y, w, h) => B0.solid(x, y + D, w, h), noFind: (x, y, w, h) => B0.noFind(x, y + D, w, h),
+    lamp: (x, y) => B0.lamp(x, y + D), prop: (p, x, y, m) => B0.prop(p, x, y + D, m), deco: (p, x, y, m) => B0.deco(p, x, y + D, m),
+    block: (k, x, y, w, h, m) => B0.block(k, x, y + D, w, h, m), thing: (k, x, y, w, h, m) => B0.thing(k, x, y + D, w, h, m),
+  };
   z.areas = [
-    { id: "town", x: 0, y: 0, w: W, h: top, theme: z.theme },
-    { id: "quarter", x: 0, y: top, w: W, h: H - top, theme: z.theme },
+    { id: "town", x: 0, y: 0, w: W, h: top + D, theme: z.theme },
+    { id: "quarter", x: 0, y: top + D, w: W, h: H - top, theme: z.theme },
   ];
   z.homes = [];
   B.ground("sidewalk", [0, top - 1, W, H - top + 1]);
@@ -149,7 +156,7 @@ function mkmHomes(B) {
       no++;
       B.block("nhouse", x, ry, w, d, { face: 2, no, door });
       B.noFind(x, y + 3, w, 1);
-      z.homes.push({ id: `${c}-${no}`, no, x: door, y: y + 3, box: [x, ry, w, d], who: [[p[0], p[1]], p[2], p[3], [[p[4], p[5]]]], talk: MKH_TALK[c].map((l) => [l[0], l[1], null, null, l[2]]), knock: MKH_WHO[c] });
+      z.homes.push({ id: `${c}-${no}`, no, x: door, y: y + 3 + D, box: [x, ry + D, w, d], who: [[p[0], p[1]], p[2], p[3], [[p[4], p[5]]]], talk: MKH_TALK[c].map((l) => [l[0], l[1], null, null, l[2]]), knock: MKH_WHO[c] });
     }
   }
   // the openings between the streets are paved like them

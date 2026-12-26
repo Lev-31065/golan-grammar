@@ -122,14 +122,29 @@ const MK_INGR = {
   sausage: { g: "sausage", art: { art: "meat", shape: "sausage" }, he: "נַקְנִיקִיּוֹת", en: "sausages", es: "salchichas", de: "Würstchen" },
   applejuice: { g: "juice", art: { art: "drink", shape: "juice", c: ["#e8a33a"] }, he: "מִיץ תַּפּוּחִים", en: "apple juice", es: "jugo de manzana", de: "Apfelsaft" },
   syrup: { g: "bottle", art: { art: "jar", shape: "honey", c: ["#b8691e"] }, he: "סִירוֹפּ מֵייפְּל", en: "maple syrup", es: "miel de maple", de: "Ahornsirup" },
+  // (2026-12-26c, for the new restaurants)
+  pita: { g: "bread", art: { art: "bread", shape: "pita" }, he: "פִּיתוֹת", en: "pita bread", es: "pan pita", de: "Fladenbrot" },
+  eggplant: { g: "eggplant", art: { art: "produce", shape: "eggplant" }, he: "חָצִיל", en: "eggplant", es: "berenjena", de: "Aubergine" },
+  avocado: { g: "avocado", art: { art: "produce", shape: "avocado" }, he: "אָבוֹקָדוֹ", en: "avocado", es: "aguacate", de: "Avocado" },
+  apple: { g: "apple", art: { art: "produce", shape: "apple" }, he: "תַּפּוּחִים", en: "apples", es: "manzanas", de: "Äpfel" },
+  strawberry: { g: "strawberry", emoji: "🍓", he: "תּוּתִים", en: "strawberries", es: "fresas", de: "Erdbeeren" },
+  fish: { g: "fish", emoji: "🐟", he: "דָּג", en: "fish", es: "pescado", de: "Fisch" },
 };
 // What goes into each dish (the dish ids of MK_FOOD_PLACES, market-food.js), per country.
 const MK_FOOD_RECIPES = {
   il: { hummus: ["chickpeas", "tahini", "lemon", "garlic"], falafel: ["chickpeas", "parsley", "onion", "garlic"], skewers: ["meat", "onion", "salt"], salad: ["tomato", "cucumber", "onion", "lemon"], lemonana: ["lemon", "mint", "sugar", "water"],
-    shakshuka: ["eggs", "tomato", "pepper", "onion"], mujadara: ["rice", "lentils", "onion"], soup: ["chicken", "carrot", "celery", "onion"], malabi: ["milk", "sugar", "rosewater"], coffee: ["coffee", "milk"] },
-  mx: { tacos: ["tortilla", "meat", "pineapple", "cilantro"], pozole: ["corn", "meat", "chili", "onion"], arroz: ["rice", "chicken", "tomato", "garlic"], agua: ["hibiscus", "sugar", "water"] },
-  us: { sandwich: ["bread", "turkey", "lettuce", "cheese"], soup: ["tomato", "onion", "garlic", "butter"], pizza: ["flour", "tomato", "cheese", "oil"], pancakes: ["flour", "eggs", "milk", "syrup"], coffee: ["coffee", "milk"] },
-  de: { soup: ["potato", "carrot", "onion", "sausage"], schnitzel: ["meat", "eggs", "flour", "lemon"], spaetzle: ["flour", "eggs", "cheese", "onion"], salat: ["lettuce", "tomato", "cucumber", "oil"], schorle: ["applejuice", "soda"] },
+    shakshuka: ["eggs", "tomato", "pepper", "onion"], mujadara: ["rice", "lentils", "onion"], soup: ["chicken", "carrot", "celery", "onion"], malabi: ["milk", "sugar", "rosewater"], coffee: ["coffee", "milk"],
+    sabich: ["pita", "eggplant", "eggs", "tahini"], shawarma: ["pita", "turkey", "onion", "tahini"], chips: ["potato", "oil", "salt"], minttea: ["mint", "sugar", "water"],
+    slice: ["flour", "tomato", "cheese", "oil"], pasta: ["flour", "eggs", "tomato", "garlic"], omelette: ["eggs", "milk", "butter"], icecream: ["milk", "sugar", "eggs"], juice: ["apple", "water"] },
+  mx: { tacos: ["tortilla", "meat", "pineapple", "cilantro"], pozole: ["corn", "meat", "chili", "onion"], arroz: ["rice", "chicken", "tomato", "garlic"], agua: ["hibiscus", "sugar", "water"],
+    quesadilla: ["tortilla", "cheese", "chili"], guacamole: ["avocado", "onion", "cilantro", "lemon"], torta: ["bread", "meat", "avocado", "tomato"], horchata: ["rice", "milk", "water"],
+    tacosfish: ["tortilla", "fish", "lettuce", "lemon"], ceviche: ["fish", "lemon", "onion", "cilantro"], caldo: ["fish", "tomato", "carrot", "onion"], limonada: ["lemon", "sugar", "soda"] },
+  us: { sandwich: ["bread", "turkey", "lettuce", "cheese"], soup: ["tomato", "onion", "garlic", "butter"], pizza: ["flour", "tomato", "cheese", "oil"], pancakes: ["flour", "eggs", "milk", "syrup"], coffee: ["coffee", "milk"],
+    cheeseburger: ["bread", "meat", "cheese", "lettuce"], fries: ["potato", "oil", "salt"], hotdog: ["bread", "sausage", "onion"], milkshake: ["strawberry", "milk", "sugar"],
+    noodlesoup: ["flour", "eggs", "chicken", "carrot"], friedrice: ["rice", "eggs", "carrot", "onion"], sushi: ["rice", "fish", "cucumber"], lemonade: ["lemon", "sugar", "water"] },
+  de: { soup: ["potato", "carrot", "onion", "sausage"], schnitzel: ["meat", "eggs", "flour", "lemon"], spaetzle: ["flour", "eggs", "cheese", "onion"], salat: ["lettuce", "tomato", "cucumber", "oil"], schorle: ["applejuice", "soda"],
+    doener: ["bread", "meat", "lettuce", "onion"], currywurst: ["sausage", "tomato", "onion"], pommes: ["potato", "oil", "salt"], limonade: ["lemon", "sugar", "soda"],
+    apfelkuchen: ["apple", "flour", "butter", "eggs"], omelett: ["eggs", "milk", "butter"], kaesebrot: ["bread", "butter", "cheese"], kaffee: ["coffee", "milk"] },
 };
 // As things with a picture (mkItemPic draws them): a kitchen thing (dirty or clean) and an ingredient.
 function mkWareItem(w, dirty) {
@@ -138,7 +153,7 @@ function mkWareItem(w, dirty) {
 }
 function mkIngrItem(id) {
   const g = MK_INGR[id], L = mkLang(), G = mkGlossLang() || L;
-  return { id: `ingr-${id}`, ingr: id, art: g.art, t: g[L] || g.en, n: g[G] || g.en };
+  return { id: `ingr-${id}`, ingr: id, art: g.art, emoji: g.emoji, t: g[L] || g.en, n: g[G] || g.en };
 }
 
 // ---------- What people say ----------
@@ -643,11 +658,16 @@ function mkWaitSend(sc) {
 // ---------- 👨‍🍳 Cook ----------
 
 function mkCookRound(sc) {
-  const P = sc.place, lvl = sc.level;
+  const P = sc.place;
   const book = MK_FOOD_RECIPES[mk.country] || {};
   const dishes = P.menu.filter((m) => book[m.id]).map((m) => mkFoodDish(P, m));
   const d = mkPick(dishes.filter((x) => !sc.dish || x.id !== sc.dish.id)) || dishes[0];
   if (!d) { mkWorkEnd(sc, true); return; }
+  mkCookDish(sc, d);
+}
+// Cook one dish: the recipe on the wall, the cards to choose from (also in my own restaurant: market-myrest.js).
+function mkCookDish(sc, d) {
+  const book = MK_FOOD_RECIPES[mk.country] || {}, lvl = sc.level;
   sc.person = { id: "food-waiter", look: MK_FOOD_WAITER_LOOK, name: ["…", "…"] };
   sc.dish = d; sc.recipe = book[d.dish].slice(); sc.inPan = []; sc.step = "cook"; sc.peek = false;
   // the board: the recipe + other things that don't look like any of them
