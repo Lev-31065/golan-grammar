@@ -1,23 +1,19 @@
 # Next session
 
-## DO FIRST (2026-12-25, after 25c)
-**v 2026-12-25c** = the Jewish Quarter (STATE.md "Latest"). If the live rules.js doesn't show 2026-12-25c, it still has to be uploaded.
-- Ask Daniel: does he like the neighborhood (size, looks, knocking)? And from 25b: did inviting work between two real phones? Is the door easy? Any Hebrew still in the plural?
-- **Next (after he tests)**: jobs step 2: 🛵 delivery (from a restaurant to a house number: `mk.zone.homes`, market-quarter.js) + 💵 cashier. The pattern: market-waiter.js.
+## DO FIRST (session ended 2026-12-26, after 26a)
+**Where we stopped:** v **2026-12-26a** is live: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
 
-## Before (2026-12-25c): after 25b
-**v 2026-12-25b**: what it has is in STATE.md "Latest". If the live rules.js doesn't show 2026-12-25b, it still has to be uploaded.
-- Ask Daniel: did inviting work between two real phones (it was only tested with pretend players)? Is the door easy now? Any Hebrew still in the plural (which line)?
-- **Next, one at a time (Daniel tests after each)**: 1. a new Old City neighborhood + streets of houses that are not for rent (for deliveries); 2. jobs step 2: 🛵 delivery + 💵 cashier (the pattern: market-waiter.js).
+**Ask Daniel (not tested by him yet):**
+- 26a: is Exit easy now on his phone? Did the shelf go down where he wants it? Is a delivery shift fun, too short outside Jerusalem (the town is small, so rides take 1–3 seconds)? Pay right (delivery ₪45 + tips, cashier ₪48 + tips, manager ₪85; `MK_JOBS` in market-work.js)? Any odd Hebrew?
+- 25b: did inviting each other home work on two real phones (only tested with pretend players)?
 
-## Before (2026-12-25b): after 25a
-Live: **v 2026-12-25a** (uploaded and checked live on 2026-12-25). What it has: STATE.md "Latest".
-- Ask Daniel: does his sister like it without the lines? Are the rooms the right size? Does walking to the owner for wages feel right?
-- **"Test" rentals** (if not done; they end by themselves on Dec 31): Supabase → SQL Editor → Run: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
-- **Next, one at a time (Daniel tests after each)**:
-  1. Being invited into someone's house (market-online.js: a 🚪 invite; they walk into my `in-house-<estate id>` zone and see my furniture).
-  2. A new Old City neighborhood + streets of houses that are not for rent (for deliveries).
-  3. Jobs step 2: 🛵 delivery + 💵 cashier (the waiter's map shift in market-waiter.js is the pattern).
+**Next steps, one at a time (he tests after each):**
+1. More houses that are not for rent, also in the other countries (longer deliveries).
+2. My own restaurant (jobs step 4, market-work.js top comment).
+
+**Small things:**
+- "Test" rentals (if not done; they end by themselves on Dec 31): Supabase → SQL Editor → Run: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
+- Tests: block sign-ins too (`supabase.co/auth/`), many runs in a row hit the live sign-in limit.
 
 ## Before (2026-12-25a): after 24k
 Live: **v 2026-12-24k** (24j and 24k uploaded together and checked live on 2026-12-24; gg commits 0030879 + fd87ef8). Daniel's ask after 24j (his words): "bring the haircut shop, clothes shop, and resturants further up so they are closer to the shuk. Make them better graphics and buldings that you actually walk into and find the people to talk to, sort of like the houses. Then upgrade working as a waiter so you actually have to walk to the table number, go back to the kitchen, and return with food once its ready. People can sit at the tables you have set up outside, and some sublte lines can show the way. The line to go home/bus stop/shop should be gone when you are working."

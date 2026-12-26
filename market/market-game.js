@@ -2048,7 +2048,7 @@ document.getElementById("mk-bubble").addEventListener("click", () => {
   const peek = document.querySelector("#mk-bubble .mk-peek");
   if (peek) peek.remove();
 });
-document.getElementById("mk-exit").addEventListener("click", () => mkLeave()); // (an arrow: later files wrap mkLeave, and a plain name would keep the first one)
+document.getElementById("mk-exit").addEventListener("click", () => { if (mk.zone && mk.zone.indoor && !mk.scene && !mk.busy) mkGoOut(); else mkLeave(); }); // (an arrow: later files wrap mkLeave, and a plain name would keep the first one)
 document.getElementById("mk-scene-back").addEventListener("click", () => mkCloseScene());
 document.getElementById("mk-bag").addEventListener("click", () => mkOpenBag());
 document.getElementById("mk-book").addEventListener("click", () => mkOpenBook()); // 📜 my tasks and my people (market-life.js)

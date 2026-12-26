@@ -1129,6 +1129,7 @@ function mkHomeOpenSpot(kind, i) {
     for (const id of ids) { const it = mkItem(id); grid.append(mkItemCard(it, `×${s.inv[id]}`, () => { if (mkHomePlace(kind, i, id)) mkClosePanel(); })); }
   } else {
     const sub = mkNode("p", "mk-panel-sub"); setBilingual(sub, "Nothing for this place in your bag yet.", "עוֹד אֵין בַּתִּיק שֶׁלָּכֶם מַשֶּׁהוּ לַמָּקוֹם הַזֶּה."); body.append(sub);
+    if (mkPutDownList().length) button(row(), "🪑 Other things from my bag", "🪑 דְּבָרִים אֲחֵרִים מֵהַתִּיק", mkPutDownOpen, true); // (they go in other places: market-exit.js)
     mkHomeShopRows(body, kind);
   }
 }

@@ -153,6 +153,7 @@ function mkOpenThing(it) {
   button(s.fav[it.id] ? "⭐ Starred" : "☆ Star it", s.fav[it.id] ? "⭐ מְסֻמָּן" : "☆ לְסַמֵּן", () => { if (s.fav[it.id]) delete s.fav[it.id]; else s.fav[it.id] = 1; mkStore(); mkOpenThing(it); }, s.fav[it.id]);
   button(s.lock[it.id] ? "🔒 Kept (not for sale)" : "🔓 Keep it", s.lock[it.id] ? "🔒 שָׁמוּר (לֹא לִמְכִּירָה)" : "🔓 לִשְׁמֹר", () => { if (s.lock[it.id]) delete s.lock[it.id]; else s.lock[it.id] = 1; mkStore(); mkOpenThing(it); }, s.lock[it.id]);
   if (typeof mkFeedable === "function" && mkFeedable(it)) button("🍽️ Feed my pet", "🍽️ לְהַאֲכִיל", () => { mkClosePanel(); mkFeedPet(it); });
+  if (mkInHouse() && mkHomeKind(it)) button("🪑 Put it in my house", "🪑 לָשִׂים בַּבַּיִת", () => mkPutDown(it.id), true);
   if (it.bag && it.bag > (s.bagSize || MK.bagSize)) button("🎒 Use this bag", "🎒 לְהִשְׁתַּמֵּשׁ בַּתִּיק", () => { s.bagSize = it.bag; mkAdd(it.id, -1); mkStore(); playSound("item"); mkOpenBag(); });
   body.append(row);
   const back = mkNode("button", "mk-act mk-quiet"); back.type = "button";

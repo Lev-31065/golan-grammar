@@ -429,10 +429,13 @@ if (typeof mkDrawGroundLines === "function") {
 }
 function mkWaiterDrawLine(ctx) {
   const sc = mk.wshift, T = mkWaiterTarget(sc);
-  if (!T || sc.wstep === "cooking") return;
+  if (T && sc.wstep !== "cooking") mkShiftLine(ctx, T, sc.wstep);
+}
+// The gold line to T = { zone, x, y } (also the delivery's, market-deliver.js). step = a new one = look for the way again.
+function mkShiftLine(ctx, T, step) {
   const C = mk.wline || (mk.wline = { at: -9 });
-  if (mk.time - C.at > 0.4 || C.zone !== mk.zone.id || C.step !== sc.wstep) {
-    C.at = mk.time; C.zone = mk.zone.id; C.step = sc.wstep;
+  if (mk.time - C.at > 0.4 || C.zone !== mk.zone.id || C.step !== step) {
+    C.at = mk.time; C.zone = mk.zone.id; C.step = step;
     C.path = typeof mkLineTo === "function" ? mkLineTo(T.zone, () => ({ x: T.x, y: T.y })) : null;
   }
   const path = C.path, t = MK.tile;

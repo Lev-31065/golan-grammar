@@ -50,7 +50,7 @@ function mkHouseScene() {
   const H = mkHouse(), t = MK.tile, L = mkHouseLayout(), h = mkHomeSave(), list = [];
   if (!H) return list;
   const X = (v) => (H.ix + v) * t, Y = (v) => (H.iy + v) * t;
-  const typeOf = (it) => (it && it.art && MK_HOME_TYPE[it.art.type]) || null;
+  const typeOf = (it) => mkHomeType(it); // (market-exit.js: also stall furniture and decorations)
   L.wall.forEach(([x, y], i) => {
     const it = mkItem(h.wall[i]), T = typeOf(it);
     const size = Math.min(L.wallCap, (T && T.size) || L.wallCap) * MKH_F, cap = L.wallCap * MKH_F;
@@ -365,8 +365,10 @@ function mkHouseTap(wx, wy) {
   if (!H) return false;
   const t = MK.tile;
   if (wx < H.x * t || wx > (H.x + H.w) * t || wy < (H.y - 0.5) * t || wy > (H.y + H.h) * t) return false;
+  // the "+" of an empty place wins over a pet standing near it
+  const plus = mkHouseScene().find((sp) => !sp.it && Math.hypot(wx - (sp.rect[0] + sp.rect[2]) / 2, wy - (sp.rect[1] + sp.rect[3]) / 2) < t * 0.35);
   // a pet
-  for (const d of [...(mkh.drawn || [])].sort((a, b) => b.y - a.y)) {
+  if (!plus) for (const d of [...(mkh.drawn || [])].sort((a, b) => b.y - a.y)) {
     if (Math.hypot(wx - d.x, wy - (d.y - d.h * 0.4)) < Math.max(t * 0.45, d.h * 0.6)) { mkOpenPet(d.pet, null); return true; }
   }
   // a place (the front ones first)

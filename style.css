@@ -2489,3 +2489,25 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-goods.mk-tight .mk-good { flex: 1 1 0; min-width: 0; width: auto; }
 .mk-goods.mk-tight .mk-good .mk-pic { width: 100%; max-width: 62px; height: auto; aspect-ratio: 1; }
 .mk-goods.mk-tight .mk-good-name, .mk-goods.mk-tight .mk-good-name .mk-t, .mk-goods.mk-tight .mk-good-name .mk-n { max-width: 100%; }
+
+/* Market Traders 26a: the row inside shops and houses (market-exit.js): a big yellow 🚪 Exit first, always in the same place */
+.mk-indoor-bar { position: absolute; left: 10px; bottom: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; max-width: calc(100% - 20px); }
+.mk-indoor-bar[hidden] { display: none; }
+.mk-indoor-bar .mk-house-btn { min-height: 46px; justify-content: center; }
+.mk-indoor-bar .mk-out-btn { background: #ffd35c; border-color: #b98a1a; font-weight: 800; font-size: 16px; padding: 5px 16px; }
+.mk-indoor-bar .mk-house-bar { position: static; max-width: 100%; }
+.mk-indoors > .mk-hint { bottom: 72px; }
+.mk-home-menu { display: flex; flex-direction: column; gap: 8px; }
+.mk-cash-card { justify-content: center; min-height: 62px; }
+.mk-cash-card .mk-coin, .mk-cash-card .mk-note { display: flex; align-items: center; justify-content: center; }
+@media (orientation: portrait) {
+  .mk-indoor-bar { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .mk-indoors > .mk-hint { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 380px) { .mk-indoor-bar .mk-house-btn { padding: 4px 8px; font-size: 13px; } .mk-indoor-bar .mk-out-btn { font-size: 15px; padding: 4px 12px; } }
+#mk-scene-back { color: #3b2a1a; font-weight: 800; }
+.mk-wshift-stop, .mk-wshift-stop * { color: #fff !important; }
+/* many cards in one row (the jobs board, the shift's crew): names may take two lines, never "deliver…" */
+.mk-tight .mk-good-name, .mk-tight .mk-good-name * { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.1; }
+.mk-goods.mk-tight .mk-good-name .mk-t { font-size: 10.5px; letter-spacing: -0.2px; }
+.mk-goods.mk-tight .mk-good-name { padding-left: 1px; padding-right: 1px; }

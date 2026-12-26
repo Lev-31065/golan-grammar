@@ -212,7 +212,7 @@ function mkvLedOut(v) {
 // ---------- The questions: "Maya invites you", "Maya is at your door" ----------
 
 // (not in the middle of a panel, a conversation or a shift)
-function mkvBusy() { return Boolean(mk.busy || mk.scene || (typeof mkWaiterOn === "function" && mkWaiterOn())); }
+function mkvBusy() { return Boolean(mk.busy || mk.scene || mkShiftOn()); }
 function mkvAsk(q) {
   mkv.queue = mkv.queue.filter((x) => x.from !== q.from || x.kind !== q.kind);
   mkv.queue.push(q);
@@ -297,8 +297,7 @@ function mkvBar(show) {
       const b = mkNode("button", "mk-house-btn"), line = mkChatLine(i, fem, toFem); b.type = "button";
       mkTwo(b, { t: `${icon} ${line.t}`, n: line.n }); b.addEventListener("click", () => { if (!mk.busy) mkSayPhrase(i); }); mkv.bar.append(b);
     }
-    const out = mkNode("button", "mk-house-btn"); out.type = "button"; setBilingual(out, "🚪 Go out", "🚪 לָצֵאת");
-    out.addEventListener("click", () => { if (!mk.busy && !mk.scene) mkIndoorLeave(); }); mkv.bar.append(out);
+    // (the way out: 🚪 Exit in the row, market-exit.js)
   }
   mkv.bar.hidden = false;
 }

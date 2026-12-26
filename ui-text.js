@@ -1063,7 +1063,7 @@ Your shift starts! | ¡Empieza tu turno! | Deine Schicht beginnt!
 🔔 It's done: ring the bell! | 🔔 Ya está: ¡toca la campana! | 🔔 Fertig: Läute die Glocke!
 💵 +{} for your work. | 💵 +{} por tu trabajo. | 💵 +{} für deine Arbeit.
 💼 My jobs | 💼 Mis trabajos | 💼 Meine Jobs
-Restaurants are hiring! Tap 💼 Work here inside a restaurant: wash dishes, wait tables, cook. | ¡Los restaurantes buscan gente! Toca 💼 Trabajar aquí dentro de un restaurante: lava trastes, atiende mesas, cocina. | Restaurants suchen Leute! Tippe in einem Restaurant auf 💼 Hier arbeiten: spülen, kellnern, kochen.
+Restaurants are hiring! Tap 💼 Work here inside a restaurant: deliver food, wash dishes, wait tables, cook. | ¡Los restaurantes buscan gente! Toca 💼 Trabajar aquí dentro de un restaurante: lleva pedidos, lava trastes, atiende mesas, cocina. | Restaurants suchen Leute! Tippe in einem Restaurant auf 💼 Hier arbeiten: liefern, spülen, kellnern, kochen.
 1 shift | 1 turno | 1 Schicht
 {} shifts | {} turnos | {} Schichten
 {} a shift | {} por turno | {} pro Schicht
@@ -1087,7 +1087,7 @@ Restaurants are hiring! Tap 💼 Work here inside a restaurant: wash dishes, wai
 ⭐ Level up: ⭐{}! More pay, harder work. | ⭐ ¡Subiste a ⭐{}! Más pago, trabajo más difícil. | ⭐ Aufgestiegen: ⭐{}! Mehr Lohn, schwerere Arbeit.
 🔓 New job: {} {}! | 🔓 ¡Trabajo nuevo: {} {}! | 🔓 Neuer Job: {} {}!
 👋 You stopped before doing any work. | 👋 Paraste antes de trabajar. | 👋 Du hast aufgehört, bevor du gearbeitet hast.
-Short on money? Get a job at a restaurant: wash dishes, wait tables, cook! | ¿Te falta dinero? Consigue trabajo en un restaurante: lava trastes, atiende mesas, ¡cocina! | Knapp bei Kasse? Such dir einen Job im Restaurant: spülen, kellnern, kochen!
+Short on money? Get a job at a restaurant: deliver food, wash dishes, wait tables! | ¿Te falta dinero? Consigue trabajo en un restaurante: lleva pedidos, lava trastes, ¡atiende mesas! | Knapp bei Kasse? Such dir einen Job im Restaurant: liefern, spülen, kellnern!
 # ----- Market Traders 24j: neat problems, rent this month, my shop line -----
 🎉 This month only {}: just {} days are left in it. | 🎉 Este mes solo {}: le quedan solo {} días. | 🎉 Diesen Monat nur {}: Er hat nur noch {} Tage.
 🎉 This month only {}: just 1 day is left in it. | 🎉 Este mes solo {}: le queda solo 1 día. | 🎉 Diesen Monat nur {}: Er hat nur noch 1 Tag.
@@ -1171,4 +1171,46 @@ Welcome to {}'s home! Tap things to hear their names. | ¡Bienvenido a la casa d
 🎉 {} is in your home! Go home to meet. | 🎉 ¡{} está en tu casa! Ve a tu casa para verse. | 🎉 {} ist bei dir zu Hause! Geh nach Hause, um euch zu treffen.
 👋 {} went out. | 👋 {} se fue. | 👋 {} ist gegangen.
 👋 {} closed the house. See you next time! | 👋 {} cerró la casa. ¡Hasta la próxima! | 👋 {} hat das Haus geschlossen. Bis zum nächsten Mal!
+🚪 Exit | 🚪 Salir | 🚪 Raus
+🪑 Put down | 🪑 Poner | 🪑 Hinstellen
+🏠 My home | 🏠 Mi casa | 🏠 Zuhause
+Put something down | Poner algo en la casa | Etwas hinstellen
+🪑 Put something down | 🪑 Poner algo en la casa | 🪑 Etwas hinstellen
+🪑 Put it in my house | 🪑 Ponerlo en mi casa | 🪑 In mein Haus stellen
+🪑 Other things from my bag | 🪑 Otras cosas de mi mochila | 🪑 Andere Sachen aus meiner Tasche
+Nothing in your bag can stand in a house yet. | Todavía no hay nada en tu mochila para poner en una casa. | In deiner Tasche ist noch nichts, was man ins Haus stellen kann.
+Tap a thing: it goes to the nearest free place. | Toca una cosa: se va al lugar libre más cercano. | Tippe auf eine Sache: Sie kommt an den nächsten freien Platz.
+🪑 No free place for it. Tap something in the house to take it back first. | 🪑 No hay lugar libre. Primero toca algo de la casa para guardarlo. | 🪑 Kein freier Platz. Tippe zuerst auf etwas im Haus, um es zurückzunehmen.
+✅ Done: {}. Tap it to move it back into your bag. | ✅ Listo: {}. Tócalo para guardarlo otra vez en tu mochila. | ✅ Fertig: {}. Tippe darauf, um es wieder in die Tasche zu packen.
+Cozy home: {}/5. More things = cozier. | Casa acogedora: {}/5. Más cosas = más acogedora. | Gemütlich: {}/5. Mehr Sachen = gemütlicher.
+🐾 Pets {} | 🐾 Mascotas {} | 🐾 Tiere {}
+🐾 Pets | 🐾 Mascotas | 🐾 Tiere
+🛍️ Where to buy | 🛍️ Dónde comprar | 🛍️ Wo kaufen?
+💼 Finish the shift you're on first. | 💼 Primero termina el turno que ya empezaste. | 💼 Beende zuerst deine jetzige Schicht.
+📦 Order {} of {}: which house does it go to? Tap the number you hear. | 📦 Pedido {} de {}: ¿a qué casa va? Toca el número que oyes. | 📦 Bestellung {} von {}: Zu welchem Haus? Tippe auf die Nummer, die du hörst.
+🛵 Off you go! Follow the gold line to the first house. | 🛵 ¡En marcha! Sigue la línea dorada hasta la primera casa. | 🛵 Los geht's! Folge der goldenen Linie zum ersten Haus.
+💵 Now go back to the restaurant to get your wages! | 💵 ¡Ahora vuelve al restaurante por tu sueldo! | 💵 Geh jetzt zurück zum Restaurant und hol deinen Lohn!
+💵 Back to the restaurant: get your wages. | 💵 De vuelta al restaurante: recoge tu sueldo. | 💵 Zurück zum Restaurant: Hol deinen Lohn.
+🚪 Somebody is asking who you are. Pick the right answer. | 🚪 Alguien pregunta quién eres. Elige la respuesta correcta. | 🚪 Jemand fragt, wer du bist. Wähle die richtige Antwort.
+📦 What did they order? Tap it in your bag, then give it to them. | 📦 ¿Qué pidió? Tócalo en tu mochila y entrégalo. | 📦 Was wurde bestellt? Tippe es in deiner Tasche an und gib es ab.
+❌ That's not what they ordered. Listen again (🔁). | ❌ Eso no es lo que pidió. Escucha otra vez (🔁). | ❌ Das wurde nicht bestellt. Hör noch mal zu (🔁).
+📦 Tap what they ordered first. | 📦 Primero toca lo que pidió. | 📦 Tippe zuerst an, was bestellt wurde.
+🔥 Fast! A big tip: {}. | 🔥 ¡Qué rápido! Una buena propina: {}. | 🔥 Schnell! Ein großes Trinkgeld: {}.
+🛵 Go on | 🛵 Seguir | 🛵 Weiter
+🚪 House number {}. | 🚪 Casa número {}. | 🚪 Hausnummer {}.
+🛵 Bring the food to house {}. Follow the gold line. | 🛵 Lleva la comida a la casa {}. Sigue la línea dorada. | 🛵 Bring das Essen zu Haus {}. Folge der goldenen Linie.
+🛵 Your shift starts! | 🛵 ¡Empieza tu turno! | 🛵 Deine Schicht beginnt!
+🛵 Ride a scooter and bring food to people's houses. {} a shift + tips. No experience needed! | 🛵 Lleva comida a las casas en una moto. {} por turno + propinas. ¡No necesitas experiencia! | 🛵 Fahr Roller und bring den Leuten das Essen nach Hause. {} pro Schicht + Trinkgeld. Ohne Erfahrung!
+💵 Tell the customers how much it costs and give them the right change. {} a shift + tips. | 💵 Diles a los clientes cuánto es y dales el cambio correcto. {} por turno + propinas. | 💵 Sag den Kunden, was es kostet, und gib das richtige Wechselgeld. {} pro Schicht + Trinkgeld.
+🎩 You run the shift: something happens, and you tell the right worker what to do. {} a shift. | 🎩 Tú diriges el turno: pasa algo y le dices al trabajador correcto qué hacer. {} por turno. | 🎩 Du leitest die Schicht: Etwas passiert, und du sagst der richtigen Person, was zu tun ist. {} pro Schicht.
+💈 You must look neat for this job. | 💈 Para este trabajo hay que verse bien arreglado. | 💈 Für diesen Job musst du gepflegt aussehen.
+💵 The bill is on the till. How do you say the total? | 💵 La cuenta está en la caja. ¿Cómo se dice el total? | 💵 Die Rechnung steht auf der Kasse. Wie sagt man den Betrag?
+🪙 Change: {} − {} = ? In your hand: {} | 🪙 Cambio: {} − {} = ? En la mano: {} | 🪙 Wechselgeld: {} − {} = ? In der Hand: {}
+🪙 Tap the coins and notes first. | 🪙 Primero toca las monedas y los billetes. | 🪙 Tippe zuerst auf Münzen und Scheine.
+❌ Not enough change. Count again. | ❌ Falta cambio. Cuenta otra vez. | ❌ Zu wenig Wechselgeld. Zähl noch mal.
+❌ Too much change. Count again. | ❌ Es demasiado cambio. Cuenta otra vez. | ❌ Zu viel Wechselgeld. Zähl noch mal.
+💵 Exactly right! A tip: {}. | 💵 ¡Exacto! Una propina: {}. | 💵 Genau richtig! Trinkgeld: {}.
+✅ That's the right change. | ✅ Es el cambio correcto. | ✅ Das Wechselgeld stimmt.
+{} What happened? Tap the worker who can help. | {} ¿Qué pasó? Toca al trabajador que puede ayudar. | {} Was ist passiert? Tippe auf die Person, die helfen kann.
+{} Tell them what to do. | {} Dile qué hacer. | {} Sag der Person, was zu tun ist.
 `;

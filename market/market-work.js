@@ -6,7 +6,7 @@
 // interview in the language you learn, 3 jobs that are each a little game in that language, a career ladder with ⭐
 // levels and raises, pay at the end of a shift, a free staff meal on the first shift of the day. Later steps: 💵 cashier
 // + 🛵 delivery (step 2), working seen on the map and by other players + 🎩 shift manager (step 3), renting and running
-// your own restaurant (step 4). The later jobs already show on the board as 🔜.
+// your own restaurant (step 4). 26a: 🛵 delivery = market-deliver.js; 💵 cashier + 🎩 shift manager = market-cash.js.
 //
 // • 🧽 Dishwasher (anyone, even in dirty clothes): the chef calls "I need two plates and a spoon, quick!"; you tap the
 //   dirty dishes in the sink to wash them (tap twice = two), then hand them over. Words: kitchen things + counting.
@@ -20,7 +20,7 @@
 //   shifts }. Scene: mk.scene.kind = "work" (drawn by mkDrawWorkScene through the mkDrawScene2 chain).
 
 const MK_WORK = {
-  rounds: { dish: 5, wait: 4, cook: 4 }, // rounds in a shift
+  rounds: { deliver: 3, dish: 5, wait: 4, cook: 4, cash: 4, boss: 5 }, // rounds in a shift
   levels: [0, 3, 6, 10, 15],             // shifts done in a job → ⭐ 1 … 5
   raise: 0.12,                           // + 12% pay for every ⭐ after the first
   perfect: 0.2,                          // + 20% for a shift with no mistakes
@@ -32,15 +32,17 @@ const MK_WORK = {
 
 // The jobs. name = [masculine, feminine] in each language; need = shifts in other jobs first; neat = must look neat.
 const MK_JOBS = [
+  { id: "deliver", icon: "🛵", wage: 45, name: { he: ["שָׁלִיחַ", "שְׁלִיחָה"], es: ["repartidor", "repartidora"], en: ["delivery rider", "delivery rider"], de: ["Lieferfahrer", "Lieferfahrerin"] } },
   { id: "dish", icon: "🧽", wage: 30, name: { he: ["שׁוֹטֵף כֵּלִים", "שׁוֹטֶפֶת כֵּלִים"], es: ["lavaplatos", "lavaplatos"], en: ["dishwasher", "dishwasher"], de: ["Tellerwäscher", "Tellerwäscherin"] } },
   { id: "wait", icon: "🍽️", wage: 36, need: { dish: 2 }, neat: true, name: { he: ["מֶלְצַר", "מֶלְצָרִית"], es: ["mesero", "mesera"], en: ["waiter", "waitress"], de: ["Kellner", "Kellnerin"] } },
   { id: "cook", icon: "👨‍🍳", wage: 55, need: { wait: 3 }, name: { he: ["טַבָּח", "טַבָּחִית"], es: ["cocinero", "cocinera"], en: ["cook", "cook"], de: ["Koch", "Köchin"] } },
-  { id: "cash", icon: "💵", soon: true, name: { he: ["קוּפַּאי", "קוּפָּאִית"], es: ["cajero", "cajera"], en: ["cashier", "cashier"], de: ["Kassierer", "Kassiererin"] } },
-  { id: "deliver", icon: "🛵", soon: true, name: { he: ["שָׁלִיחַ", "שְׁלִיחָה"], es: ["repartidor", "repartidora"], en: ["delivery rider", "delivery rider"], de: ["Lieferfahrer", "Lieferfahrerin"] } },
-  { id: "boss", icon: "🎩", soon: true, name: { he: ["אַחְרַאי מִשְׁמֶרֶת", "אַחְרָאִית מִשְׁמֶרֶת"], es: ["encargado", "encargada"], en: ["shift manager", "shift manager"], de: ["Schichtleiter", "Schichtleiterin"] } },
+  { id: "cash", icon: "💵", wage: 48, need: { deliver: 2 }, name: { he: ["קוּפַּאי", "קוּפָּאִית"], es: ["cajero", "cajera"], en: ["cashier", "cashier"], de: ["Kassierer", "Kassiererin"] } },
+  { id: "boss", icon: "🎩", wage: 85, need: { cook: 3, cash: 2 }, neat: true, name: { he: ["אַחְרַאי מִשְׁמֶרֶת", "אַחְרָאִית מִשְׁמֶרֶת"], es: ["encargado", "encargada"], en: ["shift manager", "shift manager"], de: ["Schichtleiter", "Schichtleiterin"] } },
 ];
 function mkJob(id) { return MK_JOBS.find((j) => j.id === id) || null; }
 function mkJobName(job, lang, fem) { const n = job.name[lang] || job.name.en; return n[fem ? 1 : 0]; }
+// For narrow cards: where a long name may break (a soft hyphen: only shows when it breaks there).
+function mkJobCardName(job, lang, fem) { return mkJobName(job, lang, fem).replace(/^(Schicht|Teller|Liefer|Kell|Kassie|Reparti|reparti|dish)(?=leiter|wäscher|fahrer|ner|rer|dor|washer)/i, "$1\u00ad"); }
 
 // ---------- The words ----------
 
@@ -203,6 +205,7 @@ function mkWorkLine(key, v = {}) {
   if (v.dish) put("dish", v.dish.t, v.dish.n);
   if (v.price !== undefined) put("price", mkWords(v.price, mk.country), mkDigits(v.price));
   if (v.name !== undefined) put("name", v.name, v.name);
+  if (v.no !== undefined) { put("no", MK_NO_WORDS[L][v.no] || String(v.no), String(v.no)); } // (a house number: market-deliver.js)
   if (v.job) put("job", mkJobName(v.job, L, fem), mkJobName(v.job, G, fem));
   return { t, n };
 }
@@ -229,7 +232,6 @@ function mkJobNextLevel(id) { const done = mkWork().xp[id] || 0; return MK_WORK.
 function mkJobPay(job, lvl = mkJobLevel(job.id)) { return mkLocal(job.wage * (1 + MK_WORK.raise * (Math.max(1, lvl) - 1))); }
 // Why I can't do a job yet: { en, he } or null. (Looking neat is checked when the shift starts.)
 function mkJobLock(job) {
-  if (job.soon) return { en: "🔜 Coming soon!", he: "🔜 בְּקָרוֹב!" };
   for (const [jid, n] of Object.entries(job.need || {})) {
     const have = mkWork().xp[jid] || 0;
     if (have < n) {
@@ -275,7 +277,7 @@ if (typeof mkOpenFoodPlace === "function") {
   };
 }
 
-// The jobs board: a card per job (⭐ level, 🔒 locked, 🔜 soon).
+// The jobs board: a card per job (⭐ level, 🔒 locked).
 function mkWorkBoard(sc, said) {
   sc.step = "jobs"; sc.pick = null; sc.job = null;
   const P = sc.place, hired = Boolean(mkWork().hired[mkWorkHiredKey(P)]);
@@ -287,9 +289,9 @@ function mkWorkBoard(sc, said) {
   for (const job of MK_JOBS) {
     const card = mkNode("button", "mk-good mk-job-card"); card.type = "button"; card.dataset.id = job.id;
     card.append(mkItemPic({ id: `job-${job.id}`, emoji: job.icon, n: job.name.en[0] }));
-    card.append(mkTwo(mkNode("span", "mk-good-name"), { t: mkJobName(job, mkLang(), fem), n: mkJobName(job, G, fem) }));
+    card.append(mkTwo(mkNode("span", "mk-good-name"), { t: mkJobCardName(job, mkLang(), fem), n: mkJobCardName(job, G, fem) }));
     const lock = mkJobLock(job);
-    card.append(mkNode("span", "mk-tag", job.soon ? "🔜" : lock ? "🔒" : `⭐${mkJobLevel(job.id)}`));
+    card.append(mkNode("span", "mk-tag", lock ? "🔒" : `⭐${mkJobLevel(job.id)}`));
     if (lock) card.classList.add("mk-off");
     card.addEventListener("click", () => mkWorkPickJob(sc, job));
     box.append(card);
@@ -303,10 +305,13 @@ function mkWorkBoard(sc, said) {
 function mkJobAbout(job) {
   const pay = mkDigits(mkJobPay(job));
   return ({
+    deliver: [`🛵 Ride a scooter and bring food to people's houses. ${pay} a shift + tips. No experience needed!`, `🛵 נוֹסְעִים עַל קַטְנוֹעַ וּמְבִיאִים אֹכֶל לַבָּתִּים. ${pay} לְמִשְׁמֶרֶת + טִיפִּים. לֹא צָרִיךְ נִסָּיוֹן!`],
+    cash: [`💵 Tell the customers how much it costs and give them the right change. ${pay} a shift + tips.`, `💵 אוֹמְרִים לַלָּקוֹחוֹת כַּמָּה זֶה עוֹלֶה וְנוֹתְנִים עֹדֶף נָכוֹן. ${pay} לְמִשְׁמֶרֶת + טִיפִּים.`],
+    boss: [`🎩 You run the shift: something happens, and you tell the right worker what to do. ${pay} a shift.`, `🎩 אַתֶּם מְנַהֲלִים אֶת הַמִּשְׁמֶרֶת: מַשֶּׁהוּ קוֹרֶה, וְאוֹמְרִים לָעוֹבֵד הַנָּכוֹן מָה לַעֲשׂוֹת. ${pay} לְמִשְׁמֶרֶת.`],
     dish: [`🧽 The chef calls out what's needed; you wash it and hand it over. ${pay} a shift.`, `🧽 הַשֶּׁף קוֹרֵא מָה צָרִיךְ, וְאַתֶּם שׁוֹטְפִים וּמוֹסְרִים. ${pay} לְמִשְׁמֶרֶת.`],
     wait: [`🍽️ Greet the customers, write down what they order and serve it. ${pay} a shift + tips.`, `🍽️ מְבָרְכִים אֶת הַלָּקוֹחוֹת, רוֹשְׁמִים מָה הֵם מַזְמִינִים וּמַגִּישִׁים. ${pay} לְמִשְׁמֶרֶת + טִיפִּים.`],
     cook: [`👨‍🍳 Read the recipe on the wall and put the right things in the pan. ${pay} a shift.`, `👨‍🍳 קוֹרְאִים אֶת הַמַּתְכּוֹן עַל הַקִּיר וְשָׂמִים בַּמַּחֲבַת אֶת הַדְּבָרִים הַנְּכוֹנִים. ${pay} לְמִשְׁמֶרֶת.`],
-  })[job.id] || ["🔜 Coming soon!", "🔜 בְּקָרוֹב!"];
+  })[job.id];
 }
 function mkWorkPickJob(sc, job) {
   if (mk.scene !== sc || sc.step !== "jobs") return;
@@ -388,7 +393,7 @@ function mkWorkStart(from, job) {
     mkSay(typeof mkNeatSay === "function" ? mkNeatSay() : mkWorkLine("notNeat"), "calm");
     if (typeof mkNeatWhat !== "function") { mkFoodBye(from); return; }
     const what = mkNeatWhat();
-    mkWorkHintParts(["💈 Waiters must look neat.", what.en], ["💈 מֶלְצָרִים צְרִיכִים לְהֵרָאוֹת מְסוּדָּרִים.", what.he]);
+    mkWorkHintParts(["💈 You must look neat for this job.", what.en], ["💈 בָּעֲבוֹדָה הַזֹּאת צָרִיךְ לְהֵרָאוֹת מְסוּדָּרִים.", what.he]);
     const fixes = mkNeatFixes(() => { if (mk.scene === from) mkWorkStart(from, job); })
       .map((a) => (a.english.startsWith("🧺") ? a : { ...a, go: () => { mkCloseScene(true); a.go(); } }));
     mkActions([...fixes, { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) }]);
@@ -422,7 +427,7 @@ function mkWorkNext(sc) {
   if (sc.done >= sc.rounds) { mkWorkEnd(sc, false); return; }
   sc.round = sc.done + 1; sc.roundOops = 0;
   mkWorkBar(sc);
-  ({ dish: mkDishRound, wait: mkWaitRound, cook: mkCookRound })[sc.job](sc);
+  ({ dish: mkDishRound, wait: mkWaitRound, cook: mkCookRound, deliver: mkDeliverRound, cash: mkCashRound, boss: mkBossRound })[sc.job](sc);
 }
 // A round went well: the next one comes.
 function mkWorkRoundDone(sc, wait = 1.6) {
@@ -901,6 +906,9 @@ function mkDrawKitchenCounter(ctx, W, H) {
 function mkDrawWorkScene(ctx, W, H, now) {
   const sc = mk.scene, P = sc.place;
   if (sc.job === "wait") { mkDrawWaitScene(ctx, W, H, now); return; }
+  if (sc.job === "deliver") { mkDrawDeliverScene(ctx, W, H, now); return; } // market-deliver.js
+  if (sc.job === "cash") { mkDrawCashScene(ctx, W, H, now); return; }       // market-cash.js
+  if (sc.job === "boss") { mkDrawBossScene(ctx, W, H, now); return; }
   mkDrawKitchenBack(ctx, W, H, P, sc.job !== "cook");
   if (sc.job === "cook") { mkDrawCookScene(ctx, W, H, now); return; }
   // 🧽 the chef behind the counter, the sink (left, bubbles) and the drying rack (right) with what I washed
@@ -1053,7 +1061,7 @@ MK_ME_PARTS.push((body) => {
   const h = mkNode("h3"); setBilingual(h, "💼 My jobs", "💼 הָעֲבוֹדוֹת שֶׁלִּי"); sec.append(h);
   if (!w.shifts) {
     const p = mkNode("p", "mk-row-sub");
-    setBilingual(p, "Restaurants are hiring! Tap 💼 Work here inside a restaurant: wash dishes, wait tables, cook.", "מִסְעָדוֹת מְחַפְּשׂוֹת עוֹבְדִים! לוֹחֲצִים עַל 💼 עוֹבְדִים כָּאן בְּתוֹךְ מִסְעָדָה: שׁוֹטְפִים כֵּלִים, מֶלְצָרִים, מְבַשְּׁלִים.");
+    setBilingual(p, "Restaurants are hiring! Tap 💼 Work here inside a restaurant: deliver food, wash dishes, wait tables, cook.", "מִסְעָדוֹת מְחַפְּשׂוֹת עוֹבְדִים! לוֹחֲצִים עַל 💼 עוֹבְדִים כָּאן בְּתוֹךְ מִסְעָדָה: עוֹשִׂים מִשְׁלוֹחִים, שׁוֹטְפִים כֵּלִים, מֶלְצָרִים, מְבַשְּׁלִים.");
     sec.append(p);
     if (typeof mkGuideZoneOf === "function" && mkGuideZoneOf("food")) {
       const go = mkNode("button", "mk-chipbtn small"); go.type = "button";
@@ -1066,7 +1074,6 @@ MK_ME_PARTS.push((body) => {
   }
   const fem = typeof myGender !== "undefined" && myGender === "f";
   for (const job of MK_JOBS) {
-    if (job.soon) continue;
     const line = mkNode("div", "mk-own-line");
     const name = mkNode("span", "mk-own-name");
     name.append(mkTwo(mkNode("b"), { t: `${job.icon} ${mkJobName(job, mkLang(), fem)}`, n: mkJobName(job, mkGlossLang() || mkLang(), fem) }));
@@ -1095,7 +1102,7 @@ if (typeof mkGuideIdeas === "function") {
       // (right after the urgent ones: hungry, rent due, an order ready)
       if (zid && mkSave().money < mkLocal(120)) {
         const at = ideas.filter((i) => ["🍽️", "🌳", "⏰", "📦"].includes(i.icon)).length;
-        ideas.splice(at, 0, { icon: "💼", en: "Short on money? Get a job at a restaurant: wash dishes, wait tables, cook!", he: "חָסֵר כֶּסֶף? עוֹבְדִים בְּמִסְעָדָה: שׁוֹטְפִים כֵּלִים, מֶלְצָרִים, מְבַשְּׁלִים!", go: () => mkGuideGo(zid, "@food") });
+        ideas.splice(at, 0, { icon: "💼", en: "Short on money? Get a job at a restaurant: deliver food, wash dishes, wait tables!", he: "חָסֵר כֶּסֶף? עוֹבְדִים בְּמִסְעָדָה: עוֹשִׂים מִשְׁלוֹחִים, שׁוֹטְפִים כֵּלִים, מֶלְצָרִים!", go: () => mkGuideGo(zid, "@food") });
       }
     } catch (error) { reportProblem(error, "market work guide"); }
     return ideas.slice(0, 4);

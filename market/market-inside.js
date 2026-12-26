@@ -17,7 +17,7 @@
 // • The fronts outside are drawn here too (mkDrawShopFront: two floors of Jerusalem stone, the sign, arched windows
 //   with awnings, lanterns and the open door in the middle), for market-salon.js and market-food.js.
 
-const MK_INDOOR = { w: 13, h: 10, door: [6, 9], zoom: 1.12, fade: 0.45, see: [70, 40, 260, 40] };
+const MK_INDOOR = { w: 13, h: 10, door: [6, 9], zoom: 1.12, fade: 0.45, see: [165, 40, 260, 40] };
 // (see = how far past the walls the camera may look, in screen px: top, right, bottom, left)
 const MK_GO_OUT = { he: "יְצִיאָה", es: "Salida", en: "Exit", de: "Ausgang" };
 
