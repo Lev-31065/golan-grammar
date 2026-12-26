@@ -10,6 +10,7 @@
 //     (market-home.js).
 
 const MK_MINI = {
+  maxShape: 0.8,     // a tall place (the towns): at most this × the width high; then the mini-map gets narrower
   width: 140,        // the mini-map's width in CSS pixels (sideways phones and computers)
   widthUpright: 112, // …on an upright phone
   bigScreens: 4,     // the big map on an upright phone: at most this many screens wide (you scroll sideways)
@@ -129,7 +130,8 @@ function mkMinimapFrame() {
   if (mkMiniEl.hidden === show) mkMiniEl.hidden = !show;
   if (!show) return;
   const z = mk.zone, t = MK.tile;
-  const cssW = innerWidth < innerHeight ? MK_MINI.widthUpright : MK_MINI.width;
+  const fullW = innerWidth < innerHeight ? MK_MINI.widthUpright : MK_MINI.width;
+  const cssW = Math.round(Math.min(fullW, fullW * MK_MINI.maxShape * z.w / z.h));
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const W = Math.round(cssW * dpr), H = Math.round(W * z.h / z.w);
   if (mkMiniEl.width !== W || mkMiniEl.height !== H) {
@@ -314,6 +316,7 @@ function mkDrawBigMap(canvas, box) {
   ctx.imageSmoothingQuality = "high";
   const X = (q, sx) => (q.x - minX + sx) * t * k, Y = (q, sy) => (q.y - minY + sy) * t * k;
   for (const q of parts) {
+    for (const [a, b] of typeof mkRoofFill === "function" ? [[minY, q.y], [q.y + q.z.h, maxY]] : []) if (b > a) ctx.drawImage(mkRoofFill(q.z, b - a), X(q, 0), (a - minY) * t * k, q.z.w * t * k, (b - a) * t * k);
     ctx.drawImage(q.z.picture, X(q, 0), Y(q, 0), q.z.w * t * k, q.z.h * t * k);
     if (q.z.over) ctx.drawImage(q.z.over, X(q, 0), Y(q, 0), q.z.w * t * k, q.z.h * t * k);
   }

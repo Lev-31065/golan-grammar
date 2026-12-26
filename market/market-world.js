@@ -59,6 +59,11 @@ function mkDrawNeighbors(ctx, view, part) {
   const t = MK.tile;
   for (const n of mkNeighbors()) {
     const x = n.ox * t, y = n.oy * t, w = n.z.w * t, h = n.z.h * t;
+    // (shorter than this place: rooftops above and below it, market-homes.js)
+    if (part !== "over" && typeof mkRoofFill === "function") for (const [a, b] of [[0, n.oy], [n.oy + n.z.h, mk.zone.h]]) {
+      if (b <= a || x > view.x + view.w || x + w < view.x || a * t > view.y + view.h || b * t < view.y) continue;
+      ctx.drawImage(mkRoofFill(n.z, b - a), x, a * t, w, (b - a) * t);
+    }
     if (x > view.x + view.w || x + w < view.x || y > view.y + view.h || y + h < view.y) continue;
     const pic = part === "over" ? n.z.over : n.z.picture;
     if (pic) ctx.drawImage(pic, 0, 0, pic.width, pic.height, x, y, w, h);

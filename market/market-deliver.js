@@ -9,10 +9,10 @@
 //   3. At the door: "Who's there?" → pick "Delivery from …!" of 3 → they say what they ordered → tap it in my bag, give
 //      it → a tip (more when the food is still hot: fast enough).
 //   4. Back to the owner for my wages (market-waiter.js mkWaiterAtBoss), or 🛑 Stop.
-// The houses: Jerusalem = the Jewish Quarter's 21 (z.homes, market-quarter.js); other countries = up to 8 numbered doors
-// in town (z.homes too, made here from free house walls: MK_DELIVER.nos).
+// The houses (z.homes): Jerusalem = the Jewish Quarter's 21 (market-quarter.js); other countries = the 20 of the
+// neighborhood below the town square (market-homes.js).
 
-const MK_DELIVER = { speed: 1.9, hot: 1.7, hotPlus: 14, nos: [3, 7, 12, 15, 18, 21, 9, 14], wall: 2 }; // hot = × the riding time (+ seconds) that still counts as fast
+const MK_DELIVER = { speed: 1.9, hot: 1.7, hotPlus: 14 }; // hot = × the riding time (+ seconds) that still counts as fast
 const MK_NO_WORDS = {
   he: ["", "אַחַת", "שְׁתַּיִם", "שָׁלוֹשׁ", "אַרְבַּע", "חָמֵשׁ", "שֵׁשׁ", "שֶׁבַע", "שְׁמוֹנֶה", "תֵּשַׁע", "עֶשֶׂר", "אַחַת עֶשְׂרֵה", "שְׁתֵּים עֶשְׂרֵה", "שְׁלוֹשׁ עֶשְׂרֵה", "אַרְבַּע עֶשְׂרֵה", "חֲמֵשׁ עֶשְׂרֵה", "שֵׁשׁ עֶשְׂרֵה", "שְׁבַע עֶשְׂרֵה", "שְׁמוֹנֶה עֶשְׂרֵה", "תְּשַׁע עֶשְׂרֵה", "עֶשְׂרִים", "עֶשְׂרִים וְאַחַת"],
   es: ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno"],
@@ -31,31 +31,8 @@ Object.assign(MK_WORK_SAY, {
 
 // ---------- The houses ----------
 
-// Other countries: numbered doors in the walls of the town's houses, not too near anything else you can tap.
-MK_ZONE_EXTRAS.push((z) => {
-  if (z.country === "il" || z.id !== "town" || z.homes) return;
-  z.homes = [];
-  for (const gap of [4, 3, 2]) for (const th of z.things) {
-    if (th.kind !== "bld" || th.w < 3) continue;
-    const y = th.y + th.h;
-    for (let x = th.x + 1; x < th.x + th.w - 1; x++) {
-      if (z.homes.length >= MK_DELIVER.nos.length || mkSolid(z, x, y) || mkNearPoint(z, x, y, gap - 1)) continue;
-      if (z.homes.some((h) => Math.abs(h.x - x) + Math.abs(h.y - y) < gap + 2)) continue;
-      const no = MK_DELIVER.nos[z.homes.length];
-      z.homes.push({ id: `${z.country}-${no}`, no, x, y, box: [x, y - 2, 1, 2], made: true });
-      mkNoFindAt(z, x, y);
-    }
-  }
-  // (only doors I can reach from the first one's side of town)
-  const stop = z.points.find((p) => p.kind === "stop") || z.points[0];
-  if (stop) z.homes = z.homes.filter((h) => mkPath(z, [stop.x, stop.y], [h.x, h.y]) || mkPath(z, [stop.x, stop.y + 1], [h.x, h.y]));
-});
 function mkDeliverZone() { try { return mkZone(mk.country === "il" ? "market" : "town"); } catch { return null; } }
-function mkDeliverPerson(h) {
-  if (h.who) return mkqPerson(h);
-  if (!h.person) { const pool = mkPeople().customers || [], c = pool[h.no % Math.max(1, pool.length)] || { look: MK_FOOD_WAITER_LOOK, name: ["…", "…"] }; h.person = { id: "home-" + h.id, look: c.look, name: c.name }; }
-  return h.person;
-}
+function mkDeliverPerson(h) { return mkqPerson(h); }
 
 // ---------- The shift ----------
 
@@ -225,7 +202,7 @@ function mkDeliverHand(sc) {
     return r;
   };
 }
-{ // tapping one of the houses in the Jewish Quarter: an order for it?
+{ // tapping one of the houses: an order for it?
   const mkqKnockBeforeDeliver = mkqKnock;
   mkqKnock = function (h) {
     const sc = mk.dshift, d = mkDeliverOn() && sc.wstep === "ride" && sc.drops.find((q) => q.h.id === h.id && !q.done);
@@ -233,15 +210,6 @@ function mkDeliverHand(sc) {
     return mkqKnockBeforeDeliver(h);
   };
 }
-MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
-  const h = (mk.zone.homes || []).find((q) => q.made && tx === q.x && ty >= q.y - 2 && ty < q.y);
-  if (!h) return false;
-  mkWalkTo(h.x, h.y, () => {
-    const sc = mk.dshift, d = mkDeliverOn() && sc.wstep === "ride" && sc.drops.find((q) => q.h.id === h.id && !q.done);
-    if (d) mkDeliverKnock(sc, d); else { mk.me.dir = "up"; mkHint(`🚪 House number ${h.no}.`, `🚪 בַּיִת מִסְפָּר ${h.no}.`); }
-  });
-  return true;
-});
 { // the owner during a delivery shift
   const mkIndoorTalkHookBeforeDeliver = mkIndoorTalkHook;
   mkIndoorTalkHook = function (I) {
@@ -326,7 +294,7 @@ function mkDeliverBar() {
 
 // ---------- Drawing ----------
 
-// A house number on a blue tile (the packing cards, the doors in town).
+// A house number on a blue tile (the packing cards, the doors: market-homes.js).
 MK_ART.houseno = function (ctx, size, art) {
   const s = size;
   ctx.fillStyle = "rgba(40,30,20,0.18)"; mkRoundRect(ctx, -s * 0.4, -s * 0.3, s * 0.82, s * 0.66, s * 0.08); ctx.fill();
@@ -336,19 +304,9 @@ MK_ART.houseno = function (ctx, size, art) {
   ctx.fillText(String(art.no), 0, 0); ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
 };
 const MK_DOOR_COLS = ["#2f6f9a", "#3a7d5c", "#8a4a2a", "#a23b3b", "#4a5f9a"];
-{ // on the ground: the doors in town, the gold line, the glow at the door
+{ // on the ground: the gold line
   const mkDrawGroundLinesBeforeDeliver = mkDrawGroundLines;
   mkDrawGroundLines = function (ctx) {
-    const t = MK.tile;
-    if (!mk.scene) for (const h of mk.zone.homes || []) {
-      if (!h.made) continue;
-      const cx = (h.x + 0.5) * t, base = h.y * t, w = t * 0.6, dh = t * 1.15;
-      ctx.fillStyle = "#efe6d2"; ctx.fillRect(cx - w / 2 - 5, base - dh - 5, w + 10, dh + 5);
-      ctx.fillStyle = MK_DOOR_COLS[h.no % MK_DOOR_COLS.length]; ctx.fillRect(cx - w / 2, base - dh, w, dh);
-      ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.fillRect(cx - w / 2 + 5, base - dh + 6, w - 10, dh * 0.36); ctx.fillRect(cx - w / 2 + 5, base - dh * 0.5, w - 10, dh * 0.38);
-      ctx.fillStyle = "#e8c35a"; mkEllipse(ctx, cx + w * 0.34, base - dh * 0.5, 2.6, 2.6); ctx.fill();
-      ctx.save(); ctx.translate(cx, base - dh - t * 0.24); MK_ART.houseno(ctx, t * 0.56, h); ctx.restore();
-    }
     if (!mkDeliverOn()) return mkDrawGroundLinesBeforeDeliver(ctx);
     if (mk.scene) return;
     const sc = mk.dshift, T = mkDeliverTarget(sc);

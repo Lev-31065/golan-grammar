@@ -855,11 +855,12 @@ function mkmDeadSea(c, zoneId) {
   return B.finish();
 }
 
-// ----- A town square (Mexico City, Seattle, Berlin): 2 shops, a cart, a fountain (32 × 20) -----
+// ----- A town square (Mexico City, Seattle, Berlin): 2 shops, a cart, a fountain; below it a neighborhood of homes
+// (32 × 44: the square is the top 16 rows, the homes are in market-homes.js) -----
 function mkmTown(c, zoneId) {
-  const B = mkmBuilder(c, zoneId, 32, 20), z = B.z, r = B.rand;
+  const B = mkmBuilder(c, zoneId, 32, MKH.rows), z = B.z;
   const roster = MK_ROSTER[c].town;
-  B.ground(z.theme.pave, [0, 0, 32, 20]);
+  B.ground(z.theme.pave, [0, 0, 32, 16]);
   B.ground("sidewalk", [0, 5, 32, 1]);
   B.block("view", 0, 0, 32, 1, { look: z.theme.band });
   [[0, 6], [6, 7], [13, 6], [19, 7], [26, 6]].forEach(([x, w], i) => B.block("bld", x, 1, w, 4, { face: 2.8, floors: 2, tone: i, band: true }));
@@ -869,8 +870,8 @@ function mkmTown(c, zoneId) {
   // MY HOUSE (market-home.js, 2026-12-23): a door in the last house on the street
   B.point({ kind: "home", est: "home", x: 27, y: 5, box: [27, 3, 1, 3], door: [27, 5] }); // (Market Traders 4: for sale, market-own.js)
   B.block("fountain", 15, 10, 2, 2, { look: c });
-  // the bottom: a row of trees and benches, then the roofs
-  B.block("roofs", 0, 16, 32, 4, {});
+  // the bottom: a row of trees and benches, then the homes
+  mkmHomes(B);
   for (const x of [2, 8, 23, 29]) B.block("tree", x, 15, 1, 1, { k: c === "mx" ? "jacaranda" : c === "us" ? "maple" : "linden", s: 1 });
   B.prop("bench", 4, 15, { w2: true }); B.prop("bench", 25, 15, { w2: true });
   B.prop("lamppost", 12, 13); B.prop("lamppost", 20, 13);

@@ -438,7 +438,7 @@ function mkRandomLook(rand = Math.random) {
 function mkMakeCrowd() {
   const z = mk.zone;
   mk.crowd = [];
-  const n = Math.round((z.id === "market" ? MK.crowd + 4 * ((z.areas || [0]).length - 1) + (z.crowdPlus || 0) : z.id === "hills" ? 9 : 4) * (typeof mkFridayCrowd === "function" ? mkFridayCrowd() : 1)); // (more on Friday; crowdPlus: Jerusalem's HaEgoz Street)
+  const n = Math.round((z.id === "market" ? MK.crowd + 4 * ((z.areas || [0]).length - 1) + (z.crowdPlus || 0) : z.id === "hills" ? 9 : 4 + 6 * ((z.areas || [0]).length - 1)) * (typeof mkFridayCrowd === "function" ? mkFridayCrowd() : 1)); // (more on Friday; crowdPlus: Jerusalem's HaEgoz Street)
   const customers = mkPeople().customers || [];
   for (let i = 0; i < n; i++) {
     const [tx, ty] = z.walkTiles[Math.floor(Math.random() * z.walkTiles.length)];

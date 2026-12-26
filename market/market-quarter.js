@@ -251,8 +251,9 @@ function mkqPerson(h) {
   if (look.hat !== "none" && !(g === "m" && look.hat === "kippah")) look.hat = "none"; // (at home)
   const toFem = typeof myGender !== "undefined" && myGender === "f";
   // (a line: what they say to a boy, the translation, to a girl, and how a woman says it)
-  const line = (l) => [g === "f" && l[3] ? l[3] : toFem && l[2] ? l[2] : l[0], l[1]];
-  const talk = [...MKQ_TALK];
+  // (…, and the translation when a woman says it: market-homes.js)
+  const line = (l) => [g === "f" && l[3] ? l[3] : toFem && l[2] ? l[2] : l[0], g === "f" && l[4] ? l[4] : l[1]];
+  const talk = [...(h.talk || MKQ_TALK)];
   for (let i = talk.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [talk[i], talk[j]] = [talk[j], talk[i]]; }
   return (h.person = { id: "home-" + h.id, name, look, lines: { chat: [...own, ...talk.slice(0, 4)].map(line) } });
 }
@@ -272,8 +273,9 @@ function mkqKnock(h) {
     if (!here()) return;
     if (mkqAsleep()) { mkHint("🌙 It's late, everyone is asleep. Come back in the morning.", "🌙 מְאֻחָר, כֻּלָּם יְשֵׁנִים. כְּדַאי לַחֲזֹר בַּבֹּקֶר."); return; }
     if (mkqAway(h)) { mkHint("🚪 Nobody is home today. Try another house.", "🚪 אֵין אַף אֶחָד בַּבַּיִת הַיּוֹם. אֶפְשָׁר לְנַסּוֹת בַּיִת אַחֵר."); return; }
-    mkSpeak(MKQ_WHO[0], null, person);
-    mk.roomWord = { word: MKQ_WHO[0], n: mkGlossLang() ? MKQ_WHO[1] : "", x: (h.x + 0.5) * MK.tile, y: (h.y - 1.75) * MK.tile, at: mk.time, zone };
+    const who = h.knock || MKQ_WHO;
+    mkSpeak(who[0], null, person);
+    mk.roomWord = { word: who[0], n: mkGlossLang() ? who[1] : "", x: (h.x + 0.5) * MK.tile, y: (h.y - 1.75) * MK.tile, at: mk.time, zone };
     setTimeout(() => { if (here()) mkOpenChat(person); }, 1100);
   }, 700);
 }
@@ -293,6 +295,7 @@ MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
     const s = mkSave();
     if (s.quarterSeen) return;
     s.quarterSeen = 1; mkStore();
-    mkHint("🕍 A new neighborhood! Tap a house to knock on its door.", "🕍 שְׁכוּנָה חֲדָשָׁה! לוֹחֲצִים עַל בַּיִת כְּדֵי לִדְפֹּק בַּדֶּלֶת.");
+    const ic = MK_ZONE_ICONS.quarter;
+    mkHint(`${ic} A new neighborhood! Tap a house to knock on its door.`, `${ic} שְׁכוּנָה חֲדָשָׁה! לוֹחֲצִים עַל בַּיִת כְּדֵי לִדְפֹּק בַּדֶּלֶת.`);
   };
 }

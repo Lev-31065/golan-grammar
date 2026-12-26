@@ -1,15 +1,14 @@
 # Next session
 
-## DO FIRST (session ended 2026-12-26, after 26a)
-**Where we stopped:** v **2026-12-26a** is live: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
+## DO FIRST (session ended 2026-12-26, after 26b)
+**Where we stopped:** v **2026-12-26b** is live: 20 homes in each of the other countries' towns (market-homes.js). Before it, 26a: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
 
 **Ask Daniel (not tested by him yet):**
-- 26a: is Exit easy now on his phone? Did the shelf go down where he wants it? Is a delivery shift fun, too short outside Jerusalem (the town is small, so rides take 1–3 seconds)? Pay right (delivery ₪45 + tips, cashier ₪48 + tips, manager ₪85; `MK_JOBS` in market-work.js)? Any odd Hebrew?
+- 26a: is Exit easy now on his phone? Did the shelf go down where he wants it? Is a delivery shift fun? (26b made the rides outside Jerusalem longer: long enough now?) Pay right (delivery ₪45 + tips, cashier ₪48 + tips, manager ₪85; `MK_JOBS` in market-work.js)? Any odd Hebrew?
 - 25b: did inviting each other home work on two real phones (only tested with pretend players)?
 
 **Next steps, one at a time (he tests after each):**
-1. More houses that are not for rent, also in the other countries (longer deliveries).
-2. My own restaurant (jobs step 4, market-work.js top comment).
+1. My own restaurant (jobs step 4, market-work.js top comment).
 
 **Small things:**
 - "Test" rentals (if not done; they end by themselves on Dec 31): Supabase → SQL Editor → Run: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
