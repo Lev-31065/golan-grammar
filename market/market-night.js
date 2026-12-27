@@ -300,11 +300,14 @@ const MK_NIGHT_PLANS = {
 // Jerusalem is one place now (2026-12-23b): the shuk's left end is the street with the bus stop and my stall, and my
 // house is below them, so the shuk's lights start after them and no tables go there. Nachlaot's steps at its right
 // end are gone (the street is there now).
-MK_NIGHT_PLANS.il.market.joinedActs = [
-  { k: "lights", pts: mknZig(9.6, 33, 5.15, 8.4, 2.6) },
-  { k: "lights", pts: mknZig(8.6, 33, 12.4, 15.7, 2.6) },
-  ...MK_NIGHT_PLANS.il.market.acts.filter((a) => a.k !== "lights" && !(a.k === "table" && a.x < 8)),
-];
+for (const c of Object.keys(MK_NIGHT_PLANS)) { // (since 2026-12-27c the other countries' markets too)
+  const M = MK_NIGHT_PLANS[c].market, look = M.acts.find((a) => a.k === "lights");
+  M.joinedActs = [
+    { ...look, pts: mknZig(9.6, 33, 5.15, 8.4, 2.6) },
+    { ...look, pts: mknZig(8.6, 33, 12.4, 15.7, 2.6) },
+    ...M.acts.filter((a) => a.k !== "lights" && !(a.k === "table" && a.x < 8)),
+  ];
+}
 MK_NIGHT_PLANS.il.streets.joinedActs = [
   { k: "lights", pts: mknZig(0.6, 25.4, 13.2, 16.7, 2.4) }, // (it ends before my house)
   ...MK_NIGHT_PLANS.il.streets.acts.filter((a) => a.k !== "sit" && !(a.k === "lights" && a.pts.length > 6)),

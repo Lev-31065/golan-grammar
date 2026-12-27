@@ -93,8 +93,7 @@ function mkHouseRoomsLine(e) {
 // The place a house stands in.
 function mkHouseZoneOf(est) {
   const e = mkEstate(est);
-  if (mk.country === "il") return (e && e.zone) || "market";
-  return (typeof mkEstZone === "function" && mkEstZone(est)) || "town";
+  return (e && e.zone) || "market";
 }
 
 // ---------- The house as a place ----------

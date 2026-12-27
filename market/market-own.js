@@ -60,6 +60,12 @@ const MK_ESTATE = {
   de: [{ id: "market", kind: "shop", rent: 180, name: ["Ein Stand auf dem Flohmarkt", "דּוּכָן בַּשּׁוּק"] },
     { id: "home", kind: "house", rent: 200, name: ["Das Haus am Ende der Straße", "הַבַּיִת בְּסוֹף הָרְחוֹב"] }],
 };
+// The other countries' streets of stalls (2026-12-27c, market-town.js MKM_STREETS), like HaEgoz Street.
+for (const c of Object.keys(MKM_STREETS)) {
+  const E = mkmEgoz(c);
+  for (let k = 0; k < E.max; k++) E.stalls.forEach(([dx, y], i) => MK_ESTATE[c].push({
+    id: `egoz-${k}-${i + 1}`, kind: "shop", egoz: k, rent: Math.max(90, E.rent[i] - k * 8), name: E.stall(k * 6 + i + 1), stall: [E.x + k * E.sec + dx, y] }));
+}
 const MK_RENT_WARN_DAYS = 5; // (the last days of the month: "renew your rent!")
 const MK_FOR_SALE = { he: "לְהַשְׂכָּרָה", es: "Se renta", en: "For rent", de: "Zu vermieten" };
 const MK_PER_MONTH = { he: "לְחֹדֶשׁ", es: "al mes", en: "a month", de: "im Monat" };
@@ -122,8 +128,7 @@ function mkEstateOwner(id) { return typeof mkOnlineOwner === "function" ? mkOnli
 // ---------- Building them into the map ----------
 
 MK_ZONE_EXTRAS.push((z) => {
-  if (z.country !== "il") return;
-  for (const e of MK_ESTATE.il) {
+  for (const e of MK_ESTATE[z.country] || []) {
     if ((e.zone || "market") !== z.id || (z.id === "market" && !z.areas)) continue; // (the village's cottages are in the forest)
     if (e.egoz !== undefined && e.egoz >= (z.egozN || 0)) continue; // (HaEgoz Street: only the sections this map has)
     if (e.stall) { // a stall on the Old City square, like the one in the shuk (5 × 3, you stand in front)
@@ -164,8 +169,8 @@ MK_ZONE_EXTRAS.push((z) => mkSyncEstate(z));
 // free, one more. Every phone sees the same rentals (market-online.js), so every phone builds the same street.
 function mkShukRented(e) { return mkOwnsShop(e.id) || Boolean(mkEstateOwner(e.id)); }
 function mkShukSections() {
-  if (typeof MKM_EGOZ === "undefined" || typeof mk === "undefined" || mk.country !== "il") return 1;
-  const E = MKM_EGOZ, street = MK_ESTATE.il.filter((e) => e.egoz !== undefined), shuk = MK_ESTATE.il.find((e) => e.id === "shuk");
+  if (typeof MKM_EGOZ === "undefined" || typeof mk === "undefined" || !MK_ESTATE[mk.country]) return 1;
+  const all = MK_ESTATE[mk.country], E = mkmEgoz(mk.country), street = all.filter((e) => e.egoz !== undefined), shuk = all.find((e) => e.id === (mk.country === "il" ? "shuk" : "market"));
   let n = E.min;
   for (const e of street) if (mkShukRented(e)) n = Math.max(n, e.egoz + 1);
   while (n < E.max) {
@@ -184,7 +189,7 @@ function mkEgozBuilt() {
 // Every few seconds: does the street need more sections? Then build Jerusalem again (only ever bigger while playing,
 // so nobody's stall or place disappears under them; it can get smaller the next time the game starts).
 function mkShukGrowCheck() {
-  if (!mk.on || mk.country !== "il") return;
+  if (!mk.on) return;
   const z = mk.zones && mk.zones.market;
   if (!z || !z.egozN) return;
   const want = mkShukSections();
@@ -196,7 +201,8 @@ function mkShukGrowCheck() {
   const fresh = mkZone("market");
   mk.zone = fresh;
   mkSyncEstate(fresh);
-  if (want > z.egozN) mkHint("🏗️ Machane Yehuda is growing: HaEgoz Street has new stalls for rent (on the right of the shuk)!", "🏗️ מַחֲנֵה יְהוּדָה גָּדֵל: בִּרְחוֹב הָאֱגוֹז יֵשׁ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה (מִימִין לַשּׁוּק)!");
+  if (mk.country !== "il") { const [t, g] = mkmEgoz(mk.country).sign; mkHint(`🏗️ The market is growing: ${t} has new stalls for rent, on the right!`, `🏗️ הַשּׁוּק גָּדֵל: יֵשׁ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה בְּ${g}, בְּצַד יָמִין!`); }
+  else if (want > z.egozN) mkHint("🏗️ Machane Yehuda is growing: HaEgoz Street has new stalls for rent (on the right of the shuk)!", "🏗️ מַחֲנֵה יְהוּדָה גָּדֵל: בִּרְחוֹב הָאֱגוֹז יֵשׁ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה (מִימִין לַשּׁוּק)!");
 }
 setInterval(() => { try { mkShukGrowCheck(); } catch (error) { reportProblem(error, "market shuk grows"); } }, 4000);
 

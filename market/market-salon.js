@@ -213,7 +213,7 @@ if (typeof mkDrawScene2 === "function") {
 // the shopkeeper is inside now: walk in, market-inside.js mkDrawShopFront)
 function mkDrawSalonFront(ctx, p) {
   const S = MK_SERVICES[p.svc], name = S.name[mkLang()] || S.name.en, barber = p.svc === "barber";
-  if (typeof mkDrawShopFront === "function") mkDrawShopFront(ctx, p, { kind: p.svc, text: `${S.icon} ${name}`, color: S.sign, awning: barber ? ["#d0342c", "#ffffff"] : ["#2f6f9a", "#ffffff"], wall: barber ? ["#f1e7d0", "#e2d2ae"] : ["#efe3cf", "#dfcca8"] });
+  if (typeof mkDrawShopFront === "function") mkDrawShopFront(ctx, p, { kind: p.svc, text: `${S.icon} ${name}`, color: S.sign, awning: barber ? ["#d0342c", "#ffffff"] : ["#2f6f9a", "#ffffff"], wall: mk.country !== "il" ? mkmFrontWall() : barber ? ["#f1e7d0", "#e2d2ae"] : ["#efe3cf", "#dfcca8"] });
 }
 MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   if (!mk.zone) return;

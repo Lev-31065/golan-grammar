@@ -34,12 +34,12 @@ const MK_ROSTER = {
 // Everyone who stands in Jerusalem's one big place.
 MK_ROSTER.il.market = [...MK_ROSTER.il.shuk, ...MK_ROSTER.il.streets, ...MK_ROSTER.il.town];
 
-// The places of each country, in order. (Jerusalem: the shuk, Agripas & Nachlaot and the Old City are all "market".)
+// The places of each country, in order. (The shuk, Agripas & Nachlaot and the Old City are all "market"; so are the other countries' town and market: market-town.js.)
 const MK_ZONE_LIST = {
   il: ["market", "hills", "nature", "beach"],
-  mx: ["market", "town", "nature", "beach"],
-  us: ["market", "town", "nature", "beach"],
-  de: ["market", "town", "nature", "beach"],
+  mx: ["market", "nature", "beach"],
+  us: ["market", "nature", "beach"],
+  de: ["market", "nature", "beach"],
 };
 
 // Each country's colors. stone/walls = house walls, pave = the ground, look = which kind of houses and roofs.
@@ -280,7 +280,7 @@ function mkmJerusalem(c, zoneId) {
   // (the shuk's part goes on along HaEgoz Street; its roof is drawn only over the old shuk: roofW)
   const shukArea = z.areas.find((a) => a.id === "market");
   shukArea.roofW = shukArea.w; shukArea.w += mkmEgozW(egoz);
-  mkmEgozStreet(B, J, egoz);
+  mkmEgozStreet(B, H, egoz);
   // the street corner between Nachlaot and the shuk: a road comes in from the top; the bus stop is above my stall
   B.ground("sidewalk", [64, 0, 12, 5], { soft: true });
   B.ground("asphalt", [66, 0, 8, 3]);
@@ -330,20 +330,27 @@ function mkmNachlaotLane(B, J) {
 // mkShukSections: one more section whenever 30% or less of the shuk's stalls are free), so the map grows by itself.
 // The order board's square (2026-12-24f): in the wide street just below the bus stop corner. box = the board (solid),
 // zone = the colored square around it, door = where you stand to read it.
-const MKM_BOARD = { box: [63, 5, 4, 1], zone: [63, 5, 5, 3], door: [65, 6] };
+const MKM_BOARD_TOWN = { box: [29, 5, 4, 1], zone: [29, 5, 5, 3], door: [31, 6] };
+const MKM_BOARD = { il: { box: [63, 5, 4, 1], zone: [63, 5, 5, 3], door: [65, 6] }, mx: MKM_BOARD_TOWN, us: MKM_BOARD_TOWN, de: MKM_BOARD_TOWN };
 // The barber and the clothes shop: shop fronts on the square right under the shuk (5 × 3; the door in the middle of
 // the bottom row is open: walking into it takes you inside, market-inside.js). 2026-12-24k, Daniel: "bring the haircut
 // shop, clothes shop, and resturants further up so they are closer to the shuk" (they were in the courtyard below).
-const MKM_ALLEYS = { salons: { barber: [75, 16], clothes: [81, 16] } };
-function mkmAlleySlots() {
-  return Object.entries(MKM_ALLEYS.salons).map(([svc, [x, y]]) => ({ x, y, kind: "salon", svc }));
+const MKM_SALONS_TOWN = { barber: [41, 16], clothes: [47, 16] };
+const MKM_ALLEYS = { salons: { il: { barber: [75, 16], clothes: [81, 16] }, mx: MKM_SALONS_TOWN, us: MKM_SALONS_TOWN, de: MKM_SALONS_TOWN } };
+function mkmAlleySlots(c) {
+  return Object.entries(MKM_ALLEYS.salons[c] || {}).map(([svc, [x, y]]) => ({ x, y, kind: "salon", svc }));
 }
 // The restaurants (2026-12-24h, moved up 24k): two shop fronts next to the barber and the clothes shop, and the tables
 // outside on the terrace in front of them (solid squares, numbered 1–8 in this order for the waiter: market-waiter.js;
 // market-food.js draws them and the people eating).
+// (The other countries: their main restaurant in the same row below their market; dx = how far their terrace is from
+// Jerusalem's, for the waiter who walks there.)
+const MKM_TABLES_TOWN = { dx: -34, tables: [[54, 21], [57, 21], [60, 21], [63, 21], [54, 24], [57, 24], [60, 24], [63, 24]] };
 const MKM_FOOD = {
-  places: { hummus: [87, 16], cafe: [93, 16] },
-  tables: [[88, 21], [91, 21], [94, 21], [97, 21], [88, 24], [91, 24], [94, 24], [97, 24]],
+  il: { places: { hummus: [87, 16], cafe: [93, 16] }, dx: 0, tables: [[88, 21], [91, 21], [94, 21], [97, 21], [88, 24], [91, 24], [94, 24], [97, 24]] },
+  mx: { places: { fonda: [53, 16] }, ...MKM_TABLES_TOWN },
+  us: { places: { diner: [53, 16] }, ...MKM_TABLES_TOWN },
+  de: { places: { gasthaus: [53, 16] }, ...MKM_TABLES_TOWN },
 };
 // More restaurants, and empty places to buy (2026-12-26c): shop fronts (5 × 3) in a row, [place, x, y]. A place called
 // my1 / my2 is for sale: buy it and it's your own restaurant (market-myrest.js). Their tables are inside.
@@ -378,24 +385,25 @@ const MKM_EGOZ = {
 };
 function mkmEgozW(n) { return n * MKM_EGOZ.sec + MKM_EGOZ.end; }
 
-function mkmShukAlleys(B, J) {
-  const z = B.z, r = B.rand;
-  // ---- the square under the shuk's stalls (2026-12-24k): the barber 💈, the clothes shop 👕 and two restaurants 🍽️
-  // in a row of stone houses (their fronts: market-salon.js / market-food.js; walk in through the door in the middle:
-  // market-inside.js), the restaurants' tables outside in front of them ----
-  const doors = [];
-  for (const [svc, [x, y]] of Object.entries(MKM_ALLEYS.salons)) doors.push([svc, x, y]);
-  for (const [id, [x, y]] of Object.entries(MKM_FOOD.places)) doors.push([id, x, y]);
-  for (const [key, x, y] of doors) {
+// The square right under the market's stalls (2026-12-24k): the barber 💈, the clothes shop 👕 and the restaurants 🍽️ in
+// a row of houses (their fronts: market-salon.js / market-food.js; walk in through the door in the middle:
+// market-inside.js), the restaurants' tables outside in front of them.
+function mkmFrontRow(B) {
+  const z = B.z, F = MKM_FOOD[z.country], doors = Object.entries({ ...MKM_ALLEYS.salons[z.country], ...F.places }).map(([key, [x, y]]) => [key, x, y]);
+  doors.forEach(([key, x, y], i) => {
     B.solid(x, y, 5, 3); B.noFind(x, y + 3, 5, 1);
     B.open(x + 2, y + 2); // (the doorway: step into it = go inside)
     B.point({ kind: "exit", door: true, to: `in-${key}`, x: x + 2, y: y + 2 });
-  }
-  B.solid(80, 16, 1, 3); B.solid(86, 16, 1, 3); B.solid(92, 16, 1, 3); // (the walls between the houses)
-  for (const [x, y] of MKM_FOOD.tables) B.solid(x, y, 1, 1);
-  B.noFind(86, 20, 13, 6);
-  z.foodTables = MKM_FOOD.tables.map(([x, y]) => [x, y]);
-  B.lamp(80.5, 19.4); B.lamp(86.5, 19.4); B.lamp(92.5, 19.4);
+    if (i) { B.solid(x - 1, y, 1, 3); B.lamp(x - 0.5, y + 3.4); } // (the wall between two houses)
+  });
+  for (const [x, y] of F.tables) B.solid(x, y, 1, 1);
+  B.noFind(F.tables[0][0] - 2, 20, 13, 6);
+  z.foodTables = F.tables.map(([x, y]) => [x, y]);
+}
+
+function mkmShukAlleys(B, J) {
+  const z = B.z, r = B.rand;
+  mkmFrontRow(B);
   // in front of the barber and the clothes shop: olive trees in pots and a bench
   B.prop("olivepot", 75, 21); B.prop("bench", 78, 22, { w2: true }); B.prop("olivepot", 84, 21);
   // ---- the garden (x 52–72, y 24–37): grass, paths, a fountain, fruit trees, benches ----
@@ -432,8 +440,8 @@ function mkmShukAlleys(B, J) {
 // HaEgoz Street: n sections of 6 stalls (the stalls themselves are built by market-own.js: MK_ESTATE.il "egoz-k-i"),
 // a covered street like the shuk (houses on top, an iron roof: mkmEgozRoof), and behind each section a garden with a
 // fruit tree. The street ends with a low wall with planters.
-function mkmEgozStreet(B, J, n) {
-  const E = MKM_EGOZ, z = B.z, r = B.rand, H = J.h + J.below, endX = E.x + n * E.sec;
+function mkmEgozStreet(B, H0, n) {
+  const z = B.z, E = mkmEgoz(z.country), r = B.rand, H = H0 - (E.foot || 0), pot = E.pot || "olivepot", endX = E.x + n * E.sec;
   for (let k = 0; k < n; k++) {
     const x0 = E.x + k * E.sec;
     B.block("bld", x0, 0, 9, 3, { face: 2.2, floors: 2, tone: (k * 2 + 1) % 5, shut: true, band: true });
@@ -443,15 +451,15 @@ function mkmEgozStreet(B, J, n) {
     for (const [dx, y] of E.stalls) { B.solid(x0 + dx, y, 5, 3); B.noFind(x0 + dx, y + 3, 5, 1); }
     for (const x of [x0 + 6, x0 + 12]) B.deco(r() < 0.5 ? "drain" : "leaves", x, 10);
     // under the street: olive trees in pots and a bench
-    B.prop("olivepot", x0 + 2, 16); B.prop("bench", x0 + 8, 16, { w2: true }); B.prop("olivepot", x0 + 15, 16);
+    B.prop(pot, x0 + 2, 16); B.prop("bench", x0 + 8, 16, { w2: true }); B.prop(pot, x0 + 15, 16);
     // the garden behind: grass, a cross of paths, 2 trees, a fruit tree to pick, a bench, flower pots
-    B.ground("grass", [x0 + 1, 20, 16, 16]);
+    B.ground("grass", [x0 + 1, 20, 16, 16], z.country === "il" ? {} : { c: MKM_PLAZA[z.country].grass });
     B.path("dirt", [[x0, 27.5], [x0 + E.sec, 27.5]], 1.3);
-    B.path("dirt", [[x0 + 9, 19], [x0 + 9, 37.5]], 1.3);
+    B.path("dirt", [[x0 + 9, 19], [x0 + 9, E.foot ? 40 : 37.5]], 1.3);
     B.block("tree", x0 + 3, 22, 1, 1, { k: E.trees[k % 3], s: 1 });
     B.block("tree", x0 + 14, 33, 1, 1, { k: E.trees[(k + 1) % 3], s: 1 });
-    B.gather("egoz-fruit" + k, E.fruit[k % 3], x0 + 14, 23, [x0 + 14, 24]);
-    B.gather("egoz-fruitb" + k, E.fruit[(k + 2) % 3], x0 + 4, 32, [x0 + 4, 33]);
+    B.gather("egoz-fruit" + k, E.fruit[k % E.fruit.length], x0 + 14, 23, [x0 + 14, 24]);
+    B.gather("egoz-fruitb" + k, E.fruit[(k + E.fruit.length - 1) % E.fruit.length], x0 + 4, 32, [x0 + 4, 33]);
     B.prop("bench", x0 + 11, 30, { w2: true }); B.prop("pots", x0 + 6, 34); B.prop("planter", x0 + 12, 21);
     for (let x = x0 + 3; x < x0 + E.sec; x += 6) { B.lamp(x, 6.4); B.lamp(x + 1.5, 13.4); }
     B.lamp(x0 + 9.5, 26.6);
@@ -469,7 +477,10 @@ function mkmEgozStreet(B, J, n) {
 // The iron roof over HaEgoz Street (in the "over" picture), like the shuk's: a truss over the houses, a beam over the
 // middle, iron columns in the gaps between the stalls with lamps, strings of bulbs, and the street's sign at its start.
 function mkmEgozRoof(ctx, th, R) {
-  const t = MK.tile, X0 = th.x * t, W = th.w * t, iron = "#3f4c49";
+  const t = MK.tile, X0 = th.x * t, W = th.w * t, E = mkmEgoz(R.z.country), kind = R.z.theme.over, iron = E.iron || "#3f4c49";
+  if (kind === "papel") { mkmPapelRows(ctx, X0, W - t); mkmStreetSign(ctx, X0, E, iron); return; } // (Mexico: cut paper flags)
+  const roofed = kind !== "lights"; // (Berlin: only strings of lights)
+  if (roofed) {
   ctx.fillStyle = "rgba(215,228,222,0.38)"; ctx.fillRect(X0, 0, W, t * 0.95);
   ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1;
   for (let x = X0; x < X0 + W; x += 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, t * 0.95); ctx.stroke(); }
@@ -480,6 +491,7 @@ function mkmEgozRoof(ctx, th, R) {
   ctx.fillStyle = "rgba(20,20,30,0.12)"; ctx.fillRect(X0, t * 8.05 + 5, W, 4);
   ctx.fillStyle = iron; ctx.fillRect(X0, t * 8.05 - 2, W, 5);
   ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(X0, t * 8.05 - 2, W, 1.2);
+  }
   const column = (gx, foot, top) => {
     const x = gx * t, fy = foot * t, ty = top * t;
     mkmShadow(ctx, x + 6, fy, 10, 3.5, 0.3);
@@ -491,7 +503,7 @@ function mkmEgozRoof(ctx, th, R) {
     const lx = x + t * 0.45, ly = ty + t * 0.55;
     ctx.strokeStyle = "#2b2725"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, ty + 3); ctx.lineTo(lx, ly - 4); ctx.stroke();
     mkmSpot(ctx, lx, ly + 4, 20, 14, "#ffd88a", 0.35);
-    ctx.fillStyle = "#2f5a4a"; mkmPoly(ctx, [[lx - 7, ly], [lx + 7, ly], [lx + 3, ly - 5], [lx - 3, ly - 5]]); ctx.fill();
+    ctx.fillStyle = E.signColor || "#2f5a4a"; mkmPoly(ctx, [[lx - 7, ly], [lx + 7, ly], [lx + 3, ly - 5], [lx - 3, ly - 5]]); ctx.fill();
     ctx.fillStyle = "#fff0c0"; mkEllipse(ctx, lx, ly + 1, 3, 2); ctx.fill();
   };
   const bulbs = (x0, x1, y, sag) => {
@@ -510,13 +522,18 @@ function mkmEgozRoof(ctx, th, R) {
     for (const gx of k < (th.secs || 1) ? [0, 6, 12] : [0]) { column(x0 + gx + 0.5, 6.0, 0.95); column(x0 + gx + 0.5, 12.05, 8.05); }
     if (k < (th.secs || 1)) for (const gx of [0, 6, 12]) { bulbs((x0 + gx + 0.5) * t, (x0 + gx + 6.5) * t, t * 2.55, t * 0.25); bulbs((x0 + gx + 0.5) * t, (x0 + gx + 6.5) * t, t * 8.55, t * 0.2); }
   }
-  // the street's sign, hanging at its start (Hebrew, like the shuk's own sign)
-  const sx = X0 - t * 0.3, sy = t * 6.35;
-  ctx.strokeStyle = "#2b2725"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + t * 0.3, sy); ctx.lineTo(sx + t * 0.3, sy - t * 0.6); ctx.moveTo(sx + t * 2.3, sy); ctx.lineTo(sx + t * 2.3, sy - t * 0.6); ctx.stroke();
-  ctx.fillStyle = "#2f5a4a"; mkRoundRect(ctx, sx, sy, t * 2.6, t * 0.5, 5); ctx.fill();
-  ctx.strokeStyle = "#e9c46a"; ctx.lineWidth = 1.5; mkRoundRect(ctx, sx + t * 0.1, sy + t * 0.07, t * 2.4, t * 0.36, 4); ctx.stroke();
-  ctx.fillStyle = "#f6efe0"; ctx.font = `700 ${Math.round(t * 0.24)}px Rubik, "Segoe UI", sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(MKM_EGOZ.sign[0], sx + t * 1.3, sy + t * 0.27);
+  mkmStreetSign(ctx, X0, E, iron);
+}
+// The street's sign, hanging at its start (in the language of the country, like the shuk's own sign).
+function mkmStreetSign(ctx, X0, E) {
+  const t = MK.tile, sx = X0 - t * 0.3, sy = t * 6.35;
+  ctx.font = `700 ${Math.round(t * 0.24)}px Rubik, "Segoe UI", sans-serif`;
+  const w = Math.max(t * 2.6, ctx.measureText(E.sign[0]).width + t * 0.6);
+  ctx.strokeStyle = "#2b2725"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + t * 0.3, sy); ctx.lineTo(sx + t * 0.3, sy - t * 0.6); ctx.moveTo(sx + w - t * 0.3, sy); ctx.lineTo(sx + w - t * 0.3, sy - t * 0.6); ctx.stroke();
+  ctx.fillStyle = E.signColor || "#2f5a4a"; mkRoundRect(ctx, sx, sy, w, t * 0.5, 5); ctx.fill();
+  ctx.strokeStyle = "#e9c46a"; ctx.lineWidth = 1.5; mkRoundRect(ctx, sx + t * 0.1, sy + t * 0.07, w - t * 0.2, t * 0.36, 4); ctx.stroke();
+  ctx.fillStyle = "#f6efe0"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(E.sign[0], sx + w / 2, sy + t * 0.27);
   ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
 }
 
@@ -524,72 +541,39 @@ function mkmEgozRoof(ctx, th, R) {
 function mkMakeZone(country, zoneId) {
   const c = MK_THEMES[country] ? country : "il";
   if (c === "il" && (zoneId === "market" || zoneId === "streets" || zoneId === "town")) return mkmJerusalem(c, "market"); // (one big place)
+  if (c !== "il" && (zoneId === "market" || zoneId === "town")) return mkmBigTown(c); // (so are the other countries: market-town.js)
   const make = {
-    market: mkmMarket, streets: mkmStreets, town: c === "il" ? mkmOldCity : mkmTown, hills: mkmHills,
+    hills: mkmHills,
     nature: c === "il" ? mkmDeadSea : mkmNature, beach: mkmBeach,
-  }[zoneId] || mkmMarket;
+  }[zoneId] || mkmNature;
   return make(c, zoneId);
 }
 
-// ----- The market: two covered alleys, 8 stalls facing you, MY stall in the middle (34 × 20) -----
-// joined = Jerusalem's shuk as a part of the big place (mkmJerusalem, 34 × 23): the top row's stalls stand closer
-// together, so the street with the bus stop comes in at the top left (built by mkmJerusalem); MY stall swapped places
-// with Uzi's olives (Daniel's sister, 2026-12-23: "so its near the house"); my house is at the bottom left.
-function mkmMarket(c, zoneId, joined) {
-  const J = Boolean(joined && c === "il");
-  const H = J ? MKM_JERUSALEM.h : 20;
+// ----- The market: two covered alleys, 8 stalls facing you, MY stall (34 × 23) -----
+// Always a part of a big place (mkmJerusalem, market-town.js mkmBigTown): the street with the bus stop comes in at the
+// top left, my stall is right below it, and it is open on the left, on the right (the street of stalls) and below.
+function mkmMarket(c, zoneId) {
+  const H = MKM_JERUSALEM.h;
   const B = mkmBuilder(c, zoneId, 34, H), z = B.z, r = B.rand;
-  const roster = c === "il" ? MK_ROSTER.il.shuk : MK_ROSTER[c].market;
+  const roster = c === "il" ? MK_ROSTER.il.shuk : MK_ROSTER[c].stalls;
   B.ground(z.theme.pave, [0, 0, 34, H]);
-  z.baseGround = J; // (joined: mkmJerusalem lays one paving under everything instead)
-  if (J) {
-    // the houses along the top (their fronts face the alley); the corner on the left is the street
-    [[10, 6], [16, 6], [22, 6], [28, 6]].forEach(([x, w], i) => B.block("bld", x, 0, w, 3, { face: 2.2, floors: 2, tone: i + 1, shut: true, band: true }));
-    [10, 16, 22, 28].forEach((x, k) => B.stall(roster[k], x, 3, 5, 2));
-    [15, 21, 27].forEach((x) => B.block("heap", x, 3, 1, 2, { top: true }));
-  } else {
-    // the houses along the top (their fronts face the alley)
-    [[0, 7], [7, 6], [13, 7], [20, 7], [27, 7]].forEach(([x, w], i) => B.block("bld", x, 0, w, 3, { face: 2.2, floors: 2, tone: i, shut: true, band: true }));
-    // the first row of stalls, against the houses
-    [2, 10, 19, 27].forEach((x, k) => B.stall(roster[k], x, 3, 5, 2));
-    // between them: crates, sacks, a juice stand, a doorway
-    const gapA = [[0, 2], [7, 3], [15, 4], [24, 3], [32, 2]];
-    gapA.forEach(([x, w]) => B.block("heap", x, 3, w, 2, { top: true }));
-  }
+  z.baseGround = true; // (the big place lays one paving under everything instead)
+  // the houses along the top (their fronts face the alley); the corner on the left is the street
+  [[10, 6], [16, 6], [22, 6], [28, 6]].forEach(([x, w], i) => B.block("bld", x, 0, w, 3, { face: 2.2, floors: 2, tone: i + 1, shut: true, band: true }));
+  [10, 16, 22, 28].forEach((x, k) => B.stall(roster[k], x, 3, 5, 2));
+  [15, 21, 27, 33].forEach((x) => B.block("heap", x, 3, 1, 2, { top: true }));
   // the island of stalls in the middle (their backs face the first alley); my stall
-  const mx = J ? 3 : 15;
-  (J ? [15, 9, 21, 27] : [3, 9, 21, 27]).forEach((x, k) => B.stall(roster[k + 4], x, 9, 5, 3, { island: true }));
+  const mx = 3;
+  [15, 9, 21, 27].forEach((x, k) => B.stall(roster[k + 4], x, 9, 5, 3, { island: true }));
   B.block("mine", mx, 9, 5, 3, { island: true });
-  B.point({ kind: "mine", est: J ? "shuk" : "market", x: mx + 2, y: 12, box: [mx, 9, 5, 3], goods: [mx + 0.3, 10.96, 4.4, 0.42],
+  B.point({ kind: "mine", est: c === "il" ? "shuk" : "market", x: mx + 2, y: 12, box: [mx, 9, 5, 3], goods: [mx + 0.3, 10.96, 4.4, 0.42],
     keeper: { x: mx + 2.5, y: 11.28, dir: "down", clip: 10.92 }, label: [mx + 2.5, 9.05] });
   B.noFind(mx, 12, 5, 1);
   // (between the middle stalls: walk through, 2026-12-24)
   [8, 14, 20, 26].forEach((x) => B.deco(r() < 0.5 ? "drain" : "leaves", x, 10));
-  if (J) {
-    // the bottom: open (2026-12-24e: the square with the fountain and the courtyards below it are built by
-    // mkmShukAlleys in mkmJerusalem; my house is on the left). The right side is open too (2026-12-24g): the shuk goes
-    // on along HaEgoz Street (mkmEgozStreet); crates close the top row of stalls.
-    B.block("heap", 33, 3, 1, 2, { top: true });
-  } else {
-    // the bottom: rooftops, and (on the right) the street with the light rail / bus stop
-    B.block("roofs", 0, 16, 28, 4, {});
-    if (c === "il" || c === "us" || c === "mx") {
-      B.ground("asphalt", [28, 17, 6, 3]);
-      B.block("rail", 28, 18, 6, 2, { look: c });
-      B.stop(31, 16, c);
-      B.block("shelter", 29, 17, 4, 1, { look: c });
-      B.prop("bin", 28, 17);
-    } else {
-      B.ground("grass", [28, 16, 6, 4]);
-      B.block("trees", 28, 18, 6, 2, { kind: "linden" });
-      B.stop(31, 16, c);
-    }
-    B.solid(33, 3, 1, 13); B.thing("edge", 33, 3, 1, 13, { side: "right" });
-    B.exit(0, 6, c === "il" ? "streets" : "town", "left");
-  }
   // little things in the alleys you can walk past (and finds can't sit on)
-  for (const [x, y] of [[6, 8], [13, 8], [24, 8], [30, 8], [J ? 9 : 2, 12], [10, 15], [25, 15], [31, 12]]) B.deco(r() < 0.5 ? "drain" : "leaves", x, y);
-  z.people = [[J ? 19 : 16, 6], [24, 14]];
+  for (const [x, y] of [[6, 8], [13, 8], [24, 8], [30, 8], [9, 12], [10, 15], [25, 15], [31, 12]]) B.deco(r() < 0.5 ? "drain" : "leaves", x, y);
+  z.people = [[19, 6], [24, 14]];
   z.petSpots = [[8, 13]];
   for (let x = 4; x < 33; x += 6.5) { B.lamp(x, 6.4); B.lamp(x + 1.5, 13.4); }
   return B.finish();
@@ -880,6 +864,7 @@ function mkmTown(c, zoneId) {
   const B = mkmBuilder(c, zoneId, 32, MKH.rows), z = B.z;
   const roster = MK_ROSTER[c].town;
   B.ground(z.theme.pave, [0, 0, 32, 16]);
+  z.baseGround = true; // (a part of the big place: market-town.js)
   B.ground("sidewalk", [0, 5, 32, 1]);
   B.block("view", 0, 0, 32, 1, { look: z.theme.band });
   [[0, 6], [6, 7], [13, 6], [19, 7], [26, 6]].forEach(([x, w], i) => B.block("bld", x, 1, w, 4, { face: 2.8, floors: 2, tone: i, band: true }));
@@ -892,15 +877,13 @@ function mkmTown(c, zoneId) {
   // the bottom: a row of trees and benches, a street of restaurants (2026-12-26c), then the homes
   B.ground("sidewalk", [0, 16, 32, 7]);
   B.solid(0, 16, 1, 7); B.thing("edge", 0, 16, 1, 7, { side: "left" });
-  B.solid(31, 16, 1, 7); B.thing("edge", 31, 16, 1, 7, { side: "right" });
   mkmFoodRow(B);
   mkmHomes(B);
   for (const x of [2, 8, 23, 29]) B.block("tree", x, 15, 1, 1, { k: c === "mx" ? "jacaranda" : c === "us" ? "maple" : "linden", s: 1 });
   B.prop("bench", 4, 15, { w2: true }); B.prop("bench", 25, 15, { w2: true });
   B.prop("lamppost", 12, 13); B.prop("lamppost", 20, 13);
   if (c === "us") B.prop("totem", 21, 9); else if (c === "de") B.prop("bikes", 21, 9); else B.prop("flag", 21, 8);
-  B.prop("bin", 13, 6); B.prop("planter", 1, 6); B.prop("planter", 30, 6);
-  B.exit(31, 8, "market", "right");
+  B.prop("bin", 13, 6); B.prop("planter", 1, 6);
   B.solid(0, 6, 1, 10); B.thing("edge", 0, 6, 1, 10, { side: "left" });
   z.people = [[18, 7], [6, 13]];
   z.petSpots = [[3, 12], [27, 13]];
@@ -1365,7 +1348,7 @@ function mkmPaintGround(ctx, z, R) {
       ctx = oc.getContext("2d"); ctx.setTransform(real.getTransform());
     }
     ctx.save(); ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
-    const base = z.theme.ground || S.pave;
+    const base = g.c || z.theme.ground || S.pave; // (c = its own color: a part with another theme)
     switch (g.k) {
       case "slab": mkmGroundSlabs(ctx, gx, gy, gw, gh, z.country === "il" ? "#ddcda9" : base, rand, false); break;
       case "bigslab": mkmGroundSlabs(ctx, gx, gy, gw, gh, z.country === "il" ? "#dccaa4" : base, rand, true); break;
@@ -3790,6 +3773,32 @@ function mkRenderZoneOver(z, k) {
   return canvas;
 }
 
+// Rows of papel picado (cut paper flags) over the alleys (Mexico), from X0 on, W wide (map units).
+function mkmPapelRows(ctx, X0, W) {
+  const t = MK.tile;
+  ctx.save(); ctx.translate(X0, 0);
+  const colors = ["#e63946", "#f4a261", "#2a9d8f", "#8338ec", "#ffbe0b", "#ff006e", "#3a86ff", "#06d6a0"];
+  for (const [yy, i0] of [[6.75, 3], [14.5, 5]]) {
+    const y0 = yy * t, sag = t * 0.3;
+    ctx.strokeStyle = "rgba(60,60,60,0.6)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, y0); ctx.quadraticCurveTo(W / 2, y0 + sag * 2, W, y0); ctx.stroke();
+    for (let x = t * 0.3, i = i0; x < W; x += t * 0.62, i++) {
+      const f = x / W, py = y0 + 4 * f * (1 - f) * sag;
+      ctx.fillStyle = "rgba(0,0,0,0.15)"; ctx.fillRect(x - t * 0.19 + 3, py + 4, t * 0.38, t * 0.36);
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.beginPath(); ctx.moveTo(x - t * 0.19, py); ctx.lineTo(x + t * 0.19, py); ctx.lineTo(x + t * 0.19, py + t * 0.34);
+      for (let k = 4; k >= 0; k--) ctx.lineTo(x - t * 0.19 + k * t * 0.095, py + t * 0.34 + (k % 2 ? 3 : 0));
+      ctx.closePath(); ctx.fill();
+      // the cut-out pattern
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      mkEllipse(ctx, x, py + t * 0.15, t * 0.06, t * 0.06); ctx.fill();
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.78; mkEllipse(ctx, x + Math.cos(a) * t * 0.11, py + t * 0.15 + Math.sin(a) * t * 0.1, 1.6, 1.6); ctx.fill(); }
+      ctx.fillRect(x - t * 0.15, py + t * 0.28, t * 0.3, 1.2);
+    }
+  }
+  ctx.restore();
+}
+
 // Over the market: Machane Yehuda's iron roof, Mexico's papel picado, Pike Place's beams and lamps, Berlin's string lights.
 function mkmMarketOver(ctx, z, R) {
   const t = MK.tile, W = z.w * t, rand = mkRand("over" + z.country);
@@ -3866,35 +3875,10 @@ function mkmMarketOver(ctx, z, R) {
       ctx.strokeStyle = "#2b2725"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(t * 0.5, t * 4.35); ctx.lineTo(t * 0.5, t * 3.6); ctx.moveTo(t * 2.3, t * 4.35); ctx.lineTo(t * 2.3, t * 3.6); ctx.stroke();
     }
   } else if (kind === "papel") {
-    // rows of papel picado (cut paper flags) over the alleys
-    const colors = ["#e63946", "#f4a261", "#2a9d8f", "#8338ec", "#ffbe0b", "#ff006e", "#3a86ff", "#06d6a0"];
-    for (const [yy, i0] of [[6.75, 3], [14.5, 5]]) {
-      const y0 = yy * t, sag = t * 0.3;
-      ctx.strokeStyle = "rgba(60,60,60,0.6)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(0, y0); ctx.quadraticCurveTo(W / 2, y0 + sag * 2, W, y0); ctx.stroke();
-      for (let x = t * 0.3, i = i0; x < W; x += t * 0.62, i++) {
-        const f = x / W, py = y0 + 4 * f * (1 - f) * sag;
-        ctx.fillStyle = "rgba(0,0,0,0.15)"; ctx.fillRect(x - t * 0.19 + 3, py + 4, t * 0.38, t * 0.36);
-        ctx.fillStyle = colors[i % colors.length];
-        ctx.beginPath(); ctx.moveTo(x - t * 0.19, py); ctx.lineTo(x + t * 0.19, py); ctx.lineTo(x + t * 0.19, py + t * 0.34);
-        for (let k = 4; k >= 0; k--) ctx.lineTo(x - t * 0.19 + k * t * 0.095, py + t * 0.34 + (k % 2 ? 3 : 0));
-        ctx.closePath(); ctx.fill();
-        // the cut-out pattern
-        ctx.fillStyle = "rgba(255,255,255,0.55)";
-        mkEllipse(ctx, x, py + t * 0.15, t * 0.06, t * 0.06); ctx.fill();
-        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.78; mkEllipse(ctx, x + Math.cos(a) * t * 0.11, py + t * 0.15 + Math.sin(a) * t * 0.1, 1.6, 1.6); ctx.fill(); }
-        ctx.fillRect(x - t * 0.15, py + t * 0.28, t * 0.3, 1.2);
-      }
-    }
+    mkmPapelRows(ctx, 0, W);
   } else if (kind === "lights") {
     for (const [a, b] of [[0.3, 11], [11, 22], [22, 33.7]]) { bulbs(a * t, t * 2.4, b * t, t * 2.6, t * 0.35, "#fff2c0"); bulbs(a * t, t * 8.4, b * t, t * 8.6, t * 0.3, "#fff2c0"); }
     for (const [a, b] of [[0.3, 16], [16, 33.7]]) bulbs(a * t, t * 15.2, b * t, t * 15.3, t * 0.4, "#ffd0a0");
-  }
-  // the light rail's wire
-  if (z.things.some((th) => th.kind === "rail")) {
-    ctx.strokeStyle = "rgba(40,40,45,0.8)"; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(28 * t, 16.4 * t); ctx.lineTo(34 * t, 16.4 * t); ctx.stroke();
-    ctx.fillStyle = "#5a5e62"; ctx.fillRect(28.2 * t, 16.3 * t, 4, t * 1.6); ctx.fillRect(28.2 * t, 16.3 * t, t * 0.5, 3);
   }
 }
 

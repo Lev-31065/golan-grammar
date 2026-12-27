@@ -163,7 +163,7 @@ function mkRestRefresh() {
 // ---------- On the map: the two fronts ----------
 
 MK_ZONE_EXTRAS.push((z) => {
-  if (z.id !== (z.country === "il" ? "market" : "town") || (z.country === "il" && !z.areas)) return;
+  if (z.id !== "market" || !z.areas) return;
   for (const [key, x, y] of MKM_FOOD_ROW[z.country] || []) {
     if (!MK_REST.price[key]) continue;
     z.points.push({ kind: "rest", rest: key, x: x + 2, y: y + 3, box: [x, y, 5, 3] });
@@ -187,7 +187,7 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
     if (p.kind !== "rest") continue;
     sprites.push({ y: (p.box[1] + p.box[3]) * t - 1, draw: () => {
       try {
-        const my = r && r.id === p.rest, P = mkRestP(p.rest), wall = ["#f2e8d2", "#e3d3b0"];
+        const my = r && r.id === p.rest, P = mkRestP(p.rest), wall = mkmFrontWall();
         mkDrawShopFront(ctx, p, my ? { kind: "food", text: `⭐ ${P.sign}`, color: P.color, awning: P.awning, wall, P }
           : { kind: "food", text: `🏷️ ${MK_REST_SIGN[mkLang()] || MK_REST_SIGN.en}`, color: "#6b6f76", awning: ["#b9bcc2", "#eceef0"], wall, P, empty: true });
       } catch (error) { reportProblem(error, "market my restaurant front"); }

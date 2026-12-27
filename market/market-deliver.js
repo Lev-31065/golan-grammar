@@ -31,7 +31,7 @@ Object.assign(MK_WORK_SAY, {
 
 // ---------- The houses ----------
 
-function mkDeliverZone() { try { return mkZone(mk.country === "il" ? "market" : "town"); } catch { return null; } }
+function mkDeliverZone() { try { return mkZone("market"); } catch { return null; } }
 function mkDeliverPerson(h) { return mkqPerson(h); }
 
 // ---------- The shift ----------
@@ -229,7 +229,7 @@ function mkDeliverClear() { mk.dshift = null; mkDeliverBar(); }
 // ---------- Every frame ----------
 
 function mkDeliverTarget(sc) {
-  if (sc.wstep === "ride" && sc.drop) return { zone: mk.country === "il" ? "market" : "town", x: sc.drop.h.x, y: sc.drop.h.y };
+  if (sc.wstep === "ride" && sc.drop) return { zone: "market", x: sc.drop.h.x, y: sc.drop.h.y };
   if (sc.wstep !== "wages") return null;
   let z = null; try { z = mkZone(`in-${sc.place.id}`); } catch { return null; }
   const k = z && z.indoor && z.indoor.keeper;
@@ -239,7 +239,7 @@ function mkDeliverTick() {
   const sc = mk.dshift;
   if (!sc) return;
   if (sc.paid) { if (!mk.scene) mkDeliverClear(); return; }
-  const here = mk.zone.id, home = mk.country === "il" ? "market" : "town";
+  const here = mk.zone.id, home = "market";
   if (here !== home && !mk.zone.indoor) { // (the bus: the shift ends, paid for what I did)
     const r = mkWorkPayout(sc, sc.done < sc.rounds);
     mkHint(r.total ? `💵 +${mkDigits(r.total)} for your work. (You left in the middle of the shift.)` : "👋 You left in the middle of the shift.", r.total ? `💵 +${mkDigits(r.total)} עַל הָעֲבוֹדָה. (יְצָאתֶם בְּאֶמְצַע הַמִּשְׁמֶרֶת.)` : "👋 יְצָאתֶם בְּאֶמְצַע הַמִּשְׁמֶרֶת.");
@@ -255,6 +255,40 @@ function mkDeliverTick() {
 }
 MK_SPRITE_EXTRAS.push(() => { try { mkDeliverTick(); } catch (error) { reportProblem(error, "market delivery"); } });
 function mkRiding() { return mkDeliverOn() && !mk.zone.indoor && !mk.scene; }
+// While riding (2026-12-27c, Daniel: "buttons to enter houses and pick trees and stuff should not do anything because it
+// makes it hard to get past everything while driving"): a tap only drives. The only things that still work are the
+// houses I have an order for and, at the end, the door of the restaurant that pays me.
+function mkRideDoor(sc) { return sc.wstep === "wages" ? mk.zone.points.find((p) => p.kind === "exit" && p.to === `in-${sc.place.id}`) : null; }
+function mkRideTap(wx, wy) {
+  if (mk.busy || mk.scene) return;
+  const sc = mk.dshift, z = mk.zone, t = MK.tile, tx = Math.floor(wx / t), ty = Math.floor(wy / t);
+  mk.goal = null;
+  try { unlockSpeech(); } catch {}
+  const inBox = ([x, y, w, h]) => tx >= x && tx < x + w && ty >= y - 1 && ty < y + h;
+  const d = sc.wstep === "ride" && sc.drops.find((q) => !q.done && (inBox(q.h.box) || (tx === q.h.x && ty === q.h.y)));
+  if (d) { mkWalkTo(d.h.x, d.h.y, () => mkDeliverKnock(sc, d)); return; }
+  const door = mkRideDoor(sc);
+  if (door && Math.abs(tx - door.x) <= 2 && ty >= door.y - 4 && ty <= door.y + 1) { mkWalkTo(door.x, door.y); return; }
+  // anywhere else: the nearest free square I can reach
+  for (let r = 0; r <= 4; r++) {
+    const ring = [];
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && !mkSolid(z, tx + dx, ty + dy)) ring.push([tx + dx, ty + dy]);
+    ring.sort((a, b) => Math.hypot((a[0] + 0.5) * t - wx, (a[1] + 0.5) * t - wy) - Math.hypot((b[0] + 0.5) * t - wx, (b[1] + 0.5) * t - wy));
+    for (const [x, y] of ring) if (mkWalkTo(x, y)) return;
+  }
+}
+{
+  const mkTapBeforeRide = mkTap, mkCheckExitBeforeRide = mkCheckExit;
+  mkTap = function (wx, wy) { return mkRiding() ? mkRideTap(wx, wy) : mkTapBeforeRide(wx, wy); };
+  // (riding past an open shop door doesn't take me inside)
+  mkCheckExit = function () {
+    if (mkRiding()) {
+      const x = Math.floor(mk.me.x / MK.tile), y = Math.floor(mk.me.y / MK.tile), p = mk.zone.points.find((q) => q.kind === "exit" && q.x === x && q.y === y);
+      if (p && p !== mkRideDoor(mk.dshift)) return false;
+    }
+    return mkCheckExitBeforeRide();
+  };
+}
 {
   const mkSpeedKBeforeDeliver = mkSpeedK;
   mkSpeedK = function () { return mkSpeedKBeforeDeliver() * (mkRiding() ? MK_DELIVER.speed : 1); };

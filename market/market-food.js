@@ -6,7 +6,7 @@
 // • Jerusalem: two restaurants in the stone courtyard below the shuk (market-map.js MKM_FOOD): Shlomi's hummus place
 //   🧆 and Yael's café ☕, shop fronts drawn in code (a stone house, the sign, an awning, tables in the window, the
 //   cook in the open door), and a terrace in front: tables with umbrellas, people eating, a waiter walking around.
-//   Other countries: one restaurant on a street in town (a sign over a house door, like the barber there).
+//   Other countries: one restaurant in the same place below their market, and two more on the food street in town.
 //   2026-12-26c: 2 more in every country, with shop fronts of their own (market-map.js MKM_FOOD_ROW), between them
 //   places for sale (market-myrest.js).
 // • Inside (mk.scene.kind = "food", like the barber's scene): the waiter greets you, the menu is cards with the
@@ -370,46 +370,17 @@ if (typeof mkDrawScene2 === "function") {
 MK_ZONE_EXTRAS.push((z) => {
   const list = MK_FOOD_PLACES[z.country];
   if (!list) return;
-  const row = z.id === (z.country === "il" ? "market" : "town") && (z.country !== "il" || z.areas) ? MKM_FOOD_ROW[z.country] : [];
+  if (z.id !== "market" || !z.areas) return;
   const front = ([key, x, y]) => {
     if (!list.some((P) => P.id === key)) return; // (a place for sale: market-myrest.js)
     z.points.push({ kind: "food", place: key, x: x + 2, y: y + 3, box: [x, y, 5, 3], front: true });
     mkNoFindAt(z, x + 2, y + 3);
   };
-  if (z.country === "il") {
-    if (z.id !== "market" || !z.areas || typeof MKM_FOOD === "undefined") return;
-    for (const P of list) {
-      const at = MKM_FOOD.places[P.id];
-      if (!at) continue;
-      const [x, y] = at;
-      z.points.push({ kind: "food", place: P.id, x: x + 2, y: y + 3, box: [x, y, 5, 3], front: true });
-      mkNoFindAt(z, x + 2, y + 3);
-    }
-    row.forEach(front);
-    return;
-  }
-  if (z.id !== "town") return;
-  // other countries: a door in a house wall in town, away from the barber and the clothes shop
-  // (the strictest rule first: far from other doors, room in front; then less strict, so there is always one)
-  const tries = [[4, true], [3, true], [3, false], [2, false], [1, false]];
   for (const P of list) {
-    if (row.some((q) => q[0] === P.id)) continue;
-    let at = null;
-    for (const [near, room] of tries) {
-      for (const th of z.things) {
-        if (at || th.kind !== "bld" || th.w < 3) continue;
-        const y = th.y + th.h;
-        for (let x = th.x + 1; x < th.x + th.w - 1 && !at; x++) {
-          if ([x - 1, x, x + 1].every((a) => mkFree(z, a, y) && (!room || mkFree(z, a, y + 1))) && !mkNearPoint(z, x, y, near)) at = [x, y];
-        }
-      }
-      if (at) break;
-    }
-    if (!at) continue;
-    z.points.push({ kind: "food", place: P.id, x: at[0], y: at[1], box: [at[0] - 1, at[1] - 2, 3, 2] });
-    mkNoFindAt(z, at[0], at[1]);
+    const at = MKM_FOOD[z.country].places[P.id];
+    if (at) front([P.id, ...at]);
   }
-  row.forEach(front); // (after the one on the square, so 🧭 goes to that one first)
+  (MKM_FOOD_ROW[z.country] || []).forEach(front); // (after the ones on the square, so 🧭 goes to those first)
 });
 
 // Tapping a restaurant (its front, its sign or the square at its door): walk there and go in.
@@ -429,7 +400,7 @@ MK_TAP_EXTRAS.push((wx, wy, tx, ty) => {
 // The front of a restaurant (Jerusalem): two floors of stone, the sign, arched windows with awnings, the open door in
 // the middle (2026-12-24k: walk in through it; the owner is inside, market-inside.js mkDrawShopFront).
 function mkDrawFoodFront(ctx, p, P) {
-  if (typeof mkDrawShopFront === "function") mkDrawShopFront(ctx, p, { kind: "food", text: `${P.icon} ${P.sign}`, color: P.color, awning: P.awning, wall: ["#f2e8d2", "#e3d3b0"], P });
+  if (typeof mkDrawShopFront === "function") mkDrawShopFront(ctx, p, { kind: "food", text: `${P.icon} ${P.sign}`, color: P.color, awning: P.awning, wall: mkmFrontWall(), P });
 }
 
 // The tables outside (Jerusalem's terrace): a round table, two chairs, plates, some with an umbrella, people eating.
@@ -456,7 +427,7 @@ function mkDrawFoodTable(ctx, tx, ty, i, P0, indoor) {
   const t = MK.tile, cx = (tx + 0.5) * t, cy = (ty + 0.5) * t;
   const D0 = (typeof mkWaiterDiners === "function" && mkWaiterDiners(i, indoor)) || mkFoodDinersAt(i);
   const D = indoor ? { ...D0, umbrella: false } : D0;
-  const P = P0 || mkFoodPlaces()[tx >= 92 ? 1 : 0] || mkFoodPlaces()[0]; // (the umbrellas in the colors of the restaurant nearer)
+  const P = P0 || mkFoodPlaces()[mk.country === "il" && tx >= 92 ? 1 : 0] || mkFoodPlaces()[0]; // (the umbrellas in the colors of the restaurant nearer)
   const chair = (x, y, back) => {
     ctx.fillStyle = "rgba(30,20,10,0.18)"; mkEllipse(ctx, x, y + t * 0.12, t * 0.17, t * 0.06); ctx.fill();
     ctx.fillStyle = "#7a5230"; ctx.fillRect(x - t * 0.14, y - t * 0.04, 2.5, t * 0.16); ctx.fillRect(x + t * 0.14 - 2.5, y - t * 0.04, 2.5, t * 0.16);
@@ -537,6 +508,7 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   tables.forEach(([tx, ty], i) => sprites.push({ y: (ty + 1) * t + t * 0.05, draw: () => { try { mkDrawFoodTable(ctx, tx, ty, i); } catch (error) { reportProblem(error, "market food table"); } } }));
   if (typeof mkWaiterOn === "function" && mkWaiterOn()) return; // (I am the waiter now: market-waiter.js)
   const w = mkFoodWaiterAt(mk.time || 0);
+  w.x += MKM_FOOD[mk.zone.country].dx;
   sprites.push({ y: w.y * t, draw: () => {
     try {
       mkDrawWalker(ctx, w.x * t, w.y * t, t * 0.95, MK_FOOD_WAITER_LOOK, w.dir, w.step);
@@ -547,18 +519,6 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
     } catch (error) { reportProblem(error, "market food waiter"); }
   } });
 });
-// The sign over a restaurant's door in town (other countries), like the barber's there.
-MK_OVER_EXTRAS.push((ctx) => {
-  if (!mk.zone) return;
-  const t = MK.tile;
-  for (const p of mk.zone.points) {
-    if (p.kind !== "food" || p.front) continue;
-    const P = mkFoodPlace(p.place);
-    if (!P) continue;
-    mkDrawShopSign(ctx, (p.box[0] + p.box[2] / 2) * t, p.box[1] * t + t * 0.15, `${P.icon} ${P.sign}`, P.color);
-  }
-});
-
 // ---------- Finding a restaurant when hungry ----------
 
 // In the 🍎 panel (market-needs.js mkOpenFood): a row that shows the way to a restaurant.

@@ -31,11 +31,11 @@ function mkIndoorOf(zoneId) {
   const P = typeof mkFoodPlace === "function" ? mkFoodPlace(key) : null;
   return P ? { key, kind: "food", place: key, P } : null;
 }
-// The place outside the shops (Jerusalem: the big place; other countries: the town).
+// The place outside the shops (the big place).
 // (a house: the place it stands in, market-rooms.js)
 function mkIndoorOut(I) {
   if (I && I.kind === "house") return mkHouseZoneOf(I.est);
-  return mk.country === "il" ? "market" : "town";
+  return "market";
 }
 // The door mat's square in the room I'm in (a house has its own).
 function mkIndoorDoor() { const I = mkIndoorHere(); return (I && I.door) || MK_INDOOR.door; }

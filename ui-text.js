@@ -1326,4 +1326,6 @@ waiter | mesero | Kellner
 waitress | mesera | Kellnerin
 cook | cocinero | Koch
 cashier | cajero | Kassierer
+🏗️ The market is growing: {} has new stalls for rent, on the right! | 🏗️ ¡El mercado está creciendo: hay puestos nuevos para rentar en {}, a la derecha! | 🏗️ Der Markt wächst: In der {} gibt es rechts neue Stände zu mieten!
+A stall on Higuera Street, number {} | Un puesto en la calle Higuera, número {} | Ein Stand in der Calle Higuera, Nummer {}
 `;

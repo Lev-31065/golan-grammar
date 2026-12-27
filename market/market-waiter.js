@@ -5,7 +5,7 @@
 //
 // A waiter's shift (market-work.js: the Work tab → 🍽️ Waiter → ▶️ Start a shift) is now played on the map:
 //   1. A customer sits down at one of the restaurant's numbered tables (Jerusalem: the tables outside on the terrace,
-//      MKM_FOOD.tables, half for each restaurant; other countries: the tables inside, market-inside.js). The bar at the
+//      MKM_FOOD.tables, half for each restaurant there; a restaurant somewhere else: the tables inside, market-inside.js). The bar at the
 //      top says "Table 3", a soft line shows the way, the table glows and the customer waves 🙋.
 //   2. Walk to the table (or tap it): the old face-to-face talk opens: greet them, they order out loud, tap what they
 //      ordered on the pad, send it.
@@ -24,9 +24,10 @@ function mkWaiterOn() { return Boolean(mk.wshift && !mk.wshift.paid); }
 // The restaurant's tables for a waiter: [{ zone, x, y, seat: [x, y] (where I stand), i (its index for the diners), indoor, num }].
 function mkWaiterTables(P) {
   const out = [];
-  if (mk.country === "il" && typeof MKM_FOOD !== "undefined" && MKM_FOOD.places[P.id]) {
-    const near = (x) => Object.entries(MKM_FOOD.places).sort((a, b) => Math.abs(a[1][0] + 2.5 - x) - Math.abs(b[1][0] + 2.5 - x))[0][0];
-    MKM_FOOD.tables.forEach(([x, y], i) => { if (near(x) === P.id) out.push({ zone: "market", x, y, seat: [x - 1, y], i, indoor: false }); });
+  const F = MKM_FOOD[mk.country];
+  if (F && F.places[P.id]) {
+    const near = (x) => Object.entries(F.places).sort((a, b) => Math.abs(a[1][0] + 2.5 - x) - Math.abs(b[1][0] + 2.5 - x))[0][0];
+    F.tables.forEach(([x, y], i) => { if (near(x) === P.id) out.push({ zone: "market", x, y, seat: [x - 1, y], i, indoor: false }); });
   } else if (typeof mkIndoorOf === "function") {
     let z = null;
     try { z = mkZone(`in-${P.id}`); } catch (error) { reportProblem(error, "market waiter tables"); }

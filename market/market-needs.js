@@ -448,12 +448,9 @@ function mkClearSquare(z, x, y) {
   if (!z.walkTiles.some(([a, b]) => a === x && b === y)) z.walkTiles.push([x, y]);
 }
 
-// Fruit trees: which fruit in which country, and where (Jerusalem by hand; elsewhere found in town).
+// Fruit trees: which fruit in which country, and where (by hand; the other countries' trees are in the garden below the market, market-town.js).
 const MK_FRUIT = {
   il: [["pomegranate", 6, 10], ["fig", 24, 10], ["lemon", 31, 10]],
-  mx: [["orange"], ["mango"]],
-  us: [["apple"], ["cherry"]],
-  de: [["apple"], ["cherry"]],
 };
 Object.assign(MK_GATHER, {
   fig: { yields: "figs", questions: 1, sound: "item", fruit: true },
@@ -474,23 +471,12 @@ function mkOpenSquare(z, x, y) {
 function mkPlaceFruit(z) {
   const list = MK_FRUIT[z.country];
   if (!list) return;
-  const il = z.country === "il" && z.id === "market" && z.areas;
-  const zoneFor = { il: "market", mx: "town", us: "town", de: "town" }[z.country];
-  if (z.id !== zoneFor) return;
-  const rand = mkRand("fruit" + z.country + z.id);
-  const placed = [];
+  if (z.id !== "market" || !z.areas) return;
   list.forEach(([res, x, y], i) => {
-    let at = il ? [x, y] : null;
-    if (!at) {
-      const tiles = z.walkTiles.filter(([a, b]) => mkOpenSquare(z, a, b) && placed.every(([px, py]) => Math.hypot(px - a, py - b) > 7));
-      if (!tiles.length) return;
-      at = tiles[Math.floor(rand() * tiles.length)];
-    }
-    if (il) { mkClearSquare(z, at[0], at[1]); mkClearSquare(z, at[0], at[1] + 1); }
-    placed.push(at);
-    mkMakeSolid(z, at[0], at[1]);
-    mkNoFindAt(z, at[0], at[1] + 1);
-    z.points.push({ kind: "gather", gid: "fruit" + i, res, x: at[0], y: at[1], stand: [at[0], at[1] + 1] });
+    mkClearSquare(z, x, y); mkClearSquare(z, x, y + 1);
+    mkMakeSolid(z, x, y);
+    mkNoFindAt(z, x, y + 1);
+    z.points.push({ kind: "gather", gid: "fruit" + i, res, x, y, stand: [x, y + 1] });
   });
 }
 MK_ZONE_EXTRAS.push(mkPlaceFruit);
@@ -502,63 +488,20 @@ const MK_SERVICES = {
   board: { icon: "📋", name: { he: "הַזְמָנוֹת", es: "Pedidos", en: "Orders", de: "Aufträge" }, gloss: ["Order board", "לוּחַ הַזְמָנוֹת"], sign: "#8a5a2a" },
 };
 function mkPlaceServices(z) {
-  const il = z.country === "il" && z.id === "market" && z.areas;
-  const add = (svc, door, box) => {
-    z.points.push({ kind: "service", svc, x: door[0], y: door[1], box });
-    mkNoFindAt(z, door[0], door[1]);
-  };
+  if (z.id !== "market" || !z.areas) return;
   // the order board: next to the bus stop of the market (where everyone arrives)
   // (2026-12-24f, Daniel: "make the notice board much bigger, next to the bus stop in its own colored zone": a big
-  // board (3–4 squares wide) on its own colored square, market-street.js draws both; in Jerusalem the corner right of
+  // board (3–4 squares wide) on its own colored square, market-street.js draws both; the corner by
   // the bus stop, market-map.js MKM_BOARD)
-  if (z.id === "market" && il && typeof MKM_BOARD !== "undefined") {
-    const [bx, by, bw, bh] = MKM_BOARD.box;
-    for (let x = bx; x < bx + bw; x++) for (let y = by; y < by + bh; y++) mkMakeSolid(z, x, y);
-    z.points.push({ kind: "service", svc: "board", x: MKM_BOARD.door[0], y: MKM_BOARD.door[1], box: MKM_BOARD.box, big: true, zone: MKM_BOARD.zone });
-    mkNoFindAt(z, MKM_BOARD.door[0], MKM_BOARD.door[1]);
-  } else if (z.id === "market") {
-    const stop = z.points.find((p) => p.kind === "stop");
-    // a big board: 3 free squares in a row near the stop, the row below them free too (to stand at)
-    let big = null;
-    if (stop) {
-      for (let d = 1; d <= 7 && !big; d++) for (let dy = -d; dy <= d && !big; dy++) for (let dx = -d; dx <= d && !big; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
-        const x = stop.x + dx, y = stop.y + dy;
-        const ok = [0, 1, 2].every((i) => mkFree(z, x + i, y) && mkFree(z, x + i, y + 1) && !(x + i === stop.x && (y === stop.y || y + 1 === stop.y)));
-        if (ok) big = [x, y];
-      }
-    }
-    if (big) {
-      const [x, y] = big;
-      for (let i = 0; i < 3; i++) mkMakeSolid(z, x + i, y);
-      z.points.push({ kind: "service", svc: "board", x: x + 1, y: y + 1, box: [x, y, 3, 1], big: true, zone: [x - 1, Math.max(0, y - 1), 5, 3] });
-      mkNoFindAt(z, x + 1, y + 1);
-    } else if (stop) {
-      const tries = il ? [[stop.x + 2, stop.y]] : [[stop.x + 2, stop.y], [stop.x - 2, stop.y], [stop.x + 2, stop.y - 1], [stop.x - 2, stop.y + 1], [stop.x + 1, stop.y - 1]];
-      const at = tries.find(([x, y]) => mkFree(z, x, y) && mkFree(z, x, y + 1));
-      if (at) { mkMakeSolid(z, at[0], at[1]); add("board", [at[0], at[1] + 1], [at[0], at[1], 1, 1]); }
-    }
+  const S = MKM_BOARD[z.country], [bx, by, bw, bh] = S.box;
+  for (let x = bx; x < bx + bw; x++) for (let y = by; y < by + bh; y++) mkMakeSolid(z, x, y);
+  z.points.push({ kind: "service", svc: "board", x: S.door[0], y: S.door[1], box: S.box, big: true, zone: S.zone });
+  mkNoFindAt(z, S.door[0], S.door[1]);
+  // the barber and the clothes shop: real shops below the market (market-map.js MKM_ALLEYS; drawn by market-salon.js)
+  for (const s of mkmAlleySlots(z.country)) {
+    z.points.push({ kind: "service", svc: s.svc, x: s.x + 2, y: s.y + 3, box: [s.x, s.y, 5, 3], front: true });
+    mkNoFindAt(z, s.x + 2, s.y + 3);
   }
-  if (il) { // (2026-12-24e: real shops in the alleys below the shuk, market-map.js MKM_ALLEYS; drawn by market-salon.js)
-    for (const s of (typeof mkmAlleySlots === "function" ? mkmAlleySlots() : []).filter((q) => q.kind === "salon")) {
-      z.points.push({ kind: "service", svc: s.svc, x: s.x + 2, y: s.y + 3, box: [s.x, s.y, 5, 3], front: true });
-      mkNoFindAt(z, s.x + 2, s.y + 3);
-    }
-    return;
-  }
-  if (z.id !== "town") return;
-  // other countries: two shop fronts along a house wall in town
-  const fronts = [];
-  for (const th of z.things) {
-    if (th.kind !== "bld" || th.w < 4) continue;
-    const y = th.y + th.h;
-    for (let x = th.x + 1; x < th.x + th.w - 1; x++) {
-      if ([x - 1, x, x + 1].every((a) => mkFree(z, a, y)) && !mkNearPoint(z, x, y, 3)) fronts.push([x, y]);
-    }
-  }
-  const picked = [];
-  for (const f of fronts) { if (picked.every((p) => Math.abs(p[0] - f[0]) > 6 || p[1] !== f[1])) picked.push(f); if (picked.length === 2) break; }
-  ["barber", "clothes"].forEach((svc, i) => { const f = picked[i]; if (f) add(svc, f, [f[0] - 1, f[1] - 2, 3, 2]); });
 }
 MK_ZONE_EXTRAS.push(mkPlaceServices);
 

@@ -59,7 +59,7 @@ function mkDrawGrowClock(ctx, cx, cy, grow) {
 
 MK_OVER_EXTRAS.push((ctx) => {
   const z = mk.zone;
-  if (!z || mk.scene || (typeof mkInHouse === "function" && mkInHouse())) return;
+  if (!z || mk.scene || mkRiding() || (typeof mkInHouse === "function" && mkInHouse())) return; // (riding the scooter: no picking)
   const t = MK.tile, mx = mk.me.x / t, my = mk.me.y / t;
   for (const p of z.points) {
     if (p.kind !== "gather") continue;
@@ -124,7 +124,7 @@ if (typeof mkTapCraft === "function") {
 
 function mkGatherTips() {
   const z = mk.zone;
-  if (!z || mk.scene || mk.busy) return;
+  if (!z || mk.scene || mk.busy || mkRiding()) return;
   const s = mkSave();
   if (!s.tips || typeof s.tips !== "object") s.tips = {};
   const tips = s.tips, t = MK.tile, mx = mk.me.x / t, my = mk.me.y / t;
@@ -167,7 +167,7 @@ if (typeof mkTick === "function") {
 const MK_FRUIT_GLOW = { tapRange: 6 }; // (squares: the 👆 shows this close)
 function mkRipeFruitTrees() {
   const z = mk.zone;
-  if (!z || mk.scene || (typeof mkInHouse === "function" && mkInHouse())) return [];
+  if (!z || mk.scene || mkRiding() || (typeof mkInHouse === "function" && mkInHouse())) return [];
   return z.points.filter((p) => p.kind === "gather" && MK_GATHER[p.res] && MK_GATHER[p.res].fruit && mkGatherState(p).ready);
 }
 function mkDrawFruitGlowGround(ctx) {

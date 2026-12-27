@@ -400,7 +400,7 @@ function mkpVisit(row) {
 
 MK_ZONE_EXTRAS.push((z) => {
   const row = (MKM_FOOD_ROW[z.country] || []).find((q) => q[0] === "my1");
-  if (!row || z.id !== (z.country === "il" ? "market" : "town") || (z.country === "il" && !z.areas)) return;
+  if (!row || z.id !== "market" || !z.areas) return;
   const x = row[1] + 5, y = row[2] + 2;
   z.points.push({ kind: "eats", x, y: y + 1, box: [x, y, 1, 1] });
   mkMakeSolid(z, x, y); mkNoFindAt(z, x, y); mkNoFindAt(z, x, y + 1);

@@ -147,10 +147,10 @@ function mkmHomes(B0) {
   B.ground("sidewalk", [0, top - 1, W, H - top + 1]);
   B.solid(0, top - 1, 14, 1); B.solid(18, top - 1, 14, 1); // (behind the first houses: their roofs start here)
   B.solid(0, 20, 1, 21); B.thing("edge", 0, 20, 1, 21, { side: "left" });
-  B.solid(W - 1, 20, 1, 21); B.thing("edge", W - 1, 20, 1, 21, { side: "right" });
+  // (the right side is open: the streets go on into the garden below the market, market-town.js)
   let no = 0;
   for (const [y, list] of MKH.streets) {
-    B.ground(K.street, [1, y + 4, W - 2, 2]);
+    B.ground(K.street, [1, y + 4, W - 1, 2]);
     for (const [x, w] of list) {
       const first = y === top, ry = first ? y - 1 : y, d = first ? 4 : 3, door = x + (w >> 1), p = MKH_PEOPLE[c][no];
       no++;
@@ -210,17 +210,3 @@ function mkmNHouse(ctx, th, R0) {
   if (R.z.country === "mx" && rand() < 0.5) mkmBougainvillea(ctx, x + (rand() < 0.5 ? 0 : w - t * 1.1), top - 4, t * 1.1, rand);
 }
 MKM_KINDS.nhouse = { sh: mkmHouseShadow, draw: mkmNHouse };
-
-// The town is taller now than the market next door: rooftops fill the empty space above and below the market
-// (market-world.js on the map, market-minimap.js on the big map). One picture per height, drawn once.
-function mkRoofFill(z, rows) {
-  z.roofFill = z.roofFill || {};
-  if (!z.roofFill[rows]) {
-    const t = MK.tile, k = 0.75, canvas = document.createElement("canvas");
-    canvas.width = Math.round(z.w * t * k); canvas.height = Math.round(rows * t * k);
-    const ctx = canvas.getContext("2d"); ctx.scale(k, k);
-    try { for (let y = 0; y < rows; y += 3) mkmRoofs(ctx, { x: 0, y, w: z.w, h: Math.min(3, rows - y) }, { ...mkmR({ ...z, id: `${z.id}-roofs-${y}` }, []) }); } catch (error) { reportProblem(error, "market roofs next door"); }
-    z.roofFill[rows] = canvas;
-  }
-  return z.roofFill[rows];
-}

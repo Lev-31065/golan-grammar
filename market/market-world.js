@@ -3,6 +3,7 @@
 // It should be continuous." + "a list of shops/shopkeepers … that can be starred as favorites … and you can get
 // directions to there."
 //
+// (2026-12-27c: every country's town and market are ONE place now, market-town.js, so nothing uses neighbors today.)
 //   • NEIGHBORS: the places you can WALK between (Jerusalem: the Old City ↔ Agripas & Nachlaot ↔ the shuk; elsewhere:
 //     the town ↔ the market) are drawn side by side, lined up at the street that joins them. You see the next street
 //     as you come near the edge and simply walk into it: no arrows, no black screen. (Under the hood each place is
@@ -59,11 +60,6 @@ function mkDrawNeighbors(ctx, view, part) {
   const t = MK.tile;
   for (const n of mkNeighbors()) {
     const x = n.ox * t, y = n.oy * t, w = n.z.w * t, h = n.z.h * t;
-    // (shorter than this place: rooftops above and below it, market-homes.js)
-    if (part !== "over" && typeof mkRoofFill === "function") for (const [a, b] of [[0, n.oy], [n.oy + n.z.h, mk.zone.h]]) {
-      if (b <= a || x > view.x + view.w || x + w < view.x || a * t > view.y + view.h || b * t < view.y) continue;
-      ctx.drawImage(mkRoofFill(n.z, b - a), x, a * t, w, (b - a) * t);
-    }
     if (x > view.x + view.w || x + w < view.x || y > view.y + view.h || y + h < view.y) continue;
     const pic = part === "over" ? n.z.over : n.z.picture;
     if (pic) ctx.drawImage(pic, 0, 0, pic.width, pic.height, x, y, w, h);

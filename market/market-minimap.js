@@ -320,7 +320,6 @@ function mkDrawBigMap(canvas, box) {
   ctx.imageSmoothingQuality = "high";
   const X = (q, sx) => (q.x - minX + sx) * t * k, Y = (q, sy) => (q.y - minY + sy) * t * k;
   for (const q of parts) {
-    for (const [a, b] of typeof mkRoofFill === "function" ? [[minY, q.y], [q.y + q.z.h, maxY]] : []) if (b > a) ctx.drawImage(mkRoofFill(q.z, b - a), X(q, 0), (a - minY) * t * k, q.z.w * t * k, (b - a) * t * k);
     ctx.drawImage(q.z.picture, X(q, 0), Y(q, 0), q.z.w * t * k, q.z.h * t * k);
     if (q.z.over) ctx.drawImage(q.z.over, X(q, 0), Y(q, 0), q.z.w * t * k, q.z.h * t * k);
   }
