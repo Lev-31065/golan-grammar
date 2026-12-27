@@ -289,6 +289,7 @@ async function mkpTake(sc, it, price, line) {
   if (mk.scene !== sc) return;
   if (why !== "ok") { mkpFail(why, sc.row.who); mkpGoods(sc, true); return; }
   mkSay(mkPhrase("here"), "laugh");
+  mkEatTip(it);
   mkHintIn(`🎒 It's in your bag! ${sc.row.who} gets the money.`, `🎒 זֶה בַּתִּיק! הַכֶּסֶף הוֹלֵךְ אֶל ${sc.row.who}.`);
   mkpGoods(sc, true);
 }

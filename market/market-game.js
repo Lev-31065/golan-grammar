@@ -1166,6 +1166,7 @@ function mkOpenSceneShell(title, subtitle) {
   document.getElementById("mk-wallet").hidden = true;
   document.getElementById("mk-mine-bubble").hidden = true;
   mkShowMoney();
+  mkShowSceneFood(); // (the food bar in restaurants: market-needs.js)
 }
 
 function mkCloseScene(quiet) {
@@ -1545,7 +1546,7 @@ function mkPay(price) {
     const after = () => {
       if (!mk.scene) return;
       mkSay(mkTheir(sc.person, "thanks", { item: sc.item }), "laugh");
-      if (fresh) mkHint("📖 New in your album!", "📖 חָדָשׁ בָּאַלְבּוֹם!");
+      if (mkEatTip(sc.item)) { /* (how to eat it matters more than the album) */ } else if (fresh) mkHint("📖 New in your album!", "📖 חָדָשׁ בָּאַלְבּוֹם!");
       mkLater(1.4, () => { if (mk.scene && mk.scene.kind === "trader") mkTraderMode(sc.mode === "make" ? "make" : "buy"); });
     };
     if (change > 0) { mkSay(mkPhrase("change", { price: change }), "happy"); mkLater(1.8, after); }

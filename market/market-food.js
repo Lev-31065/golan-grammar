@@ -185,11 +185,15 @@ function mkOpenFoodPlace(id, opts = {}) {
 function mkFoodMenu(sc) {
   sc.step = "menu"; sc.pick = null; sc.dish = null;
   const P = sc.place;
-  mkGoods(P.menu.map((d) => mkFoodDish(P, d)), (d) => mkFoodPick(sc, d), { tag: (d) => mkDigits(d.price) });
+  const free = mkFoodFree(sc);
+  mkGoods(P.menu.map((d) => mkFoodDish(P, d)), (d) => mkFoodPick(sc, d), { tag: (d) => (free ? "🎁" : mkDigits(d.price)) });
   const f = Math.round(mkBody().food);
-  mkHintIn(`🍽️ Tap a dish on the menu. You eat it right here. (You're ${f}% full.)`, `🍽️ לוֹחֲצִים עַל מָנָה בַּתַּפְרִיט. אוֹכְלִים אוֹתָהּ כָּאן. (אַתֶּם שְׂבֵעִים ${f}%.)`);
+  if (free) mkHintIn(`🎁 Your free meal! Pick any dish, on the house. (You're ${f}% full.)`, `🎁 אֲרוּחַת חִינָם! בּוֹחֲרִים מָנָה, עַל חֶשְׁבּוֹן הַבַּיִת. (אַתֶּם שְׂבֵעִים ${f}%.)`);
+  else mkHintIn(`🍽️ Tap a dish on the menu. You eat it right here. (You're ${f}% full.)`, `🍽️ לוֹחֲצִים עַל מָנָה בַּתַּפְרִיט. אוֹכְלִים אוֹתָהּ כָּאן. (אַתֶּם שְׂבֵעִים ${f}%.)`);
   mkFoodBye(sc);
 }
+// The free meal after a shift (market-work.js: w.meal = the restaurant that owes me one).
+function mkFoodFree(sc) { return typeof mkWork === "function" && !sc.place.player && mkWork().meal === sc.place.id; }
 function mkFoodPick(sc, d) {
   if (mk.scene !== sc || !["menu", "ask", "ate"].includes(sc.step)) return;
   sc.pick = d; sc.step = "ask"; sc.dish = null;
@@ -200,7 +204,8 @@ function mkFoodPick(sc, d) {
     { line: ask, cls: "mk-good-act", go: () => mkFoodOrder(sc, d, ask) },
     { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) },
   ]);
-  mkHintIn(`🍽️ +${d.fill} 🍎 for ${mkDigits(d.price)}. Like it? Order it!`, `🍽️ +${d.fill} 🍎 בְּ-${mkDigits(d.price)}. רוֹצִים? מַזְמִינִים!`);
+  if (mkFoodFree(sc)) mkHintIn(`🎁 +${d.fill} 🍎, free!`, `🎁 +${d.fill} 🍎, חִינָם!`);
+  else mkHintIn(`🍽️ +${d.fill} 🍎 for ${mkDigits(d.price)}. Like it? Order it!`, `🍽️ +${d.fill} 🍎 בְּ-${mkDigits(d.price)}. רוֹצִים? מַזְמִינִים!`);
 }
 function mkFoodOrder(sc, d, ask) {
   if (mk.scene !== sc || sc.step !== "ask") return;
@@ -215,6 +220,7 @@ function mkFoodOrder(sc, d, ask) {
       mkFoodBye(sc);
       return;
     }
+    if (mkFoodFree(sc)) { mkWork().meal = null; mkFoodServe(sc, d); return; }
     mkSay(mkSalonLine("price", { price: d.price }), "happy");
     const deal = mkPhrase("deal");
     mkActions([
@@ -237,6 +243,16 @@ function mkFoodBuy(sc, d, deal) {
     if (mk.scene !== sc) return;
     if (!mkPayService(d.price, "food")) { sc.step = "menu"; mkFoodBye(sc); return; }
     mkFloat(`🍽️ −${mkDigits(d.price)}`);
+    mkFoodServe(sc, d);
+  });
+}
+// The dish arrives. It fills me at once (2026-12-27: it used to count only after the eating, so closing the talk early
+// meant paying for nothing); the bar at the top of the talk goes up while I eat.
+function mkFoodServe(sc, d) {
+    const b = mkBody(), s = mkSave();
+    b.food = Math.min(100, b.food + d.fill); b.warned = 0;
+    s.stats.ate = (s.stats.ate || 0) + 1; s.stats.meals = (s.stats.meals || 0) + 1;
+    mkStore(); mkShowNeeds();
     playSound("item");
     sc.dish = d; sc.servedAt = performance.now(); sc.step = "eating";
     mkSay(mkFoodLine("served"), "laugh");
@@ -244,12 +260,6 @@ function mkFoodBuy(sc, d, deal) {
     for (const k of [0.8, 1.5, 2.2]) mkLater(k, () => { if (mk.scene === sc) playSound("click", 0.35); });
     mkLater(MK_FOOD.eat, () => {
       if (mk.scene !== sc) return;
-      const b = mkBody();
-      b.food = Math.min(100, b.food + d.fill);
-      b.warned = 0;
-      const s = mkSave(); s.stats.ate = (s.stats.ate || 0) + 1; s.stats.meals = (s.stats.meals || 0) + 1;
-      mkStore();
-      mkShowNeeds();
       sc.step = "ate"; sc.ateAt = performance.now();
       playSound("win", 0.6);
       mkFloat(`😋 +${d.fill} 🍎`);
@@ -257,7 +267,6 @@ function mkFoodBuy(sc, d, deal) {
       mkHintIn(`😋 Yum! You're ${Math.round(b.food)}% full now.`, `😋 טָעִים! עַכְשָׁו אַתֶּם שְׂבֵעִים ${Math.round(b.food)}%.`);
       mkFoodBye(sc, true);
     });
-  });
 }
 
 // The scene's picture: the restaurant inside (a wall, tiles, lamps, a chalkboard menu), the waiter, my table.

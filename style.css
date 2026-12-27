@@ -2349,6 +2349,9 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
   flex: none; display: flex; align-items: center; gap: 5px; border: none; border-radius: 14px; padding: 6px 9px; cursor: pointer;
   background: rgba(255, 250, 238, 0.92); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); font: inherit;
 }
+.mk-scene-food { padding: 6px 8px; }
+.mk-scene-food[hidden] { display: none; }
+.mk-scene-food .mk-needs-bar b { transition: width 1.6s ease-out; }
 .mk-needs-icon { font-size: 18px; line-height: 1; }
 .mk-needs-bar { display: block; width: 46px; height: 9px; border-radius: 6px; background: #eadbbf; overflow: hidden; }
 .mk-needs-bar b { display: block; height: 100%; background: linear-gradient(90deg, #5bbf7a, #2f7d4f); }

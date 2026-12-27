@@ -262,6 +262,7 @@ if (typeof mkTick === "function") {
 
 // The 🍎 chip at the top: how full I am (tap = eat).
 function mkShowNeeds() {
+  mkShowSceneFood();
   let el = document.getElementById("mk-needs");
   if (!el) {
     const top = document.querySelector(".mk-top");
@@ -277,10 +278,35 @@ function mkShowNeeds() {
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   el.className = "mk-needs mk-needs-" + state;
-  el.replaceChildren(mkNode("span", "mk-needs-icon", state === "ok" ? "🍎" : state === "hungry" ? "🍽️" : "😵"));
+  el.replaceChildren(mkNode("span", "mk-needs-icon", "🍎"));
   const bar = mkNode("i", "mk-needs-bar"), fill = mkNode("b");
   fill.style.width = Math.max(3, f) + "%";
   bar.append(fill); el.append(bar);
+}
+
+// The same bar inside a restaurant (the talk covers the one on the map): eating and working there change it.
+function mkShowSceneFood() {
+  let el = document.getElementById("mk-scene-food");
+  const on = Boolean(mk.scene && ["food", "work"].includes(mk.scene.kind));
+  if (!el) {
+    const top = document.querySelector(".mk-scene-top");
+    if (!on || !top) return;
+    el = mkNode("span", "mk-needs mk-scene-food"); el.id = "mk-scene-food";
+    const bar = mkNode("i", "mk-needs-bar"); bar.append(mkNode("b"));
+    el.append(mkNode("span", "mk-needs-icon", "🍎"), bar);
+    top.insertBefore(el, top.querySelector(".mk-money"));
+  }
+  el.hidden = !on;
+  if (!on) return;
+  const f = Math.round(mkBody().food);
+  el.className = "mk-needs mk-scene-food mk-needs-" + (f < MK.starving ? "starving" : f < MK.hungry ? "hungry" : "ok");
+  el.querySelector("b").style.width = Math.max(3, f) + "%";
+}
+// Bought something to eat? It goes into the bag: say how to eat it.
+function mkEatTip(it) {
+  if (!mkFoodFill(it)) return false;
+  mkHint("🎒 It's in your bag. To eat it, tap the food bar 🍎 at the top of the map.", "🎒 זֶה בַּתִּיק. כְּדֵי לֶאֱכוֹל, לוֹחֲצִים עַל פַּס הָאוֹכֶל 🍎 לְמַעְלָה בַּמַּפָּה.");
+  return true;
 }
 
 // ---------- Eating ----------

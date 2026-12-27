@@ -26,7 +26,6 @@ const MK_WORK = {
   perfect: 0.2,                          // + 20% for a shift with no mistakes
   tip: 6,                                // a waiter's tip per customer (shekels; half after a mistake)
   hunger: 8,                             // 🍎 a shift costs
-  meal: 30,                              // 🍎 the free staff meal gives (first finished shift of the game day)
   kitchen: 2.2,                          // seconds the kitchen takes (waiter) / the pan sizzles (cook)
 };
 
@@ -764,7 +763,7 @@ function mkWorkPayout(sc, early) {
   if (!early) {
     w.xp[job.id] = (w.xp[job.id] || 0) + 1; w.shifts++; w.today.shifts++;
     s.stats.shifts = (s.stats.shifts || 0) + 1;
-    if (!w.today.meal) { w.today.meal = true; b.food = Math.min(100, b.food + MK_WORK.meal); r.meal = true; }
+    if (!w.today.meal) { w.today.meal = true; w.meal = sc.place.id; r.meal = true; } // (I choose and eat it myself: mkFoodFree, market-food.js)
     if (mkJobLevel(job.id) > lvlBefore) r.levelUp = mkJobLevel(job.id);
     r.unlocked = MK_JOBS.filter((j) => lockedBefore.includes(j.id) && !mkJobLock(j));
   }
@@ -790,14 +789,16 @@ function mkWorkEnd(sc, early) {
     en.push(`💵 ${mkDigits(r.wage)} pay${r.tips ? ` + ${mkDigits(r.tips)} tips` : ""}${r.bonus ? ` + ${mkDigits(r.bonus)} for no mistakes` : ""} = ${mkDigits(r.total)}.`);
     he.push(`💵 ${mkDigits(r.wage)} מַשְׂכּוֹרֶת${r.tips ? ` + ${mkDigits(r.tips)} טִיפִּים` : ""}${r.bonus ? ` + ${mkDigits(r.bonus)} עַל אֶפֶס טָעוּיּוֹת` : ""} = ${mkDigits(r.total)}.`);
   }
-  if (r.meal) { en.push(`🍽️ Free staff meal: +${MK_WORK.meal} 🍎.`); he.push(`🍽️ אֲרוּחַת צֶוֶות חִינָם: +${MK_WORK.meal} 🍎.`); }
+  if (r.meal) { en.push("🎁 You earned a free meal: tap the green button and pick a dish!"); he.push("🎁 מַגִּיעָה לָכֶם אֲרוּחָה חִינָם: לוֹחֲצִים עַל הַכַּפְתּוֹר הַיָּרוֹק וּבוֹחֲרִים מָנָה!"); }
   if (r.levelUp) { en.push(`⭐ Level up: ⭐${r.levelUp}! More pay, harder work.`); he.push(`⭐ עַכְשָׁו אַתֶּם ⭐${r.levelUp}: יוֹתֵר כֶּסֶף, עֲבוֹדָה קָשָׁה יוֹתֵר!`); }
   for (const j of r.unlocked) { en.push(`🔓 New job: ${j.icon} ${j.name.en[0]}!`); he.push(`🔓 עֲבוֹדָה חֲדָשָׁה: ${j.icon} ${j.name.he[0]}!`); }
   if (early && !r.total) { en.push("👋 You stopped before doing any work."); he.push("👋 הִפְסַקְתֶּם לִפְנֵי שֶׁעֲבַדְתֶּם."); }
   mkWorkHintParts(en, he);
   const P = sc.place;
+  const owed = mkWork().meal === P.id;
   mkActions([
-    { english: `▶️ Another shift (${job.icon})`, hebrew: `▶️ עוֹד מִשְׁמֶרֶת (${job.icon})`, cls: "mk-good-act", go: () => mkWorkStart(sc, job) },
+    ...(owed ? [{ english: "🎁 Eat my free meal", hebrew: "🎁 לֶאֱכוֹל אֲרוּחָה חִינָם", cls: "mk-good-act", go: () => { mkCloseScene(true); mkOpenFoodPlace(P.id, { quiet: true }); } }] : []),
+    { english: `▶️ Another shift (${job.icon})`, hebrew: `▶️ עוֹד מִשְׁמֶרֶת (${job.icon})`, cls: owed ? "" : "mk-good-act", go: () => mkWorkStart(sc, job) },
     { english: "💼 Other jobs", hebrew: "💼 עֲבוֹדוֹת אֲחֵרוֹת", go: () => { mkCloseScene(true); mkOpenFoodPlace(P.id, { quiet: true, tab: "work" }); } },
     { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) },
   ]);

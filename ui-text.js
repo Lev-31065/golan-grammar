@@ -1309,4 +1309,12 @@ No player's stall is open right now. | Ningún puesto de jugadores está abierto
 🍽️ Their restaurant | 🍽️ Su restaurante | 🍽️ Zum Restaurant
 🏪 Their stall | 🏪 Su puesto | 🏪 Zum Stand
 ❌ When a shop runs out of a material, what's made from it is sold out until someone brings more. | ❌ Cuando a una tienda se le acaba un material, lo que se hace con él queda agotado hasta que alguien traiga más. | ❌ Wenn einem Laden ein Material ausgeht, ist alles daraus ausverkauft, bis jemand Nachschub bringt.
+🎁 Your free meal! Pick any dish, on the house. (You're {}% full.) | 🎁 ¡Tu comida gratis! Elige cualquier plato, invita la casa. (Estás {}% lleno.) | 🎁 Dein Gratis-Essen! Such dir ein Gericht aus, es geht aufs Haus. (Du bist zu {}% satt.)
+🎁 +{} 🍎, free! | 🎁 +{} 🍎, ¡gratis! | 🎁 +{} 🍎, gratis!
+🎁 You earned a free meal: tap the green button and pick a dish! | 🎁 Te ganaste una comida gratis: ¡toca el botón verde y elige un plato! | 🎁 Du hast dir ein Gratis-Essen verdient: Tippe auf den grünen Knopf und such dir ein Gericht aus!
+🎁 Eat my free meal | 🎁 Comer gratis | 🎁 Gratis essen
+🎒 It's in your bag. To eat it, tap the food bar 🍎 at the top of the map. | 🎒 Está en tu mochila. Para comerlo, toca la barra de comida 🍎 arriba en el mapa. | 🎒 Es ist in deiner Tasche. Zum Essen tippe auf die Essensleiste 🍎 oben auf der Karte.
+😋 Eat something | 😋 Comer algo | 😋 Etwas essen
+Eat something | Comer algo | Etwas essen
+It's your kitchen: you don't pay, it only uses up ingredients. | Es tu cocina: no pagas, solo se gastan ingredientes. | Es ist deine Küche: Du zahlst nichts, es verbraucht nur Zutaten.
 `;

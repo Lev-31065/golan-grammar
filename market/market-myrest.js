@@ -344,6 +344,7 @@ function mkRestPanel() {
   const ready = mkRestReady().length, on = Object.keys(r.menu).length, short = mkRestShort().length;
   const add = (en, he, go, cls) => mkRestBtn(box, en, he, () => { mkClosePanel(); go(); }, "mk-act" + (cls ? " " + cls : ""));
   if (mkRestInside()) add(ready ? "▶️ Open for customers" : "▶️ Open (buy ingredients first)", ready ? "▶️ פּוֹתְחִים לַלָּקוֹחוֹת" : "▶️ פּוֹתְחִים (קוֹדֶם קוֹנִים מִצְרָכִים)", ready ? mkRestServe : mkRestSupplier, ready ? "mk-good-act" : "mk-quiet");
+  if (mkRestInside() && ready) add("😋 Eat something", "😋 אוֹכְלִים מַשֶּׁהוּ", mkRestEat);
   add(short ? `🧺 Buy ingredients (${short} running out)` : "🧺 Buy ingredients", short ? `🧺 קוֹנִים מִצְרָכִים (${short} נִגְמָרִים)` : "🧺 קוֹנִים מִצְרָכִים", mkRestSupplier, ready ? "" : "mk-good-act");
   add(`🍽️ Menu and prices (${on}/${MK_REST.dishes[r.id]})`, `🍽️ תַּפְרִיט וּמְחִירִים (${on}/${MK_REST.dishes[r.id]})`, mkRestMenu);
   add(`🧑‍🍳 Workers (${Object.keys(r.staff).length}/2)`, `🧑‍🍳 הַצֶּוֶת (${Object.keys(r.staff).length}/2)`, mkRestStaff);
@@ -359,6 +360,33 @@ function mkRestPanel() {
   }, "mk-act mk-quiet");
   mkRestTip(body, mkRestRuns() ? "✅ Your cook and your waiter also serve customers while you're away, as long as there are ingredients." : "💡 With a cook and a waiter, the restaurant earns money also while you're away.",
     mkRestRuns() ? "✅ הַטַּבָּח וְהַמֶּלְצַר מְשָׁרְתִים לָקוֹחוֹת גַּם כְּשֶׁאַתֶּם לֹא שָׁם, כָּל עוֹד יֵשׁ מִצְרָכִים." : "💡 עִם טַבָּח וּמֶלְצַר, הַמִּסְעָדָה מַרְוִיחָה גַּם כְּשֶׁאַתֶּם לֹא שָׁם.", "mk-panel-tip");
+}
+
+// 😋 I eat in my own restaurant: no money, only the ingredients of one dish.
+function mkRestEat() {
+  const r = mkRest();
+  if (!r || mk.scene) return;
+  const panel = mkPanel("😋", "Eat something", "אוֹכְלִים מַשֶּׁהוּ"), body = panel.querySelector(".mk-panel-body"), P = mkRestP(r.id), all = mkRestDishes(), ids = mkRestReady();
+  body.append(mkNeedBar("🍎", "Full", "שְׂבֵעִים", mkBody().food));
+  if (!ids.length) mkRestTip(body, "🧺 The ingredients ran out.", "🧺 נִגְמְרוּ הַמִּצְרָכִים.");
+  else {
+    mkRestTip(body, "It's your kitchen: you don't pay, it only uses up ingredients.", "זֶה הַמִּטְבָּח שֶׁלָּכֶם: לֹא מְשַׁלְּמִים, רַק הַמִּצְרָכִים יוֹרְדִים.");
+    const grid = mkNode("div", "mk-grid"); body.append(grid);
+    for (const id of ids) {
+      const d = mkFoodDish(P, all.get(id));
+      grid.append(mkItemCard(d, `+${d.fill} 🍎`, () => {
+        const b = mkBody();
+        if (b.food >= MK_FOOD.full) { mkHint("😊 You're full! Come back when you're hungry.", "😊 אַתֶּם שְׂבֵעִים! חוֹזְרִים כְּשֶׁרְעֵבִים."); return; }
+        mkRestUse(id);
+        b.food = Math.min(100, b.food + d.fill); b.warned = 0;
+        const s = mkSave(); s.stats.ate = (s.stats.ate || 0) + 1;
+        mkStore(); mkShowNeeds(); playSound("item");
+        mkRestEat();
+        mkHint(`😋 Yum! You're ${Math.round(b.food)}% full now.`, `😋 טָעִים! עַכְשָׁו אַתֶּם שְׂבֵעִים ${Math.round(b.food)}%.`);
+      }));
+    }
+  }
+  mkRestBack(body);
 }
 
 // 🍽️ The menu: − price +, off the menu; below, what else I could cook.
@@ -693,6 +721,7 @@ function mkRestEnd(sc, empty) {
   mkActions([
     empty ? { english: "🧺 Buy ingredients", hebrew: "🧺 קוֹנִים מִצְרָכִים", cls: "mk-good-act", go: () => { mkCloseScene(true); mkRestSupplier(); } }
       : { english: "▶️ More customers", hebrew: "▶️ עוֹד לָקוֹחוֹת", cls: "mk-good-act", go: () => { mkCloseScene(true); mkRestServe(); } },
+    ...(mkRestReady().length ? [{ english: "😋 Eat something", hebrew: "😋 אוֹכְלִים מַשֶּׁהוּ", go: () => { mkCloseScene(true); mkRestEat(); } }] : []),
     { english: "📋 My restaurant", hebrew: "📋 הַמִּסְעָדָה שֶׁלִּי", go: () => { mkCloseScene(true); mkRestPanel(); } },
     { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) },
   ]);
