@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-27e">
+  <link rel="stylesheet" href="style.css?v=2026-12-27f">
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -132,6 +132,8 @@
         <button id="quick-install" class="farm-chip farm-quick-text" type="button"><span class="farm-qt-icon">📲</span><span class="farm-qt-words"><span class="he" lang="he" dir="rtl">לְהוֹרָדַת הָאַפְּלִיקַצְיָה</span><span class="en">Download the app</span></span></button>
         <!-- Share this game's link (or the main page's) with friends (site.js: shareSite). -->
         <button id="quick-share" class="farm-chip farm-quick-text" type="button"><span class="farm-qt-icon">📤</span><span class="farm-qt-words"><span class="he" lang="he" dir="rtl">שִׁתּוּף הַמִּשְׂחָק</span><span class="en">Share the game</span></span></button>
+        <!-- Tell us what you think (feedback.js). -->
+        <button id="quick-feedback" class="farm-chip farm-quick-text" type="button"><span class="farm-qt-icon">📣</span><span class="farm-qt-words"><span class="he" lang="he" dir="rtl">מָה דַּעְתְּכֶם?</span><span class="en">Feedback</span></span></button>
       </div>
       <!-- Logging in is optional (account.js). It saves your progress to your account. -->
       <button id="login-button" class="farm-chip farm-login" type="button"><span class="he" lang="he" dir="rtl">הִתְחַבְּרוּת</span><span class="en">🔑 Log in</span></button>
@@ -208,12 +210,16 @@
           <button id="install-button" class="tile" type="button"><span class="tile-icon">📲</span><span class="he" lang="he" dir="rtl">לְהוֹרָדַת הָאַפְּלִיקַצְיָה</span><span class="en">Download the app</span></button>
           <!-- Share this game's link (or the main page's): the same as the 📤 button beside ☰ (site.js: shareSite). -->
           <button id="share-button" class="tile" type="button"><span class="tile-icon">📤</span><span class="he" lang="he" dir="rtl">שִׁתּוּף הַמִּשְׂחָק</span><span class="en">Share the game</span></button>
+          <!-- Tell us what you think (feedback.js). -->
+          <button id="feedback-button" class="tile" type="button"><span class="tile-icon">📣</span><span class="he" lang="he" dir="rtl">מָה דַּעְתְּכֶם?</span><span class="en">Feedback</span></button>
           <!-- Only for logged-in players (account.js shows it): -->
           <div id="account-box" class="account-box" hidden>
             <!-- The deck dashboard: make your own decks and host class games (decks.js). -->
             <button id="teacher-button" class="tile" type="button"><span class="tile-icon">🗂️</span><span class="he" lang="he" dir="rtl">חֲפִיסוֹת</span><span class="en">Decks</span></button>
             <!-- Only the game's owner ever sees this one (stats.js). -->
             <button id="stats-button" class="tile" type="button" hidden><span class="tile-icon">📊</span><span class="he" lang="he" dir="rtl">כַּמָּה מְשַׂחֲקִים</span><span class="en">Usage</span></button>
+            <!-- What players wrote to us: only the owner (feedback.js). -->
+            <button id="inbox-button" class="tile" type="button" hidden><span class="tile-icon">📬</span><span class="he" lang="he" dir="rtl">מָה כָּתְבוּ לָנוּ</span><span class="en">Messages from players</span><b id="inbox-count" class="inbox-count" hidden></b></button>
           </div>
         </div>
         <!-- How I'm doing: words, and mastery points (game.js and looks.js fill these in). -->
@@ -604,6 +610,26 @@
     </div>
   </div>
 
+  <!-- Feedback (feedback.js): the form, the quick question card, and the owner's inbox -->
+  <div id="feedback" class="overlay" hidden>
+    <div class="panel feedback-panel">
+      <h2><span class="he" lang="he" dir="rtl">סַפְּרוּ לָנוּ מָה דַּעְתְּכֶם</span><span class="en">📣 Tell us what you think</span></h2>
+      <div id="feedback-kinds" class="feedback-kinds"></div>
+      <textarea id="feedback-text" class="feedback-text" dir="auto" maxlength="1000" aria-label="Your message · הַהוֹדָעָה שֶׁלָּכֶם"></textarea>
+      <p id="feedback-note" class="feedback-note"></p>
+      <button id="feedback-send" class="big-button" type="button"><span class="he" lang="he" dir="rtl">שְׁלִיחָה</span><span class="en">Send</span></button>
+      <button id="feedback-close" class="secondary-button" type="button"><span class="he" lang="he" dir="rtl">סְגִירָה</span><span class="en">Close</span></button>
+    </div>
+  </div>
+  <div id="feedback-ask" class="feedback-ask" role="status" hidden></div>
+  <div id="inbox" class="overlay" hidden>
+    <div class="panel stats-panel">
+      <h2><span class="he" lang="he" dir="rtl">מָה כָּתְבוּ לָנוּ</span><span class="en">📬 Messages from players</span></h2>
+      <div id="inbox-body" class="stats-body"></div>
+      <button id="inbox-close" class="secondary-button" type="button"><span class="he" lang="he" dir="rtl">סְגִירָה</span><span class="en">Close</span></button>
+    </div>
+  </div>
+
   <!-- After a game, for players who are not logged in (looks.js controls it) -->
   <div id="login-nudge" class="overlay" hidden>
     <div class="panel leave-panel">
@@ -749,6 +775,7 @@
       <button id="mk-book" class="mk-round" type="button" aria-label="My tasks and people · הַמְּשִׂימוֹת וְהָאֲנָשִׁים שֶׁלִּי">📜</button>
       <button id="mk-album" class="mk-round" type="button" aria-label="Album · אַלְבּוֹם">📖</button>
     </div>
+    <button id="mk-feedback" class="mk-round mk-feedback" type="button" aria-label="Tell us what you think · מָה דַּעְתְּכֶם?">📣</button>
     <p id="mk-hint" class="mk-hint" hidden></p>
     <div id="mk-cover" class="mk-cover" hidden></div>
 
@@ -827,111 +854,112 @@
   <!-- PeerJS: a free library that lets browsers connect directly to each other. -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <!-- The game's code. Order matters: each file can use things from the files above it. -->
-  <script src="ctf/ctf-map.js?v=2026-12-27e"></script>
-  <script src="rules.js?v=2026-12-27e"></script>
-  <script src="ctf/ctf-rules.js?v=2026-12-27e"></script>
-  <script src="racing/race-rules.js?v=2026-12-27e"></script>
-  <script src="tower/tower-rules.js?v=2026-12-27e"></script>
-  <script src="word/word-rules.js?v=2026-12-27e"></script>
-  <script src="market/market-rules.js?v=2026-12-27e"></script>
-  <script src="market/market-items-il.js?v=2026-12-27e"></script>
-  <script src="market/market-items-mx.js?v=2026-12-27e"></script>
-  <script src="market/market-items-us.js?v=2026-12-27e"></script>
-  <script src="market/market-items-de.js?v=2026-12-27e"></script>
-  <script src="market/market-people-il.js?v=2026-12-27e"></script>
-  <script src="market/market-people-mx.js?v=2026-12-27e"></script>
-  <script src="market/market-people-us.js?v=2026-12-27e"></script>
-  <script src="market/market-people-de.js?v=2026-12-27e"></script>
-  <script src="market/market-items-il-more.js?v=2026-12-27e"></script>
-  <script src="market/market-people-il-more.js?v=2026-12-27e"></script>
-  <script src="market/market-say-more.js?v=2026-12-27e"></script>
-  <script src="market/market-looks.js?v=2026-12-27e"></script>
-  <script src="site.js?v=2026-12-27e"></script>
-  <script src="ui-text.js?v=2026-12-27e"></script>
-  <script src="course.js?v=2026-12-27e"></script>
-  <script src="sound.js?v=2026-12-27e"></script>
-  <script src="speech.js?v=2026-12-27e"></script>
-  <script src="levels-b.js?v=2026-12-27e"></script>
-  <script src="levels-c.js?v=2026-12-27e"></script>
-  <script src="levels-es.js?v=2026-12-27e"></script>
-  <script src="levels-de.js?v=2026-12-27e"></script>
-  <script src="levels-c-es.js?v=2026-12-27e"></script>
-  <script src="levels-c-de.js?v=2026-12-27e"></script>
-  <script src="levels-en.js?v=2026-12-27e"></script>
-  <script src="levels-more-he.js?v=2026-12-27e"></script>
-  <script src="levels-short-he.js?v=2026-12-27e"></script>
-  <script src="levels-more-es.js?v=2026-12-27e"></script>
-  <script src="levels-more-de.js?v=2026-12-27e"></script>
-  <script src="levels-more-en.js?v=2026-12-27e"></script>
-  <script src="levels-math.js?v=2026-12-27e"></script>
-  <script src="words.js?v=2026-12-27e"></script>
-  <script src="progress.js?v=2026-12-27e"></script>
-  <script src="account.js?v=2026-12-27e"></script>
-  <script src="stats.js?v=2026-12-27e"></script>
-  <script src="decks.js?v=2026-12-27e"></script>
-  <script src="looks.js?v=2026-12-27e"></script>
-  <script src="math-pic.js?v=2026-12-27e"></script>
-  <script src="quiz.js?v=2026-12-27e"></script>
-  <script src="ctf/ctf-draw.js?v=2026-12-27e"></script>
-  <script src="racing/race-track.js?v=2026-12-27e"></script>
-  <script src="racing/race-draw.js?v=2026-12-27e"></script>
-  <script src="three.min.js?v=2026-12-27e"></script>
-  <script src="racing/race-3d.js?v=2026-12-27e"></script>
-  <script src="network.js?v=2026-12-27e"></script>
-  <script src="server.js?v=2026-12-27e"></script>
-  <script src="ctf/ctf-server.js?v=2026-12-27e"></script>
-  <script src="ctf/ctf-bots.js?v=2026-12-27e"></script>
-  <script src="racing/race-server.js?v=2026-12-27e"></script>
-  <script src="game.js?v=2026-12-27e"></script>
-  <script src="ctf/ctf-game.js?v=2026-12-27e"></script>
-  <script src="racing/race-game.js?v=2026-12-27e"></script>
-  <script src="tower/tower-game.js?v=2026-12-27e"></script>
-  <script src="word/word-extra-he.js?v=2026-12-27e"></script>
-  <script src="word/word-game.js?v=2026-12-27e"></script>
-  <script src="market/market-draw.js?v=2026-12-27e"></script>
-  <script src="market/market-art.js?v=2026-12-27e"></script>
-  <script src="market/market-art-a.js?v=2026-12-27e"></script>
-  <script src="market/market-art-b.js?v=2026-12-27e"></script>
-  <script src="market/market-pets.js?v=2026-12-27e"></script>
-  <script src="market/market-scenes.js?v=2026-12-27e"></script>
-  <script src="market/market-map.js?v=2026-12-27e"></script>
-  <script src="market/market-town.js?v=2026-12-27e"></script>
-  <script src="market/market-game.js?v=2026-12-27e"></script>
-  <script src="market/market-singular.js?v=2026-12-27e"></script>
-  <script src="market/market-talk.js?v=2026-12-27e"></script>
-  <script src="market/market-life.js?v=2026-12-27e"></script>
-  <script src="market/market-bag.js?v=2026-12-27e"></script>
-  <script src="market/market-craft.js?v=2026-12-27e"></script>
-  <script src="market/market-home.js?v=2026-12-27e"></script>
-  <script src="market/market-night.js?v=2026-12-27e"></script>
-  <script src="market/market-minimap.js?v=2026-12-27e"></script>
-  <script src="market/market-world.js?v=2026-12-27e"></script>
-  <script src="market/market-week.js?v=2026-12-27e"></script>
-  <script src="market/market-house.js?v=2026-12-27e"></script>
-  <script src="market/market-me.js?v=2026-12-27e"></script>
-  <script src="market/market-needs.js?v=2026-12-27e"></script>
-  <script src="market/market-own.js?v=2026-12-27e"></script>
-  <script src="market/market-hire.js?v=2026-12-27e"></script>
-  <script src="market/market-supply.js?v=2026-12-27e"></script>
-  <script src="market/market-guide.js?v=2026-12-27e"></script>
-  <script src="market/market-gather.js?v=2026-12-27e"></script>
-  <script src="market/market-salon.js?v=2026-12-27e"></script>
-  <script src="market/market-clothes.js?v=2026-12-27e"></script>
-  <script src="market/market-food.js?v=2026-12-27e"></script>
-  <script src="market/market-work.js?v=2026-12-27e"></script>
-  <script src="market/market-street.js?v=2026-12-27e"></script>
-  <script src="market/market-online.js?v=2026-12-27e"></script>
-  <script src="market/market-inside.js?v=2026-12-27e"></script>
-  <script src="market/market-waiter.js?v=2026-12-27e"></script>
-  <script src="market/market-rooms.js?v=2026-12-27e"></script>
-  <script src="market/market-visit.js?v=2026-12-27e"></script>
-  <script src="market/market-quarter.js?v=2026-12-27e"></script>
-  <script src="market/market-homes.js?v=2026-12-27e"></script>
-  <script src="market/market-deliver.js?v=2026-12-27e"></script>
-  <script src="market/market-cash.js?v=2026-12-27e"></script>
-  <script src="market/market-exit.js?v=2026-12-27e"></script>
-  <script src="market/market-myrest.js?v=2026-12-27e"></script>
-  <script src="market/market-players.js?v=2026-12-27e"></script>
-  <script src="farm.js?v=2026-12-27e"></script>
+  <script src="ctf/ctf-map.js?v=2026-12-27f"></script>
+  <script src="rules.js?v=2026-12-27f"></script>
+  <script src="ctf/ctf-rules.js?v=2026-12-27f"></script>
+  <script src="racing/race-rules.js?v=2026-12-27f"></script>
+  <script src="tower/tower-rules.js?v=2026-12-27f"></script>
+  <script src="word/word-rules.js?v=2026-12-27f"></script>
+  <script src="market/market-rules.js?v=2026-12-27f"></script>
+  <script src="market/market-items-il.js?v=2026-12-27f"></script>
+  <script src="market/market-items-mx.js?v=2026-12-27f"></script>
+  <script src="market/market-items-us.js?v=2026-12-27f"></script>
+  <script src="market/market-items-de.js?v=2026-12-27f"></script>
+  <script src="market/market-people-il.js?v=2026-12-27f"></script>
+  <script src="market/market-people-mx.js?v=2026-12-27f"></script>
+  <script src="market/market-people-us.js?v=2026-12-27f"></script>
+  <script src="market/market-people-de.js?v=2026-12-27f"></script>
+  <script src="market/market-items-il-more.js?v=2026-12-27f"></script>
+  <script src="market/market-people-il-more.js?v=2026-12-27f"></script>
+  <script src="market/market-say-more.js?v=2026-12-27f"></script>
+  <script src="market/market-looks.js?v=2026-12-27f"></script>
+  <script src="site.js?v=2026-12-27f"></script>
+  <script src="ui-text.js?v=2026-12-27f"></script>
+  <script src="course.js?v=2026-12-27f"></script>
+  <script src="sound.js?v=2026-12-27f"></script>
+  <script src="speech.js?v=2026-12-27f"></script>
+  <script src="levels-b.js?v=2026-12-27f"></script>
+  <script src="levels-c.js?v=2026-12-27f"></script>
+  <script src="levels-es.js?v=2026-12-27f"></script>
+  <script src="levels-de.js?v=2026-12-27f"></script>
+  <script src="levels-c-es.js?v=2026-12-27f"></script>
+  <script src="levels-c-de.js?v=2026-12-27f"></script>
+  <script src="levels-en.js?v=2026-12-27f"></script>
+  <script src="levels-more-he.js?v=2026-12-27f"></script>
+  <script src="levels-short-he.js?v=2026-12-27f"></script>
+  <script src="levels-more-es.js?v=2026-12-27f"></script>
+  <script src="levels-more-de.js?v=2026-12-27f"></script>
+  <script src="levels-more-en.js?v=2026-12-27f"></script>
+  <script src="levels-math.js?v=2026-12-27f"></script>
+  <script src="words.js?v=2026-12-27f"></script>
+  <script src="progress.js?v=2026-12-27f"></script>
+  <script src="account.js?v=2026-12-27f"></script>
+  <script src="stats.js?v=2026-12-27f"></script>
+  <script src="decks.js?v=2026-12-27f"></script>
+  <script src="looks.js?v=2026-12-27f"></script>
+  <script src="math-pic.js?v=2026-12-27f"></script>
+  <script src="quiz.js?v=2026-12-27f"></script>
+  <script src="ctf/ctf-draw.js?v=2026-12-27f"></script>
+  <script src="racing/race-track.js?v=2026-12-27f"></script>
+  <script src="racing/race-draw.js?v=2026-12-27f"></script>
+  <script src="three.min.js?v=2026-12-27f"></script>
+  <script src="racing/race-3d.js?v=2026-12-27f"></script>
+  <script src="network.js?v=2026-12-27f"></script>
+  <script src="server.js?v=2026-12-27f"></script>
+  <script src="ctf/ctf-server.js?v=2026-12-27f"></script>
+  <script src="ctf/ctf-bots.js?v=2026-12-27f"></script>
+  <script src="racing/race-server.js?v=2026-12-27f"></script>
+  <script src="game.js?v=2026-12-27f"></script>
+  <script src="ctf/ctf-game.js?v=2026-12-27f"></script>
+  <script src="racing/race-game.js?v=2026-12-27f"></script>
+  <script src="tower/tower-game.js?v=2026-12-27f"></script>
+  <script src="word/word-extra-he.js?v=2026-12-27f"></script>
+  <script src="word/word-game.js?v=2026-12-27f"></script>
+  <script src="market/market-draw.js?v=2026-12-27f"></script>
+  <script src="market/market-art.js?v=2026-12-27f"></script>
+  <script src="market/market-art-a.js?v=2026-12-27f"></script>
+  <script src="market/market-art-b.js?v=2026-12-27f"></script>
+  <script src="market/market-pets.js?v=2026-12-27f"></script>
+  <script src="market/market-scenes.js?v=2026-12-27f"></script>
+  <script src="market/market-map.js?v=2026-12-27f"></script>
+  <script src="market/market-town.js?v=2026-12-27f"></script>
+  <script src="market/market-game.js?v=2026-12-27f"></script>
+  <script src="market/market-singular.js?v=2026-12-27f"></script>
+  <script src="market/market-talk.js?v=2026-12-27f"></script>
+  <script src="market/market-life.js?v=2026-12-27f"></script>
+  <script src="market/market-bag.js?v=2026-12-27f"></script>
+  <script src="market/market-craft.js?v=2026-12-27f"></script>
+  <script src="market/market-home.js?v=2026-12-27f"></script>
+  <script src="market/market-night.js?v=2026-12-27f"></script>
+  <script src="market/market-minimap.js?v=2026-12-27f"></script>
+  <script src="market/market-world.js?v=2026-12-27f"></script>
+  <script src="market/market-week.js?v=2026-12-27f"></script>
+  <script src="market/market-house.js?v=2026-12-27f"></script>
+  <script src="market/market-me.js?v=2026-12-27f"></script>
+  <script src="market/market-needs.js?v=2026-12-27f"></script>
+  <script src="market/market-own.js?v=2026-12-27f"></script>
+  <script src="market/market-hire.js?v=2026-12-27f"></script>
+  <script src="market/market-supply.js?v=2026-12-27f"></script>
+  <script src="market/market-guide.js?v=2026-12-27f"></script>
+  <script src="market/market-gather.js?v=2026-12-27f"></script>
+  <script src="market/market-salon.js?v=2026-12-27f"></script>
+  <script src="market/market-clothes.js?v=2026-12-27f"></script>
+  <script src="market/market-food.js?v=2026-12-27f"></script>
+  <script src="market/market-work.js?v=2026-12-27f"></script>
+  <script src="market/market-street.js?v=2026-12-27f"></script>
+  <script src="market/market-online.js?v=2026-12-27f"></script>
+  <script src="market/market-inside.js?v=2026-12-27f"></script>
+  <script src="market/market-waiter.js?v=2026-12-27f"></script>
+  <script src="market/market-rooms.js?v=2026-12-27f"></script>
+  <script src="market/market-visit.js?v=2026-12-27f"></script>
+  <script src="market/market-quarter.js?v=2026-12-27f"></script>
+  <script src="market/market-homes.js?v=2026-12-27f"></script>
+  <script src="market/market-deliver.js?v=2026-12-27f"></script>
+  <script src="market/market-cash.js?v=2026-12-27f"></script>
+  <script src="market/market-exit.js?v=2026-12-27f"></script>
+  <script src="market/market-myrest.js?v=2026-12-27f"></script>
+  <script src="market/market-players.js?v=2026-12-27f"></script>
+  <script src="farm.js?v=2026-12-27f"></script>
+  <script src="feedback.js?v=2026-12-27f"></script>
 </body>
 </html>

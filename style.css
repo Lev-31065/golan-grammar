@@ -2545,3 +2545,62 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 .mk-rest-row .mk-chipbtn { min-width: 36px; min-height: 36px; justify-content: center; font-size: 17px; font-weight: 800; }
 .mk-rest-color { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #d8c7a6; cursor: pointer; }
 .mk-rest-color.on { box-shadow: 0 0 0 4px #2b1d10; }
+
+/* ---------- Feedback (feedback.js): the 📣 form, the quick question card, the owner's inbox ---------- */
+#feedback, #inbox { z-index: 40; }
+.feedback-panel { width: min(460px, 100%); max-height: 100%; overflow-y: auto; text-align: center; }
+.feedback-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.feedback-kind, .feedback-ask-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 8px;
+  border: 2px solid #d1d5db; border-radius: 12px; background: #fff; color: #1f2937; font: 600 14px "Rubik", sans-serif; line-height: 1.15; cursor: pointer;
+}
+.feedback-kind.on { border-color: #2563eb; background: #dbeafe; }
+.feedback-icon { font-size: 22px; }
+.feedback-kind .he, .feedback-kind .en, .feedback-ask-btn .he, .feedback-ask-btn .en { display: block; }
+.feedback-kind .he + .en, .feedback-ask-btn .he + .en, .feedback-ask-title .he + .en { font-size: 0.8em; font-weight: 400; opacity: 0.75; }
+.feedback-text {
+  display: block; box-sizing: border-box; width: 100%; height: 110px; padding: 10px; resize: none;
+  border: 2px solid #d1d5db; border-radius: 12px; font: 400 16px "Rubik", sans-serif; /* (16px: iPhones zoom in on smaller) */
+  user-select: text; -webkit-user-select: text;
+}
+.feedback-note { margin: 6px 0 10px; font-size: 12px; line-height: 1.3; color: #6b7280; }
+.feedback-note .he, .feedback-note .en { display: block; }
+#feedback-send { margin-bottom: 8px; }
+#feedback-send:disabled { opacity: 0.5; }
+.feedback-ask {
+  position: fixed; left: 50%; top: 36%; transform: translateX(-50%); z-index: 31; box-sizing: border-box; width: min(360px, calc(100% - 16px));
+  padding: 10px 12px; border-radius: 16px; background: #fffaf0; color: #1f2937; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4); text-align: center; font-family: "Rubik", sans-serif;
+}
+.feedback-ask[hidden] { display: none; }
+.feedback-ask.in-market { top: 102px; z-index: 13; }
+.feedback-ask-title { margin: 0 34px 8px; font-size: 16px; font-weight: 700; line-height: 1.2; }
+.feedback-ask-title .he, .feedback-ask-title .en { display: block; }
+.feedback-ask-row { display: flex; gap: 6px; }
+.feedback-ask-btn { flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.feedback-ask-x { position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; border: 0; background: none; color: #6b7280; cursor: pointer; }
+.feedback-ask-x .feedback-icon { font-size: 18px; }
+.feedback-ask-off { margin-top: 6px; min-height: 36px; border: 0; background: none; color: #6b7280; font: 400 13px "Rubik", sans-serif; text-decoration: underline; cursor: pointer; }
+.mk-feedback { position: absolute; left: 8px; top: 60px; }
+.has-mail { position: relative; }
+.has-mail::after { content: ""; position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #dc2626; border: 2px solid #fff; }
+#inbox-button { position: relative; }
+.inbox-count { position: absolute; top: 4px; right: 4px; min-width: 20px; padding: 2px 5px; box-sizing: border-box; border-radius: 10px; background: #dc2626; color: #fff; font-size: 12px; }
+.inbox-count[hidden] { display: none; }
+.inbox-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
+.inbox-bar .feedback-icon { font-size: 15px; margin-right: 4px; }
+.inbox-ask { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #e5e7eb; }
+.inbox-ask-q { flex: 1; }
+.inbox-ask b { white-space: pre; }
+.inbox-card { margin: 8px 0; padding: 10px; border: 1px solid #d1d5db; border-radius: 12px; background: #fff; }
+.inbox-card.done { opacity: 0.6; }
+.inbox-card small { display: block; color: #6b7280; overflow-wrap: anywhere; }
+.inbox-card .inbox-errors { color: #b45309; }
+.inbox-text { margin: 6px 0; font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-height: 500px) {
+  .feedback-panel h2 .he, .feedback-panel h2 .en { display: inline; margin: 0 6px; }
+  .feedback-kinds { grid-template-columns: repeat(4, 1fr); margin: 4px 0; }
+  .feedback-panel { width: min(680px, 100%); padding: 10px 14px; }
+  .feedback-text { height: 64px; }
+  .feedback-ask { top: 20%; }
+  .feedback-ask.in-market { top: 60px; }
+}

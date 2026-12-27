@@ -1328,4 +1328,49 @@ cook | cocinero | Koch
 cashier | cajero | Kassierer
 🏗️ The market is growing: {} has new stalls for rent, on the right! | 🏗️ ¡El mercado está creciendo: hay puestos nuevos para rentar en {}, a la derecha! | 🏗️ Der Markt wächst: In der {} gibt es rechts neue Stände zu mieten!
 A stall on Higuera Street, number {} | Un puesto en la calle Higuera, número {} | Ein Stand in der Calle Higuera, Nummer {}
+# ----- Feedback (feedback.js, 2026-12-27) -----
+Feedback | Tu opinión | Feedback
+📣 Tell us what you think | 📣 Cuéntanos qué piensas | 📣 Sag uns deine Meinung
+Something is broken | Algo no funciona | Etwas ist kaputt
+Something is confusing | Algo es confuso | Etwas ist verwirrend
+An idea | Una idea | Eine Idee
+Something I like | Algo que me gusta | Etwas, das mir gefällt
+Please don't write your name, phone number or address. We also get: which game and version, where you are in it, your kind of phone, and errors that happened. | Por favor, no escribas tu nombre, teléfono ni dirección. También recibimos: qué juego y versión, dónde estás en él, tu tipo de teléfono y los errores que ocurrieron. | Bitte schreib nicht deinen Namen, deine Telefonnummer oder Adresse. Wir bekommen auch: welches Spiel und welche Version, wo du darin bist, deine Art von Handy und Fehler, die passiert sind.
+📣 Sent. Thank you! It helps us make the game better. | 📣 Enviado. ¡Gracias! Nos ayuda a mejorar el juego. | 📣 Gesendet. Danke! Das hilft uns, das Spiel besser zu machen.
+📣 Thank you! It's saved on this phone, and it will be sent later. | 📣 ¡Gracias! Está guardado en este teléfono y se enviará más tarde. | 📣 Danke! Es ist auf diesem Handy gespeichert und wird später gesendet.
+Are you having fun? | ¿Te diviertes? | Macht es dir Spaß?
+Is it clear what to do? | ¿Está claro qué hay que hacer? | Ist klar, was du tun sollst?
+Are you learning new things here? | ¿Aprendes cosas nuevas aquí? | Lernst du hier Neues?
+Would you tell a friend to play? | ¿Le recomendarías el juego a un amigo? | Würdest du das Spiel Freunden empfehlen?
+So-so | Más o menos | Geht so
+Not really | La verdad, no | Nicht wirklich
+Yes! | ¡Sí! | Ja!
+Send | Enviar | Senden
+Done | Listo | Erledigt
+Delete | Borrar | Löschen
+Loading… | Cargando… | Wird geladen…
+Clear | Claro | Klar
+Mostly | Más o menos | Meistens
+Confusing | Confuso | Verwirrend
+A lot | Mucho | Viel
+A little | Un poco | Ein bisschen
+Maybe | Quizás | Vielleicht
+Thank you! Want to tell us more? | ¡Gracias! ¿Quieres contarnos más? | Danke! Möchtest du uns mehr erzählen?
+Thank you! What should we change? | ¡Gracias! ¿Qué deberíamos cambiar? | Danke! Was sollen wir ändern?
+Write to us | Escríbenos | Schreib uns
+Don't ask me again | No preguntarme más | Nicht mehr fragen
+Messages from players | Mensajes de jugadores | Nachrichten von Spielern
+📬 Messages from players | 📬 Mensajes de jugadores | 📬 Nachrichten von Spielern
+Couldn't load the messages. Try again later. | No se pudieron cargar los mensajes. Inténtalo más tarde. | Die Nachrichten konnten nicht geladen werden. Versuch es später noch einmal.
+Quick questions (last 30 days) | Preguntas rápidas (últimos 30 días) | Kurze Fragen (letzte 30 Tage)
+Copy the new messages | Copiar los mensajes nuevos | Neue Nachrichten kopieren
+📋 Copied! | 📋 ¡Copiado! | 📋 Kopiert!
+Couldn't copy. | No se pudo copiar. | Kopieren hat nicht geklappt.
+Only the new ones | Solo los nuevos | Nur die neuen
+Show the done ones too | Mostrar también los resueltos | Auch die erledigten zeigen
+No new messages. | No hay mensajes nuevos. | Keine neuen Nachrichten.
+Message | Mensaje | Nachricht
+That didn't work. Try again later. | No funcionó. Inténtalo más tarde. | Das hat nicht geklappt. Versuch es später noch einmal.
+Not done yet | Aún no resuelto | Noch nicht erledigt
+Tap again to delete | Toca otra vez para borrar | Zum Löschen noch einmal tippen
 `;

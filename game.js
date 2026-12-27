@@ -1489,6 +1489,8 @@ document.addEventListener("visibilitychange", keepScreenAwake);
 const CORNER_X = {
   "looks": "looks-close",
   "stats": "stats-close",
+  "feedback": "feedback-close",
+  "inbox": "inbox-close",
   "home-tip": "home-tip-ok",
   "login-nudge": "nudge-later",
   "leave-confirm": "leave-no",
