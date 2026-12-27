@@ -459,7 +459,7 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   const t = MK.tile;
   for (const it of I.items) sprites.push({ y: (it.y + it.h) * t - 2, draw: () => { try { mkIndoorDrawItem(ctx, it, I); } catch (error) { reportProblem(error, "market indoor " + it.f); } } });
   const k = I.keeper;
-  const mine = Boolean(I.P && I.P.mine); // (my own restaurant: only the people I hired are there, market-myrest.js)
+  const mine = Boolean(I.P && (I.P.mine || I.P.player)); // (a player's restaurant: only the people they hired are there, market-myrest.js / market-players.js)
   if (k && mine && !I.P.person) sprites.push({ y: k.y * t, draw: () => mkRestDrawDesk(ctx, k) });
   else if (k) sprites.push({ y: k.y * t, draw: () => {
     try {
@@ -474,7 +474,7 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
       }
     } catch (error) { reportProblem(error, "market indoor keeper"); }
   } });
-  if (I.cook && (!mine || mkRestHas("cook"))) sprites.push({ y: 1.2 * t, draw: () => { try { mkIndoorDrawCook(ctx, I); } catch (error) { reportProblem(error, "market indoor cook"); } } });
+  if (I.cook && (!mine || (I.P.player ? I.P.cook : mkRestHas("cook")))) sprites.push({ y: 1.2 * t, draw: () => { try { mkIndoorDrawCook(ctx, I); } catch (error) { reportProblem(error, "market indoor cook"); } } });
 });
 // Someone sitting (a customer waiting, a diner): the seated picture of market-night.js.
 function mkIndoorSitter(i) {

@@ -1278,4 +1278,35 @@ The best, big tips · keeps {}% | El mejor, propinas grandes · se queda con {}%
 None yet. An empty place costs {}, once, and then it's yours. | Todavía no. Un local vacío cuesta {}, una sola vez, y es tuyo. | Noch keins. Ein leeres Lokal kostet {}, einmal, dann gehört es dir.
 You have enough money to buy your own restaurant! | ¡Tienes suficiente dinero para comprar tu propio restaurante! | Du hast genug Geld für dein eigenes Restaurant!
 Your restaurant's till has {}. | En la caja de tu restaurante hay {}. | In der Kasse deines Restaurants sind {}.
+😕 It's sold out, and you didn't pay. Pick something else. | 😕 Se acabó y no pagaste. Elige otra cosa. | 😕 Ausverkauft, und du hast nicht bezahlt. Such dir etwas anderes aus.
+🏷️ The price has just changed, and you didn't pay. Pick again. | 🏷️ El precio acaba de cambiar y no pagaste. Elige otra vez. | 🏷️ Der Preis hat sich gerade geändert, und du hast nicht bezahlt. Wähle noch mal.
+{} has to open the game and empty the till first. Try again later. | Primero {} tiene que abrir el juego y vaciar la caja. Inténtalo más tarde. | {} muss erst das Spiel öffnen und die Kasse leeren. Versuch es später noch mal.
+The connection didn't work, and you didn't pay. Try again. | La conexión falló y no pagaste. Inténtalo otra vez. | Die Verbindung hat nicht geklappt, und du hast nicht bezahlt. Versuch es noch mal.
+Everything is sold out. Come back later! | Todo está vendido. ¡Vuelve más tarde! | Alles ist ausverkauft. Komm später wieder!
+🛍️ Tap something to buy it. The money goes to {}. | 🛍️ Toca algo para comprarlo. El dinero es para {}. | 🛍️ Tippe etwas an, um es zu kaufen. Das Geld bekommt {}.
+🛍️ Nothing left right now. | 🛍️ Ahora no queda nada. | 🛍️ Im Moment ist nichts mehr da.
+🛍️ {}: {}. You have {}. | 🛍️ {}: {}. Tienes {}. | 🛍️ {}: {}. Du hast {}.
+🎒 Your bag is full. | 🎒 Tu mochila está llena. | 🎒 Deine Tasche ist voll.
+🎒 It's in your bag! {} gets the money. | 🎒 ¡Está en tu mochila! {} recibe el dinero. | 🎒 Es ist in deiner Tasche! {} bekommt das Geld.
+🛍️ Everything here is sold out. Come back later! | 🛍️ Aquí todo está vendido. ¡Vuelve más tarde! | 🛍️ Hier ist alles ausverkauft. Komm später wieder!
+🛍️ This stall is closed now. It opens when {} hires a worker and puts things on the tables. | 🛍️ Este puesto está cerrado. Abre cuando {} contrate a alguien y ponga cosas en las mesas. | 🛍️ Dieser Stand ist jetzt zu. Er öffnet, wenn {} jemanden einstellt und Sachen auf die Tische legt.
+🛍️ Players bought things at your stall ({}): +{} in the till! | 🛍️ Otros jugadores compraron en tu puesto ({}): ¡+{} en la caja! | 🛍️ Spieler haben an deinem Stand eingekauft ({}): +{} in der Kasse!
+🍽️ Players ate at your restaurant ({}): +{} in the till! | 🍽️ Otros jugadores comieron en tu restaurante ({}): ¡+{} en la caja! | 🍽️ Spieler haben in deinem Restaurant gegessen ({}): +{} in der Kasse!
+😴 The kitchen is closed now. It opens when {} has a cook, a waiter and ingredients. | 😴 La cocina está cerrada. Abre cuando {} tenga cocinero, mesero e ingredientes. | 😴 Die Küche ist jetzt zu. Sie öffnet, wenn {} Koch, Kellner und Zutaten hat.
+Finish your shift first. | Primero termina tu turno. | Mach zuerst deine Schicht fertig.
+🍽️ Welcome to {}'s restaurant! Tap the waiter to order. | 🍽️ ¡Este es el restaurante de {}! Toca al mesero para pedir. | 🍽️ Willkommen im Restaurant von {}! Tippe auf den Kellner, um zu bestellen.
+Players' shops | Tiendas de jugadores | Läden der Spieler
+🎮 Players' shops | 🎮 Tiendas de jugadores | 🎮 Läden der Spieler
+You're not connected to the other players right now. | Ahora no estás conectado con los otros jugadores. | Du bist gerade nicht mit den anderen Spielern verbunden.
+🍽️ Restaurants | 🍽️ Restaurantes | 🍽️ Restaurants
+No player has a restaurant in this country yet. | Todavía ningún jugador tiene restaurante en este país. | In diesem Land hat noch kein Spieler ein Restaurant.
+{} · open: {} dishes | {} · abierto: {} platillos | {} · offen: {} Gerichte
+{} · closed now | {} · cerrado ahora | {} · jetzt zu
+🚪 Visit | 🚪 Visitar | 🚪 Besuchen
+🏪 Open stalls | 🏪 Puestos abiertos | 🏪 Offene Stände
+No player's stall is open right now. | Ningún puesto de jugadores está abierto ahora. | Gerade ist kein Stand von Spielern offen.
+{} kinds of things | {} tipos de cosas | {} Sorten Sachen
+🍽️ Their restaurant | 🍽️ Su restaurante | 🍽️ Zum Restaurant
+🏪 Their stall | 🏪 Su puesto | 🏪 Zum Stand
+❌ When a shop runs out of a material, what's made from it is sold out until someone brings more. | ❌ Cuando a una tienda se le acaba un material, lo que se hace con él queda agotado hasta que alguien traiga más. | ❌ Wenn einem Laden ein Material ausgeht, ist alles daraus ausverkauft, bis jemand Nachschub bringt.
 `;

@@ -15,7 +15,7 @@
 // • With a cook AND a waiter it also sells while I'm not serving, and while the game is closed (up to MK_REST.away
 //   hours); each keeps a share, the rest waits in the till 💰.
 // • Saved: s.rest = { id, name, color, menu: { dish: price factor }, pantry: { ingredient: portions }, staff: { cook,
-//   wait }, rep, till, sold, earned, at }. Only on this device / account; other players can't see it or walk in.
+//   wait }, rep, till, sold, earned, at }. Other players visit it through market-players.js.
 // • The scenes: kind "rest" (the seller, the supplier) and kind "work" with mine: true (serving; it borrows the waiter's
 //   and the cook's games of market-work.js, but never pays wages: paid is true from the start).
 
@@ -228,7 +228,7 @@ function mkRestDrawDesk(ctx, k) {
   let empty = false;
   const mkDrawFoodTableBeforeRest = mkDrawFoodTable;
   mkDrawFoodTable = function (ctx, tx, ty, i, P0, indoor) {
-    empty = Boolean(P0 && P0.mine && !(mkRestRuns() && mkRestReady().length));
+    empty = Boolean(P0 && (P0.player ? !P0.menu.length : P0.mine && !(mkRestRuns() && mkRestReady().length)));
     try { return mkDrawFoodTableBeforeRest(ctx, tx, ty, i, P0, indoor); } finally { empty = false; }
   };
   const mkFoodDinersAtBeforeRest = mkFoodDinersAt;
@@ -750,12 +750,14 @@ function mkRestTake() {
   const mkStartBeforeRest = mkStart;
   mkStart = function (...args) {
     const out = mkStartBeforeRest.apply(this, args);
-    try {
-      const n = mkRestCatchUp(), r = mkRest();
-      if (n) mkLater(2.4, () => { if (!mk.busy) showToast(`🍽️ While you were away, your restaurant served ${n} customers: ${mkDigits(r.till)} waits in the till.`, `🍽️ כְּשֶׁלֹּא הֱיִיתֶם, הַמִּסְעָדָה שֶׁלָּכֶם שֵׁרְתָה ${n} לָקוֹחוֹת: ${mkDigits(r.till)} מְחַכִּים בַּקֻּפָּה.`); });
-    } catch (error) { reportProblem(error, "market my restaurant back"); }
+    try { mkRestWelcomeBack(); } catch (error) { reportProblem(error, "market my restaurant back"); }
     return out;
   };
+}
+// What the workers sold while the game was closed.
+function mkRestWelcomeBack() {
+  const n = mkRestCatchUp(), r = mkRest();
+  if (n) mkLater(2.4, () => { if (!mk.busy) showToast(`🍽️ While you were away, your restaurant served ${n} customers: ${mkDigits(r.till)} waits in the till.`, `🍽️ כְּשֶׁלֹּא הֱיִיתֶם, הַמִּסְעָדָה שֶׁלָּכֶם שֵׁרְתָה ${n} לָקוֹחוֹת: ${mkDigits(r.till)} מְחַכִּים בַּקֻּפָּה.`); });
 }
 
 // ---------- The pictures of the talks ----------

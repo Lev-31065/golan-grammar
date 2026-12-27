@@ -24,6 +24,7 @@ function mkGuidePoint(z, what) {
   if (kind === "est") { const p = z.points.find((q) => q.est === arg); return p ? { x: p.x, y: p.y, kind: p.kind } : null; }
   if (kind === "gather") { const p = z.points.find((q) => q.kind === "gather" && q.gid === arg); return p ? { x: p.stand[0], y: p.stand[1], kind: "gather" } : null; }
   if (kind === "food") { const p = z.points.find((q) => q.kind === "food" && (!arg || q.place === arg)); return p ? { x: p.x, y: p.y, box: p.box, kind: "food" } : null; } // (restaurants: market-food.js)
+  if (kind === "eats") { const p = z.points.find((q) => q.kind === "eats"); return p ? { x: p.x, y: p.y, box: p.box, kind: "rest" } : null; } // (the players' shops board: market-players.js)
   if (kind === "rest") { const p = z.points.find((q) => q.kind === "rest" && (!arg || q.rest === arg)); return p ? { x: p.x, y: p.y, box: p.box, kind: "rest" } : null; } // (my restaurant, places for sale: market-myrest.js)
   return null;
 }
@@ -222,6 +223,7 @@ function mkOpenGuide() {
     ["👕", "Clothes shop", "חֲנוּת בְּגָדִים", "svc:clothes", "@svc:clothes"],
     ["🍽️", "Restaurant", "מִסְעָדָה", "food", "@food"],
     mkRest() ? ["🧑‍🍳", "My restaurant", "הַמִּסְעָדָה שֶׁלִּי", "rest:" + mkRest().id, "@rest:" + mkRest().id] : ["🏷️", "Restaurant for sale", "מִסְעָדָה לִמְכִירָה", "rest", "@rest"],
+    ["🎮", "Players' shops", "חֲנוּיוֹת שֶׁל שַׂחְקָנִים", "eats", "@eats"],
   ].filter(Boolean);
   for (const [icon, en, he, what, nav] of places) {
     const zid = mkGuideZoneOf(what);

@@ -252,7 +252,7 @@ function mkOnlineMessage(m) {
     else { const text = String(m.text || "").slice(0, MK_NET.maxLen); if (mkChatProblem(text)) return; line = { t: text, n: "" }; }
     if (!line) return;
     o.say = { line, at: mk.time };
-    const sameZone = o.z === (mk.zone && mk.zone.id);
+    const sameZone = o.z === (mk.zone && mkNetZone());
     mkNet.log.push({ who: o.name, id: from, line, at: Date.now() });
     if (mkNet.log.length > MK_NET.log) mkNet.log.shift();
     if (sameZone) { try { playSound("tick", 0.4); } catch {} }
@@ -357,10 +357,10 @@ function mkMySay(line) {
 
 // ---------- Drawing the others (and speech bubbles) ----------
 
-// The place I'm in, for the others. My own restaurant is only mine (each player's "in-my1" is another room): nobody
-// else is in it (market-myrest.js).
+// The place I'm in, for the others. Each player's restaurant ("in-my1") is a room of its own: its owner's login is in the
+// name; visitors get the same name (market-players.js).
 function mkNetZone() { const id = mk.zone.id; return id.startsWith("in-my") ? `${id}-${mkNet.uid || "me"}` : id; }
-function mkOthersHere() { return [...mkNet.others.values()].filter((o) => o.x != null && o.c === mk.country && o.z === (mk.zone && mk.zone.id)); }
+function mkOthersHere() { return [...mkNet.others.values()].filter((o) => o.x != null && o.c === mk.country && o.z === (mk.zone && mkNetZone())); }
 // Everyone in MY country (anywhere in it).
 function mkOthersCountry() { return [...mkNet.others.values()].filter((o) => o.c === mk.country); }
 MK_SPRITE_EXTRAS.push((sprites, ctx) => {
@@ -499,8 +499,8 @@ function mkOnlineWho() {
     const zoneName = (c, z) => { const n = MK_COUNTRIES[c] && MK_COUNTRIES[c].zones && MK_COUNTRIES[c].zones[z]; return n ? n[1] || n[0] : ""; };
     list.sort((a, b) => (b.c === mk.country) - (a.c === mk.country) || String(a.name).localeCompare(String(b.name)));
     for (const o of list.slice(0, 12)) {
-      const chip = mkNode("button", "mk-chat-person" + (o.c === mk.country && o.z === (mk.zone && mk.zone.id) ? " here" : ""));
-      const where = o.c !== mk.country ? `${MK_FLAGS[o.c] || "🌍"} ${zoneName(o.c, o.z)}` : o.z === (mk.zone && mk.zone.id) ? "📍" : String(o.z).startsWith("in-house-") ? "🏠" : String(o.z).startsWith("in-") ? "🏪" : zoneName(o.c, o.z);
+      const chip = mkNode("button", "mk-chat-person" + (o.c === mk.country && o.z === (mk.zone && mkNetZone()) ? " here" : ""));
+      const where = o.c !== mk.country ? `${MK_FLAGS[o.c] || "🌍"} ${zoneName(o.c, o.z)}` : o.z === (mk.zone && mkNetZone()) ? "📍" : String(o.z).startsWith("in-house-") ? "🏠" : String(o.z).startsWith("in-") ? "🏪" : zoneName(o.c, o.z);
       chip.textContent = `🎮 ${o.name} · ${where}`; // (textContent: names are never HTML)
       chip.type = "button";
       if (o.c === mk.country) chip.addEventListener("click", () => mkOpenPlayer(o.id)); else chip.disabled = true;
