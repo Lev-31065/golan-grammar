@@ -177,6 +177,12 @@ deleteYes.addEventListener("click", async () => {
   uploadTimer = null;
   account.synced = false;
 
+  // Market Traders: move out of my stalls and houses first. (The server would keep my name in the game on them.)
+  try {
+    const { data } = await supa.from("mk_estates").select("country,estate").eq("owner", userId);
+    for (const e of data || []) await supa.rpc("mk_release_estate", { p_country: e.country, p_estate: e.estate });
+  } catch (e) { console.warn("Couldn't leave the market places:", e); }
+
   const { error } = await supa.rpc("delete_my_account");
   if (error) {
     console.warn("Couldn't delete the account:", error.message);
