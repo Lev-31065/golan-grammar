@@ -1317,4 +1317,13 @@ No player's stall is open right now. | Ningún puesto de jugadores está abierto
 😋 Eat something | 😋 Comer algo | 😋 Etwas essen
 Eat something | Comer algo | Etwas essen
 It's your kitchen: you don't pay, it only uses up ingredients. | Es tu cocina: no pagas, solo se gastan ingredientes. | Es ist deine Küche: Du zahlst nichts, es verbraucht nur Zutaten.
+🔒 This job is still locked. First you need: | 🔒 Este trabajo aún está bloqueado. Primero necesitas: | 🔒 Dieser Job ist noch gesperrt. Zuerst brauchst du:
+{} Work as a {} now | {} Trabajar ahora de {} | {} Jetzt als {} arbeiten
+{} {} shifts as a {}: {} of {} done | {} {} turnos de {}: {} de {} hechos | {} {} Schichten als {}: {} von {} geschafft
+delivery rider | repartidor | Lieferfahrer
+dishwasher | lavaplatos | Tellerwäscher
+waiter | mesero | Kellner
+waitress | mesera | Kellnerin
+cook | cocinero | Koch
+cashier | cajero | Kassierer
 `;

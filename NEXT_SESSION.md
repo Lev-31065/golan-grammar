@@ -1,7 +1,7 @@
 # Next session
 
-## DO FIRST (session ended 2026-12-27, after 27a)
-**Where we stopped:** v **2026-12-27a** is live: eating fills you up and you see it (free staff meal = a dish you choose). Before it, 26d: buying from other players' stalls and restaurants (market-players.js). Before it, 26c: my own restaurant (market-myrest.js) and 2 more restaurants per country. Before it, 26b: 20 homes in each of the other countries' towns (market-homes.js). Before it, 26a: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
+## DO FIRST (session ended 2026-12-27, after 27b)
+**Where we stopped:** v **2026-12-27b** is live: a locked job says how many shifts it needs. Before it, 27a: eating fills you up and you see it (free staff meal = a dish you choose). Before it, 26d: buying from other players' stalls and restaurants (market-players.js). Before it, 26c: my own restaurant (market-myrest.js) and 2 more restaurants per country. Before it, 26b: 20 homes in each of the other countries' towns (market-homes.js). Before it, 26a: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
 
 **Ask Daniel (not tested by him yet):**
 - 27a: is the free meal after a shift clear now? Which food "did not fill" him: a stall's (goes in the bag) or a restaurant's? Is it fixed?

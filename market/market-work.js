@@ -158,6 +158,7 @@ function mkIngrItem(id) {
 // ---------- What people say ----------
 // [the learned language, its translation, the learned language for / by a girl] (like MK_FOOD_SAY).
 const MK_WORK_SAY = {
+  jobLocked: { he: ["קוֹדֶם אַתָּה צָרִיךְ לַעֲבֹד {count} מִשְׁמָרוֹת בְּתוֹר {job}.", "First you need to work {count} shifts as a {job}.", "קוֹדֶם אַתְּ צְרִיכָה לַעֲבֹד {count} מִשְׁמָרוֹת בְּתוֹר {job}."], es: ["Primero tienes que trabajar {count} turnos de {job}.", "First you need to work {count} shifts as a {job}."], en: ["First you need to work {count} shifts as a {job}.", "קודם צריך לעבוד {count} משמרות בתור {job}."], de: ["Zuerst musst du {count} Schichten als {job} arbeiten.", "קודם צריך לעבוד {count} משמרות בתור {job}."] },
   jobsHello: { he: ["מְחַפֵּשׂ עֲבוֹדָה? תָּמִיד צָרִיךְ כָּאן עוֹד יָדַיִם!", "Looking for work? We can always use another pair of hands!", "מְחַפֶּשֶׂת עֲבוֹדָה? תָּמִיד צָרִיךְ כָּאן עוֹד יָדַיִם!"], es: ["¿Buscas trabajo? ¡Aquí siempre hace falta ayuda!", "Looking for work? We always need help here!"], en: ["Looking for work? We can always use another pair of hands!", "מחפשים עבודה? תמיד צריך כאן עוד ידיים!"], de: ["Suchst du Arbeit? Wir können immer Hilfe gebrauchen!", "מחפשים עבודה? תמיד צריך כאן עוד ידיים!"] },
   welcomeBack: { he: ["אַהֲלָן! טוֹב לִרְאוֹת אוֹתְךָ. מוּכָן לְמִשְׁמֶרֶת?", "Hi! Good to see you. Ready for a shift?", "אַהֲלָן! טוֹב לִרְאוֹת אוֹתָךְ. מוּכָנָה לְמִשְׁמֶרֶת?"], es: ["¡Hola! Qué gusto verte. ¿Listo para un turno?", "Hi! Good to see you. Ready for a shift?", "¡Hola! Qué gusto verte. ¿Lista para un turno?"], en: ["Hi! Good to see you. Ready for a shift?", "היי! טוב לראות אותך. מוכנים למשמרת?"], de: ["Hallo! Schön, dich zu sehen. Bereit für eine Schicht?", "היי! טוב לראות אותך. מוכנים למשמרת?"] },
   askName: { he: ["נָעִים מְאוֹד! אֵיךְ קוֹרְאִים לְךָ?", "Nice to meet you! What's your name?", "נָעִים מְאוֹד! אֵיךְ קוֹרְאִים לָךְ?"], es: ["¡Mucho gusto! ¿Cómo te llamas?", "Nice to meet you! What's your name?"], en: ["Nice to meet you! What's your name?", "נעים מאוד! איך קוראים לך?"], de: ["Freut mich! Wie heißt du?", "נעים מאוד! איך קוראים לך?"] },
@@ -218,6 +219,7 @@ function mkWorkLine(key, v = {}) {
   if (v.items) put("items", mkWorkList(L, v.items.map((x) => x.t)), mkWorkList(G, v.items.map((x) => x.n)));
   if (v.dish) put("dish", v.dish.t, v.dish.n);
   if (v.price !== undefined) put("price", mkWords(v.price, mk.country), mkDigits(v.price));
+  if (v.count !== undefined) put("count", String(v.count), String(v.count));
   if (v.name !== undefined) put("name", v.name, v.name);
   if (v.no !== undefined) { put("no", MK_NO_WORDS[L][v.no] || String(v.no), String(v.no)); } // (a house number: market-deliver.js)
   if (v.job) put("job", mkJobName(v.job, L, fem), mkJobName(v.job, G, fem));
@@ -305,7 +307,7 @@ function mkWorkBoard(sc, said) {
     card.append(mkItemPic({ id: `job-${job.id}`, emoji: job.icon, n: job.name.en[0] }));
     card.append(mkTwo(mkNode("span", "mk-good-name"), { t: mkJobCardName(job, mkLang(), fem), n: mkJobCardName(job, G, fem) }));
     const lock = mkJobLock(job);
-    card.append(mkNode("span", "mk-tag", lock ? "🔒" : `⭐${mkJobLevel(job.id)}`));
+    card.append(mkNode("span", "mk-tag", lock ? `🔒${mkJobNeeds(job).reduce((a, x) => a + x.have, 0)}/${mkJobNeeds(job).reduce((a, x) => a + x.n, 0)}` : `⭐${mkJobLevel(job.id)}`));
     if (lock) card.classList.add("mk-off");
     card.addEventListener("click", () => mkWorkPickJob(sc, job));
     box.append(card);
@@ -327,6 +329,26 @@ function mkJobAbout(job) {
     cook: [`👨‍🍳 Read the recipe on the wall and put the right things in the pan. ${pay} a shift.`, `👨‍🍳 קוֹרְאִים אֶת הַמַּתְכּוֹן עַל הַקִּיר וְשָׂמִים בַּמַּחֲבַת אֶת הַדְּבָרִים הַנְּכוֹנִים. ${pay} לְמִשְׁמֶרֶת.`],
   })[job.id];
 }
+// A locked job: how many shifts it takes first, how many I did, and a button to the job that gets me there (2026-12-27).
+function mkJobNeeds(job) { return Object.entries(job.need || {}).map(([id, n]) => ({ job: mkJob(id), n, have: Math.min(n, mkWork().xp[id] || 0) })); }
+function mkJobFirst(job) { const miss = mkJobNeeds(job).find((x) => x.have < x.n); return miss ? mkJobFirst(miss.job) : job; }
+function mkWorkLocked(sc, job) {
+  const fem = typeof myGender !== "undefined" && myGender === "f", needs = mkJobNeeds(job), miss = needs.find((x) => x.have < x.n), first = mkJobFirst(job);
+  mkSay(mkWorkLine("jobLocked", { count: miss.n, job: miss.job }), "calm");
+  mkHintIn("🔒 This job is still locked. First you need:", "🔒 הָעֲבוֹדָה הַזֹּאת עוֹד נְעוּלָה. קוֹדֶם צָרִיךְ:");
+  mkActions([
+    { english: `${first.icon} Work as a ${mkJobName(first, "en", fem)} now`, hebrew: `${first.icon} לַעֲבוֹד עַכְשָׁיו בְּתוֹר ${mkJobName(first, "he", fem)}`, cls: "mk-good-act", go: () => { mkWorkPickJob(sc, first); const c = document.querySelector(`#mk-goods [data-id="${first.id}"]`); if (c) c.scrollIntoView({ inline: "center", block: "nearest" }); } },
+    { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) },
+  ]);
+  const box = mkNode("div", "mk-lock-box");
+  for (const x of needs) {
+    const row = mkNode("div", "mk-lock-row" + (x.have >= x.n ? " done" : "")), text = mkNode("span");
+    setBilingual(text, `${x.job.icon} ${x.n} shifts as a ${mkJobName(x.job, "en", fem)}: ${x.have} of ${x.n} done`, `${x.job.icon} ${x.n} מִשְׁמָרוֹת בְּתוֹר ${mkJobName(x.job, "he", fem)}: ${x.have} מִתּוֹךְ ${x.n}`);
+    row.append(text, mkNode("b", "", "✅".repeat(x.have) + "⬜".repeat(x.n - x.have)));
+    box.append(row);
+  }
+  document.getElementById("mk-actions").prepend(box);
+}
 function mkWorkPickJob(sc, job) {
   if (mk.scene !== sc || sc.step !== "jobs") return;
   sc.pick = job.id;
@@ -334,8 +356,7 @@ function mkWorkPickJob(sc, job) {
   playSound("tick", 0.4);
   const lock = mkJobLock(job);
   if (lock) {
-    mkHintIn(lock.en, lock.he);
-    mkFoodBye(sc);
+    mkWorkLocked(sc, job);
     return;
   }
   const [en, he] = mkJobAbout(job), lvl = mkJobLevel(job.id), next = mkJobNextLevel(job.id), done = mkWork().xp[job.id] || 0;
