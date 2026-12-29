@@ -128,29 +128,29 @@ function mkGuideIdeas() {
   // 1. hungry
   if (b.food < MK.hungry) {
     if (typeof mkEdibles === "function" && mkEdibles().length) ideas.push({ icon: "🍽️", en: "You're hungry! Eat something from your bag.", he: "אַתֶּם רְעֵבִים! אוֹכְלִים מַשֶּׁהוּ מֵהַתִּיק.", btn: ["🍽️ Eat", "🍽️ אוֹכְלִים"], go: () => { mkClosePanel(); mkOpenFood(); } });
-    else if (typeof mkFoodCheapest === "function" && s.money >= mkFoodCheapest() && mkGuideZoneOf("food")) ideas.push({ icon: "🍽️", en: "You're hungry and have no food. Eat a meal at a restaurant!", he: "אַתֶּם רְעֵבִים וְאֵין אֹכֶל. אוֹכְלִים אֲרוּחָה בְּמִסְעָדָה!", go: () => mkGuideGo(mkGuideZoneOf("food"), "@food") });
-    else { const f = fruitTree(); if (f) ideas.push({ icon: "🌳", en: "You're hungry and have no food. Pick fruit from a tree!", he: "אַתֶּם רְעֵבִים וְאֵין אֹכֶל. קוֹטְפִים פְּרִי מֵעֵץ!", go: () => mkGuideGo(f[0], f[1]) }); }
+    else if (typeof mkFoodCheapest === "function" && s.money >= mkFoodCheapest() && mkGuideZoneOf("food")) ideas.push({ icon: "🍽️", en: "You're hungry! Eat at a restaurant.", he: "אַתֶּם רְעֵבִים! אוֹכְלִים בְּמִסְעָדָה.", go: () => mkGuideGo(mkGuideZoneOf("food"), "@food") });
+    else { const f = fruitTree(); if (f) ideas.push({ icon: "🌳", en: "You're hungry! Pick fruit from a tree.", he: "אַתֶּם רְעֵבִים! קוֹטְפִים פְּרִי מֵעֵץ.", go: () => mkGuideGo(f[0], f[1]) }); }
   }
   // 2. rent due
   for (const kind of ["shop", "house"]) if (own[kind] && typeof mkRentDue === "function" && mkRentDue(kind)) {
-    ideas.push({ icon: "⏰", en: `The month is almost over: renew the rent for your ${kind === "shop" ? "stall" : "home"}, or its things go back to your bag.`, he: `הַחֹדֶשׁ כִּמְעַט נִגְמָר: מְחַדְּשִׁים אֶת הַשְּׂכִירוּת שֶׁל ${kind === "shop" ? "הַדּוּכָן" : "הַבַּיִת"}, אַחֶרֶת הַדְּבָרִים חוֹזְרִים לַתִּיק.`, btn: ["👤 Renew", "👤 מְחַדְּשִׁים"], go: () => { mkClosePanel(); mkOpenMe(); } });
+    ideas.push({ icon: "⏰", en: `The month is ending: renew the rent for your ${kind === "shop" ? "stall" : "home"}.`, he: `הַחֹדֶשׁ נִגְמָר: מְחַדְּשִׁים אֶת הַשְּׂכִירוּת שֶׁל ${kind === "shop" ? "הַדּוּכָן" : "הַבַּיִת"}.`, btn: ["👤 Renew", "👤 מְחַדְּשִׁים"], go: () => { mkClosePanel(); mkOpenMe(); } });
     break;
   }
   // 3. an order I can deliver now
   const ready = (s.tasks || []).find((task) => mkCount(task.item) >= task.n);
   if (ready) {
     const person = mkPersonById(ready.by), item = mkItem(ready.item), zid = mkWhereIs(ready.by);
-    if (person && item && zid) { const stall = person.stall || person.name; ideas.push({ icon: "📦", en: `You have the ${mkEnName(item)} for ${stall[1] || stall[0]}. Bring it and get ${mkDigits(ready.reward)}!`, he: `יֵשׁ לָכֶם ${item.t} בִּשְׁבִיל ${stall[0]}. מְבִיאִים וּמְקַבְּלִים ${mkDigits(ready.reward)}!`, go: () => mkGuideGo(zid, ready.by) }); }
+    if (person && item && zid) { const stall = person.stall || person.name; ideas.push({ icon: "📦", en: `Bring the ${mkEnName(item)} to ${stall[1] || stall[0]}: +${mkDigits(ready.reward)}`, he: `מְבִיאִים ${item.t} אֶל ${stall[0]}: ‎+${mkDigits(ready.reward)}`, go: () => mkGuideGo(zid, ready.by) }); }
   }
   // 4. something a shop needs that I have
   if (typeof mkRunningLow === "function") {
     const row = mkRunningLow(40).find((o) => mkCount(o.item.id) > 0);
-    if (row) { const zid = mkWhereIs(row.person.id), stall = row.person.stall || row.person.name; if (zid) ideas.push({ icon: "💰", en: `${stall[1] || stall[0]} needs ${mkEnName(row.item)}, and you have ${mkCount(row.item.id)}. They pay ${mkDigits(row.pay)} each (💰 Sell).`, he: `${stall[0]} צְרִיכִים ${row.item.t}, וְיֵשׁ לָכֶם ${mkCount(row.item.id)}. מְשַׁלְּמִים ${mkDigits(row.pay)} לְאֶחָד (💰 מוֹכְרִים).`, go: () => mkGuideGo(zid, row.person.id) }); }
+    if (row) { const zid = mkWhereIs(row.person.id), stall = row.person.stall || row.person.name; if (zid) ideas.push({ icon: "💰", en: `${stall[1] || stall[0]} needs ${mkEnName(row.item)}: ${mkDigits(row.pay)} each.`, he: `צְרִיכִים ${row.item.t} אֵצֶל ${stall[0]}: ${mkDigits(row.pay)} לְאֶחָד.`, go: () => mkGuideGo(zid, row.person.id) }); }
   }
   // 5. orders on the board
   if ((s.tasks || []).length < 2 && Object.keys(s.offers || {}).length) {
     const zid = mkGuideZoneOf("svc:board");
-    if (zid) ideas.push({ icon: "📋", en: "The order board by the bus stop has new orders. Take one and earn money!", he: "בְּלוּחַ הַהַזְמָנוֹת לְיַד הַתַּחֲנָה יֵשׁ הַזְמָנוֹת חֲדָשׁוֹת. לוֹקְחִים אַחַת וּמַרְוִיחִים!", go: () => mkGuideGo(zid, "@svc:board") });
+    if (zid) ideas.push({ icon: "📋", en: "New orders on the board. Take one!", he: "הַזְמָנוֹת חֲדָשׁוֹת בַּלּוּחַ. לוֹקְחִים אַחַת!", go: () => mkGuideGo(zid, "@svc:board") });
   }
   // 6. look neat (needed to rent)
   if (typeof mkPresentable === "function" && !mkPresentable() && !own.shop) {
@@ -158,8 +158,8 @@ function mkGuideIdeas() {
     const p = typeof mkNeatProblems === "function" ? mkNeatProblems() : null;
     if (p && !p.hair && !p.old && p.dirty) {
       // (24j: just dirty clothes = an easy fix: wash them right from here)
-      ideas.push({ icon: "🧺", en: `Your clothes are dirty, and nobody rents a stall to someone scruffy. Wash them now (${mkDigits(mkLocal(MK_WASH_PRICE))})!`, he: `הַבְּגָדִים מְלוּכְלָכִים, וְאַף אֶחָד לֹא מַשְׂכִּיר דּוּכָן לְמִישֶׁהוּ מְרוּשָּׁל. מְכַבְּסִים עַכְשָׁו (${mkDigits(mkLocal(MK_WASH_PRICE))})!`, go: () => { mkClosePanel(); if (mkWashNow()) mkHint("🧺 Clean clothes!", "🧺 בְּגָדִים נְקִיִּים!"); } });
-    } else if (zid) ideas.push({ icon: what === "barber" ? "💈" : "👕", en: `Nobody rents a stall to someone scruffy. ${what === "barber" ? `First get a haircut at the barber 💈${p && (p.old || p.dirty) ? ", then clean clothes" : ""}.` : "First buy new clothes 👕 (yours are old and torn)."}`, he: `אַף אֶחָד לֹא מַשְׂכִּיר דּוּכָן לְמִישֶׁהוּ מְרוּשָּׁל. קוֹדֶם ${what === "barber" ? `מִסְתַּפְּרִים 💈${p && (p.old || p.dirty) ? ", וְאַחַר כָּךְ בְּגָדִים נְקִיִּים" : ""}` : "קוֹנִים בְּגָדִים חֲדָשִׁים 👕 (הַיְּשָׁנִים קְרוּעִים)"}.`, go: () => mkGuideGo(zid, "@svc:" + what) });
+      ideas.push({ icon: "🧺", en: `Your clothes are dirty. Wash them now (${mkDigits(mkLocal(MK_WASH_PRICE))})!`, he: `הַבְּגָדִים מְלוּכְלָכִים. מְכַבְּסִים עַכְשָׁו (${mkDigits(mkLocal(MK_WASH_PRICE))})!`, go: () => { mkClosePanel(); if (mkWashNow()) mkHint("🧺 Clean clothes!", "🧺 בְּגָדִים נְקִיִּים!"); } });
+    } else if (zid) ideas.push({ icon: what === "barber" ? "💈" : "👕", en: `${what === "barber" ? "Get a haircut 💈" : "Buy new clothes 👕"} first. Then you can rent a stall.`, he: `קוֹדֶם ${what === "barber" ? "מִסְתַּפְּרִים 💈" : "קוֹנִים בְּגָדִים חֲדָשִׁים 👕"}. אַחַר כָּךְ אֶפְשָׁר לִשְׂכֹּר דּוּכָן.`, go: () => mkGuideGo(zid, "@svc:" + what) });
   }
   // 7. enough money for a stall / a home
   for (const kind of ["shop", "house"]) {
@@ -167,14 +167,14 @@ function mkGuideIdeas() {
     const free = mkEstates().filter((e) => e.kind === kind && !mkEstateOwner(e.id)).sort((a, c) => a.rent - c.rent)[0];
     if (!free) continue;
     const pay = mkFirstRent(free), zid = mkGuideZoneOf("est:" + free.id);
-    if (zid && s.money >= pay) { ideas.push({ icon: kind === "shop" ? "🏪" : "🏠", en: `You have enough to rent ${kind === "shop" ? "a stall" : "a home"}: ${free.name[1] || free.name[0]}, ${mkDigits(pay)} for this month.`, he: `יֵשׁ לָכֶם מַסְפִּיק כְּדֵי לִשְׂכֹּר ${kind === "shop" ? "דּוּכָן" : "בַּיִת"}: ${free.name[0]}, ${mkDigits(pay)} לַחֹדֶשׁ הַזֶּה.`, go: () => mkGuideGo(zid, "@est:" + free.id) }); break; }
+    if (zid && s.money >= pay) { ideas.push({ icon: kind === "shop" ? "🏪" : "🏠", en: `You can rent ${kind === "shop" ? "a stall" : "a home"}: ${mkDigits(pay)} this month.`, he: `אֶפְשָׁר לִשְׂכֹּר ${kind === "shop" ? "דּוּכָן" : "בַּיִת"}: ${mkDigits(pay)} הַחֹדֶשׁ.`, go: () => mkGuideGo(zid, "@est:" + free.id) }); break; }
   }
   // 8. wood: an axe from the lumberjack
-  if (mk.country === "il" && typeof mkHasTool === "function" && !mkHasTool("axe")) ideas.push({ icon: "🪓", en: "Wood sells well: buy an axe from the lumberjack in the Jerusalem Forest (🚌), chop trees, and sell the logs to the carpenter.", he: "עֵצִים נִמְכָּרִים טוֹב: קוֹנִים גַּרְזֶן מֵהַחוֹטֵב בְּיַעַר יְרוּשָׁלַיִם (🚌), כּוֹרְתִים עֵצִים וּמוֹכְרִים אֶת הַבּוּלִים לַנַּגָּר.", go: () => mkGuideGo("hills", "lumberjack") });
+  if (mk.country === "il" && typeof mkHasTool === "function" && !mkHasTool("axe")) ideas.push({ icon: "🪓", en: "Buy an axe in the forest (🚌) and sell wood.", he: "קוֹנִים גַּרְזֶן בַּיַּעַר (🚌) וּמוֹכְרִים עֵצִים.", go: () => mkGuideGo("hills", "lumberjack") });
   else if (mk.country === "il" && Object.keys(s.inv).some((id) => id.startsWith("log-") && s.inv[id] > 0)) ideas.push({ icon: "🪵", en: "You have logs: the carpenter needs them (💰 Sell).", he: "יֵשׁ לָכֶם בּוּלֵי עֵץ: הַנַּגָּר צָרִיךְ אוֹתָם (💰 מוֹכְרִים).", go: () => mkGuideGo(mkWhereIs("carpenter"), "carpenter") });
   // 9. walk further for more fruit
-  ideas.push({ icon: "🍋", en: "Fruit trees give fruit you can eat or sell. Walk further out (the lane below Nachlaot, the forest) to find more trees.", he: "עֲצֵי פְּרִי נוֹתְנִים פֵּרוֹת לֶאֱכֹל אוֹ לִמְכֹּר. הוֹלְכִים רָחוֹק יוֹתֵר (הַסִּמְטָה מִתַּחַת לְנַחְלָאוֹת, הַיַּעַר) כְּדֵי לִמְצֹא עוֹד עֵצִים.", go: () => { const f = fruitTree(); if (f) mkGuideGo(f[0], f[1]); } });
-  if (mk.country !== "il") ideas[ideas.length - 1] = { icon: "🌳", en: "Fruit trees give fruit you can eat or sell. Walk around the other places to find more.", he: "עֲצֵי פְּרִי נוֹתְנִים פֵּרוֹת לֶאֱכֹל אוֹ לִמְכֹּר. מְטַיְּלִים בִּמְקוֹמוֹת אֲחֵרִים כְּדֵי לִמְצֹא עוֹד.", go: () => { const f = fruitTree(); if (f) mkGuideGo(f[0], f[1]); } };
+  ideas.push({ icon: "🍋", en: "Pick fruit from trees: eat it or sell it.", he: "קוֹטְפִים פֵּרוֹת מֵעֵצִים: אוֹכְלִים אוֹ מוֹכְרִים.", go: () => { const f = fruitTree(); if (f) mkGuideGo(f[0], f[1]); } });
+  if (mk.country !== "il") ideas[ideas.length - 1] = { icon: "🌳", en: "Pick fruit from trees: eat it or sell it.", he: "קוֹטְפִים פֵּרוֹת מֵעֵצִים: אוֹכְלִים אוֹ מוֹכְרִים.", go: () => { const f = fruitTree(); if (f) mkGuideGo(f[0], f[1]); } };
   return ideas.slice(0, 4);
 }
 
@@ -241,7 +241,7 @@ function mkOpenGuide() {
   }
   body.append(chips);
   const tip = mkNode("p", "mk-panel-tip");
-  setBilingual(tip, "Tap a place, and a trail shows you the way there.", "לוֹחֲצִים עַל מָקוֹם, וְהַשְּׁבִיל מַרְאֶה אֶת הַדֶּרֶךְ לְשָׁם.");
+  setBilingual(tip, "Tap a place: a trail shows the way.", "לוֹחֲצִים עַל מָקוֹם: שְׁבִיל מַרְאֶה אֶת הַדֶּרֶךְ.");
   body.append(tip);
 }
 

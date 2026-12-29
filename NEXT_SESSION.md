@@ -1,5 +1,23 @@
 # Next session
 
+## DO FIRST: the teacher's plan (approved by Daniel 2026-12-29)
+Live: **v 2026-12-29a** = step 1. One step at a time; Daniel tests after each.
+1. **DONE (29a)**: short instructions in two columns, picture welcome, one feeding for pets.
+2. **NEXT: finding things.** A sparkle window ("You found a lemon!", big and shining, the Hebrew word large and spoken, closes by itself after ~2 s or with a tap) instead of the `mkFound` window (new market/market-reward.js). The question's title names the thing ("Answer to pick up the lemon"). A "bank" strip at the bottom: pictures and counts of the newest things in the bag (`s.got`); the new thing flies into it; tap = 🎒. It must never cover 🚪 Exit, the tools or messages; hidden while talking to a trader and on shifts. Less motion if the phone asks for it.
+3. **Clearer traders.** First screen = the trader's hello + two big buttons 🛍️ Buy / 💰 Sell; afterwards the small tabs switch. Chat = only a small button; "✅ Pick up" first when an order is ready; no swapping. Sell = "They need:" with pictures, and picture buttons with 🧭 for where to get it (`mkSourcesOf` returns ids, `mkNavTo`). A picture of the need over a trader near me (`mkRunningLow`). Hebrew speech lines of 11+ words cut to 8 or fewer (~200, almost all in market-people-il-more.js).
+4. **Jerusalem in clear areas** (NOT circles): Old City (left) = craftsmen; Center = barber, clothes, restaurants, bus + board; Shuk (right) = food; next to it ALL players' stalls (old and new) with the street that grows right; Nachlaot below the center = ALL homes, the Jewish Quarter's houses too (Hurva Square and the columns stay in the Old City). Open space between areas, no houses there. Order: a picture for Daniel first → a private `?newmap=1` link → live. Rentals are saved by id (`egoz-0-1`, `lane-3`…), so keep every id. No bigger than 120 × 39.
+5. **Missions, area by area** (new market/market-missions.js): one card, a picture, one short sentence, 🧭; for everyone, can be skipped; old players start at the first one they haven't done.
+6. The teacher tries again; then Mexico, Seattle, Berlin.
+
+**New ideas from Daniel (2026-12-29), each its own step after these:** a real use for furniture, fridges and shelves; prizes for opening the game.
+
+**Hermon Racing (Daniel 2026-12-29, for later):** get rid of the llama; make gifts more or less common so the pack of racers stays closer together (his words: "make gifts more or less common so that the pack of racers stay more together"; idea to offer him: the racers behind find gifts more often, the leader less).
+- feedback.sql has been run on the live server (2026-12-29).
+- Ask Daniel: is the text short enough now? Two columns easy to read on his phone? Can the teacher check the new Hebrew? (Spanish and German need a speaker too.)
+- Writing rule for new instructions: one idea, about 8 words. New Hebrew can be written in plural (לוחצים); market-singular.js turns it into singular, so check the result for a boy and a girl (test `T=2&s=heb`).
+- Test rig: t3.js = `s=welcome`, `s=pet`, `s=two&at=<panel>`, `s=heb`. In t2.js, `s=job` only works for cash, boss and deliver, and the 10 "BAD PERSON" lines in `s=homes` are the test's mistake (it expects 5 lines, there are 6).
+
+## Before (session ended 2026-12-27, after 27f)
 ## DO FIRST (session ended 2026-12-27, after 27f)
 **Where we stopped:** v **2026-12-27f** is live: feedback from players (feedback.js: 📣 button, quick questions, 📬 inbox for the owner). Before it, 27e: the privacy page shows the course's two languages (a new line there needs he, en, es and de). Before it, 27d: Market Traders on the privacy page (update that page when the shared world saves or shows something new), Log out + Delete my account are buttons, deleting also moves the player out of their stalls and houses. Before it, 27c: Mexico, Seattle and Berlin are one big map each (market-town.js) with a growing street of stalls for rent, and a delivery ride ignores everything but the order. Before it, 27b: a locked job says how many shifts it needs. Before it, 27a: eating fills you up and you see it (free staff meal = a dish you choose). Before it, 26d: buying from other players' stalls and restaurants (market-players.js). Before it, 26c: my own restaurant (market-myrest.js) and 2 more restaurants per country. Before it, 26b: 20 homes in each of the other countries' towns (market-homes.js). Before it, 26a: the delivery, cashier and shift manager jobs, the 🚪 Exit row in every building, shelves in houses. Details: STATE.md.
 
@@ -12,6 +30,10 @@
 - 25b: did inviting each other home work on two real phones (only tested with pretend players)?
 
 **Next steps, one at a time (he tests after each):**
+- FIRST: is feedback.sql run on the live server? (Before that, players' messages only wait on their phones.) Then read what the testers wrote: Daniel copies it from 📬 in ☰ and pastes it. Fix the broken things first.
+- His sister opens the game once, then he tries to buy from their shop.
+- A speaker should check the Spanish and German of privacy.html and the new feedback lines (all written by Claude), and the new Hebrew.
+- Test rig for feedback: `fbt.js` + `fbr.sh` (form, ask, inbox) and `fbsql.html` (the real SQL on PGlite), in the 2026-12-27 scratchpad; it may be gone.
 
 **Small things:**
 - Test rig: `T=2&s=eat` and `s=eatmine` (t2.js) = the free meal, a paid meal, the bag, my own restaurant.

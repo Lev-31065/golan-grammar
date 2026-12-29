@@ -313,20 +313,20 @@ function mkWorkBoard(sc, said) {
     box.append(card);
   }
   const w = mkWork();
-  mkHintIn(`💼 Pick a job. You get paid at the end of each shift${w.today.meal ? "" : ", and your first shift today comes with a free meal"}.`,
-    `💼 בּוֹחֲרִים עֲבוֹדָה. מְקַבְּלִים כֶּסֶף בְּסוֹף כָּל מִשְׁמֶרֶת${w.today.meal ? "" : ", וּבַמִּשְׁמֶרֶת הָרִאשׁוֹנָה הַיּוֹם יֵשׁ גַּם אֲרוּחָה חִינָם"}.`);
+  if (w.today.meal) mkHintIn("💼 Pick a job. You get paid after the shift.", "💼 בּוֹחֲרִים עֲבוֹדָה. מְקַבְּלִים כֶּסֶף אַחֲרֵי הַמִּשְׁמֶרֶת.");
+  else mkHintIn("💼 Pick a job. The first shift today = a free meal!", "💼 בּוֹחֲרִים עֲבוֹדָה. מִשְׁמֶרֶת רִאשׁוֹנָה הַיּוֹם = אֲרוּחָה חִינָם!");
   mkFoodBye(sc);
 }
 // What each job is (the hint when its card is tapped).
 function mkJobAbout(job) {
   const pay = mkDigits(mkJobPay(job));
   return ({
-    deliver: [`🛵 Ride a scooter and bring food to people's houses. ${pay} a shift + tips. No experience needed!`, `🛵 נוֹסְעִים עַל קַטְנוֹעַ וּמְבִיאִים אֹכֶל לַבָּתִּים. ${pay} לְמִשְׁמֶרֶת + טִיפִּים. לֹא צָרִיךְ נִסָּיוֹן!`],
-    cash: [`💵 Tell the customers how much it costs and give them the right change. ${pay} a shift + tips.`, `💵 אוֹמְרִים לַלָּקוֹחוֹת כַּמָּה זֶה עוֹלֶה וְנוֹתְנִים עֹדֶף נָכוֹן. ${pay} לְמִשְׁמֶרֶת + טִיפִּים.`],
-    boss: [`🎩 You run the shift: something happens, and you tell the right worker what to do. ${pay} a shift.`, `🎩 אַתֶּם מְנַהֲלִים אֶת הַמִּשְׁמֶרֶת: מַשֶּׁהוּ קוֹרֶה, וְאוֹמְרִים לָעוֹבֵד הַנָּכוֹן מָה לַעֲשׂוֹת. ${pay} לְמִשְׁמֶרֶת.`],
-    dish: [`🧽 The chef calls out what's needed; you wash it and hand it over. ${pay} a shift.`, `🧽 הַשֶּׁף קוֹרֵא מָה צָרִיךְ, וְאַתֶּם שׁוֹטְפִים וּמוֹסְרִים. ${pay} לְמִשְׁמֶרֶת.`],
-    wait: [`🍽️ Greet the customers, write down what they order and serve it. ${pay} a shift + tips.`, `🍽️ מְבָרְכִים אֶת הַלָּקוֹחוֹת, רוֹשְׁמִים מָה הֵם מַזְמִינִים וּמַגִּישִׁים. ${pay} לְמִשְׁמֶרֶת + טִיפִּים.`],
-    cook: [`👨‍🍳 Read the recipe on the wall and put the right things in the pan. ${pay} a shift.`, `👨‍🍳 קוֹרְאִים אֶת הַמַּתְכּוֹן עַל הַקִּיר וְשָׂמִים בַּמַּחֲבַת אֶת הַדְּבָרִים הַנְּכוֹנִים. ${pay} לְמִשְׁמֶרֶת.`],
+    deliver: [`🛵 Bring food to houses on a scooter. ${pay} + tips.`, `🛵 מְבִיאִים אֹכֶל לַבָּתִּים עַל קַטְנוֹעַ. ${pay} + טִיפִּים.`],
+    cash: [`💵 Say the price and give the right change. ${pay} + tips.`, `💵 אוֹמְרִים אֶת הַמְּחִיר וְנוֹתְנִים עֹדֶף נָכוֹן. ${pay} + טִיפִּים.`],
+    boss: [`🎩 Tell the right worker what to do. ${pay} a shift.`, `🎩 אוֹמְרִים לָעוֹבֵד הַנָּכוֹן מָה לַעֲשׂוֹת. ${pay} לְמִשְׁמֶרֶת.`],
+    dish: [`🧽 Wash what the chef asks for. ${pay} a shift.`, `🧽 שׁוֹטְפִים מָה שֶׁהַשֶּׁף מְבַקֵּשׁ. ${pay} לְמִשְׁמֶרֶת.`],
+    wait: [`🍽️ Take orders and serve the food. ${pay} + tips.`, `🍽️ לוֹקְחִים הַזְמָנוֹת וּמַגִּישִׁים אֹכֶל. ${pay} + טִיפִּים.`],
+    cook: [`👨‍🍳 Read the recipe and cook the dish. ${pay} a shift.`, `👨‍🍳 קוֹרְאִים אֶת הַמַּתְכּוֹן וּמְבַשְּׁלִים אֶת הַמָּנָה. ${pay} לְמִשְׁמֶרֶת.`],
   })[job.id];
 }
 // A locked job: how many shifts it takes first, how many I did, and a button to the job that gets me there (2026-12-27).
@@ -518,7 +518,7 @@ function mkDishRound(sc) {
   mkSay(sc.wantLine, "calm");
   mkWorkCards(sink.map((w) => ({ id: w.id, item: mkWareItem(w, true), name: { t: (w[mkLang()] || w.en)[0], n: (w[mkGlossLang() || mkLang()] || w.en)[0] } })), (e, card) => mkDishScrub(sc, e.id, card));
   mkDishActs(sc);
-  mkHintIn("🧽 What does the chef need? Tap a dirty dish to wash it (tap twice for two), then hand them over.", "🧽 מָה הַשֶּׁף צָרִיךְ? לוֹחֲצִים עַל כְּלִי מְלוּכְלָךְ כְּדֵי לִשְׁטוֹף אוֹתוֹ (פַּעֲמַיִם = שְׁנַיִם), וְאָז מוֹסְרִים.");
+  mkHintIn("🧽 What does the chef need? Tap to wash (twice = 2).", "🧽 מָה הַשֶּׁף צָרִיךְ? לוֹחֲצִים וְשׁוֹטְפִים (פַּעֲמַיִם = 2).");
 }
 function mkDishItems(want) {
   const L = mkLang(), G = mkGlossLang() || L;
@@ -564,7 +564,7 @@ function mkDishGive(sc) {
     for (const c of document.querySelectorAll("#mk-goods .mk-good")) { mkWorkTag(c, null); c.classList.remove("on"); }
     sc.wantLine = mkWorkLine("dishWrong", { items: mkDishItems(sc.want) });
     mkSay(sc.wantLine, "angry");
-    mkHintIn("❌ Not what the chef asked for. Listen again and wash the right ones.", "❌ זֶה לֹא מָה שֶׁהַשֶּׁף בִּקֵּשׁ. מַקְשִׁיבִים שׁוּב וְשׁוֹטְפִים אֶת הַנְּכוֹנִים.");
+    mkHintIn("❌ Not those. Listen again to the chef.", "❌ לֹא אֵלֶּה. מַקְשִׁיבִים שׁוּב לַשֶּׁף.");
     mkDishActs(sc);
   });
 }
@@ -629,7 +629,7 @@ function mkWaitPad(sc) {
     { english: "🔁 Say it again", hebrew: "🔁 עוֹד פַּעַם", cls: "mk-quiet", go: () => { mkSay(sc.orderLine, "happy"); mkLater(0.3, () => mkWaitPad(sc)); } },
     mkWorkStopAct(sc),
   ]);
-  mkHintIn("📝 What did they order? Tap it on the menu, then send it to the kitchen.", "📝 מָה הֵם הִזְמִינוּ? לוֹחֲצִים עַל זֶה בַּתַּפְרִיט, וְשׁוֹלְחִים לַמִּטְבָּח.");
+  mkHintIn("📝 What did they order? Tap it, then send it.", "📝 מָה הֵם הִזְמִינוּ? לוֹחֲצִים עַל זֶה וְשׁוֹלְחִים.");
 }
 function mkWaitSend(sc) {
   if (mk.scene !== sc || sc.step !== "order") return;
@@ -1028,7 +1028,7 @@ function mkDrawCookScene(ctx, W, H, now) {
   ctx.fillStyle = "#2c3034"; mkEllipse(ctx, px, py, pr, pr * 0.62); ctx.fill();
   ctx.fillStyle = "#454b51"; mkEllipse(ctx, px, py - 2, pr * 0.84, pr * 0.5); ctx.fill();
   const isz = pr * 0.75;
-  sc.inPan.forEach((id, i) => {
+  (sc.inPan || []).forEach((id, i) => {
     const a = (i / Math.max(1, sc.inPan.length)) * Math.PI * 2 + 0.6, r = sc.inPan.length > 1 ? pr * 0.38 : 0;
     const drop = sc.inPan.length - 1 === i ? Math.max(0, 1 - (now - (sc.addAt || 0)) / 300) : 0;
     const wob = frying ? Math.sin(now / 80 + i) * 2 : 0;
@@ -1103,7 +1103,7 @@ MK_ME_PARTS.push((body) => {
   const h = mkNode("h3"); setBilingual(h, "💼 My jobs", "💼 הָעֲבוֹדוֹת שֶׁלִּי"); sec.append(h);
   if (!w.shifts) {
     const p = mkNode("p", "mk-row-sub");
-    setBilingual(p, "Restaurants are hiring! Tap 💼 Work here inside a restaurant: deliver food, wash dishes, wait tables, cook.", "מִסְעָדוֹת מְחַפְּשׂוֹת עוֹבְדִים! לוֹחֲצִים עַל 💼 עוֹבְדִים כָּאן בְּתוֹךְ מִסְעָדָה: עוֹשִׂים מִשְׁלוֹחִים, שׁוֹטְפִים כֵּלִים, מֶלְצָרִים, מְבַשְּׁלִים.");
+    setBilingual(p, "Restaurants are hiring! Go in and tap 💼 Work here.", "מִסְעָדוֹת מְחַפְּשׂוֹת עוֹבְדִים! נִכְנָסִים וְלוֹחֲצִים 💼 עוֹבְדִים כָּאן.");
     sec.append(p);
     if (typeof mkGuideZoneOf === "function" && mkGuideZoneOf("food")) {
       const go = mkNode("button", "mk-chipbtn small"); go.type = "button";
@@ -1144,7 +1144,7 @@ if (typeof mkGuideIdeas === "function") {
       // (right after the urgent ones: hungry, rent due, an order ready)
       if (zid && mkSave().money < mkLocal(120)) {
         const at = ideas.filter((i) => ["🍽️", "🌳", "⏰", "📦"].includes(i.icon)).length;
-        ideas.splice(at, 0, { icon: "💼", en: "Short on money? Get a job at a restaurant: deliver food, wash dishes, wait tables!", he: "חָסֵר כֶּסֶף? עוֹבְדִים בְּמִסְעָדָה: עוֹשִׂים מִשְׁלוֹחִים, שׁוֹטְפִים כֵּלִים, מֶלְצָרִים!", go: () => mkGuideGo(zid, "@food") });
+        ideas.splice(at, 0, { icon: "💼", en: "Need money? Get a job at a restaurant!", he: "צָרִיךְ כֶּסֶף? עוֹבְדִים בְּמִסְעָדָה!", go: () => mkGuideGo(zid, "@food") });
       }
     } catch (error) { reportProblem(error, "market work guide"); }
     return ideas.slice(0, 4);

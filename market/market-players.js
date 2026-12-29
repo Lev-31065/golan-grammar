@@ -235,7 +235,7 @@ async function mkpBuy(row, item, price) {
 function mkpFail(why, who) {
   if (why === "gone") { mkSay(mkpLine(why), "calm"); mkHintIn("😕 It's sold out, and you didn't pay. Pick something else.", "😕 זֶה נִגְמַר, וְלֹא שִׁלַּמְתֶּם. בּוֹחֲרִים מַשֶּׁהוּ אַחֵר."); }
   else if (why === "price") { mkSay(mkpLine(why), "calm"); mkHintIn("🏷️ The price has just changed, and you didn't pay. Pick again.", "🏷️ הַמְּחִיר הִשְׁתַּנָּה הָרֶגַע, וְלֹא שִׁלַּמְתֶּם. בּוֹחֲרִים שׁוּב."); }
-  else if (why === "full") mkHintIn(`${who} has to open the game and empty the till first. Try again later.`, `קוֹדֶם צָרִיךְ לְרוֹקֵן כָּאן אֶת הַקֻּפָּה (${who}). מְנַסִּים שׁוּב אַחַר כָּךְ.`);
+  else if (why === "full") mkHintIn(`${who} has to empty the till first. Try later.`, `קוֹדֶם צָרִיךְ לְרוֹקֵן כָּאן אֶת הַקֻּפָּה (${who}).`);
   else mkHintIn("The connection didn't work, and you didn't pay. Try again.", "הַחִיבּוּר לֹא הִצְלִיחַ, וְלֹא שִׁלַּמְתֶּם. מְנַסִּים שׁוּב.");
 }
 
@@ -304,7 +304,7 @@ async function mkpTake(sc, it, price, line) {
     const tip = document.querySelector("#mk-panel .mk-panel-body .mk-panel-tip"), who = mkEstateOwner(id);
     if (!tip) return;
     if (row) setBilingual(tip, "🛍️ Everything here is sold out. Come back later!", "🛍️ הַכֹּל כָּאן נִמְכַּר. חוֹזְרִים אַחַר כָּךְ!");
-    else setBilingual(tip, `🛍️ This stall is closed now. It opens when ${who} hires a worker and puts things on the tables.`, `🛍️ הַדּוּכָן סָגוּר עַכְשָׁיו. הוּא נִפְתָּח כְּשֶׁיֵּשׁ בּוֹ עוֹבֵד וּדְבָרִים עַל הַשּׁוּלְחָנוֹת (${who}).`);
+    else setBilingual(tip, `🛍️ Closed. ${who} needs a worker and things to sell.`, `🛍️ סָגוּר. חָסֵר כָּאן עוֹבֵד אוֹ סְחוֹרָה (${who}).`);
   };
 }
 // On the map: their worker behind the stall, their things on it.
@@ -363,7 +363,7 @@ function mkpRestP(key) {
     if (!I.P || !I.P.player) return mkIndoorTalkHookBefore(I);
     const P = mkpRestP(I.place);
     if (P.person && P.menu.length) { mkOpenFoodPlace(I.place); return true; }
-    mkHint(`😴 The kitchen is closed now. It opens when ${P.player.who} has a cook, a waiter and ingredients.`, `😴 הַמִּטְבָּח סָגוּר עַכְשָׁיו. הוּא נִפְתָּח כְּשֶׁיֵּשׁ בּוֹ טַבָּח, מֶלְצַר וּמִצְרָכִים (${P.player.who}).`);
+    mkHint(`😴 Closed. ${P.player.who} needs a cook, a waiter and food.`, `😴 סָגוּר. חָסֵר כָּאן טַבָּח, מֶלְצַר אוֹ מִצְרָכִים (${P.player.who}).`);
     return true;
   };
   const mkIndoorPassTapBefore = mkIndoorPassTap;

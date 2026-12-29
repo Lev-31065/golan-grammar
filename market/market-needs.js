@@ -156,14 +156,12 @@ function mkNewStartNews() {
   if (s.v4news) return;
   s.v4news = 1;
   mkStore();
-  const il = mk.country === "il";
   const panel = mkPanel("🆕", "Market Traders has changed!", "סוֹחֲרֵי הַשּׁוּק הִשְׁתַּנָּה!");
   const body = panel.querySelector(".mk-panel-body");
   const lines = [
-    ["Everyone starts fresh now: your stall and your house are gone.", "כֻּלָּם מַתְחִילִים מֵחָדָשׁ: הַדּוּכָן וְהַבַּיִת שֶׁלָּכֶם נֶעֶלְמוּ."],
-    [`But nothing is lost: everything that was in them is in your 🎒 bag${s.v4moved ? ` (${s.v4moved} things)` : ""}, and you keep your money.`, `אֲבָל שׁוּם דָּבָר לֹא אָבַד: כָּל מָה שֶׁהָיָה בָּהֶם נִמְצָא בַּתִּיק 🎒${s.v4moved ? ` (${s.v4moved} דְּבָרִים)` : ""}, וְהַכֶּסֶף נִשְׁאַר.`],
-    ["📋 Earn money with orders (the board by the bus stop), then rent a stall or a home (🏷️ For rent).", "📋 מַרְוִיחִים כֶּסֶף מֵהַזְמָנוֹת (הַלּוּחַ לְיַד הַתַּחֲנָה), וְשׂוֹכְרִים דּוּכָן אוֹ בַּיִת (🏷️ לְהַשְׂכָּרָה)."],
-    [`💈 Get a haircut and 👕 new clothes ${il ? "in the Old City souk" : "in town"}, and 🍎 eat when you're hungry.`, `💈 מִסְתַּפְּרִים וְקוֹנִים 👕 בְּגָדִים חֲדָשִׁים ${il ? "בַּשּׁוּק שֶׁל הָעִיר הָעַתִּיקָה" : "בָּעִיר"}, וְ-🍎 אוֹכְלִים כְּשֶׁרְעֵבִים.`],
+    ["Everyone starts again: no stall and no home.", "כֻּלָּם מַתְחִילִים מֵחָדָשׁ: בְּלִי דּוּכָן וּבְלִי בַּיִת."],
+    ["🎒 Your things are in your bag. You keep your money.", "🎒 הַדְּבָרִים שֶׁלָּכֶם בַּתִּיק. הַכֶּסֶף נִשְׁאַר."],
+    ["🏷️ Earn money, then rent a stall or a home.", "🏷️ מַרְוִיחִים כֶּסֶף, וְאָז שׂוֹכְרִים דּוּכָן אוֹ בַּיִת."],
   ];
   for (const [en, he] of lines) { const p = mkNode("p", "mk-welcome-line"); setBilingual(p, en, he); body.append(p); }
 }
@@ -248,8 +246,8 @@ function mkNeedsTick(dt) {
   if (!lvl) b.warned = 0;
   else if (!mk.busy && !mk.scene && (lvl > (b.warned || 0) || mk.time - (mk.hungerAt ?? -999) > 150)) {
     b.warned = lvl; mk.hungerAt = mk.time;
-    if (lvl === 2) mkHint("😵 You're very hungry! You walk slowly and can't run a shop. Eat something (tap 🍎 at the top).", "😵 אַתֶּם מְאוֹד רְעֵבִים! הוֹלְכִים לְאַט וְאִי אֶפְשָׁר לִמְכֹּר בַּחֲנוּת. אוֹכְלִים מַשֶּׁהוּ (🍎 לְמַעְלָה).");
-    else mkHint("🍽️ You're getting hungry. Eat something soon (tap 🍎 at the top).", "🍽️ מַתְחִילִים לִהְיוֹת רְעֵבִים. כְּדַאי לֶאֱכֹל מַשֶּׁהוּ (🍎 לְמַעְלָה).");
+    if (lvl === 2) mkHint("😵 You're very hungry! Tap 🍎 and eat.", "😵 אַתֶּם מְאוֹד רְעֵבִים! לוֹחֲצִים 🍎 וְאוֹכְלִים.");
+    else mkHint("🍽️ You're getting hungry. Tap 🍎 and eat.", "🍽️ עוֹד מְעַט תִּהְיוּ רְעֵבִים. לוֹחֲצִים 🍎 וְאוֹכְלִים.");
     try { playSound("tick", 0.5); } catch {}
   }
   mk.needsSave = (mk.needsSave || 0) + dt;
@@ -305,7 +303,7 @@ function mkShowSceneFood() {
 // Bought something to eat? It goes into the bag: say how to eat it.
 function mkEatTip(it) {
   if (!mkFoodFill(it)) return false;
-  mkHint("🎒 It's in your bag. To eat it, tap the food bar 🍎 at the top of the map.", "🎒 זֶה בַּתִּיק. כְּדֵי לֶאֱכוֹל, לוֹחֲצִים עַל פַּס הָאוֹכֶל 🍎 לְמַעְלָה בַּמַּפָּה.");
+  mkHint("🎒 It's in your bag. Tap 🍎 to eat it.", "🎒 זֶה בַּתִּיק. לוֹחֲצִים 🍎 כְּדֵי לֶאֱכֹל.");
   return true;
 }
 
@@ -335,7 +333,7 @@ function mkEat(it) {
   b.warned = 0;
   const s = mkSave(); s.stats.ate = (s.stats.ate || 0) + 1;
   playSound("item");
-  if (it.id === "lemon" || it.id === "limes") mkHint("😖 So sour! A lemon isn't much of a meal: sell it to a juice stand instead.", "😖 חָמוּץ! לִימוֹן זֶה לֹא אֲרוּחָה: עָדִיף לִמְכֹּר אוֹתוֹ.");
+  if (it.id === "lemon" || it.id === "limes") mkHint("😖 So sour! Sell the lemon instead.", "😖 חָמוּץ! עָדִיף לִמְכֹּר אֶת הַלִּימוֹן.");
   else mkHint(`😋 Yum! (+${fill} 🍎)`, `😋 טָעִים! (+${fill} 🍎)`);
   mkStore();
   mkShowNeeds();
@@ -349,13 +347,13 @@ function mkOpenFood() {
   body.append(mkNeedBar("🍎", "Full", "שְׂבֵעִים", f));
   const tip = mkNode("p", "mk-panel-tip");
   if (f < MK.starving) setBilingual(tip, "Very hungry! You walk slowly and can't run a shop.", "רְעֵבִים מְאוֹד! הוֹלְכִים לְאַט וְאִי אֶפְשָׁר לִמְכֹּר בַּחֲנוּת.");
-  else if (f < MK.hungry) setBilingual(tip, "Hungry: you walk slower, and your shop closes after a few customers.", "רְעֵבִים: הוֹלְכִים לְאַט יוֹתֵר, וְהַחֲנוּת נִסְגֶּרֶת אַחֲרֵי כַּמָּה לָקוֹחוֹת.");
-  else setBilingual(tip, "You're fine for now. Eat before you get hungry!", "בְּסֵדֶר בֵּינְתַיִם. אוֹכְלִים לִפְנֵי שֶׁרְעֵבִים!");
+  else if (f < MK.hungry) setBilingual(tip, "Hungry = you walk slower and sell less.", "כְּשֶׁאַתֶּם רְעֵבִים, אַתֶּם הוֹלְכִים לְאַט וּמוֹכְרִים פָּחוֹת.");
+  else setBilingual(tip, "You're fine for now. Eat before you get hungry!", "בְּסֵדֶר בֵּינְתַיִם. אוֹכְלִים לִפְנֵי שֶׁתִּהְיוּ רְעֵבִים!");
   body.append(tip);
   const list = mkEdibles();
   if (!list.length) {
     const p = mkNode("p", "mk-panel-sub");
-    setBilingual(p, `Nothing to eat in your bag. Pick fruit from a tree 🌳 (${mk.country === "il" ? "in the Old City square" : "in town"}) or buy food at a stall.`, `אֵין מָה לֶאֱכֹל בַּתִּיק. קוֹטְפִים פְּרִי מֵעֵץ 🌳 (${mk.country === "il" ? "בַּכִּכָּר שֶׁל הָעִיר הָעַתִּיקָה" : "בָּעִיר"}) אוֹ קוֹנִים אֹכֶל בְּדוּכָן.`);
+    setBilingual(p, "Nothing to eat. Pick fruit 🌳 or buy food.", "אֵין מָה לֶאֱכֹל. קוֹטְפִים פְּרִי 🌳 אוֹ קוֹנִים אֹכֶל.");
     body.append(p);
     if (typeof mkFoodPlaceRow === "function") mkFoodPlaceRow(body); // (the way to a restaurant: market-food.js)
     return;
@@ -612,7 +610,7 @@ function mkOpenBoard() {
   panel.classList.add("mk-wide");
   const body = panel.querySelector(".mk-panel-body");
   const sub = mkNode("p", "mk-panel-sub");
-  setBilingual(sub, "Shops need these things. Take an order, bring the things to the shop, and get paid!", "חֲנֻיּוֹת צְרִיכוֹת אֶת הַדְּבָרִים הָאֵלֶּה. לוֹקְחִים הַזְמָנָה, מְבִיאִים לַחֲנוּת וּמְקַבְּלִים כֶּסֶף!");
+  setBilingual(sub, "Take an order. Bring the things. Get paid!", "לוֹקְחִים הַזְמָנָה. מְבִיאִים אֶת הַדְּבָרִים. מְקַבְּלִים כֶּסֶף!");
   body.append(sub);
   const offers = Object.entries(s.offers || {}).map(([by, o]) => ({ by, ...o, person: mkPersonById(by), item: mkItem(o.item) })).filter((o) => o.person && o.item);
   const row = (o, mineTask) => {
@@ -655,11 +653,11 @@ function mkOpenBoard() {
     for (const task of s.tasks) { const person = mkPersonById(task.by), item = mkItem(task.item); if (person && item) row({ ...task, person, item }, true); }
   }
   head("📋 New orders", "📋 הַזְמָנוֹת חֲדָשׁוֹת");
-  if (!offers.length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, `No new orders today. New ones come every day (a day = ${MK.dayMinutes} minutes).`, `אֵין הַזְמָנוֹת חֲדָשׁוֹת הַיּוֹם. כָּל יוֹם יֵשׁ חֲדָשׁוֹת (יוֹם = ${MK.dayMinutes} דַּקּוֹת).`); body.append(p); }
+  if (!offers.length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, `No new orders. More come every ${MK.dayMinutes} minutes.`, `אֵין הַזְמָנוֹת חֲדָשׁוֹת. יֵשׁ חֲדָשׁוֹת כָּל ${MK.dayMinutes} דַּקּוֹת.`); body.append(p); }
   offers.sort((a, b) => (mkCount(b.item.id) >= b.n) - (mkCount(a.item.id) >= a.n)); // (ones I can bring right now first)
   for (const o of offers) row(o, false);
   const tip = mkNode("p", "mk-panel-tip");
-  setBilingual(tip, "Where to get things: pick fruit 🌳, find things ✨, or buy them cheap at another stall.", "אֵיפֹה מַשִּׂיגִים: קוֹטְפִים פְּרִי 🌳, מוֹצְאִים ✨, אוֹ קוֹנִים בְּזוֹל בְּדוּכָן אַחֵר.");
+  setBilingual(tip, "To get things: pick 🌳, find ✨ or buy 🏪.", "אֵיךְ מַשִּׂיגִים: קוֹטְפִים 🌳, מוֹצְאִים ✨ אוֹ קוֹנִים 🏪.");
   body.append(tip);
 }
 
@@ -806,7 +804,7 @@ MK_ME_PARTS.push((body) => {
   if (mkMessy()) setBilingual(hair, "💇 My hair is a mess: time for a haircut! 💈", "💇 הַשֵּׂעָר פָּרוּעַ: הִגִּיעַ הַזְּמַן לְהִסְתַּפֵּר! 💈");
   else setBilingual(hair, "💇 Nice haircut!", "💇 תִּסְפֹּרֶת יָפָה!");
   sec.append(hair);
-  if (!mkPresentable()) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Looking scruffy: traders ask more, and nobody rents you a shop or a home until you look neat.", "נִרְאִים מְרֻשָּׁלִים: הַסּוֹחֲרִים מְבַקְּשִׁים יוֹתֵר, וְאַף אֶחָד לֹא יַשְׂכִּיר לָכֶם חֲנוּת אוֹ בַּיִת עַד שֶׁתִּרְאוּ מְסֻדָּרִים."); sec.append(p); }
+  if (!mkPresentable()) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "You look scruffy: higher prices, and nobody rents to you.", "נִרְאִים מְרֻשָּׁלִים: הַמְּחִירִים גְּבוֹהִים, וְאַף אֶחָד לֹא מַשְׂכִּיר לָכֶם."); sec.append(p); }
   const eat = mkNode("button", "mk-btn"); eat.type = "button"; setBilingual(eat, "🍽️ Eat something", "🍽️ אוֹכְלִים מַשֶּׁהוּ");
   eat.addEventListener("click", mkOpenFood);
   sec.append(eat);

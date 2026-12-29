@@ -154,8 +154,8 @@ function mkFridayCheck() {
   if (s.fridayTold === mkDay()) return;
   s.fridayTold = mkDay();
   mkStore();
-  if (mk.country === "il") showToast("🕯️ It's Friday! Shabbat starts tonight, so the shuk is packed. Everyone is talking about it!", "🕯️ יוֹם שִׁשִּׁי! הָעֶרֶב נִכְנֶסֶת שַׁבָּת, וְהַשּׁוּק מָלֵא. כֻּלָּם מְדַבְּרִים עַל זֶה!");
-  else showToast("🎉 It's Friday! The weekend is almost here, so the market is packed. Everyone is talking about it!", "🎉 יוֹם שִׁשִּׁי! סוֹף הַשָּׁבוּעַ כִּמְעַט כָּאן, וְהַשּׁוּק מָלֵא. כֻּלָּם מְדַבְּרִים עַל זֶה!");
+  if (mk.country === "il") showToast("🕯️ It's Friday! Shabbat starts tonight. The shuk is packed!", "🕯️ יוֹם שִׁשִּׁי! הָעֶרֶב נִכְנֶסֶת שַׁבָּת. הַשּׁוּק מָלֵא!");
+  else showToast("🎉 It's Friday! The weekend is almost here. The market is packed!", "🎉 יוֹם שִׁשִּׁי! סוֹף הַשָּׁבוּעַ כִּמְעַט כָּאן. הַשּׁוּק מָלֵא!");
   playSound("ready", 0.7);
 }
 

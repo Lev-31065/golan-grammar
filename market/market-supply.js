@@ -309,7 +309,7 @@ function mkQtyStep(o, done, back) {
   if (choices.length <= 1) { done(1, total(1)); return; }
   mkSay(mkQtyLine(o.sell ? "sell" : "buy"), "think");
   if (o.sell) mkHintIn(`How many will you sell them? (${mkDigits(o.unit)} each, up to ${o.max})`, `כַּמָּה תִּמְכְּרוּ? (${mkDigits(o.unit)} כָּל אֶחָד, עַד ${o.max})`);
-  else mkHintIn("How many? Buy 5 or more: 10% off each. 10 or more: 20% off!", "כַּמָּה? 5 וָמַעְלָה: 10% הֲנָחָה. 10 וָמַעְלָה: 20% הֲנָחָה!");
+  else mkHintIn("How many? 5 = 10% off · 10 = 20% off", "כַּמָּה? 5 = 10% הֲנָחָה · 10 = 20% הֲנָחָה");
   mkActions([
     ...choices.map((n) => {
       const off = o.sell ? 0 : mkBulkOff(n);
@@ -367,9 +367,8 @@ function mkSupplySellMode(person) {
     if (pic && pic.nextSibling) card.insertBefore(bar, pic.nextSibling); else card.append(bar);
   }
   mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
-  const d = mkDealText(person.id);
-  if (mats.length) mkHintIn(`📦 What they need (the bar = their stock). Running low 🔥 = they pay more. ${d.en}`, `📦 מָה הֵם צְרִיכִים (הַפַּס = הַמְּלַאי). נִגְמָר 🔥 = מְשַׁלְּמִים יוֹתֵר. ${d.he}`);
-  else mkHintIn(`Tap one of your things to offer it. ${d.en}`, `לוֹחֲצִים עַל מַשֶּׁהוּ שֶׁלָּכֶם כְּדֵי לְהַצִּיעַ אוֹתוֹ. ${d.he}`);
+  if (mats.length) mkHintIn(`📦 They need these. 🔥 = they pay more.`, `📦 הֵם צְרִיכִים אֶת זֶה. 🔥 = מְשַׁלְּמִים יוֹתֵר.`);
+  else mkHintIn(`Tap one of your things to offer it.`, `לוֹחֲצִים עַל מַשֶּׁהוּ שֶׁלָּכֶם כְּדֵי לְהַצִּיעַ אוֹתוֹ.`);
   void sc;
 }
 
@@ -385,7 +384,7 @@ function mkOfferSupply(item) {
   }
   if (room < 1) {
     mkSay(mkTheir(person, "nobuy", { item }, "noThanks"), "calm");
-    mkHintIn("They're full of it right now. Come back in a while: they use it up.", "יֵשׁ לָהֶם מַסְפִּיק כָּרֶגַע. חוֹזְרִים עוֹד מְעַט: זֶה נִגְמָר לָהֶם.");
+    mkHintIn("They have enough right now. Come back later.", "יֵשׁ לָהֶם מַסְפִּיק עַכְשָׁו. חוֹזְרִים אַחַר כָּךְ.");
     return;
   }
   sc.item = item;
@@ -399,7 +398,7 @@ function mkOfferSupply(item) {
     const own = person.lines && person.lines.buy && person.lines.buy.length;
     mkSay(own ? mkTheir(person, "buy", { item, price: sc.bid }) : mkSupSay("pay", { item, price: sc.bid }), "think");
     mkSellChoices();
-    mkHintIn(`They pay ${mkDigits(sc.bid)} for each one, and can take up to ${room}.`, `מְשַׁלְּמִים ${mkDigits(sc.bid)} עַל כָּל אֶחָד, וְלוֹקְחִים עַד ${room}.`);
+    mkHintIn(`They pay ${mkDigits(sc.bid)} each, up to ${room}.`, `מְשַׁלְּמִים ${mkDigits(sc.bid)} לְאֶחָד, עַד ${room}.`);
   });
 }
 
@@ -454,7 +453,7 @@ if (typeof mkAskPrice === "function") {
     mkMarkCard(item);
     mkSay(mkQtyLine("out", { item: missing, askForm: true }), "think");
     const where = mkSourcesHint(missing, sc.person.id);
-    mkHintIn(`❌ Sold out: they need ${mkEnName(missing)}. Bring some (💰 Sell)! Where to get it: ${where.en}.`, `❌ אָזַל: הֵם צְרִיכִים ${missing.t}. מְבִיאִים לָהֶם (💰 מוֹכְרִים)! אֵיפֹה מַשִּׂיגִים: ${where.he}.`);
+    mkHintIn(`❌ Sold out! They need ${mkEnName(missing)} (${where.en}).`, `❌ אָזַל! הֵם צְרִיכִים ${missing.t} (${where.he}).`);
     playSound("wrong", 0.4);
   };
 }
@@ -508,7 +507,7 @@ if (typeof mkOpenBoard === "function") {
     if (!body) return;
     const box = mkNode("div", "mk-low-box");
     const h = mkNode("h3", "mk-album-head");
-    setBilingual(h, "🔥 Running low: shops pay more (✅ = you have it, so go and sell it!)", "🔥 נִגְמָר לָהֶם: מְשַׁלְּמִים יוֹתֵר (✅ = יֵשׁ לָכֶם, אָז הוֹלְכִים לִמְכֹּר!)");
+    setBilingual(h, "🔥 Shops pay more for these (✅ = you have it)", "🔥 חֲנֻיּוֹת מְשַׁלְּמוֹת יוֹתֵר עַל אֵלֶּה (✅ = יֵשׁ לָכֶם)");
     box.append(h);
     const rows = mkRunningLow();
     if (!rows.length) { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, "Every shop has enough right now.", "לְכָל הַחֲנֻיּוֹת יֵשׁ מַסְפִּיק כָּרֶגַע."); box.append(p); }
@@ -544,10 +543,9 @@ if (typeof mkOpenBoard === "function") {
 // ---------- 🆕 Telling players about it (once) ----------
 
 const MK_SUPPLY_NEWS = [
-  ["📦 Shops need materials now! The 💰 Sell tab shows what each shop needs and what it pays: the emptier their stock, the more.", "📦 חֲנֻיּוֹת צְרִיכוֹת עַכְשָׁו חֳמָרִים! בַּלְּשׁוֹנִית 💰 מוֹכְרִים רוֹאִים מָה כָּל חֲנוּת צְרִיכָה וְכַמָּה הִיא מְשַׁלֶּמֶת: כְּכָל שֶׁהַמְּלַאי רֵיק יוֹתֵר, יוֹתֵר."],
-  ["🔗 Buy where it's made, sell where it's needed (buy 5 or 10 at once: cheaper!). Fruit trees, wood and finds are free.", "🔗 קוֹנִים אֵיפֹה שֶׁמְּיַצְּרִים, מוֹכְרִים אֵיפֹה שֶׁצְּרִיכִים (5 אוֹ 10 בְּבַת אַחַת: זוֹל יוֹתֵר!). עֵצֵי פְּרִי, עֵצִים וּמְצִיאוֹת: בְּחִנָּם."],
-  ["❌ When a shop runs out of a material, what's made from it is sold out until someone brings more.", "❌ כְּשֶׁנִּגְמָר לַחֲנוּת חֹמֶר, מָה שֶׁעָשׂוּי מִמֶּנּוּ אָזַל עַד שֶׁמִּישֶׁהוּ מֵבִיא עוֹד."],
-  ["🤝 The more deals you do with a shop, the better your prices there. 📋 The board shows who's running low 🔥.", "🤝 כְּכָל שֶׁעוֹשִׂים יוֹתֵר עִסְקָאוֹת עִם חֲנוּת, הַמְּחִירִים שָׁם טוֹבִים יוֹתֵר. 📋 בַּלּוּחַ רוֹאִים לְמִי נִגְמָר 🔥."],
+  ["📦 Shops need materials. Tap 💰 Sell to see which.", "📦 חֲנֻיּוֹת צְרִיכוֹת חֳמָרִים. לוֹחֲצִים 💰 מוֹכְרִים כְּדֵי לִרְאוֹת אֵילוּ."],
+  ["🛒 Buy 5 or 10 at once: cheaper!", "🛒 קוֹנִים 5 אוֹ 10 בְּבַת אַחַת: זוֹל יוֹתֵר!"],
+  ["🤝 More deals with a shop = better prices there.", "🤝 יוֹתֵר עִסְקָאוֹת עִם חֲנוּת = מְחִירִים טוֹבִים יוֹתֵר."],
 ];
 if (typeof mkStart === "function") {
   const mkStartSupplyBefore = mkStart;

@@ -132,19 +132,19 @@ function mkGatherTips() {
   const tell = (key, en, he) => { tips[key] = 1; mkStore(); mkHint(en, he); };
   if (z.id === "hills" && !tips.lumber && !mkHasTool("axe")) {
     const gidi = z.points.find((q) => q.kind === "trader" && q.id === "lumberjack");
-    if (gidi && near(gidi, 7)) { tell("lumber", "🪓 This is Gidi's wood yard. Buy an axe here, then chop the trees with the 🪓 sign along the forest paths!", "🪓 זֶה מַחְסַן הָעֵצִים שֶׁל גִּידִי. קוֹנִים כָּאן גַּרְזֶן, וְאָז כּוֹרְתִים אֶת הָעֵצִים עִם הַשֶּׁלֶט 🪓 לְאֹרֶךְ שְׁבִילֵי הַיַּעַר!"); return; }
+    if (gidi && near(gidi, 7)) { tell("lumber", "🪓 Buy an axe here, then chop trees with the 🪓 sign.", "🪓 קוֹנִים כָּאן גַּרְזֶן, וְאָז כּוֹרְתִים עֵצִים עִם הַשֶּׁלֶט 🪓."); return; }
   }
   for (const p of z.points) {
     if (p.kind !== "gather" || !near(p, MK_GATHER_SIGN.tipRange)) continue;
     const info = mkGatherInfo(p);
     if (!info || !mkGatherState(p).ready) continue;
     if (info.g.fruit && !tips.fruit) {
-      tell("fruit", "🧺 A fruit tree with ripe fruit! Tap the tree: you walk to it, answer a question, and the fruit goes in your bag. Then it grows back.", "🧺 עֵץ פְּרִי עִם פְּרִי בָּשֵׁל! לוֹחֲצִים עַל הָעֵץ: הוֹלְכִים אֵלָיו, עוֹנִים עַל שְׁאֵלָה, וְהַפְּרִי נִכְנָס לַתִּיק. אַחַר כָּךְ הוּא גָּדֵל שׁוּב.");
+      tell("fruit", "🧺 Ripe fruit! Tap the tree to pick it.", "🧺 פְּרִי בָּשֵׁל! לוֹחֲצִים עַל הָעֵץ כְּדֵי לִקְטֹף.");
       return;
     }
     if (info.g.tool === "axe" && !tips[info.locked ? "axeNo" : "axe"]) {
-      if (info.locked) tell("axeNo", "🪓 Trees with the 🪓 sign can be chopped for wood. First buy an axe from Gidi the lumberjack (by the bus stop in the Jerusalem Forest).", "🪓 אֶת הָעֵצִים עִם הַשֶּׁלֶט 🪓 אֶפְשָׁר לִכְרֹת בִּשְׁבִיל עֵצִים. קֹדֶם קוֹנִים גַּרְזֶן מִגִּידִי הַחוֹטֵב (לְיַד הַתַּחֲנָה בְּיַעַר יְרוּשָׁלַיִם).");
-      else tell("axe", "🪓 You have an axe: tap a tree with the 🪓 sign to chop it (8 questions). Sell the logs to the carpenter!", "🪓 יֵשׁ לָכֶם גַּרְזֶן: לוֹחֲצִים עַל עֵץ עִם הַשֶּׁלֶט 🪓 כְּדֵי לִכְרֹת אוֹתוֹ (8 שְׁאֵלוֹת). אֶת הַבּוּלִים מוֹכְרִים לַנַּגָּר!");
+      if (info.locked) tell("axeNo", "🪓 To chop trees, first buy an axe from Gidi.", "🪓 כְּדֵי לִכְרֹת עֵצִים, קֹדֶם קוֹנִים גַּרְזֶן מִגִּידִי.");
+      else tell("axe", "🪓 Tap a tree to chop it: 8 questions.", "🪓 לוֹחֲצִים עַל עֵץ כְּדֵי לִכְרֹת אוֹתוֹ: 8 שְׁאֵלוֹת.");
       return;
     }
   }

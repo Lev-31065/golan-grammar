@@ -64,7 +64,7 @@ function mkPutDownSpot(it) {
 function mkPutDown(id) {
   const it = mkItem(id), sp = mkInHouse() && it ? mkPutDownSpot(it) : null;
   mkClosePanel();
-  if (!sp) { mkHint("🪑 No free place for it. Tap something in the house to take it back first.", "🪑 אֵין לָזֶה מָקוֹם פָּנוּי. קוֹדֶם לוֹחֲצִים עַל דָּבָר בַּבַּיִת וּמַחֲזִירִים אוֹתוֹ לַתִּיק."); return false; }
+  if (!sp) { mkHint("🪑 No free place. Put something back in your bag first.", "🪑 אֵין מָקוֹם פָּנוּי. קוֹדֶם מַחֲזִירִים מַשֶּׁהוּ לַתִּיק."); return false; }
   if (!mkHomePlace(sp.kind, sp.i, id)) return false;
   mk.putAt = { x: sp.x, y: sp.base || sp.y, at: mk.time, zone: mk.zone };
   mkHint(`✅ Done: ${mkEnName(it)}. Tap it to move it back into your bag.`, `✅ זֶה בַּמָּקוֹם: ${it.t}. לוֹחֲצִים עָלָיו כְּדֵי לְהַחֲזִיר אוֹתוֹ לַתִּיק.`);

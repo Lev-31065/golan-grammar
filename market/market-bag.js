@@ -46,7 +46,7 @@ function mkBagUsed() { const s = mkSave(); return Object.keys(s.inv).filter((id)
 // Is there room in my bag for this thing? (more of something I already carry always fits)
 function mkBagRoom(id) { return mkCount(id) > 0 || mkBagUsed() < mkBagSize(); }
 function mkBagFullHint() {
-  mkHint("Your bag is full! Put things in your stall's boxes (⭐ → 🧺 Arrange), or get a bigger bag.", "הַתִּיק מָלֵא! שָׂמִים דְּבָרִים בַּקֻּפְסָאוֹת שֶׁל הַדּוּכָן (⭐ ← 🧺), אוֹ קוֹנִים תִּיק גָּדוֹל יוֹתֵר.");
+  mkHint("Your bag is full! Sell something, or buy a bigger bag.", "הַתִּיק מָלֵא! מוֹכְרִים מַשֶּׁהוּ, אוֹ קוֹנִים תִּיק גָּדוֹל.");
   playSound("wrong", 0.6);
 }
 
@@ -126,7 +126,7 @@ function mkOpenBag(group, sortBy) {
   for (const it of shown) grid.append(mkItemCard(it, `×${s.inv[it.id]} · ≈${mkDigits(it.price)}${mkPerUnit(it)}`, () => mkOpenThing(it)));
   body.append(grid);
   const tip = mkNode("p", "mk-panel-tip");
-  setBilingual(tip, "Tap a thing to see it, star it ⭐ or keep it 🔒 (kept things are never sold).", "לוֹחֲצִים עַל דָּבָר כְּדֵי לִרְאוֹת אוֹתוֹ, לְסַמֵּן ⭐ אוֹ לִשְׁמֹר 🔒 (מָה שֶׁשּׁוֹמְרִים לֹא נִמְכָּר).");
+  setBilingual(tip, "⭐ = favorite · 🔒 = never sell it", "⭐ = מוֹעֲדָף · 🔒 = לֹא מוֹכְרִים");
   body.append(tip);
 }
 
@@ -237,9 +237,9 @@ function mkAppeal() {
   score = Math.max(0, Math.min(100, Math.round(score)));
   if (total && filled < total * 0.7) tips.push(["Fill the empty places.", "מְמַלְּאִים אֶת הַמְּקוֹמוֹת הָרֵיקִים."]);
   if (groups < 2) tips.push(["Put things of the same kind together.", "שָׂמִים דְּבָרִים מֵאוֹתוֹ סוּג בְּיַחַד."]);
-  if (fit < 3) tips.push(["Fruit in crates and baskets, jewelry in a glass case, clothes on a rack.", "פֵּרוֹת בְּאַרְגָּזִים וּבְסַלִּים, תַּכְשִׁיטִים בְּוִיטְרִינָה, בְּגָדִים עַל מִתְלֶה."]);
+  if (fit < 3) tips.push(["Fruit in crates, jewelry in glass, clothes on racks.", "פֵּרוֹת בְּאַרְגָּזִים, תַּכְשִׁיטִים בְּוִיטְרִינָה, בְּגָדִים עַל מִתְלֶה."]);
   if (!s.stall.hang || !s.stall.floor) tips.push(["Decorate! A lantern or a rug brings people in.", "מְקַשְּׁטִים! פָּנָס אוֹ שָׁטִיחַ מוֹשְׁכִים אֲנָשִׁים."]);
-  if (mkLayout().filter((p) => p.type).length < 4) tips.push(["More furniture = more room: the second-hand shop and the carpenter have some.", "עוֹד רָהִיטִים = עוֹד מָקוֹם: יֵשׁ בַּחֲנוּת יַד שְׁנִיָּה וְאֵצֶל הַנַּגָּר."]);
+  if (mkLayout().filter((p) => p.type).length < 4) tips.push(["More furniture = more room for things.", "עוֹד רָהִיטִים = עוֹד מָקוֹם לִדְבָרִים."]);
   return { score, tips, filled, total };
 }
 function mkAppealPay() { return 0.9 + mkAppeal().score / 100 * 0.35; }   // nicer stall → customers pay up to 25% more
@@ -322,7 +322,7 @@ function mkArrangeTap(hit) {
     const it = mkItem(pick.fixture);
     const take = () => { if (pick.from === "stock") mkStock(it.id, -1); else mkAdd(it.id, -1); };
     if (it && it.fixture) {
-      if (pos.type) { mkHint("That place has furniture already. Take it away first (tap it when it's empty).", "יֵשׁ שָׁם כְּבָר רָהִיט. קֹדֶם מְפַנִּים אוֹתוֹ (לוֹחֲצִים עָלָיו כְּשֶׁהוּא רֵיק)."); return; }
+      if (pos.type) { mkHint("Empty the old furniture and take it away first.", "קֹדֶם מְרוֹקְנִים וּמְפַנִּים אֶת הָרָהִיט הַיָּשָׁן."); return; }
       take();
       pos.type = it.fixture; pos.fx = it.id; pos.slots = new Array(MK.fixtureSlots[it.fixture] || 3).fill(null);
     } else if (it && it.decor) {

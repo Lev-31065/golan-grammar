@@ -92,7 +92,7 @@ function mkChatProblem(raw) {
   if (!text) return ["Type something first.", "קֹדֶם כּוֹתְבִים מַשֶּׁהוּ."];
   if (Array.from(text).length > MK_NET.maxLen) return [`At most ${MK_NET.maxLen} letters.`, `לְכָל הַיּוֹתֵר ${MK_NET.maxLen} אוֹתִיּוֹת.`];
   const digits = text.replace(/[^\d٠-٩]/g, "");
-  if (digits.length >= 4 || /@|https?:|www\.|\.(com|net|org|co|io|me|gg|ly|il)\b/i.test(text) || MK_CHAT_APPS.test(text)) return ["No phone numbers, emails, links or apps: just talk in the game. Stay safe!", "בְּלִי מִסְפְּרֵי טֶלֶפוֹן, מֵיילִים, קִשּׁוּרִים אוֹ אַפְּלִיקַצְיוֹת: מְדַבְּרִים רַק בַּמִּשְׂחָק. שׁוֹמְרִים עַל עַצְמֵנוּ!"];
+  if (digits.length >= 4 || /@|https?:|www\.|\.(com|net|org|co|io|me|gg|ly|il)\b/i.test(text) || MK_CHAT_APPS.test(text)) return ["Never share phone numbers, emails or links. Stay safe!", "לֹא נוֹתְנִים מִסְפְּרֵי טֶלֶפוֹן, מֵיילִים אוֹ קִשּׁוּרִים. שׁוֹמְרִים עַל הַפְּרָטִיּוּת!"];
   try {
     const words = text.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").split(/[\s\-._',!?¡¿:;"()]+/).map((w) => mkSquash(w)).filter(Boolean);
     let whole = mkSquash(text);
@@ -469,7 +469,7 @@ function mkOpenPlayer(id) {
   btns.append(trade, talk, mute);
   body.append(btns);
   const tip = mkNode("p", "mk-panel-tip");
-  setBilingual(tip, "🔇 Mute = you won't see their messages or offers. Never share your phone number, address or other apps.", "🔇 הַשְׁתָּקָה = לֹא רוֹאִים אֶת הַהוֹדָעוֹת וְהַהַצָּעוֹת שֶׁל הַשַּׂחְקָן הַזֶּה. אַף פַּעַם לֹא נוֹתְנִים מִסְפַּר טֶלֶפוֹן, כְּתוֹבֶת אוֹ אַפְּלִיקַצְיוֹת אֲחֵרוֹת.");
+  setBilingual(tip, "🔇 = no messages from them. Never share your phone number or address.", "🔇 = בְּלִי הוֹדָעוֹת מֵהֶם. לֹא נוֹתְנִים מִסְפַּר טֶלֶפוֹן אוֹ כְּתוֹבֶת.");
   body.append(tip);
 }
 
@@ -487,7 +487,7 @@ function mkOnlineWho() {
   } else if (st === "signin" || st === "joining" || mkNet.starting) {
     setBilingual(line, "🟡 Connecting to the other players…", "🟡 מִתְחַבְּרִים לַשַּׂחְקָנִים הָאֲחֵרִים…");
   } else if (st === "nolib") {
-    setBilingual(line, "🔴 Not connected (no internet when the game opened?). Close the game and open it again.", "🔴 לֹא מְחֻבָּרִים (לֹא הָיָה אִינְטֶרְנֶט כְּשֶׁהַמִּשְׂחָק נִפְתַּח?). סוֹגְרִים וּפוֹתְחִים שׁוּב.");
+    setBilingual(line, "🔴 Not connected. Close the game and open it again.", "🔴 אֵין חִבּוּר. סוֹגְרִים אֶת הַמִּשְׂחָק וּפוֹתְחִים שׁוּב.");
   } else {
     setBilingual(line, `🔴 Not connected right now${mkNet.why ? ` (${mkNet.why})` : ""}. Trying again by itself… You can still play alone.`, `🔴 לֹא מְחֻבָּרִים כָּרֶגַע${mkNet.why ? ` (${mkNet.why})` : ""}. מְנַסִּים שׁוּב לְבַד… אֶפְשָׁר לְשַׂחֵק לְבַד.`);
   }
@@ -558,7 +558,7 @@ function mkOpenChat2() {
   body.append(tabs, list);
   show(mkNet.chatGroup || "hello");
   const tip = mkNode("p", "mk-panel-tip");
-  setBilingual(tip, "Be kind. Never share your phone number, address or other apps. 🔇 Tap a player to mute them.", "מְדַבְּרִים יָפֶה. אַף פַּעַם לֹא נוֹתְנִים מִסְפַּר טֶלֶפוֹן, כְּתוֹבֶת אוֹ אַפְּלִיקַצְיוֹת. 🔇 לוֹחֲצִים עַל שַׂחְקָן כְּדֵי לְהַשְׁתִּיק.");
+  setBilingual(tip, "Be kind. Never share your phone number or address.", "מְדַבְּרִים יָפֶה. לֹא נוֹתְנִים מִסְפַּר טֶלֶפוֹן אוֹ כְּתוֹבֶת.");
   body.append(tip);
 }
 function mkChatRefresh() {

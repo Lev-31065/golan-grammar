@@ -85,9 +85,9 @@ const MK_HOUSE_PLANS = {
 function mkHousePlanId(e) { return e.rent >= 300 ? "big" : e.rent >= 115 ? "medium" : "small"; }
 function mkHouseRoomsLine(e) {
   return {
-    small: { en: "🚪 3 rooms: a living room with a kitchen, a bedroom and a bathroom.", he: "🚪 3 חֲדָרִים: סָלוֹן עִם מִטְבָּח, חֲדַר שֵׁנָה וַחֲדַר אַמְבַּטְיָה." },
-    medium: { en: "🚪 4 rooms: a living room, a kitchen, a bedroom and a bathroom.", he: "🚪 4 חֲדָרִים: סָלוֹן, מִטְבָּח, חֲדַר שֵׁנָה וַחֲדַר אַמְבַּטְיָה." },
-    big: { en: "🚪 6 rooms: a living room, a kitchen, a bedroom, a kids' room, a playroom and a bathroom.", he: "🚪 6 חֲדָרִים: סָלוֹן, מִטְבָּח, חֲדַר שֵׁנָה, חֲדַר יְלָדִים, חֲדַר מִשְׂחָקִים וַחֲדַר אַמְבַּטְיָה." },
+    small: { en: "🚪 3 rooms: living room with kitchen, bedroom, bathroom.", he: "🚪 3 חֲדָרִים: סָלוֹן עִם מִטְבָּח, חֲדַר שֵׁנָה, אַמְבַּטְיָה." },
+    medium: { en: "🚪 4 rooms: living room, kitchen, bedroom, bathroom.", he: "🚪 4 חֲדָרִים: סָלוֹן, מִטְבָּח, חֲדַר שֵׁנָה, אַמְבַּטְיָה." },
+    big: { en: "🚪 6 rooms, with a kids' room and a playroom.", he: "🚪 6 חֲדָרִים, עִם חֲדַר יְלָדִים וַחֲדַר מִשְׂחָקִים." },
   }[mkHousePlanId(e)];
 }
 // The place a house stands in.

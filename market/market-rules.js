@@ -42,6 +42,7 @@ const MK = {
   heartDiscount: 0.015,  // each heart makes a trader's prices this much lower
   petHungry: 40,         // real minutes after eating that a pet gets hungry
   petGiftEvery: [180, 320], // seconds between a happy pet's little presents
+  petTrust: 1,           // how many times to feed a street animal before it comes home with me (it was 3: Daniel 2026-12-29 "only one thing")
   maxPets: 8,            // how many pets I can have (since 2026-12-23 they can live in my house: market-home.js)
   petsWithMe: 4,         // how many can walk with me at once (the rest stay home)
   requestsPerDay: 3,     // traders who have a favor to ask each day

@@ -101,7 +101,7 @@ function mkBoardHiring(body) {
   const h = mkNode("h3", "mk-album-head"); setBilingual(h, "📌 Hiring", "📌 דְּרוּשִׁים"); body.append(h);
   const w = mkWorker();
   const tip = (en, he) => { const p = mkNode("p", "mk-panel-tip"); setBilingual(p, en, he); body.append(p); return p; };
-  if (!mkHasShop()) { tip("When you have a stall, you can hire someone here to sell for you while you're away.", "כְּשֶׁיֵּשׁ לָכֶם דּוּכָן, אֶפְשָׁר לִשְׂכֹּר כָּאן מִישֶׁהוּ שֶׁיִּמְכֹּר בִּשְׁבִילְכֶם כְּשֶׁאַתֶּם לֹא שָׁם."); return; }
+  if (!mkHasShop()) { tip("First rent a stall. Then hire a worker here.", "קֹדֶם שׂוֹכְרִים דּוּכָן. אַחַר כָּךְ שׂוֹכְרִים כָּאן עוֹבֵד."); return; }
   if (w) { tip(`${w.name[1] || w.name[0]} runs your stall. Their till: ${mkDigits(w.till || 0)} (collect it at the stall).`, `${w.name[0]} ${w.g === "f" ? "מוֹכֶרֶת" : "מוֹכֵר"} בַּדּוּכָן שֶׁלָּכֶם. בַּקֻּפָּה: ${mkDigits(w.till || 0)} (אוֹסְפִים בַּדּוּכָן).`); return; }
   if (s.hire && s.hire.apps && !mkHireReady()) {
     const left = Math.max(1, Math.ceil((MK_HIRE.answerMinutes * 60000 - (Date.now() - s.hire.at)) / 60000));
@@ -109,11 +109,11 @@ function mkBoardHiring(body) {
     return;
   }
   if (mkHireReady()) {
-    tip("These people answered your notice. Who runs your stall while you're away?", "הָאֲנָשִׁים הָאֵלֶּה עָנוּ לַמּוֹדָעָה. מִי יִמְכֹּר בַּדּוּכָן כְּשֶׁאַתֶּם לֹא שָׁם?");
+    tip("Who will run your stall while you're away?", "מִי יִמְכֹּר בַּדּוּכָן כְּשֶׁאַתֶּם לֹא שָׁם?");
     for (const a of s.hire.apps) body.append(mkApplicantRow(a));
     return;
   }
-  tip("Hire someone to sell the things on your stall while you're away (even when the game is closed). They keep a share of each sale.", "שׂוֹכְרִים מִישֶׁהוּ שֶׁיִּמְכֹּר אֶת מָה שֶׁעַל הַדּוּכָן כְּשֶׁאַתֶּם לֹא שָׁם (גַּם כְּשֶׁהַמִּשְׂחָק סָגוּר). הוּא שׁוֹמֵר לְעַצְמוֹ חֵלֶק מִכָּל מְכִירָה.");
+  tip("A worker sells for you and keeps a share.", "הָעוֹבֵד מוֹכֵר בִּשְׁבִילְכֶם וּמְקַבֵּל חֵלֶק מֵהַכֶּסֶף.");
   const post = mkNode("button", "mk-btn mk-maker-done"); post.type = "button";
   setBilingual(post, `📌 Post a notice (${mkDigits(mkLocal(MK_HIRE.fee))})`, `📌 תּוֹלִים מוֹדָעָה (${mkDigits(mkLocal(MK_HIRE.fee))})`);
   post.addEventListener("click", () => { mkPostNotice(); mkOpenBoard(); });
@@ -152,7 +152,7 @@ function mkHire(a) {
   const L = mkLang();
   const hi = { he: a.g === "f" ? "תּוֹדָה! אֲנִי אֶשְׁמֹר עַל הַדּוּכָן." : "תּוֹדָה! אֲנִי אֶשְׁמֹר עַל הַדּוּכָן.", es: "¡Gracias! Yo cuido el puesto.", en: "Thanks! I'll look after the stall.", de: "Danke! Ich passe auf den Stand auf." }[L] || "Thanks!";
   mkSpeak(hi, null, { look: a.look, id: "hire-" + a.name[0] });
-  showToast(`🤝 ${a.name[1] || a.name[0]} runs your stall now. Put things on its tables, and collect the money at the stall.`, `🤝 ${a.name[0]} ${a.g === "f" ? "מוֹכֶרֶת" : "מוֹכֵר"} עַכְשָׁו בַּדּוּכָן. שָׂמִים דְּבָרִים עַל הַשֻּׁלְחָנוֹת, וְאוֹסְפִים אֶת הַכֶּסֶף בַּדּוּכָן.`);
+  showToast(`🤝 ${a.name[1] || a.name[0]} runs your stall now. Put things on the tables!`, `🤝 ${a.name[0]} ${a.g === "f" ? "מוֹכֶרֶת" : "מוֹכֵר"} עַכְשָׁו בַּדּוּכָן. שָׂמִים דְּבָרִים עַל הַשֻּׁלְחָנוֹת!`);
 }
 function mkWorkerLetGo() {
   const s = mkSave(), w = mkWorker();
@@ -216,7 +216,7 @@ if (typeof mkTick === "function") {
     try {
       const sold = mkWorkerCatchUp(), w = mkWorker();
       if (sold && w && !mk.busy && !mk.scene) mkHint(`🧑‍💼 ${w.name[1] || w.name[0]} sold something at your stall! (till: ${mkDigits(w.till)})`, `🧑‍💼 ${w.name[0]} ${w.g === "f" ? "מָכְרָה" : "מָכַר"} מַשֶּׁהוּ בַּדּוּכָן! (בַּקֻּפָּה: ${mkDigits(w.till)})`);
-      if (w && w.empty && !w.toldEmpty && !mk.busy && !mk.scene) { w.toldEmpty = true; mkHint(`🧑‍💼 ${w.name[1] || w.name[0]} has nothing left to sell: put more things on your stall.`, `🧑‍💼 לְ${w.name[0]} אֵין מָה לִמְכֹּר: שָׂמִים עוֹד דְּבָרִים עַל הַדּוּכָן.`); }
+      if (w && w.empty && !w.toldEmpty && !mk.busy && !mk.scene) { w.toldEmpty = true; mkHint(`🧑‍💼 ${w.name[1] || w.name[0]} has nothing to sell. Fill your stall!`, `🧑‍💼 לְ${w.name[0]} אֵין מָה לִמְכֹּר. מְמַלְּאִים אֶת הַדּוּכָן!`); }
       if (w && !w.empty) w.toldEmpty = false;
       if (mkHireReady() && !mkSave().hire.told && !mk.busy && !mk.scene) { mkSave().hire.told = true; mkHint("📌 People answered your hiring notice! See them at the 📋 board.", "📌 עָנוּ לַמּוֹדָעָה שֶׁלָּכֶם! רוֹאִים אוֹתָם בַּלּוּחַ 📋."); }
     } catch (error) { reportProblem(error, "market hire"); }
@@ -255,7 +255,7 @@ if (typeof mkOpenStall === "function") {
     const r = mkOpenStallBeforeHire.apply(this, args);
     if (w && w.till) {
       const got = mkCollectTill();
-      mkLater(0.4, () => mkHintIn(`🧑‍💼 ${w.name[1] || w.name[0]} gives you the till: +${mkDigits(got)} (${w.sold} sold so far). You sell now; they're on a break.`, `🧑‍💼 ${w.name[0]} ${w.g === "f" ? "נוֹתֶנֶת" : "נוֹתֵן"} לָכֶם אֶת הַקֻּפָּה: ‎+${mkDigits(got)} (${w.sold} נִמְכְּרוּ עַד עַכְשָׁו). עַכְשָׁו אַתֶּם מוֹכְרִים; ${w.g === "f" ? "הִיא" : "הוּא"} בְּהַפְסָקָה.`));
+      mkLater(0.4, () => mkHintIn(`🧑‍💼 ${w.name[1] || w.name[0]} gives you the till: +${mkDigits(got)}. Now you sell!`, `🧑‍💼 ${w.name[0]} ${w.g === "f" ? "נוֹתֶנֶת" : "נוֹתֵן"} לָכֶם אֶת הַקֻּפָּה: ‎+${mkDigits(got)}. עַכְשָׁו אַתֶּם מוֹכְרִים!`));
     }
     return r;
   };
@@ -299,7 +299,7 @@ MK_ME_PARTS.push((body) => {
   const sec = mkNode("div", "mk-me-sec");
   const h = mkNode("h3"); setBilingual(h, "🧑‍💼 My worker", "🧑‍💼 הָעוֹבֵד שֶׁלִּי"); sec.append(h);
   if (!w) {
-    const p = mkNode("p", "mk-row-sub"); setBilingual(p, "Nobody yet: post a 📌 notice at the 📋 board by the bus stop.", "עוֹד אֵין: תּוֹלִים מוֹדָעָה 📌 בַּלּוּחַ 📋 לְיַד הַתַּחֲנָה."); sec.append(p);
+    const p = mkNode("p", "mk-row-sub"); setBilingual(p, "Nobody yet. Post a 📌 notice on the 📋 board.", "עוֹד אֵין. תּוֹלִים מוֹדָעָה 📌 עַל הַלּוּחַ 📋."); sec.append(p);
     body.append(sec); return;
   }
   const K = MK_HIRE_KINDS[w.kind] || MK_HIRE_KINDS.steady;

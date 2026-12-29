@@ -51,7 +51,7 @@ function mkCashSay(sc) {
       playSound("correct", 0.5); mkCashPaid(sc);
     });
   } })), mkWorkStopAct(sc)]);
-  mkHintIn("💵 The bill is on the till. How do you say the total?", "💵 הַחֶשְׁבּוֹן מוֹפִיעַ בַּקֻּפָּה. אֵיךְ אוֹמְרִים אֶת הַסְּכוּם?");
+  mkHintIn("💵 How do you say the total?", "💵 אֵיךְ אוֹמְרִים אֶת הַסְּכוּם?");
 }
 function mkCashPaid(sc) {
   const C = MK_COUNTRIES[mk.country], notes = C.notes.filter((v) => v > sc.total), top = C.notes[C.notes.length - 1];

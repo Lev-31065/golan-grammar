@@ -188,8 +188,8 @@ function mkFoodMenu(sc) {
   const free = mkFoodFree(sc);
   mkGoods(P.menu.map((d) => mkFoodDish(P, d)), (d) => mkFoodPick(sc, d), { tag: (d) => (free ? "🎁" : mkDigits(d.price)) });
   const f = Math.round(mkBody().food);
-  if (free) mkHintIn(`🎁 Your free meal! Pick any dish, on the house. (You're ${f}% full.)`, `🎁 אֲרוּחַת חִינָם! בּוֹחֲרִים מָנָה, עַל חֶשְׁבּוֹן הַבַּיִת. (אַתֶּם שְׂבֵעִים ${f}%.)`);
-  else mkHintIn(`🍽️ Tap a dish on the menu. You eat it right here. (You're ${f}% full.)`, `🍽️ לוֹחֲצִים עַל מָנָה בַּתַּפְרִיט. אוֹכְלִים אוֹתָהּ כָּאן. (אַתֶּם שְׂבֵעִים ${f}%.)`);
+  if (free) mkHintIn(`🎁 Your free meal! Pick any dish. (🍎 ${f}%)`, `🎁 אֲרוּחַת חִינָם! בּוֹחֲרִים מָנָה. (🍎 ${f}%)`);
+  else mkHintIn(`🍽️ Tap a dish on the menu. (🍎 ${f}%)`, `🍽️ לוֹחֲצִים עַל מָנָה בַּתַּפְרִיט. (🍎 ${f}%)`);
   mkFoodBye(sc);
 }
 // The free meal after a shift (market-work.js: w.meal = the restaurant that owes me one).
@@ -527,7 +527,7 @@ function mkFoodPlaceRow(body) {
   const zid = mkGuideZoneOf("food");
   if (!zid) return;
   const p = mkNode("p", "mk-panel-sub");
-  setBilingual(p, `🍽️ Or eat a real meal at a restaurant (from ${mkDigits(mkFoodCheapest())}): it fills you up much more!`, `🍽️ אוֹ אוֹכְלִים אֲרוּחָה אֲמִתִּית בְּמִסְעָדָה (מ-${mkDigits(mkFoodCheapest())}): הִיא מְמַלֵּאת הַרְבֵּה יוֹתֵר!`);
+  setBilingual(p, `🍽️ A restaurant meal (from ${mkDigits(mkFoodCheapest())}) fills you up more!`, `🍽️ אֲרוּחָה בְּמִסְעָדָה (מ-${mkDigits(mkFoodCheapest())}) מַשְׂבִּיעָה יוֹתֵר!`);
   const go = mkNode("button", "mk-btn"); go.type = "button";
   setBilingual(go, "🧭 Show me a restaurant", "🧭 הַרְאוּ לִי מִסְעָדָה");
   go.addEventListener("click", () => { playSound("tick", 0.6); mkGuideGo(zid, "@food"); });

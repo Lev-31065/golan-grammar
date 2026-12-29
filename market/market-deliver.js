@@ -74,7 +74,7 @@ function mkDeliverRound(sc) {
   });
   mkActions([{ english: "🔁 Say it again", hebrew: "🔁 עוֹד פַּעַם", cls: "mk-quiet", go: () => { mkSay(sc.packLine, "happy"); mkLater(0.3, () => mkActionsBack(sc)); } }, mkWorkStopAct(sc)]);
   sc.packActs = [...document.getElementById("mk-actions").children];
-  mkHintIn(`📦 Order ${sc.packed + 1} of ${sc.drops.length}: which house does it go to? Tap the number you hear.`, `📦 הַזְמָנָה ${sc.packed + 1} מִתּוֹךְ ${sc.drops.length}: לְאֵיזֶה בַּיִת זֶה הוֹלֵךְ? לוֹחֲצִים עַל הַמִּסְפָּר שֶׁשּׁוֹמְעִים.`);
+  mkHintIn(`📦 Order ${sc.packed + 1} of ${sc.drops.length}: tap the house number you hear.`, `📦 הַזְמָנָה ${sc.packed + 1} מִתּוֹךְ ${sc.drops.length}: לוֹחֲצִים עַל הַמִּסְפָּר שֶׁשּׁוֹמְעִים.`);
 }
 function mkActionsBack() { for (const b of document.querySelectorAll("#mk-actions button")) { b.disabled = false; b.classList.remove("mk-wait"); } }
 // Off I go: the scene closes, the map begins.

@@ -262,7 +262,7 @@ function mkvOpenInvite() {
   const list = mkOthersCountry();
   const p = mkNode("p", "mk-panel-sub");
   if (!list.length) {
-    setBilingual(p, "Nobody else is playing here right now. When a friend opens the game in this country, you can invite them.", "אַף אֶחָד אַחֵר לֹא מְשַׂחֵק פֹּה עַכְשָׁו. כְּשֶׁחָבֵר יִפְתַּח אֶת הַמִּשְׂחָק בָּאָרֶץ הַזֹּאת, אֶפְשָׁר לְהַזְמִין אוֹתוֹ.");
+    setBilingual(p, "Nobody else is here now. Invite friends when they play.", "אַף אֶחָד לֹא כָּאן עַכְשָׁו. מַזְמִינִים חֲבֵרִים כְּשֶׁהֵם מְשַׂחֲקִים.");
     body.append(p); return;
   }
   setBilingual(p, "Who should come to your home?", "מִי יָבוֹא אֲלֵיכֶם הַבַּיְתָה?"); body.append(p);

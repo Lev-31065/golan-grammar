@@ -283,7 +283,7 @@ function mkRestOffer(id) {
     return;
   }
   mkSay(mkRestLine("sellHi"), "happy");
-  mkHintIn(`🏷️ Room for ${MK_REST.dishes[id]} dishes on the menu. You pay once, and it's yours.`, `🏷️ מָקוֹם לְ-${MK_REST.dishes[id]} מָנוֹת בַּתַּפְרִיט. מְשַׁלְּמִים פַּעַם אַחַת, וְזֶה שֶׁלָּכֶם.`);
+  mkHintIn(`🏷️ ${MK_REST.dishes[id]} dishes on the menu. Pay once, and it's yours.`, `🏷️ ${MK_REST.dishes[id]} מָנוֹת בַּתַּפְרִיט. מְשַׁלְּמִים פַּעַם אַחַת, וְזֶה שֶׁלָּכֶם.`);
   const ask = mkRestLine("howMuch");
   mkActions([{ line: ask, cls: "mk-good-act", go: () => {
     mkActions([]);
@@ -292,7 +292,7 @@ function mkRestOffer(id) {
       if (mk.scene !== sc) return;
       mkSay(mkRestLine("sellPrice", { price }), "happy");
       const have = mkSave().money, buy = mkRestLine("buyIt");
-      if (have < price) mkHintIn(`🏷️ It costs ${mkDigits(price)}. You need ${mkDigits(price - have)} more: work in a restaurant or sell at the market.`, `🏷️ זֶה עוֹלֶה ${mkDigits(price)}. חֲסֵרִים עוֹד ${mkDigits(price - have)}: עוֹבְדִים בְּמִסְעָדָה אוֹ מוֹכְרִים בַּשּׁוּק.`);
+      if (have < price) mkHintIn(`🏷️ It costs ${mkDigits(price)}. You need ${mkDigits(price - have)} more.`, `🏷️ זֶה עוֹלֶה ${mkDigits(price)}. חָסֵר עוֹד ${mkDigits(price - have)}.`);
       else mkHintIn(`🔑 You have ${mkDigits(have)}. Buy it for ${mkDigits(price)}?`, `🔑 יֵשׁ לָכֶם ${mkDigits(have)}. קוֹנִים בְּ-${mkDigits(price)}?`);
       mkActions([{ line: buy, cls: "mk-good-act", go: () => {
         mkActions([]);
@@ -351,7 +351,7 @@ function mkRestPanel() {
   add("🎨 Name and color", "🎨 שֵׁם וְצֶבַע", mkRestLooks);
   const back = Math.round(mkRestCost(r.id) * MK_REST.back);
   mkRestBtn(box, `🏷️ Sell the restaurant (${mkDigits(back)})`, `🏷️ מְכִירַת הַמִּסְעָדָה (${mkDigits(back)})`, (b) => {
-    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; setBilingual(b, "Sure? The menu, the workers and the food go too. Tap again.", "בָּטוּחַ? גַּם הַתַּפְרִיט, הָעוֹבְדִים וְהָאוֹכֶל הוֹלְכִים. לוֹחֲצִים שׁוּב."); return; }
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; setBilingual(b, "Sure? You lose the menu, workers and food. Tap again.", "בָּטוּחַ? הַתַּפְרִיט, הָעוֹבְדִים וְהָאוֹכֶל הוֹלְכִים. לוֹחֲצִים שׁוּב."); return; }
     mkClosePanel();
     if (mkRestInside()) mkGoOut();
     mkMoney(back); mkSave().rest = null;
@@ -394,7 +394,7 @@ function mkRestMenu() {
   const r = mkRest(), all = mkRestDishes(), most = MK_REST.dishes[r.id], P = mkRestP(r.id);
   const panel = mkPanel("🍽️", "Menu and prices", "תַּפְרִיט וּמְחִירִים"), body = panel.querySelector(".mk-panel-body");
   panel.classList.add("mk-wide");
-  mkRestTip(body, "A higher price = more money, but some customers will leave. More ⭐ = they agree to pay more.", "מְחִיר גָּבוֹהַּ = יוֹתֵר כֶּסֶף, אֲבָל חֵלֶק מֵהַלָּקוֹחוֹת יֵלְכוּ. יוֹתֵר ⭐ = הֵם מַסְכִּימִים לְשַׁלֵּם יוֹתֵר.");
+  mkRestTip(body, "Higher price = more money, fewer customers. More ⭐ = they pay more.", "מְחִיר גָּבוֹהַּ = יוֹתֵר כֶּסֶף, פָּחוֹת לָקוֹחוֹת. יוֹתֵר ⭐ = מְשַׁלְּמִים יוֹתֵר.");
   const redo = () => { const y = body.scrollTop; mkRestRefresh(); mkRestMenu(); document.querySelector("#mk-panel .mk-panel-body").scrollTop = y; };
   for (const id of Object.keys(r.menu)) {
     const m = all.get(id);
@@ -419,7 +419,7 @@ function mkRestMenu() {
     body.append(row);
   }
   const more = [...all.values()].filter((d) => !r.menu[d.id]);
-  if (Object.keys(r.menu).length >= most) mkRestTip(body, `The menu is full (${most} dishes). Take one off (✕) to add another.`, `הַתַּפְרִיט מָלֵא (${most} מָנוֹת). מוֹרִידִים אַחַת (✕) כְּדֵי לְהוֹסִיף.`);
+  if (Object.keys(r.menu).length >= most) mkRestTip(body, `The menu is full (${most}). Take one off (✕) first.`, `הַתַּפְרִיט מָלֵא (${most}). קוֹדֶם מוֹרִידִים מָנָה (✕).`);
   else if (more.length) {
     mkRestHead(body, "➕ Add a dish", "➕ מוֹסִיפִים מָנָה");
     const grid = mkNode("div", "mk-grid"); body.append(grid);
@@ -523,7 +523,7 @@ function mkRestSupplyShow(sc, id) {
   mkActions(acts);
   if (id) mkHintIn(`🧺 A box of ${MK_REST.box}: ${mkDigits(mkRestBox(id))}. In your kitchen: ${r.pantry[id] || 0}.`, `🧺 אַרְגָּז שֶׁל ${MK_REST.box}: ${mkDigits(mkRestBox(id))}. בַּמִּטְבָּח: ${r.pantry[id] || 0}.`);
   else if (short.length) mkHintIn(`🧺 The list: everything that's running out (${short.length} boxes, ${mkDigits(short.reduce((a, i) => a + mkRestBox(i), 0))}). Or tap one thing.`, `🧺 הָרְשִׁימָה: כָּל מָה שֶׁנִּגְמָר (${short.length} אַרְגָּזִים, ${mkDigits(short.reduce((a, i) => a + mkRestBox(i), 0))}). אוֹ לוֹחֲצִים עַל דָּבָר אֶחָד.`);
-  else mkHintIn("🧺 You have enough of everything. Tap a thing to buy another box.", "🧺 יֵשׁ מַסְפִּיק מֵהַכֹּל. לוֹחֲצִים עַל דָּבָר כְּדֵי לִקְנוֹת עוֹד אַרְגָּז.");
+  else mkHintIn("🧺 You have enough. Tap a thing for another box.", "🧺 יֵשׁ מַסְפִּיק. לוֹחֲצִים עַל דָּבָר כְּדֵי לִקְנוֹת עוֹד.");
 }
 function mkRestAsk(sc, line, ids) {
   if (mk.scene !== sc || sc.wait) return;
@@ -786,7 +786,7 @@ function mkRestTake() {
 // What the workers sold while the game was closed.
 function mkRestWelcomeBack() {
   const n = mkRestCatchUp(), r = mkRest();
-  if (n) mkLater(2.4, () => { if (!mk.busy) showToast(`🍽️ While you were away, your restaurant served ${n} customers: ${mkDigits(r.till)} waits in the till.`, `🍽️ כְּשֶׁלֹּא הֱיִיתֶם, הַמִּסְעָדָה שֶׁלָּכֶם שֵׁרְתָה ${n} לָקוֹחוֹת: ${mkDigits(r.till)} מְחַכִּים בַּקֻּפָּה.`); });
+  if (n) mkLater(2.4, () => { if (!mk.busy) showToast(`🍽️ Your restaurant served ${n} customers: ${mkDigits(r.till)} in the till.`, `🍽️ הַמִּסְעָדָה שֶׁלָּכֶם שֵׁרְתָה ${n} לָקוֹחוֹת: ${mkDigits(r.till)} בַּקֻּפָּה.`); });
 }
 
 // ---------- The pictures of the talks ----------
@@ -819,7 +819,7 @@ MK_ME_PARTS.push((body) => {
   if (r) {
     sec.append(mkTwo(mkNode("b", "mk-own-name"), { t: `${"⭐".repeat(mkRestStars())} ${mkRestP(r.id).name[0]}`.trim(), n: mkRestP(r.id).name[1] }));
     setBilingual(p, `Customers so far: ${r.sold}. Earned: ${mkDigits(r.earned)}.`, `לָקוֹחוֹת עַד עַכְשָׁיו: ${r.sold}. הִרְוַחְתֶּם: ${mkDigits(r.earned)}.`);
-  } else setBilingual(p, `None yet. An empty place costs ${mkDigits(mkRestCost("my1"))}, once, and then it's yours.`, `עוֹד אֵין. מָקוֹם רֵיק עוֹלֶה ${mkDigits(mkRestCost("my1"))}, פַּעַם אַחַת, וְאָז הוּא שֶׁלָּכֶם.`);
+  } else setBilingual(p, `None yet. An empty place costs ${mkDigits(mkRestCost("my1"))}, once.`, `עוֹד אֵין. מָקוֹם רֵיק עוֹלֶה ${mkDigits(mkRestCost("my1"))}, פַּעַם אַחַת.`);
   sec.append(p, row);
   const what = r ? "rest:" + r.id : "rest", zid = mkGuideZoneOf(what);
   if (zid) mkRestBtn(row, "🧭 Show me", "🧭 הַרְאוּ לִי", () => { mkClosePanel(); mkGuideGo(zid, "@" + what); }, "mk-chipbtn small");

@@ -420,7 +420,7 @@ function mkBigShops() {
   const rank = (x) => (x.fav ? 0 : 3) + (x.zid === mk.zone.id ? 0 : x.near ? 1 : 2);
   shops.sort((a, b) => rank(a) - rank(b));
   const sub = mkNode("p", "mk-panel-sub mk-shops-sub");
-  setBilingual(sub, "⭐ = a favorite · 🧭 = show me the way · tap a shop to walk there", "⭐ = מוֹעֲדָף · 🧭 = הַרְאוּ לִי אֶת הַדֶּרֶךְ · לְחִיצָה עַל חֲנוּת = הוֹלְכִים אֵלֶיהָ");
+  setBilingual(sub, "Tap a shop to walk there. ⭐ = favorite", "לוֹחֲצִים עַל חֲנוּת וְהוֹלְכִים אֵלֶיהָ. ⭐ = מוֹעֲדֶפֶת");
   list.append(sub);
   let lastHead = null;
   for (const x of shops) {
@@ -461,7 +461,7 @@ function mkBigPeople() {
   const s = mkSave();
   const list = mkNode("div", "mk-shops");
   const sub = mkNode("p", "mk-panel-sub mk-shops-sub");
-  setBilingual(sub, "❤️ = friendship (chat every day, buy and sell) · 🤝 = deals: better prices · 🧭 = show me the way", "❤️ = חֲבֵרוּת (מְדַבְּרִים כָּל יוֹם, קוֹנִים וּמוֹכְרִים) · 🤝 = עִסְקָאוֹת: מְחִירִים טוֹבִים יוֹתֵר · 🧭 = הַדֶּרֶךְ");
+  setBilingual(sub, "❤️ = friends · 🤝 = better prices · 🧭 = show me the way", "❤️ = חֲבֵרִים · 🤝 = מְחִירִים טוֹבִים · 🧭 = הַדֶּרֶךְ");
   list.append(sub);
   const everyone = [...(mkPeople().traders || []), ...(mkPeople().street || [])].filter((p) => s.fr[p.id] && s.fr[p.id].met);
   everyone.sort((a, b) => (s.fr[b.id].p || 0) - (s.fr[a.id].p || 0));

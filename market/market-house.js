@@ -111,7 +111,7 @@ function mkHouseEnter() {
   const empty = !Object.keys(MK_HOME_SPOTS).some((kind) => h[kind].some((id) => id && mkItem(id)));
   if (empty) {
     const names = mkHomeShops().slice(0, 4).map((x) => x.names);
-    if (names.length) mkHint(`Your home is empty! Tap a + to put something there. Buy things for it at: ${names.map((n) => n[0]).join(", ")}`, `הַבַּיִת רֵיק! לוֹחֲצִים עַל + כְּדֵי לָשִׂים שָׁם מַשֶּׁהוּ. קוֹנִים לוֹ דְּבָרִים אֵצֶל: ${names.map((n) => n[1]).join(", ")}`);
+    if (names.length) mkHint(`Tap + to put something here. Shops: ${names.map((n) => n[0]).join(", ")}`, `לוֹחֲצִים עַל + כְּדֵי לָשִׂים כָּאן מַשֶּׁהוּ. חֲנֻיּוֹת: ${names.map((n) => n[1]).join(", ")}`);
   }
   const cozy = mkHomeCozy(), home = mkHomePets();
   if (home.length && cozy >= 2 && typeof mkDay === "function" && h.day !== mkDay()) {

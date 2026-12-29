@@ -201,8 +201,8 @@ function mkShukGrowCheck() {
   const fresh = mkZone("market");
   mk.zone = fresh;
   mkSyncEstate(fresh);
-  if (mk.country !== "il") { const [t, g] = mkmEgoz(mk.country).sign; mkHint(`🏗️ The market is growing: ${t} has new stalls for rent, on the right!`, `🏗️ הַשּׁוּק גָּדֵל: יֵשׁ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה בְּ${g}, בְּצַד יָמִין!`); }
-  else if (want > z.egozN) mkHint("🏗️ Machane Yehuda is growing: HaEgoz Street has new stalls for rent (on the right of the shuk)!", "🏗️ מַחֲנֵה יְהוּדָה גָּדֵל: בִּרְחוֹב הָאֱגוֹז יֵשׁ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה (מִימִין לַשּׁוּק)!");
+  if (mk.country !== "il") { const [t, g] = mkmEgoz(mk.country).sign; mkHint(`🏗️ New stalls for rent, on the right: ${t}!`, `🏗️ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה, בְּצַד יָמִין: ${g}!`); }
+  else if (want > z.egozN) mkHint("🏗️ New stalls for rent on HaEgoz Street!", "🏗️ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה בִּרְחוֹב הָאֱגוֹז!");
 }
 setInterval(() => { try { mkShukGrowCheck(); } catch (error) { reportProblem(error, "market shuk grows"); } }, 4000);
 
@@ -314,7 +314,7 @@ function mkOpenEstate(id) {
   const body = panel.querySelector(".mk-panel-body");
   body.append(mkTwo(mkNode("h3", "mk-estate-name"), { t: e.name[0], n: e.name[1] }));
   const about = mkNode("p", "mk-panel-sub");
-  if (e.kind === "shop") setBilingual(about, "A stall of your own: put your things on its tables, and customers come to buy them.", "דּוּכָן מִשֶּׁלָּכֶם: שָׂמִים דְּבָרִים עַל הַשֻּׁלְחָנוֹת, וְלָקוֹחוֹת בָּאִים לִקְנוֹת.");
+  if (e.kind === "shop") setBilingual(about, "Put things on your tables. Customers come to buy.", "שָׂמִים דְּבָרִים עַל הַשֻּׁלְחָנוֹת. לָקוֹחוֹת בָּאִים לִקְנוֹת.");
   else setBilingual(about, "A home for you and your pets, to fill with furniture.", "בַּיִת לָכֶם וְלַחַיּוֹת, לְמַלֵּא בְּרָהִיטִים.");
   body.append(about);
   if (e.kind === "house" && typeof mkHouseRoomsLine === "function") { const r = mkNode("p", "mk-panel-sub"); const line = mkHouseRoomsLine(e); setBilingual(r, line.en, line.he); body.append(r); }
@@ -333,13 +333,13 @@ function mkOpenEstate(id) {
     setBilingual(now, `🎉 This month only ${mkDigits(pay)}: just ${daysLeft} ${daysLeft === 1 ? "day is" : "days are"} left in it.`, `🎉 הַחוֹדֶשׁ רַק ${mkDigits(pay)}: נִשְׁאֲרוּ בּוֹ ${daysLeft === 1 ? "יוֹם אֶחָד" : `${daysLeft} יָמִים`}.`);
     body.append(now);
   }
-  setBilingual(how, `Rent is paid by the real month: now ${mkDigits(pay)} until ${mkLastDay(end, "en")}, then ${mkDigits(rent)} every month (🔁 renew it in 👤 Me, or your things go back to your bag).`,
-    `מְשַׁלְּמִים שְׂכִירוּת לְפִי הַחוֹדֶשׁ הָאֲמִתִּי: עַכְשָׁיו ${mkDigits(pay)} עַד ${mkLastDay(end, "he")}, וְאַחַר כָּךְ ${mkDigits(rent)} כָּל חוֹדֶשׁ (מְחַדְּשִׁים 🔁 בְּ-👤 אֲנִי, אַחֶרֶת הַדְּבָרִים חוֹזְרִים לַתִּיק).`);
+  setBilingual(how, `${mkDigits(pay)} until ${mkLastDay(end, "en")}, then ${mkDigits(rent)} a month. Renew in 👤 Me.`,
+    `${mkDigits(pay)} עַד ${mkLastDay(end, "he")}, וְאָז ${mkDigits(rent)} לְחֹדֶשׁ. מְחַדְּשִׁים בְּ-👤 אֲנִי.`);
   body.append(how);
   const already = e.kind === "shop" ? own.shop : own.house;
   if (already) {
     const p = mkNode("p", "mk-panel-tip");
-    setBilingual(p, `You already rent ${e.kind === "shop" ? "a stall" : "a home"}. Moving here ends that one (its things go to your bag).`, `כְּבָר יֵשׁ לָכֶם ${e.kind === "shop" ? "דּוּכָן" : "בַּיִת"}. מַעֲבָר לְכָאן מְסַיֵּם אֶת הַשְּׂכִירוּת שָׁם (הַדְּבָרִים עוֹבְרִים לַתִּיק).`);
+    setBilingual(p, `You already rent ${e.kind === "shop" ? "a stall" : "a home"}. Moving here ends that one.`, `כְּבָר יֵשׁ לָכֶם ${e.kind === "shop" ? "דּוּכָן" : "בַּיִת"}. מַעֲבָר לְכָאן מְסַיֵּם אֶת הַשְּׂכִירוּת שָׁם.`);
     body.append(p);
   }
   // the landlord wants to see you looking neat
@@ -466,8 +466,8 @@ function mkRentCheck() {
     own.warned = today; mkStore();
     const days = mkDaysLeft(mkPaidTo(due[0]));
     const what = due.length > 1 ? ["your stall and your home", "הַדּוּכָן וְהַבַּיִת"] : due[0] === "shop" ? ["your stall", "הַדּוּכָן"] : ["your home", "הַבַּיִת"];
-    mkHint(`⏰ The month ends in ${days} ${days === 1 ? "day" : "days"}: renew the rent for ${what[0]} (👤 Me), or its things go back to your bag.`,
-      `⏰ הַחֹדֶשׁ נִגְמָר בְּעוֹד ${days} ${days === 1 ? "יוֹם" : "יָמִים"}: מְחַדְּשִׁים אֶת הַשְּׂכִירוּת שֶׁל ${what[1]} (👤 אֲנִי), אַחֶרֶת הַדְּבָרִים חוֹזְרִים לַתִּיק.`);
+    mkHint(`⏰ ${days} ${days === 1 ? "day" : "days"} left: renew the rent for ${what[0]} (👤 Me).`,
+      `⏰ עוֹד ${days} ${days === 1 ? "יוֹם" : "יָמִים"}: מְחַדְּשִׁים אֶת הַשְּׂכִירוּת שֶׁל ${what[1]} (👤 אֲנִי).`);
   }
 }
 function mkRentGoneNews(lost) {

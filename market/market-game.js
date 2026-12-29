@@ -346,30 +346,33 @@ function mkLeave() {
   showScreen("home");
 }
 
+// A row with a picture on the left and a short text (English left, Hebrew right: .mk-two in style.css).
+function mkPicRow(icon, english, hebrew) {
+  const row = mkNode("div", "mk-pic-row"), text = mkNode("p", "mk-welcome-line");
+  setBilingual(text, english, hebrew);
+  row.append(mkNode("span", "mk-pic-row-icon", icon), text);
+  return row;
+}
+
+// (2026-12-29, a Hebrew teacher's advice: only 3 short rows with pictures. Everything else is told when you get to it.)
 function mkWelcome() {
   const s = mkSave();
-  const c = MK_COUNTRIES[mk.country];
-  const people = mkPeople();
-  const panel = mkPanel("👋", "Welcome to the market!", "בְּרוּכִים הַבָּאִים לַשּׁוּק!");
-  const body = panel.querySelector(".mk-panel-body");
-  const stall = people.stall ? mkFill([people.stall.t, people.stall.n], {}) : null;
-  const lines = [
-    // (Market Traders 4: everyone starts with nothing)
-    ["You're new here: no stall and no house yet. Your clothes are dirty and your hair is a mess!", "אַתֶּם חֲדָשִׁים פֹּה: עוֹד אֵין לָכֶם דּוּכָן וְלֹא בַּיִת. הַבְּגָדִים מְלֻכְלָכִים וְהַשֵּׂעָר פָּרוּעַ!"],
-    ["📋 The order board by the bus stop: shops need things. Bring them and get paid!", "📋 לוּחַ הַהַזְמָנוֹת לְיַד הַתַּחֲנָה: חֲנֻיּוֹת צְרִיכוֹת דְּבָרִים. מְבִיאִים לָהֶן וּמְקַבְּלִים כֶּסֶף!"],
-    ["Save up to rent a stall of your own (🏷️ For rent), and then a home. Rent is paid every real month.", "חוֹסְכִים כְּדֵי לִשְׂכֹּר דּוּכָן מִשֶּׁלָּכֶם (🏷️ לְהַשְׂכָּרָה), וְאַחַר כָּךְ בַּיִת. מְשַׁלְּמִים שְׂכִירוּת כָּל חֹדֶשׁ אֲמִתִּי."],
-    ["🧭 Lost? Tap 🧭 Guide: a guide gives you ideas and walks you there.", "🧭 הֲלַכְתֶּם לְאִבּוּד? לוֹחֲצִים 🧭 מַדְרִיךְ: הַמַּדְרִיךְ נוֹתֵן רַעֲיוֹנוֹת וּמַרְאֶה אֶת הַדֶּרֶךְ."],
-    ["🍽️ Eat when you're hungry: fruit trees 🌳 a short walk away, or food at the stalls.", "🍽️ אוֹכְלִים כְּשֶׁרְעֵבִים: עֲצֵי פְּרִי 🌳 קְצָת הֲלִיכָה מִכָּאן, אוֹ אֹכֶל בַּדּוּכָנִים."],
-    ["✨ = something to find. Answer a question to pick it up.", "✨ = מַשֶּׁהוּ לִמְצֹא. עוֹנִים עַל שְׁאֵלָה כְּדֵי לְהָרִים."],
-    ["Tap a stall to talk to the trader. Everyone speaks the language you're learning: tap a speech bubble to see it in yours.", "לוֹחֲצִים עַל דּוּכָן כְּדֵי לְדַבֵּר עִם הַמּוֹכֵר. כֻּלָּם מְדַבְּרִים בַּשָּׂפָה שֶׁלּוֹמְדִים: לְחִיצָה עַל בּוּעָה מְתַרְגֶּמֶת."],
-    ["Haggle! Every trader is different. Real prices, real money.", "מִתְמַקְּחִים! כָּל מוֹכֵר שׁוֹנֶה. מְחִירִים אֲמִתִּיִּים, כֶּסֶף אֲמִתִּי."],
-    [`You start with ${mkDigits(s.money)}.`, `מַתְחִילִים עִם ${mkDigits(s.money)}.`],
-  ];
-  void stall;
-  for (const [en, he] of lines) { const p = mkNode("p", "mk-welcome-line"); setBilingual(p, en, he); body.append(p); }
+  const body = mkPanel("👋", "Welcome to the market!", "בְּרוּכִים הַבָּאִים לַשּׁוּק!").querySelector(".mk-panel-body");
+  body.append(
+    mkPicRow("✨", "Walk around and find things.", "מְטַיְּלִים וּמוֹצְאִים דְּבָרִים."),
+    mkPicRow("❓", "Answer a question to pick them up.", "עוֹנִים עַל שְׁאֵלָה וְלוֹקְחִים אוֹתָם."),
+    mkPicRow("💰", "Sell them to a trader who needs them.", "מוֹכְרִים לְסוֹחֵר שֶׁצָּרִיךְ אוֹתָם."),
+  );
+  const tip = mkNode("p", "mk-panel-tip");
+  setBilingual(tip, "Lost? Tap 🧭 Guide.", "הֲלַכְתֶּם לְאִבּוּד? לוֹחֲצִים 🧭 מַדְרִיךְ.");
+  const go = mkNode("button", "mk-act mk-good-act");
+  go.type = "button";
+  setBilingual(go, "👍 Let's go!", "👍 יַאלְלָה!");
+  go.addEventListener("click", () => mkClosePanel());
+  body.append(tip, go);
   s.welcomed = true;
+  s.supNews = 1; // (new players don't get the "what's new" lines: nothing is new to them)
   mkStore();
-  void c;
 }
 
 // ---------- Going to a place ----------

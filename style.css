@@ -2604,3 +2604,35 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
   .feedback-ask { top: 20%; }
   .feedback-ask.in-market { top: 60px; }
 }
+
+/* ---------- Market Traders 28 (2026-12-29): two languages side by side ----------
+   A Hebrew teacher's advice, Daniel's way: English on the left, Hebrew on the right, every line on its own row, with
+   space between the rows. (.he = the line in the language you learn, .en = your own; Hebrew always goes on the right.
+   One language only, like in math: it fills the whole row.) Small buttons keep their two short lines. */
+:is(.mk-panel h2, .mk-me-sec h3, .mk-panel-sub, .mk-panel-tip, .mk-album-head, .mk-welcome-line, .mk-found-value, .mk-new, .mk-hint, .mk-scene-hint, .mk-empty, .mk-guide-text, .mk-me-line, .mk-bigmap-hint) {
+  display: flex; flex-direction: row; direction: ltr; align-items: center; justify-content: center; column-gap: 16px; text-align: start;
+}
+.mk-hint[hidden], .mk-scene-hint[hidden] { display: none; }
+:is(.mk-panel h2, .mk-me-sec h3, .mk-panel-sub, .mk-panel-tip, .mk-album-head, .mk-welcome-line, .mk-found-value, .mk-new, .mk-scene-hint, .mk-empty, .mk-guide-text, .mk-me-line, .mk-bigmap-hint) > span { flex: 1 1 0; min-width: 0; }
+.mk-hint > span { flex: 0 1 auto; min-width: 0; }
+:is(.mk-panel h2, .mk-me-sec h3, .mk-panel-sub, .mk-panel-tip, .mk-album-head, .mk-welcome-line, .mk-found-value, .mk-new, .mk-hint, .mk-scene-hint, .mk-empty, .mk-guide-text, .mk-me-line, .mk-bigmap-hint) > .en { order: 1; }
+:is(.mk-panel h2, .mk-me-sec h3, .mk-panel-sub, .mk-panel-tip, .mk-album-head, .mk-welcome-line, .mk-found-value, .mk-new, .mk-hint, .mk-scene-hint, .mk-empty, .mk-guide-text, .mk-me-line, .mk-bigmap-hint) > .he { order: 2; }
+:is(.mk-panel h2, .mk-me-sec h3, .mk-panel-sub, .mk-panel-tip, .mk-album-head, .mk-welcome-line, .mk-found-value, .mk-new, .mk-hint, .mk-scene-hint, .mk-empty, .mk-guide-text, .mk-me-line, .mk-bigmap-hint) > .en[dir="rtl"] { order: 3; }
+.mk-panel h2 { font-size: 20px; line-height: 1.2; padding-inline-end: 34px; }
+.mk-panel h2 .en { font-size: 17px; opacity: 0.8; }
+.mk-panel-sub, .mk-welcome-line, .mk-panel-tip, .mk-guide-text, .mk-scene-hint { line-height: 1.3; }
+:is(.mk-panel-sub, .mk-panel-tip, .mk-welcome-line, .mk-found-value, .mk-new, .mk-guide-text, .mk-me-line, .mk-hint) > .en, .mk-hint .he + .en { font-size: 13px; opacity: 0.9; }
+.mk-scene-hint .en, .mk-bigmap-hint .en { font-size: 12px; opacity: 0.9; }
+.mk-album-head .en, .mk-me-sec h3 .en { font-size: 14px; }
+/* rows: space and a thin line between them */
+.mk-panel-sub, .mk-welcome-line, .mk-panel-tip { padding: 6px 0; }
+.mk-welcome-line + .mk-welcome-line, .mk-pic-row + .mk-pic-row, .mk-panel-sub + .mk-panel-sub, .mk-panel-tip + .mk-panel-tip { border-top: 1px solid #eadbbf; }
+.mk-pic-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.mk-pic-row-icon { flex: none; width: 40px; font-size: 30px; line-height: 1; text-align: center; }
+.mk-pic-row .mk-welcome-line { flex: 1; min-width: 0; margin: 0; padding: 4px 0; font-size: 16px; }
+.mk-pic-row .mk-welcome-line .en { font-size: 14px; }
+.mk-pic-row ~ .mk-act { width: 100%; margin-top: 8px; }
+/* the guide's ideas, upright: the button goes under the text, so the two columns have room */
+@media (max-width: 480px) { .mk-guide-idea { flex-wrap: wrap; } .mk-guide-idea .mk-row-mid { flex: 1 1 60%; } .mk-guide-idea > button { flex: 1 1 100%; } }
+@media (max-width: 480px) { .mk-panel h2 { font-size: 18px; } .mk-panel h2 .en { font-size: 16px; } }
+.mk-panel button.mk-good-act, .mk-panel button.mk-btn:not(.mk-quiet) { color: #fff; }

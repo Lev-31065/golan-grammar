@@ -68,7 +68,7 @@ function mkCraftMode() {
   }
   if (waiting.length) {
     const left = Math.max(1, Math.ceil((waiting[0].ready - Date.now()) / 60000));
-    mkHintIn(`Working on your order: ready in ${left} min. Meanwhile, order something else:`, `עוֹבְדִים עַל הַהַזְמָנָה: מוּכָן בְּעוֹד ${left} דַּקּוֹת. בֵּינְתַיִם, מַזְמִינִים עוֹד:`);
+    mkHintIn(`Ready in ${left} min. Order something else?`, `מוּכָן בְּעוֹד ${left} דַּקּוֹת. אֶפְשָׁר לְהַזְמִין עוֹד מַשֶּׁהוּ.`);
   } else if (!ready.length) mkHintIn("What should they make? Bring the materials, pay for the work.", "מָה לְהָכִין? מְבִיאִים אֶת הַחֳמָרִים, מְשַׁלְּמִים עַל הָעֲבוֹדָה.");
   // the recipes
   mkList((box) => {
@@ -207,7 +207,7 @@ function mkOpenGateNow(sc, change) {
   const done = () => {
     if (!mk.scene) return;
     mkSay(mkTheir(sc.person, "thanks", { item: sc.item }), "laugh");
-    mkHint("🎟️ The gate is open: enjoy the beach! (The ticket is for this visit.)", "🎟️ הַשַּׁעַר פָּתוּחַ: תֵּהָנוּ בַּחוֹף! (הַכַּרְטִיס לַבִּקּוּר הַזֶּה.)");
+    mkHint("🎟️ The gate is open. Enjoy the beach!", "🎟️ הַשַּׁעַר פָּתוּחַ. תֵּהָנוּ בַּחוֹף!");
     mkLater(1.8, () => mk.scene === sc && mkCloseScene(true));
   };
   if (change > 0) { mkSay(mkPhrase("change", { price: change }), "happy"); mkLater(1.8, done); } else done();
@@ -320,8 +320,8 @@ function mkGather(p) {
     return;
   }
   if (g.tool && !mkHasTool(g.tool)) {
-    if (g.tool === "axe") mkHint("You need an axe 🪓: the lumberjack at the wood yard sells them.", "צָרִיךְ גַּרְזֶן 🪓: חוֹטֵב הָעֵצִים בְּמַחְסַן הָעֵצִים מוֹכֵר.");
-    else mkHint("You need a bucket 🪣: the kiosk by the bus stop sells them.", "צָרִיךְ דְּלִי 🪣: הַקִּיּוֹסְק לְיַד הַתַּחֲנָה מוֹכֵר.");
+    if (g.tool === "axe") mkHint("🪓 You need an axe. The lumberjack sells them.", "🪓 צָרִיךְ גַּרְזֶן. חוֹטֵב הָעֵצִים מוֹכֵר.");
+    else mkHint("🪣 You need a bucket. The kiosk sells them.", "🪣 צָרִיךְ דְּלִי. הַקִּיּוֹסְק מוֹכֵר.");
     playSound("wrong", 0.5);
     return;
   }

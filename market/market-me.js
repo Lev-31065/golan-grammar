@@ -103,7 +103,7 @@ function mkNameProblem(raw) {
   if (letters < MK_ME.nameMin) return ["A name needs at least 2 letters.", "שֵׁם צָרִיךְ לְפָחוֹת 2 אוֹתִיּוֹת."];
   if (Array.from(name).length > MK_ME.nameMax) return [`At most ${MK_ME.nameMax} letters.`, `לְכָל הַיּוֹתֵר ${MK_ME.nameMax} אוֹתִיּוֹת.`];
   if (/[^\p{L}\p{M}\d '\-._]/u.test(name)) return ["Only letters and numbers, please.", "רַק אוֹתִיּוֹת וּמִסְפָּרִים, בְּבַקָּשָׁה."];
-  if (/\d{3,}/.test(name.replace(/[\s\-._]/g, "")) || /www|http|\.com|\.co\b|\.net|\.org/i.test(name)) return ["No phone numbers or web addresses in a name: just a nickname.", "בְּלִי מִסְפְּרֵי טֶלֶפוֹן אוֹ כְּתוֹבוֹת: רַק כִּנּוּי."];
+  if (/\d{3,}/.test(name.replace(/[\s\-._]/g, "")) || /www|http|\.com|\.co\b|\.net|\.org/i.test(name)) return ["No phone numbers or web addresses. Just a nickname.", "בְּלִי מִסְפְּרֵי טֶלֶפוֹן אוֹ כְּתוֹבוֹת. רַק כִּנּוּי."];
   // (split camelCase too: "BigDick" → "Big Dick")
   const words = name.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").split(/[\s\-._']+/).map((w) => mkSquash(w)).filter(Boolean);
   let whole = mkSquash(name);
@@ -246,7 +246,7 @@ function mkOpenMe() {
   const saved = mkNode("p", "mk-panel-tip");
   const inAccount = typeof account !== "undefined" && account.user && !account.user.is_anonymous;
   if (inAccount) setBilingual(saved, "☁️ Saved in your account (on every phone you log in on).", "☁️ נִשְׁמָר בַּחֶשְׁבּוֹן (בְּכָל טֵלֵפוֹן שֶׁמִּתְחַבְּרִים בּוֹ).");
-  else setBilingual(saved, "📱 Saved on this phone: no sign-up needed. (Log in on the home screen to keep it on other phones too.)", "📱 נִשְׁמָר בַּטֵּלֵפוֹן הַזֶּה: בְּלִי הַרְשָׁמָה. (מִתְחַבְּרִים בַּמָּסָךְ הָרָאשִׁי כְּדֵי לִשְׁמֹר גַּם בְּטֵלֵפוֹנִים אֲחֵרִים.)");
+  else setBilingual(saved, "📱 Saved on this phone. Log in to keep it everywhere.", "📱 נִשְׁמָר בַּטֵּלֵפוֹן הַזֶּה. מִתְחַבְּרִים כְּדֵי לִשְׁמֹר בְּכָל מָקוֹם.");
   side.append(saved);
   top.append(side);
   body.append(top);

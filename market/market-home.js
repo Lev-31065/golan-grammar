@@ -1167,7 +1167,7 @@ function mkHomeOpenPets() {
   const s = mkSave();
   const panel = mkPanel("🐾", "My pets", "חַיּוֹת הַמַּחְמָד");
   const body = panel.querySelector(".mk-panel-body");
-  if (!s.pets.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "No pets yet. Stray animals 🐈 love food: feed one a few times and it may come home with you!", "עוֹד אֵין חַיּוֹת. חַיּוֹת רְחוֹב 🐈 אוֹהֲבוֹת אֹכֶל: מַאֲכִילִים כַּמָּה פְּעָמִים, וְאוּלַי הִיא תָּבוֹא אִתָּכֶם הַבַּיְתָה!"); body.append(p); return; }
+  if (!s.pets.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "No pets yet. Feed a street animal 🐈 and take it home!", "עוֹד אֵין חַיּוֹת. מַאֲכִילִים חַיַּת רְחוֹב 🐈 וְלוֹקְחִים אוֹתָהּ הַבַּיְתָה!"); body.append(p); return; }
   s.pets.forEach((pet, i) => {
     const r = mkNode("div", "mk-row");
     if (typeof mkPetPic === "function") { const img = mkNode("img", "mk-row-pic"); img.src = mkPetPic(pet, "pet-" + i + pet.kind + pet.c1); r.append(img); }

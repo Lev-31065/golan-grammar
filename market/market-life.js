@@ -407,7 +407,7 @@ function mkOpenBook(tab) {
   };
   const sub = (english, hebrew) => { const p = mkNode("small", "mk-row-sub"); setBilingual(p, english, hebrew); return p; };
   if (mk.bookTab === "tasks") {
-    if (!s.tasks.length && !s.orders.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "Nothing yet. Traders with ❗ have a favor to ask, and craftsmen 🛠️ make things for you.", "עוֹד אֵין כְּלוּם. לְסוֹחֲרִים עִם ❗ יֵשׁ בַּקָּשָׁה, וּבַעֲלֵי מְלָאכָה 🛠️ מְכִינִים לָכֶם דְּבָרִים."); body.append(p); }
+    if (!s.tasks.length && !s.orders.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "Nothing yet. Traders with ❗ want to ask you something.", "עוֹד אֵין כְּלוּם. סוֹחֲרִים עִם ❗ רוֹצִים לְבַקֵּשׁ מַשֶּׁהוּ."); body.append(p); }
     for (const task of s.tasks) {
       const item = mkItem(task.item), p = mkPersonById(task.by);
       if (!item) continue;
@@ -441,7 +441,7 @@ function mkOpenBook(tab) {
       row(mkPortraitPic(p.look, "p-" + mk.country + p.id), parts, mkNode("span", "mk-row-tag", mkHeartText(p.id)));
     }
   } else {
-    if (!s.pets.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "No pets yet. Stray animals 🐈 love food: feed one a few times and it may come home with you!", "עוֹד אֵין חַיּוֹת. חַיּוֹת רְחוֹב 🐈 אוֹהֲבוֹת אֹכֶל: מַאֲכִילִים כַּמָּה פְּעָמִים, וְאוּלַי הִיא תָּבוֹא אִתָּכֶם הַבַּיְתָה!"); body.append(p); }
+    if (!s.pets.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "No pets yet. Feed a street animal 🐈 and take it home!", "עוֹד אֵין חַיּוֹת. מַאֲכִילִים חַיַּת רְחוֹב 🐈 וְלוֹקְחִים אוֹתָהּ הַבַּיְתָה!"); body.append(p); }
     s.pets.forEach((pet, i) => {
       const hungry = Date.now() - (pet.fed || 0) > MK.petHungry * 60000;
       const parts = [mkNode("b", null, pet.name), sub(`${"❤️".repeat(Math.min(5, Math.ceil((pet.love || 0) / 2)))} ${hungry ? "· 🍽️ Hungry" : "· 😊 Happy"}`, `${"❤️".repeat(Math.min(5, Math.ceil((pet.love || 0) / 2)))} ${hungry ? "· 🍽️ רָעֵב" : "· 😊 שָׂמֵחַ"}`)];
@@ -474,7 +474,7 @@ function mkPetsAtHome() { mkPetsFixOld(); return mkSave().pets.filter((pet) => p
 // Leave a pet at home (atHome = true) or take it with me. Returns false if too many are with me already.
 function mkSetPetHome(pet, atHome) {
   if (!atHome && pet.home && mkPetsWithMe().length >= MK.petsWithMe) {
-    showToast(`🐾 You can walk with ${MK.petsWithMe} pets at once. Leave one at home first.`, `🐾 אֶפְשָׁר לְטַיֵּל עִם ${MK.petsWithMe} חַיּוֹת בְּבַת אַחַת. קֹדֶם מַשְׁאִירִים אַחַת בַּבַּיִת.`);
+    showToast(`🐾 Only ${MK.petsWithMe} pets can walk with you. Leave one home.`, `🐾 רַק ${MK.petsWithMe} חַיּוֹת יְכוֹלוֹת לָלֶכֶת אִתְּכֶם. מַשְׁאִירִים אַחַת בַּבַּיִת.`);
     return false;
   }
   pet.home = Boolean(atHome);
@@ -485,9 +485,15 @@ function mkSetPetHome(pet, atHome) {
 // The first pet with me (for the things that only need one: a dog's bigger bag, the pet on my stall's counter…).
 function mkActivePet() { return mkPetsWithMe()[0] || null; }
 const MK_PET_FOOD = { cat: ["petfood", "fish"], dog: ["petfood"], hyrax: ["produce", "petfood"], rabbit: ["produce", "petfood"], tortoise: ["produce", "petfood"], hedgehog: ["petfood"], parrot: ["petfood", "spice"] };
+// (Mexico, Seattle and Berlin have no pet food in their shops: animals there eat ordinary food, fruit and vegetables.)
+function mkHasPetFood() {
+  if (mkHasPetFood.country !== mk.country) { mkHasPetFood.country = mk.country; mkHasPetFood.yes = mkItems().some((it) => it.cat === "petfood"); }
+  return mkHasPetFood.yes;
+}
 function mkFeedable(it, pet) {
   if (!pet) return mkPetsWithMe().some((p) => mkFeedable(it, p)) || ((Boolean(mk.home) || (typeof mkInHouse === "function" && mkInHouse())) && mkPetsAtHome().some((p) => mkFeedable(it, p)));
   if (!it) return false;
+  if (!mkHasPetFood()) return it.cat === "food" || it.cat === "produce";
   if (it.cat === "petfood") return !it.pet || it.pet.includes(pet.kind);
   if (pet.kind === "parrot") return it.id === "garinim" || it.id === "bird-seeds";
   return (MK_PET_FOOD[pet.kind] || []).includes(it.cat) && (it.cat !== "produce" || it.price < 20);
@@ -646,23 +652,23 @@ function mkOpenPet(pet, stray) {
       mkAdd(it.id, -1);
       playSound("munch");
       sc.mood = "love"; sc.moodUntil = performance.now() + 1800;
-      if (stray) { if (!sc.fedNow) { s.strays[stray.key] = trust() + 1; sc.fedNow = true; } }
+      if (stray) s.strays[stray.key] = Math.min(3, Math.floor(trust()) + 1); // (💗 hearts over it, up to 3)
       else { pet.fed = Date.now(); pet.love = Math.min(10, (pet.love || 0) + 1); }
       mkISay(mkPhrase("petFeed", { name: [pet.name || words[0], pet.name || words[1]] }));
       mkStore();
       refresh();
-    }, { tag: (it) => `×${s.inv[it.id]}`, empty: ["No food for it in your bag. The pet shop has some!", "אֵין בַּתִּיק אֹכֶל בִּשְׁבִילוֹ. בַּחֲנוּת הַחַיּוֹת יֵשׁ!"] });
+    }, { tag: (it) => `×${s.inv[it.id]}`, empty: mkHasPetFood() ? ["No food for it. The pet shop has some!", "אֵין אֹכֶל בִּשְׁבִילוֹ. בַּחֲנוּת הַחַיּוֹת יֵשׁ!"] : ["No food for it. Buy some at a stall!", "אֵין אֹכֶל בִּשְׁבִילוֹ. בַּדּוּכָנִים יֵשׁ!"] });
     const acts = [
       { english: "✋ Pet it", hebrew: "✋ לְלַטֵּף", go: () => {
         playSound(pet.kind === "dog" ? "boing" : pet.kind === "parrot" ? "squawk" : "item", 0.6);
         sc.mood = "happy"; sc.moodUntil = performance.now() + 1500;
         mkISay(stray ? mkPhrase("petCall") : mkPhrase("petPraise", { name: [pet.name, pet.name] }));
-        if (!sc.petted) { sc.petted = true; if (stray) s.strays[stray.key] = trust() + 0.34; else pet.love = Math.min(10, (pet.love || 0) + 0.5); mkStore(); }
+        if (!sc.petted) { sc.petted = true; if (!stray) pet.love = Math.min(10, (pet.love || 0) + 0.5); mkStore(); }
         mk.petHappyUntil = mk.time + 2;
         refresh();
       } },
     ];
-    if (stray && trust() >= 3 && s.pets.length < MK.maxPets) acts.unshift({ line: mkPhrase("adopt"), cls: "mk-good-act", go: () => mkAdoptNames(pet, stray) });
+    if (stray && trust() >= MK.petTrust && s.pets.length < MK.maxPets) acts.unshift({ line: mkPhrase("adopt"), cls: "mk-good-act", go: () => mkAdoptNames(pet, stray) });
     if (!stray) {
       const withMe = !pet.home;
       acts.push({ english: withMe ? "🏠 Leave it at home" : "🐾 Take it with me", hebrew: withMe ? "🏠 לְהַשְׁאִיר בַּבַּיִת" : "🐾 לָקַחַת אִתִּי", go: () => { if (mkSetPetHome(pet, withMe)) refresh(); } });
@@ -670,9 +676,9 @@ function mkOpenPet(pet, stray) {
     acts.push({ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) });
     mkActions(acts);
     if (stray) {
-      const need = Math.max(0, Math.ceil(3 - trust()));
-      mkHintIn(need ? `It's shy. Feed it and pet it: ${need} more time${need > 1 ? "s" : ""} and it will trust you.` : "It trusts you! Take it home?",
-        need ? `הוּא בַּיְשָׁן. מַאֲכִילִים וּמְלַטְּפִים: עוֹד ${need} פְּעָמִים וְהוּא יִבְטַח בָּכֶם.` : "הוּא בּוֹטֵחַ בָּכֶם! לוֹקְחִים אוֹתוֹ הַבַּיְתָה?");
+      if (trust() < MK.petTrust) mkHintIn("It's hungry. Give it something to eat!", "הוּא רָעֵב. תְּנוּ לוֹ מַשֶּׁהוּ לֶאֱכֹל!");
+      else if (s.pets.length >= MK.maxPets) mkHintIn(`You have ${MK.maxPets} pets already. No room for more!`, `כְּבָר יֵשׁ לָכֶם ${MK.maxPets} חַיּוֹת. אֵין מָקוֹם לְעוֹד!`);
+      else mkHintIn("It trusts you! Take it home?", "הוּא בּוֹטֵחַ בָּכֶם! אֶפְשָׁר לָקַחַת אוֹתוֹ הַבַּיְתָה.");
     } else {
       const hungry = Date.now() - (pet.fed || 0) > MK.petHungry * 60000;
       mkHintIn(hungry ? `${pet.name} is hungry!` : `${pet.name} is happy. ❤️ ${Math.round(pet.love || 0)}/10`, hungry ? `${pet.name} רָעֵב!` : `${pet.name} שָׂמֵחַ. ❤️ ${Math.round(pet.love || 0)}/10`);
@@ -686,7 +692,7 @@ function mkAdoptNames(pet, stray) {
   const lists = MK_PET_NAMES[mkLang()] || MK_PET_NAMES[mk.country] || {};
   const names = shuffle([...(lists[pet.kind] || lists.cat || ["Lulu", "Mitzi", "Shoko", "Pitzi", "Bamba", "Tutu"])]).slice(0, 6);
   mkISay(mkPhrase("adopt"));
-  mkHintIn("What will you call it? (Tap to hear the name.)", "אֵיךְ תִּקְרְאוּ לוֹ? (לְחִיצָה מַשְׁמִיעָה אֶת הַשֵּׁם.)");
+  mkHintIn("What will you call it?", "בּוֹחֲרִים לוֹ שֵׁם:");
   mkGoods([], () => {});
   mkActions([...names.map((n) => ({ line: { t: n, n: "" }, go: () => {
     mkSpeak(n);

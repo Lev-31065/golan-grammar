@@ -49,8 +49,8 @@ if (typeof mkWorkStart === "function") {
     if (!tables.length) return; // (no tables: the old shift in the scene)
     sc.map = true; sc.tables = tables; sc.table = null; sc.wstep = "start";
     mk.wshift = sc;
-    mkHintIn(`${mkJob("wait").icon} Your shift starts! Customers sit at the tables: walk to them, take the order, bring it from the kitchen.`,
-      `${mkJob("wait").icon} הַמִּשְׁמֶרֶת מַתְחִילָה! לָקוֹחוֹת יוֹשְׁבִים לְיַד הַשֻּׁלְחָנוֹת: הוֹלְכִים אֲלֵיהֶם, לוֹקְחִים הַזְמָנָה וּמְבִיאִים מֵהַמִּטְבָּח.`);
+    mkHintIn(`${mkJob("wait").icon} Your shift starts! Walk to a customer and take the order.`,
+      `${mkJob("wait").icon} הַמִּשְׁמֶרֶת מַתְחִילָה! הוֹלְכִים אֶל לָקוֹחַ וְלוֹקְחִים הַזְמָנָה.`);
   };
 }
 // A round on the map: a customer sits down at a table (instead of in the scene).

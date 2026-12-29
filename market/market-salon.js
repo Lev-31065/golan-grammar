@@ -86,8 +86,8 @@ function mkOpenSalonBarber() {
     box.append(card);
   }
   const grown = current ? Math.max(1, MK.hairDays - (mkDay() - b.hairDay)) : 0;
-  mkHintIn(`💈 Tap a haircut to see it on you in the mirror (${mkDigits(price)}).${grown ? ` Yours still looks good for ${grown} more days.` : ""}`,
-    `💈 לוֹחֲצִים עַל תִּסְפֹּרֶת כְּדֵי לִרְאוֹת אוֹתָהּ עֲלֵיכֶם בַּמַּרְאָה (${mkDigits(price)}).${grown ? ` שֶׁלָּכֶם עוֹד נִרְאֵית טוֹב ${grown} יָמִים.` : ""}`);
+  if (grown) mkHintIn(`💈 Yours looks good for ${grown} more days. A new one: ${mkDigits(price)}`, `💈 הַתִּסְפֹּרֶת טוֹבָה לְעוֹד ${grown} יָמִים. חֲדָשָׁה: ${mkDigits(price)}`);
+  else mkHintIn(`💈 Tap a haircut to try it on (${mkDigits(price)}).`, `💈 לוֹחֲצִים עַל תִּסְפֹּרֶת וּמְנַסִּים אוֹתָהּ (${mkDigits(price)}).`);
   mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) }]);
   void sc;
 }
