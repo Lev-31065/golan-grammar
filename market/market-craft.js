@@ -69,7 +69,7 @@ function mkCraftMode() {
   if (waiting.length) {
     const left = Math.max(1, Math.ceil((waiting[0].ready - Date.now()) / 60000));
     mkHintIn(`Ready in ${left} min. Order something else?`, `מוּכָן בְּעוֹד ${left} דַּקּוֹת. אֶפְשָׁר לְהַזְמִין עוֹד מַשֶּׁהוּ.`);
-  } else if (!ready.length) mkHintIn("What should they make? Bring the materials, pay for the work.", "מָה לְהָכִין? מְבִיאִים אֶת הַחֳמָרִים, מְשַׁלְּמִים עַל הָעֲבוֹדָה.");
+  } else if (!ready.length) mkHintIn("What should they make? Bring materials.", "מָה לְהָכִין? מְבִיאִים חֳמָרִים.");
   // the recipes
   mkList((box) => {
     for (const r of mkRecipesOf(person)) {

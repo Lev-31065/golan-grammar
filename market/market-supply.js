@@ -248,23 +248,7 @@ if (typeof mkUpdateTitleHearts === "function") {
 
 // ---------- Where to get a thing ----------
 
-function mkSourcesOf(item, notShop) {
-  const out = [];
-  for (const p of mkPeople().traders || []) {
-    if (p.id === notShop || p.id === "gate" || !mkWhereIs(p.id)) continue;
-    if ((item.sold || []).includes(p.id)) { const st = p.stall || p.name; out.push(`${MK_ZONE_ICONS[mkWhereIs(p.id)] || ""} ${st[0]}`.trim()); }
-  }
-  const trees = Object.values(MK_GATHER).some((g) => (typeof g.yields === "object" ? g.yields[mk.country] : g.yields) === item.id);
-  return { shops: out, tree: trees, find: Boolean(item.found && item.found.length) };
-}
-function mkSourcesHint(item, notShop) {
-  const src = mkSourcesOf(item, notShop);
-  const en = [], he = [];
-  if (src.shops.length) { en.push(`buy it at ${src.shops.slice(0, 3).join(", ")}`); he.push(`קוֹנִים בְּ${src.shops.slice(0, 3).join(", ")}`); }
-  if (src.tree) { en.push("pick or chop it 🌳"); he.push("קוֹטְפִים אוֹ חוֹטְבִים 🌳"); }
-  if (src.find) { en.push("find it ✨"); he.push("מוֹצְאִים ✨"); }
-  return { en: en.join(", or ") || "ask around", he: he.join(", אוֹ ") || "שׁוֹאֲלִים" };
-}
+// (mkPlacesOf and mkShowSources: market-trade.js)
 
 // ---------- How many? (buying and selling) ----------
 
@@ -308,7 +292,7 @@ function mkQtyStep(o, done, back) {
   if (!o.sell) choices = choices.filter((n) => n === 1 || total(n) <= money);
   if (choices.length <= 1) { done(1, total(1)); return; }
   mkSay(mkQtyLine(o.sell ? "sell" : "buy"), "think");
-  if (o.sell) mkHintIn(`How many will you sell them? (${mkDigits(o.unit)} each, up to ${o.max})`, `כַּמָּה תִּמְכְּרוּ? (${mkDigits(o.unit)} כָּל אֶחָד, עַד ${o.max})`);
+  if (o.sell) mkHintIn(`How many? ${mkDigits(o.unit)} each (up to ${o.max})`, `כַּמָּה? ${mkDigits(o.unit)} לְאֶחָד (עַד ${o.max})`);
   else mkHintIn("How many? 5 = 10% off · 10 = 20% off", "כַּמָּה? 5 = 10% הֲנָחָה · 10 = 20% הֲנָחָה");
   mkActions([
     ...choices.map((n) => {
@@ -367,8 +351,8 @@ function mkSupplySellMode(person) {
     if (pic && pic.nextSibling) card.insertBefore(bar, pic.nextSibling); else card.append(bar);
   }
   mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
-  if (mats.length) mkHintIn(`📦 They need these. 🔥 = they pay more.`, `📦 הֵם צְרִיכִים אֶת זֶה. 🔥 = מְשַׁלְּמִים יוֹתֵר.`);
-  else mkHintIn(`Tap one of your things to offer it.`, `לוֹחֲצִים עַל מַשֶּׁהוּ שֶׁלָּכֶם כְּדֵי לְהַצִּיעַ אוֹתוֹ.`);
+  if (mats.length) mkHintIn("📦 They need: (🔥 = more money)", "📦 הֵם צְרִיכִים: (🔥 = יוֹתֵר כֶּסֶף)");
+  else mkHintIn("Tap something to sell it.", "לוֹחֲצִים עַל מַשֶּׁהוּ כְּדֵי לִמְכֹּר.");
   void sc;
 }
 
@@ -377,14 +361,14 @@ function mkOfferSupply(item) {
   mkMarkCard(item);
   const room = Math.floor(MK_SUP.cap - mkStock(person.id, item.id).v);
   if (!mkCount(item.id)) {
-    const where = mkSourcesHint(item, person.id);
-    mkHintIn(`You have no ${mkEnName(item)}. Where to get it: ${where.en}.`, `אֵין לָכֶם ${item.t}. אֵיפֹה מַשִּׂיגִים: ${where.he}.`);
+    mkHintIn(`You have no ${mkEnName(item)}.`, `אֵין לָכֶם ${mkLang() === "he" ? item.t : item.n}.`);
+    mkShowSources([item], person.id); // (market-trade.js)
     playSound("wrong", 0.4);
     return;
   }
   if (room < 1) {
     mkSay(mkTheir(person, "nobuy", { item }, "noThanks"), "calm");
-    mkHintIn("They have enough right now. Come back later.", "יֵשׁ לָהֶם מַסְפִּיק עַכְשָׁו. חוֹזְרִים אַחַר כָּךְ.");
+    mkHintIn("They have enough. Come back later.", "יֵשׁ לָהֶם מַסְפִּיק. חוֹזְרִים אַחַר כָּךְ.");
     return;
   }
   sc.item = item;
@@ -452,8 +436,8 @@ if (typeof mkAskPrice === "function") {
     if (!missing) { mkAskPriceBefore(item, card); return; }
     mkMarkCard(item);
     mkSay(mkQtyLine("out", { item: missing, askForm: true }), "think");
-    const where = mkSourcesHint(missing, sc.person.id);
-    mkHintIn(`❌ Sold out! They need ${mkEnName(missing)} (${where.en}).`, `❌ אָזַל! הֵם צְרִיכִים ${missing.t} (${where.he}).`);
+    mkHintIn(`❌ Sold out! They need ${mkEnName(missing)}.`, `❌ אָזַל! הֵם צְרִיכִים ${mkLang() === "he" ? missing.t : missing.n}.`);
+    mkShowSources([missing], sc.person.id);
     playSound("wrong", 0.4);
   };
 }

@@ -95,7 +95,7 @@ function mkSave() {
     const starters = mkItems().filter((it) => it.album && !it.rare && (it.found || []).length).slice(0, 3);
     for (const it of starters) { s.inv[it.id] = 1; s.album[it.id] = Date.now(); }
   }
-  for (const key of ["inv", "album", "mood", "stats", "stock", "fav", "lock", "got", "fr", "gath", "strays", "offers"]) if (!s[key] || typeof s[key] !== "object" || Array.isArray(s[key])) s[key] = {};
+  for (const key of ["inv", "album", "mood", "stats", "stock", "fav", "lock", "got", "fr", "gath", "strays", "strayGen", "offers"]) if (!s[key] || typeof s[key] !== "object" || Array.isArray(s[key])) s[key] = {};
   for (const key of ["orders", "tasks", "pets"]) if (!Array.isArray(s[key])) s[key] = [];
   if (typeof s.clock !== "number") s.clock = MK.dayStart;
   if (typeof s.petOn !== "number") s.petOn = -1;
@@ -1250,7 +1250,7 @@ function mkOpenTrader(id) {
   mkSay(hello, "happy");
   void s;
   if (typeof mkTraderOpened === "function") mkTraderOpened(person); // friendship, a favor to ask, jealousy (market-life.js)
-  mkTraderMode(oldOrders ? "make" : "buy");
+  mkTraderMode(oldOrders ? "make" : "start"); // (start = the two big buttons, Buy and Sell: market-trade.js)
 }
 
 function mkTraderGoods() {
@@ -1285,12 +1285,12 @@ function mkTraderMode(mode) {
     mkGoods(mkTraderGoods(), (it, card) => mkAskPrice(it, card), { tag: typeof mkBuyTag === "function" ? (it) => mkBuyTag(person, it) : mkFixed(person) ? (it) => mkDigits(mkStartPrice(person, it).ask) + mkPerUnit(it) : null });
     for (const card of document.querySelectorAll("#mk-goods .mk-good")) { const it = mkItem(card.dataset.id); if (it && typeof mkOutOf === "function" && mkOutOf(person, it)) card.classList.add("mk-off"); }
     mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
-    mkHintIn("Tap something to ask its price.", "לוֹחֲצִים עַל מַשֶּׁהוּ כְּדֵי לִשְׁאֹל כַּמָּה הוּא עוֹלֶה.");
+    mkHintIn("Tap something to buy it.", "לוֹחֲצִים עַל מַשֶּׁהוּ כְּדֵי לִקְנוֹת.");
   } else if (mode === "sell") {
     const mine = Object.keys(mkSave().inv).map(mkItem).filter((it) => it && !mkSave().lock[it.id] && (person.buys || []).includes(it.cat));
     mkGoods(mine, (it) => mkOfferToTrader(it), { tag: (it) => `×${mkCount(it.id)}`, empty: ["You have nothing they buy.", "אֵין לָכֶם מַשֶּׁהוּ שֶׁהֵם קוֹנִים."] });
     mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
-    mkHintIn("Tap one of your things to offer it.", "לוֹחֲצִים עַל מַשֶּׁהוּ שֶׁלָּכֶם כְּדֵי לְהַצִּיעַ אוֹתוֹ.");
+    mkHintIn("Tap something to sell it.", "לוֹחֲצִים עַל מַשֶּׁהוּ כְּדֵי לִמְכֹּר.");
   } else if (mode === "swap") {
     const mine = Object.keys(mkSave().inv).map(mkItem).filter((it) => it && !mkSave().lock[it.id] && (it.album || (person.buys || []).includes(it.cat)));
     mkGoods(mine, (it) => mkSwapOffer(it), { tag: (it) => `×${mkCount(it.id)}`, empty: ["Find things to swap first (✨).", "קֹדֶם מוֹצְאִים דְּבָרִים לְהַחְלָפָה (✨)."] });
@@ -1325,7 +1325,7 @@ function mkAskPrice(item) {
   const right = mkFill(mkPick(say.askPrice));
   const wrongs = shuffle([...say.distract]).slice(0, 2).map((l) => mkFill(l));
   const options = shuffle([{ line: right, ok: true }, ...wrongs.map((l) => ({ line: l, ok: false }))]);
-  mkHintIn("What do you say? (Ask the price.)", "מָה אוֹמְרִים? (שׁוֹאֲלִים מָה הַמְּחִיר.)");
+  mkHintIn("Ask the price:", "שׁוֹאֲלִים מָה הַמְּחִיר:");
   mkActions([
     ...options.map((o) => ({ line: o.line, noGloss: true, cls: "mk-say-opt", go: (button) => {
       if (o.ok) {
@@ -1357,7 +1357,7 @@ function mkTellPrice() {
 function mkBuyChoices(lastRound) {
   const sc = mk.scene;
   const person = sc.person;
-  mkHintIn(`What now? (Tap the bubble to see it in your language.)`, `וְעַכְשָׁו? (לְחִיצָה עַל הַבּוּעָה מְתַרְגֶּמֶת.)`);
+  mkHintIn("What now?", "וְעַכְשָׁו?");
   const list = [
     { line: mkPhrase("take"), cls: "mk-good-act", go: () => { mkISay(mkPhrase("take")); mkLater(0.8, () => mkPay(sc.ask)); } },
   ];
@@ -1624,7 +1624,7 @@ function mkOpenChat(person) {
     mkSay(line ? mkFill(line, { name: person.name }) : { t: "🙂", n: "🙂" }, ["happy", "laugh", "calm", "think"][mk.scene.said % 4]);
   };
   next();
-  mkHintIn("Tap the bubble to see it in your language.", "לְחִיצָה עַל הַבּוּעָה מְתַרְגֶּמֶת.");
+  mkHintIn("Tap the bubble to translate.", "לוֹחֲצִים עַל הַבּוּעָה לְתַרְגּוּם.");
   mkActions([
     { english: "💬 More", hebrew: "💬 עוֹד", go: next },
     { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene(true) },

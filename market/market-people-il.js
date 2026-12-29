@@ -120,7 +120,7 @@ MK_PEOPLE.il = {
         ],
         refuse: [
           ["לֹא, לֹא, לֹא! אֲנִי לֹא מוֹכֵר בְּהֶפְסֵד!", "No, no, no! I don't sell at a loss!"],
-          ["יַאלְלָה, לֵךְ תִּשְׁאַל אֶת הַשָּׁכֵן! נִרְאֶה אִם הוּא זוֹל יוֹתֵר!", "Yalla, go ask the neighbor! Let's see if he's cheaper!", "יַאלְלָה, לְכִי תִּשְׁאֲלִי אֶת הַשָּׁכֵן! נִרְאֶה אִם הוּא זוֹל יוֹתֵר!"]
+          ["יַאלְלָה, לֵךְ תִּשְׁאַל אֶת הַשָּׁכֵן!", "Yalla, go ask the neighbor!", "יַאלְלָה, לְכִי תִּשְׁאֲלִי אֶת הַשָּׁכֵן!"]
         ],
         insult: [
           ["{offer}?! מָה זֶה, בְּדִיחָה? כָּל הַשּׁוּק צוֹחֵק!", "{offer}?! What is this, a joke? The whole market's laughing!"],
@@ -249,7 +249,7 @@ MK_PEOPLE.il = {
           ["אוֹי, לֹא הַיּוֹם, מֹתֶק. תָּבוֹא מָחָר?", "Oh, not today, sweetie. Come tomorrow?", "אוֹי, לֹא הַיּוֹם, מֹתֶק. תָּבוֹאִי מָחָר?"]
         ],
         insult: [
-          ["{offer}?! מָה אֲנִי, סַבְתָּא שֶׁלְּךָ? גַּם הִיא לֹא הָיְתָה נוֹתֶנֶת!", "{offer}?! What am I, your grandma? Even she wouldn't give it to you!", "{offer}?! מָה אֲנִי, סַבְתָּא שֶׁלָּךְ? גַּם הִיא לֹא הָיְתָה נוֹתֶנֶת!"],
+          ["{offer}?! מָה אֲנִי, סַבְתָּא שֶׁלְּךָ?", "{offer}?! What am I, your grandma?", "{offer}?! מָה אֲנִי, סַבְתָּא שֶׁלָּךְ?"],
           ["{offer}? וַאי וַאי וַאי, אַתָּה רוֹצֶה שֶׁאֶבְכֶּה?", "{offer}? Oh my oh my, do you want me to cry?", "{offer}? וַאי וַאי וַאי, אַתְּ רוֹצָה שֶׁאֶבְכֶּה?"]
         ],
         confused: [
@@ -394,7 +394,7 @@ MK_PEOPLE.il = {
         ],
         chat: [
           ["עָלִיתִי מִסַּנְקְט פֶּטֶרְבּוּרְג לִפְנֵי עֶשְׂרִים שָׁנָה.", "I made aliyah from Saint Petersburg twenty years ago."],
-          ["אֶבֶן אֵילַת יֵשׁ רַק בָּאֵזוֹר שֶׁל אֵילַת. הַמִּכְרוֹת סְגוּרִים הַיּוֹם.", "Eilat stone only comes from around Eilat. The mines are closed today."],
+          ["אֶבֶן אֵילַת יֵשׁ רַק בָּאֵזוֹר שֶׁל אֵילַת.", "Eilat stone only comes from around Eilat."],
           ["תְּשַׁע מֵאוֹת עֶשְׂרִים וְחָמֵשׁ, זֶה אוֹמֵר כֶּסֶף אֲמִתִּי.", "925 means real silver."],
           ["אֲנִי לֹא אוֹהֶבֶת לְהִתְמַקֵּחַ. אֲבָל אֲנִי יוֹדַעַת אֵיךְ.", "I don't like haggling. But I know how."],
           ["הַתֵּימָנִים עוֹשִׂים פִילִיגְרָן מֻפְלָא. לָמַדְתִּי מֵהֶם.", "Yemenite silversmiths make amazing filigree. I learned from them."]
@@ -657,8 +657,8 @@ MK_PEOPLE.il = {
           ["רְחוֹב דָּוִד הוּא הָרְחוֹב הֲכִי עָמוּס בָּעִיר הָעַתִּיקָה.", "David Street is the busiest street in the Old City."],
           ["בָּעִיר הָעַתִּיקָה יֵשׁ אַרְבָּעָה רְבָעִים: יְהוּדִי, נוֹצְרִי, מֻסְלְמִי וְאַרְמֶנִי.", "The Old City has four quarters: Jewish, Christian, Muslim and Armenian."],
           ["אֲנִי מְדַבֵּר שֵׁשׁ שָׂפוֹת. כֻּלָּן רַק בִּשְׁבִיל לִמְכֹּר!", "I speak six languages. All of them just for selling!"],
-          ["סַבָּא שֶׁלִּי פָּתַח אֶת הַחֲנוּת הַזֹּאת. הוּא הָיָה עוֹד יוֹתֵר טוֹב מִמֶּנִּי.", "My grandpa opened this shop. He was even better than me."],
-          ["כְּלָל רִאשׁוֹן בַּשּׁוּק: אַף פַּעַם לֹא מְשַׁלְּמִים אֶת הַמְּחִיר הָרִאשׁוֹן!", "First rule of the market: never pay the first price!"],
+          ["סַבָּא שֶׁלִּי פָּתַח אֶת הַחֲנוּת הַזֹּאת.", "My grandpa opened this shop."],
+          ["אַף פַּעַם לֹא מְשַׁלְּמִים אֶת הַמְּחִיר הָרִאשׁוֹן!", "Never pay the first price!"],
           ["פֹּה יֵשׁ מְחִירִים לְתַיָּרִים... אֲבָל לְךָ? מְחִיר שֶׁל מִשְׁפָּחָה!", "Here there are tourist prices... but for you? A family price!", "פֹּה יֵשׁ מְחִירִים לְתַיָּרִים... אֲבָל לָךְ? מְחִיר שֶׁל מִשְׁפָּחָה!"]
         ]
       } },
@@ -780,7 +780,7 @@ MK_PEOPLE.il = {
           ["לְהִתְרָאוֹת! תָּצוּף בְּכֵיף!", "See you! Have a fun float!", "לְהִתְרָאוֹת! תָּצוּפִי בְּכֵיף!"]
         ],
         chat: [
-          ["יָם הַמֶּלַח נִמְצָא בְּעֵרֶךְ אַרְבַּע מֵאוֹת וּשְׁלוֹשִׁים מֶטֶר מִתַּחַת לִפְנֵי הַיָּם.", "The Dead Sea is about 430 meters below sea level."],
+          ["יָם הַמֶּלַח הוּא הַמָּקוֹם הֲכִי נָמוּךְ בָּעוֹלָם!", "The Dead Sea is the lowest place in the world!"],
           ["בְּיָם הַמֶּלַח כֻּלָּם צָפִים. אֲפִילוּ מִי שֶׁלֹּא יוֹדֵעַ לִשְׂחוֹת!", "In the Dead Sea everyone floats. Even people who can't swim!"],
           ["הַמַּיִם פֹּה מְלוּחִים פִּי עֶשֶׂר מֵהַיָּם הָרָגִיל.", "The water here is ten times saltier than a regular sea."],
           ["אַף דָּג לֹא חַי בְּיָם הַמֶּלַח. רַק אֲנִי!", "No fish live in the Dead Sea. Only me!"],
@@ -890,7 +890,7 @@ MK_PEOPLE.il = {
         ],
         insult: [
           ["{offer}?! מָה אַתָּה חוֹשֵׁב, שֶׁמָּצָאתִי אֶת זֶה בַּפַּח?", "{offer}?! What do you think, I found this in the trash?", "{offer}?! מָה אַתְּ חוֹשֶׁבֶת, שֶׁמָּצָאתִי אֶת זֶה בַּפַּח?"],
-          ["{offer}? אוֹי, אֲנִי צְרִיכָה לָשֶׁבֶת. אֲנִי כְּבָר יוֹשֶׁבֶת? אָז לִשְׁכַּב!", "{offer}? Oy, I need to sit down. I'm already sitting? Then lie down!"]
+          ["{offer}? אוֹי, אֲנִי צְרִיכָה לָשֶׁבֶת!", "{offer}? Oy, I need to sit down!"]
         ],
         confused: [
           ["מָה? מַכְשִׁיר הַשְּׁמִיעָה שֶׁלִּי... עוֹד פַּעַם?", "What? My hearing aid... once more?"],
@@ -910,7 +910,7 @@ MK_PEOPLE.il = {
           ["שׁוּק הַפִּשְׁפְּשִׁים בְּיָפוֹ קַיָּם יוֹתֵר מִמֵּאָה שָׁנָה.", "The Jaffa flea market has been here for over a hundred years."],
           ["פִּשְׁפְּשִׁים זֶה חֲרָקִים קְטַנִּים. אֲבָל אֶצְלִי אֵין, אַל תִּדְאַג!", "Pishpeshim means little bugs. But I don't have any, don't worry!", "פִּשְׁפְּשִׁים זֶה חֲרָקִים קְטַנִּים. אֲבָל אֶצְלִי אֵין, אַל תִּדְאֲגִי!"],
           ["מִגְדַּל הַשָּׁעוֹן? הַטּוּרְקִים בָּנוּ אוֹתוֹ.", "The clock tower? The Turks built it."],
-          ["תַּקְלִיטִים שֶׁל זֹהַר אַרְגוֹב, שֶׁל עָפְרָה חָזָה... יֵשׁ לִי הַכֹּל!", "Records of Zohar Argov, of Ofra Haza... I have everything!"],
+          ["תַּקְלִיטִים שֶׁל עָפְרָה חָזָה? יֵשׁ לִי הַכֹּל!", "Ofra Haza records? I have everything!"],
           ["פַּעַם הָיִיתִי רַקְדָנִית. עַכְשָׁו אֲנִי רוֹקֶדֶת עִם הַמְּחִירִים.", "I used to be a dancer. Now I dance with the prices."],
           ["בְּיָפוֹ יְהוּדִים וַעֲרָבִים גָּרִים יַחַד, כְּבָר הַרְבֵּה שָׁנִים.", "In Jaffa, Jews and Arabs have lived together for many years."]
         ],
@@ -925,7 +925,7 @@ MK_PEOPLE.il = {
         ],
         nobuy: [
           ["זֶה? לֹא, מֹתֶק, יֵשׁ לִי אַרְבָּעִים כָּאֵלֶּה.", "That? No, sweetie, I have forty of those."],
-          ["אוֹי, לֹא. אֲפִילוּ בְּיָפוֹ אַף אֶחָד לֹא יִקְנֶה אֶת זֶה.", "Oh, no. Even in Jaffa nobody would buy that."]
+          ["אוֹי, לֹא. אַף אֶחָד לֹא יִקְנֶה אֶת זֶה.", "Oh, no. Nobody would buy that."]
         ]
       } }
   ],
@@ -1432,10 +1432,10 @@ MK_PEOPLE.il = {
         ["דַּרְבּוּקָה! תִּשְׁמַע: דּוּם, טַק, טַק!", "Darbuka! Listen: doom, tak, tak!", "דַּרְבּוּקָה! תִּשְׁמְעִי: דּוּם, טַק, טַק!"],
         ["בַּלַּיְלָה הַשּׁוּק מָלֵא מוּזִיקָה. תָּבוֹא!", "At night the market is full of music. Come!", "בַּלַּיְלָה הַשּׁוּק מָלֵא מוּזִיקָה. תָּבוֹאִי!"],
         ["רוֹצֶה לְנַסּוֹת? שִׂים יָד פֹּה, וְתַכֶּה!", "Want to try? Put your hand here, and hit!", "רוֹצָה לְנַסּוֹת? שִׂימִי יָד פֹּה, וְתַכִּי!"],
-        ["עַל הַתְּרִיסִים שֶׁל הַחֲנֻיּוֹת יֵשׁ צִיּוּרִים שֶׁל פַּרְצוּפִים. תִּרְאֶה בַּלַּיְלָה!", "The shop shutters have painted faces on them. See them at night!", "עַל הַתְּרִיסִים שֶׁל הַחֲנֻיּוֹת יֵשׁ צִיּוּרִים שֶׁל פַּרְצוּפִים. תִּרְאִי בַּלַּיְלָה!"],
+        ["בַּלַּיְלָה רוֹאִים צִיּוּרִים עַל הַתְּרִיסִים שֶׁל הַחֲנֻיּוֹת!", "At night you see paintings on the shop shutters!"],
         ["מִי שֶׁשָּׂם מַטְבֵּעַ בַּכּוֹבַע, מְקַבֵּל שִׁיר!", "Whoever puts a coin in the hat gets a song!"],
         ["יוֹם שִׁשִּׁי פֹּה זֶה כְּמוֹ פֶסְטִיבָל.", "Friday here is like a festival."],
-        ["אֲנִי מְנַגֵּן פֹּה עֶשֶׂר שָׁנִים. אֲפִילוּ הַיּוֹנִים מַכִּירוֹת אֶת הַשִּׁירִים.", "I've played here ten years. Even the pigeons know the songs."]
+        ["אֲנִי מְנַגֵּן פֹּה עֶשֶׂר שָׁנִים!", "I've played here for ten years!"]
       ] } },
 
     { id: "shopper", zone: "market", name: ["פְּנִינָה", "Pnina"],
@@ -1471,7 +1471,7 @@ MK_PEOPLE.il = {
         ["סוֹד: הָרְחוֹב הַזֶּה מַגִּיעַ לְשַׁעַר שְׁכֶם.", "A secret: this street leads to Damascus Gate."],
         ["הֶחָתוּלִים הֵם הַמְּלָכִים שֶׁל הָעִיר הָעַתִּיקָה.", "The cats are the kings of the Old City."],
         ["אֲנִי מְדַבֵּר עֲרָבִית, עִבְרִית וְאַנְגְּלִית. וּקְצָת סִינִית!", "I speak Arabic, Hebrew and English. And a little Chinese!"],
-        ["פַּעַם מָצָאתִי מַטְבֵּעַ יָשָׁן בֵּין הָאֲבָנִים. אוּלַי גַּם אַתָּה תִּמְצָא!", "Once I found an old coin between the stones. Maybe you'll find one too!", "פַּעַם מָצָאתִי מַטְבֵּעַ יָשָׁן בֵּין הָאֲבָנִים. אוּלַי גַּם אַתְּ תִּמְצְאִי!"],
+        ["פַּעַם מָצָאתִי מַטְבֵּעַ יָשָׁן בֵּין הָאֲבָנִים!", "Once I found an old coin between the stones!"],
         ["בַּסִּמְטָאוֹת אֵין מְכוֹנִיּוֹת. רַק טְרַקְטוֹרִים קְטַנְטַנִּים!", "No cars in the alleys. Just tiny little tractors!"]
       ] } },
 
@@ -1496,7 +1496,7 @@ MK_PEOPLE.il = {
         ["מַיִם בָּעֵינַיִם? לֹא לְשַׁפְשֵׁף! מַהֵר לַמִּקְלַחַת!", "Water in your eyes? Don't rub! Quick, to the shower!"],
         ["עֶשְׂרִים דַּקּוֹת בַּמַּיִם, זֶה מַסְפִּיק. אַחַר כָּךְ, מִקְלַחַת.", "Twenty minutes in the water is enough. Then, a shower."],
         ["אַל תִּשְׁתֶּה אֶת הַמַּיִם! הֵם מְלוּחִים נוֹרָא.", "Don't drink the water! It's terribly salty.", "אַל תִּשְׁתִּי אֶת הַמַּיִם! הֵם מְלוּחִים נוֹרָא."],
-        ["פֹּה כִּמְעַט אַף פַּעַם לֹא יוֹרֵד גֶּשֶׁם. שֶׁמֶשׁ כָּל הַשָּׁנָה!", "It almost never rains here. Sun all year round!"],
+        ["פֹּה יֵשׁ שֶׁמֶשׁ כִּמְעַט כָּל הַשָּׁנָה!", "Here it's sunny almost all year!"],
         ["רוֹאֶה אֶת הֶהָרִים מִמּוּל? זֶה יַרְדֵּן.", "See the mountains across the water? That's Jordan.", "רוֹאָה אֶת הֶהָרִים מִמּוּל? זֶה יַרְדֵּן."]
       ] } },
 
@@ -1522,7 +1522,7 @@ MK_PEOPLE.il = {
         ["מָצָאתִי פֹּה זְכוּכִית יָם יְרֻקָּה! הַגַּלִּים מְלַטְּשִׁים אוֹתָהּ שָׁנִים.", "I found green sea glass here! The waves polish it for years."],
         ["דֶּגֶל שָׁחֹר אוֹמֵר: אָסוּר לְהִכָּנֵס לַמַּיִם!", "A black flag means: no going into the water!"],
         ["בַּשְּׁקִיעָה כֻּלָּם עוֹצְרִים לְהִסְתַּכֵּל. מַמָּשׁ!", "At sunset everyone stops to watch. Really!"],
-        ["רוֹאֶה אֶת יָפוֹ הָעַתִּיקָה? מִשָּׁם רוֹאִים אֶת כָּל תֵּל אָבִיב.", "See Old Jaffa? From up there you can see all of Tel Aviv.", "רוֹאָה אֶת יָפוֹ הָעַתִּיקָה? מִשָּׁם רוֹאִים אֶת כָּל תֵּל אָבִיב."]
+        ["מִיָּפוֹ הָעַתִּיקָה רוֹאִים אֶת כָּל תֵּל אָבִיב!", "From Old Jaffa you can see all of Tel Aviv!"]
       ] } }
   ]
 };

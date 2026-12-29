@@ -101,15 +101,18 @@ function mkDrawDaylight(ctx, z, view) {
 }
 
 // ❗ a favor to ask · 📦 I have what they asked for · ✅ my order is ready (over the trader's head).
+function mkMarkerOf(p) {
+  const s = mkSave();
+  if (s.orders.some((o) => o.by === p.id && o.ready <= Date.now())) return "✅";
+  if (s.tasks.some((task) => task.by === p.id && mkCount(task.item) >= task.n)) return "📦";
+  if (s.offers[p.id] && !s.tasks.some((task) => task.by === p.id)) return "❗";
+  return s.orders.some((o) => o.by === p.id) ? "⏳" : null;
+}
 function mkDrawMarkers(ctx) {
   const s = mkSave(), t = MK.tile;
   for (const p of mk.zone.points) {
     if (p.kind !== "trader") continue;
-    let icon = null;
-    if (s.orders.some((o) => o.by === p.id && o.ready <= Date.now())) icon = "✅";
-    else if (s.tasks.some((task) => task.by === p.id && mkCount(task.item) >= task.n)) icon = "📦";
-    else if (s.offers[p.id] && !s.tasks.some((task) => task.by === p.id)) icon = "❗";
-    else if (s.orders.some((o) => o.by === p.id)) icon = "⏳";
+    const icon = mkMarkerOf(p);
     if (!icon) continue;
     const spot = mkTraderSpot(p);
     const bob = Math.sin(mk.time * 3 + p.x) * 3;
@@ -190,20 +193,21 @@ function mkTraderOpened(person) {
   if (task) {
     const item = mkItem(task.item);
     if (item && mkCount(task.item) >= task.n) {
-      mkLater(1.6, () => {
+      sc.special = { item, en: `📦 Give them: ${mkEnName(item)}`, he: `📦 מוֹסְרִים: ${mkLang() === "he" ? item.t : item.n}`, go: () => {
         if (mk.scene !== sc) return;
+        mkList(null);
         sc.step = "favor";
         // (2026-12-24e, Daniel: the dialogue was "really messed up": they never said a word about the order. Now they
         // notice it, I hand it over with the SAME line the button shows, and they pay saying how much.)
         mkSay(mkOrderLine("see", { item, askForm: true }), "happy");
-        mkHintIn(`📦 Your order: ${task.n > 1 ? task.n + " × " : ""}${mkEnName(item)} for ${mkDigits(task.reward)}. You have it: hand it over!`, `📦 הַהַזְמָנָה: ${task.n > 1 ? task.n + " × " : ""}${item.t} בְּ-${mkDigits(task.reward)}. יֵשׁ לָכֶם: מוֹסְרִים!`);
+        mkHintIn(`📦 Your order: ${task.n > 1 ? task.n + " × " : ""}${mkEnName(item)} = ${mkDigits(task.reward)}. Hand it over!`, `📦 הַהַזְמָנָה: ${task.n > 1 ? task.n + " × " : ""}${mkLang() === "he" ? item.t : item.n} = ${mkDigits(task.reward)}. מוֹסְרִים!`);
         const handOver = mkPhrase("deliver", { item, askForm: true });
         mkActions([
           { line: handOver, cls: "mk-good-act", go: () => mkDeliver(person, task, handOver) },
-          { english: "Later", hebrew: "אַחַר כָּךְ", cls: "mk-quiet", go: () => mkTraderMode(person.crafts ? "make" : "buy") },
+          { english: "Later", hebrew: "אַחַר כָּךְ", cls: "mk-quiet", go: () => mkTraderMode("start") },
         ]);
         mkGoods([item], () => {}, { tag: () => `×${task.n}` });
-      });
+      } };
       return true;
     }
     if (Math.random() < 0.4 && item) mkLater(2.2, () => { if (mk.scene === sc && sc.step === "browse") mkSay(mkTheir(person, "waiting", { item, askForm: true }, "waiting"), "think"); });
@@ -214,12 +218,13 @@ function mkTraderOpened(person) {
   if (offer && s.tasks.length < 4) {
     const item = mkItem(offer.item);
     if (!item) return false;
-    mkLater(1.8, () => {
+    sc.special = { item, en: "❗ They have a request", he: "❗ יֵשׁ בַּקָּשָׁה", go: () => {
       if (mk.scene !== sc) return;
+      mkList(null);
       sc.step = "favor";
       mkSay(mkTheir(person, "request", { item, askForm: true }, "request"), "think");
       mkGoods([item], () => {}, { tag: () => `×${offer.n}` });
-      mkHintIn(`A favor: bring ${offer.n > 1 ? offer.n + " × " : ""}${mkEnName(item)}. Reward: ${mkDigits(offer.reward)} and ❤️.`, `טוֹבָה: לְהָבִיא ${offer.n > 1 ? offer.n + " × " : ""}${item.t}. פְּרָס: ${mkDigits(offer.reward)} וְ-❤️.`);
+      mkHintIn(`Bring ${offer.n > 1 ? offer.n + " × " : ""}${mkEnName(item)}. Reward: ${mkDigits(offer.reward)} and ❤️.`, `לְהָבִיא ${offer.n > 1 ? offer.n + " × " : ""}${item.t}. פְּרָס: ${mkDigits(offer.reward)} וְ-❤️.`);
       mkActions([
         { english: "👍 Yes, I'll bring it!", hebrew: "👍 כֵּן, אָבִיא!", cls: "mk-good-act", go: () => {
           s.tasks.push({ by: person.id, item: offer.item, n: offer.n, reward: offer.reward, day: mkDay(), zone: mk.zone.id });
@@ -228,11 +233,11 @@ function mkTraderOpened(person) {
           playSound("item");
           mkSay(mkTheir(person, "thanks", { item }), "happy");
           mkHint("📜 Added to your notebook.", "📜 נוֹסַף לַמַּחְבֶּרֶת.");
-          mkLater(1.4, () => mk.scene === sc && mkTraderMode(person.crafts ? "make" : "buy"));
+          mkLater(1.4, () => mk.scene === sc && mkTraderMode("start"));
         } },
-        { english: "Not now", hebrew: "לֹא עַכְשָׁו", cls: "mk-quiet", go: () => { delete s.offers[person.id]; mkStore(); mkTraderMode(person.crafts ? "make" : "buy"); } },
+        { english: "Not now", hebrew: "לֹא עַכְשָׁו", cls: "mk-quiet", go: () => { delete s.offers[person.id]; mkStore(); mkTraderMode("start"); } },
       ]);
-    });
+    } };
     return false;
   }
   return false;
@@ -274,7 +279,7 @@ function mkDeliver(person, task, said) {
     mkHintIn(`📦 Order done: +${mkDigits(task.reward)} and ❤️`, `📦 הַהַזְמָנָה נִמְסְרָה: +${mkDigits(task.reward)} וְ-❤️`);
     mkLater(2.4, () => { // (after their thank-you: a new heart may bring a line of its own)
       mkFriendAdd(person, 100);
-      mkLater(2.2, () => mk.scene === sc && mkTraderMode(person.crafts ? "make" : "buy"));
+      mkLater(2.2, () => mk.scene === sc && mkTraderMode("start"));
     });
   });
 }
@@ -321,8 +326,8 @@ function mkGiftMode(person) {
     });
   }, { tag: (it) => `×${s.inv[it.id]}${f.known && f.known[it.id] ? " " + { giftLove: "😍", giftLike: "🙂", giftMeh: "😐", giftHate: "😖" }[f.known[it.id]] : ""}`, empty: ["Nothing to give yet.", "עוֹד אֵין מָה לָתֵת."] });
   mk.scene.step = "browse";
-  mkHintIn(f.giftDay === mkDay() ? "You already gave a gift today. (Another one counts a little.)" : "Give something from your bag. What do they love? Try and see!",
-    f.giftDay === mkDay() ? "כְּבָר נְתַתֶּם מַתָּנָה הַיּוֹם. (עוֹד אַחַת נֶחְשֶׁבֶת קְצָת.)" : "נוֹתְנִים מַשֶּׁהוּ מֵהַתִּיק. מָה הֵם אוֹהֲבִים? מְנַסִּים!");
+  mkHintIn(f.giftDay === mkDay() ? "You already gave a gift today." : "Give a gift. What do they love?",
+    f.giftDay === mkDay() ? "כְּבָר נְתַתֶּם מַתָּנָה הַיּוֹם." : "נוֹתְנִים מַתָּנָה. מָה הֵם אוֹהֲבִים?");
   mkActions([{ english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() }]);
 }
 
@@ -342,8 +347,8 @@ function mkChatMode(person) {
   };
   next();
   mkGoods([], () => {});
-  mkHintIn(mkHearts(person.id) >= 1 ? "A friend tells you things… (tap the bubble to see it in your language)" : "Chat once a day to become friends. Friends tell you more!",
-    mkHearts(person.id) >= 1 ? "חָבֵר מְסַפֵּר דְּבָרִים… (לְחִיצָה עַל הַבּוּעָה מְתַרְגֶּמֶת)" : "מְדַבְּרִים פַּעַם בְּיוֹם כְּדֵי לְהִתְחַבֵּר. חֲבֵרִים מְסַפְּרִים יוֹתֵר!");
+  mkHintIn(mkHearts(person.id) >= 1 ? "Tap the bubble to translate." : "Chat every day to become friends!",
+    mkHearts(person.id) >= 1 ? "לוֹחֲצִים עַל הַבּוּעָה לְתַרְגּוּם." : "מְדַבְּרִים כָּל יוֹם כְּדֵי לְהִתְחַבֵּר!");
   mkActions([
     { english: "💬 More", hebrew: "💬 עוֹד", go: next },
     { english: "👋 Bye", hebrew: "👋 לְהִתְרָאוֹת", cls: "mk-quiet", go: () => mkCloseScene() },
@@ -518,8 +523,15 @@ function mkArrive(z) {
   mk.strays = [];
   if (kind) (z.petSpots || []).forEach(([x, y, part], i) => {
     const key = part ? `${mk.country}-${part}` : `${mk.country}-${z.id}-${i}`; // (a big place's spot keeps its old part's key: mkmJoin)
-    if (s.strays[key] === "home") return;
-    mk.strays.push({ key, x: (x + 0.5) * MK.tile, y: (y + 0.8) * MK.tile, pet: mkStrayLook(key, kind), phase: Math.random() * 9, baby: kind === "dog" });
+    // (adopted? After a while another animal, with another look, comes to live there: there is always one more to find)
+    const g = s.strayGen[key];
+    if (s.strays[key] === "home") {
+      if (g && Date.now() - g.at < MK.strayBack * 60000) return;
+      delete s.strays[key];
+      if (!g) s.strayGen[key] = { n: 1, at: 0 }; // (adopted before 2026-12-29)
+    }
+    const n = (s.strayGen[key] && s.strayGen[key].n) || 0;
+    mk.strays.push({ key, x: (x + 0.5) * MK.tile, y: (y + 0.8) * MK.tile, pet: mkStrayLook(n ? `${key}~${n}` : key, kind), phase: Math.random() * 9, baby: kind === "dog" });
   });
   mkPlacePet();
   mk.petGiftAt = mk.time + MK.petGiftEvery[0] + Math.random() * (MK.petGiftEvery[1] - MK.petGiftEvery[0]);
@@ -691,7 +703,9 @@ function mkOpenPet(pet, stray) {
 function mkAdoptNames(pet, stray) {
   const s = mkSave();
   const lists = MK_PET_NAMES[mkLang()] || MK_PET_NAMES[mk.country] || {};
-  const names = shuffle([...(lists[pet.kind] || lists.cat || ["Lulu", "Mitzi", "Shoko", "Pitzi", "Bamba", "Tutu"])]).slice(0, 6);
+  // (names no pet of mine has yet come first)
+  const mine = new Set(s.pets.map((p) => p.name)), all = shuffle([...(lists[pet.kind] || lists.cat || ["Lulu", "Mitzi", "Shoko", "Pitzi", "Bamba", "Tutu"])]);
+  const names = [...all.filter((n) => !mine.has(n)), ...all.filter((n) => mine.has(n))].slice(0, 6);
   mkISay(mkPhrase("adopt"));
   mkHintIn("What will you call it?", "בּוֹחֲרִים לוֹ שֵׁם:");
   mkGoods([], () => {});
@@ -703,6 +717,7 @@ function mkAdoptNames(pet, stray) {
     const mine = { ...pet, name: n, love: 3, fed: Date.now(), at: Date.now(), home: !room };
     s.pets.push(mine);
     s.strays[stray.key] = "home";
+    s.strayGen[stray.key] = { n: ((s.strayGen[stray.key] && s.strayGen[stray.key].n) || 0) + 1, at: Date.now() };
     mk.strays = (mk.strays || []).filter((a) => a !== stray);
     mkStore();
     playSound("win");

@@ -434,7 +434,7 @@ function mkLetGo(kind, moving) {
     if (s.home && typeof s.home === "object") for (const key of Object.keys(s.home)) if (Array.isArray(s.home[key])) for (const x of s.home[key]) if (x) put(x);
     s.home = {}; own.house = null; own.houseTo = 0;
     // (Daniel: "their pets would be following them again")
-    for (const pet of s.pets || []) if (pet.home) { pet.home = false; pets++; }
+    for (const pet of s.pets || []) if (pet.home && mkPetsWithMe().length < MK.petsNoHome) { pet.home = false; pets++; }
     if (pets && typeof mkPlacePet === "function") { try { mkPlacePet(); } catch {} }
     if (mk.home && typeof mkLeaveHome === "function") { try { mkLeaveHome(); } catch {} }
   }

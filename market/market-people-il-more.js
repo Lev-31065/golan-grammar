@@ -58,7 +58,7 @@ MK_PEOPLE.il.traders.push(
         ["{offer}? אוּף. {price}, וְאַל תְּסַפֵּר לָאַרְנָק שֶׁלִּי.", "{offer}? Ugh. {price}, and don't tell my wallet.", "{offer}? אוּף. {price}, וְאַל תְּסַפְּרִי לָאַרְנָק שֶׁלִּי."]
       ],
       accept: [
-        ["{offer}. טוֹב. אֲנִי רוֹשֵׁם בַּפִּנְקָס: לֹא לַעֲשׂוֹת אֶת זֶה שׁוּב.", "{offer}. Fine. I'm writing in my notebook: never do that again."],
+        ["{offer}. טוֹב. אֲבָל רַק הַפַּעַם!", "{offer}. Fine. But only this time!"],
         ["נוּ, {offer}. קַח, וְתַגִּיד שָׁלוֹם לְאִמָּא.", "Well, {offer}. Take it, and say hi to your mom.", "נוּ, {offer}. קְחִי, וְתַגִּידִי שָׁלוֹם לְאִמָּא."],
         ["{offer}... אוּף, אֲנִי רַךְ מִדַּי. אַל תְּסַפֵּר לְאַף אֶחָד.", "{offer}... ugh, I'm too soft. Don't tell anyone.", "{offer}... אוּף, אֲנִי רַךְ מִדַּי. אַל תְּסַפְּרִי לְאַף אֶחָד."]
       ],
@@ -72,7 +72,7 @@ MK_PEOPLE.il.traders.push(
       ],
       insult: [
         ["{offer}?! בִּשְׁבִיל זֶה תִּקְנֶה... שַׂקִּית. רֵיקָה.", "{offer}?! For that you can buy... a bag. An empty one.", "{offer}?! בִּשְׁבִיל זֶה תִּקְנִי... שַׂקִּית. רֵיקָה."],
-        ["{offer}? בְּחַיַּי, גַּם הֶחָתוּל שֶׁלִּי מְשַׁלֵּם יוֹתֵר. וְהוּא בִּכְלָל לֹא מְשַׁלֵּם!", "{offer}? I swear, even my cat pays more. And he doesn't pay at all!"]
+        ["{offer}? אֲפִילוּ הֶחָתוּל שֶׁלִּי מְשַׁלֵּם יוֹתֵר!", "{offer}? Even my cat pays more!"]
       ],
       confused: [
         ["מָה? הָרַדְיוֹ חָזָק. עוֹד פַּעַם.", "What? The radio's loud. Again."],
@@ -89,12 +89,12 @@ MK_PEOPLE.il.traders.push(
         ["יַאלְלָה. תִּסְתַּכֵּל לַצְּדָדִים כְּשֶׁאַתָּה חוֹצֶה, יֵשׁ רַכֶּבֶת קַלָּה!", "Yalla. Look both ways when you cross, there's the light rail!", "יַאלְלָה. תִּסְתַּכְּלִי לַצְּדָדִים כְּשֶׁאַתְּ חוֹצָה, יֵשׁ רַכֶּבֶת קַלָּה!"]
       ],
       chat: [
-        ["פָּתַחְתִּי אֶת הַמַּכּוֹלֶת לִפְנֵי חֲמִשִּׁים שָׁנָה. אָז לֶחֶם עָלָה אֲגוֹרוֹת.", "I opened the store fifty years ago. Back then bread cost a few agorot."],
+        ["פָּתַחְתִּי אֶת הַמַּכּוֹלֶת לִפְנֵי חֲמִשִּׁים שָׁנָה.", "I opened the store fifty years ago."],
         ["מַכּוֹלֶת זֶה כְּמוֹ מִשְׁפָּחָה. כֻּלָּם בָּאִים, כֻּלָּם מִתְלוֹנְנִים.", "A corner store is like a family. Everyone comes, everyone complains."],
         ["בַּפִּנְקָס שֶׁלִּי כָּתוּב מִי חַיָּב לִי כֶּסֶף. חֲצִי שְׁכוּנָה!", "My notebook says who owes me money. Half the neighborhood!"],
-        ["רְחוֹב אַגְרִיפָּס נִקְרָא עַל שֵׁם הַמֶּלֶךְ אַגְרִיפָּס. מֶלֶךְ, לֹא מַכּוֹלְתָּן.", "Agripas Street is named after King Agrippa. A king, not a grocer."],
-        ["כָּל שָׁעָה עֲגֻלָּה יֵשׁ חֲדָשׁוֹת בָּרַדְיוֹ. אָז כֻּלָּם פֹּה שׁוֹתְקִים!", "Every hour on the hour there's news on the radio. Then everyone here goes quiet!"],
-        ["לָמָּה קוֹרְאִים לוֹ גִ׳ינְגִ׳י? כִּי הוּא כָּתֹם. אֲנִי לֹא מְסַבֵּךְ דְּבָרִים.", "Why is he called Ginger? Because he's orange. I don't complicate things."]
+        ["רְחוֹב אַגְרִיפָּס נִקְרָא עַל שֵׁם מֶלֶךְ!", "Agripas Street is named after a king!"],
+        ["יֵשׁ חֲדָשׁוֹת בָּרַדְיוֹ? כֻּלָּם פֹּה שׁוֹתְקִים!", "News on the radio? Everyone here goes quiet!"],
+        ["לָמָּה גִ׳ינְגִ׳י? כִּי הוּא כָּתֹם!", "Why Ginger? Because he's orange!"]
       ],
       buy: [
         ["{item}? נוּ, אֶת זֶה אֶפְשָׁר לִמְכֹּר. {price}.", "{item}? Well, that I can sell. {price}."],
@@ -126,17 +126,17 @@ MK_PEOPLE.il.traders.push(
       ],
       levelUp: [
         ["טוֹב, אַתָּה בְּסֵדֶר. מֵעַכְשָׁו אַתָּה בַּפִּנְקָס, בַּצַּד הַטּוֹב.", "Okay, you're alright. From now on you're in my notebook, on the good side.", "טוֹב, אַתְּ בְּסֵדֶר. מֵעַכְשָׁו אַתְּ בַּפִּנְקָס, בַּצַּד הַטּוֹב."],
-        ["אַתָּה יָכוֹל לָשֶׁבֶת עַל הַשְּׁרַפְרַף שֶׁלִּי. אַף אֶחָד לֹא יוֹשֵׁב עָלָיו!", "You can sit on my stool. Nobody sits on it!", "אַתְּ יְכוֹלָה לָשֶׁבֶת עַל הַשְּׁרַפְרַף שֶׁלִּי. אַף אֶחָד לֹא יוֹשֵׁב עָלָיו!"]
+        ["בּוֹא, שֵׁב עַל הַשְּׁרַפְרַף שֶׁלִּי!", "Come, sit on my stool!", "בּוֹאִי, שְׁבִי עַל הַשְּׁרַפְרַף שֶׁלִּי!"]
       ],
       gossip: [
-        ["סַסּוֹן מֵהַפָלָאפֶל שָׂם כִּסְאוֹת עַל הַמִּדְרָכָה שֶׁלִּי. עֶשְׂרִים שָׁנָה! ...אֲבָל הַפָלָאפֶל שֶׁלּוֹ טוֹב.", "Sasson from the falafel puts chairs on my sidewalk. Twenty years! ...But his falafel is good."],
-        ["עוּזִי מֵהַשּׁוּק אוֹמֵר שֶׁהַחֲמוּצִים שֶׁלִּי מִקֻּפְסָה. שֶׁיַּגִּיד. שֶׁלִּי יוֹתֵר זוֹלִים.", "Uzi from the shuk says my pickles come out of a can. Let him talk. Mine are cheaper."],
-        ["שִׁימִי מֵהַיַּד הַשְּׁנִיָּה קָנָה מִמֶּנִּי פַּעַם מְקָרֵר שָׁבוּר. עַד הַיּוֹם הוּא מְנַסֶּה לִמְכֹּר אוֹתוֹ.", "Shimi from the secondhand shop once bought a broken fridge from me. He's still trying to sell it."],
-        ["סַבָּא נִסִּים מְנַצֵּחַ אוֹתִי בְּשֵׁשׁ־בֵּשׁ כָּל יוֹם. אֲנִי נוֹתֵן לוֹ לְנַצֵּחַ. כִּמְעַט.", "Grandpa Nissim beats me at backgammon every day. I let him win. Almost."]
+        ["סַסּוֹן שָׂם כִּסְאוֹת עַל הַמִּדְרָכָה שֶׁלִּי. עֶשְׂרִים שָׁנָה!", "Sasson puts chairs on my sidewalk. Twenty years!"],
+        ["הַחֲמוּצִים שֶׁל עוּזִי טוֹבִים. שֶׁלִּי יוֹתֵר זוֹלִים!", "Uzi's pickles are good. Mine are cheaper!"],
+        ["שִׁימִי קָנָה מִמֶּנִּי מְקָרֵר שָׁבוּר. הוּא עוֹד אֶצְלוֹ!", "Shimi bought a broken fridge from me. He still has it!"],
+        ["סַבָּא נִסִּים תָּמִיד מְנַצֵּחַ אוֹתִי בְּשֵׁשׁ־בֵּשׁ.", "Grandpa Nissim always beats me at backgammon."]
       ],
       jealous: [
-        ["קָנִיתָ אֵצֶל {name}? אֶצְלִי זֶה הָיָה יוֹתֵר זוֹל. רַק שֶׁתֵּדַע.", "You bought from {name}? It was cheaper here. Just so you know.", "קָנִית אֵצֶל {name}? אֶצְלִי זֶה הָיָה יוֹתֵר זוֹל. רַק שֶׁתֵּדְעִי."],
-        ["אָה, {name}. נוּ, לְכָל אֶחָד יֵשׁ טַעַם. גַּם טַעַם רַע.", "Ah, {name}. Well, everyone has taste. Even bad taste."]
+        ["קָנִיתָ אֵצֶל {name}? אֶצְלִי זֶה יוֹתֵר זוֹל!", "You bought from {name}? It's cheaper here!", "קָנִית אֵצֶל {name}? אֶצְלִי זֶה יוֹתֵר זוֹל!"],
+        ["{name}? נוּ, לְכָל אֶחָד יֵשׁ טַעַם.", "{name}? Well, everyone has their own taste."]
       ],
       request: [
         ["תַּגִּיד, אַתָּה יָכוֹל לְהָבִיא לִי {item}? הַסַּפָּק שׁוּב מְאַחֵר.", "Say, could you bring me {item}? The supplier is late again.", "תַּגִּידִי, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? הַסַּפָּק שׁוּב מְאַחֵר."],
@@ -208,12 +208,12 @@ MK_PEOPLE.il.traders.push(
         ["לְהִתְרָאוֹת, מֹתֶק! תַּגִּיד שָׁלוֹם לַאֲבִיבָה מִמֶּנִּי.", "See you, sweetie! Say hi to Aviva for me.", "לְהִתְרָאוֹת, מֹתֶק! תַּגִּידִי שָׁלוֹם לַאֲבִיבָה מִמֶּנִּי."]
       ],
       chat: [
-        ["אַרְבָּעִים שָׁנָה אֲנִי מוֹכֶרֶת בַּדִּים. אֲנִי יוֹדַעַת מָה כֻּלָּם לָבְשׁוּ בַּחֲתֻנָּה שֶׁלָּהֶם!", "Forty years I've sold fabric. I know what everyone wore at their wedding!"],
+        ["אֲנִי מוֹכֶרֶת בַּדִּים כְּבָר אַרְבָּעִים שָׁנָה!", "I've sold fabric for forty years!"],
         ["כֻּתְנָה בָּאָה מִצֶּמַח. צֶמֶר בָּא מִכְּבָשִׂים. וּמֶשִׁי? מִתּוֹלָעִים קְטַנּוֹת!", "Cotton comes from a plant. Wool comes from sheep. And silk? From tiny worms!"],
-        ["פִּשְׁתָּן הוּא אֶחָד הַבַּדִּים הֲכִי עַתִּיקִים בָּעוֹלָם. הוּא מוֹפִיעַ גַּם בַּתַּנַ״ךְ!", "Linen is one of the oldest fabrics in the world. It's even in the Bible!"],
+        ["פִּשְׁתָּן הוּא בַּד עַתִּיק. הוּא גַּם בַּתַּנַ״ךְ!", "Linen is an ancient fabric. It's even in the Bible!"],
         ["אֲחוֹתִי אֲבִיבָה הָיְתָה זַמֶּרֶת אוֹפֶּרָה. עַכְשָׁו הִיא שָׁרָה לַבְּגָדִים.", "My sister Aviva was an opera singer. Now she sings to the clothes."],
-        ["הַבַּד הַכָּחֹל שֶׁל הַגִ׳ינְס נִקְרָא דֶּנִים. הַשֵּׁם בָּא מֵעִיר בְּצָרְפַת.", "The blue fabric of jeans is called denim. The name comes from a town in France."],
-        ["טֶלֶפוֹן? אֲנִי לֹא צְרִיכָה. כָּל הַשְּׁכוּנָה בָּאָה לְסַפֵּר לִי הַכֹּל.", "A phone? I don't need one. The whole neighborhood comes to tell me everything."]
+        ["לַבַּד שֶׁל הַגִ׳ינְס קוֹרְאִים דֶּנִים.", "The fabric of jeans is called denim."],
+        ["טֶלֶפוֹן? לֹא צָרִיךְ. כֻּלָּם מְסַפְּרִים לִי הַכֹּל!", "A phone? No need. Everyone tells me everything!"]
       ],
       buy: [
         ["{item}? אוֹ, אֲנִי אוֹהֶבֶת! {price}, טוֹב, בּוּבָּה?", "{item}? Oh, I love it! {price}, okay, doll?"],
@@ -224,7 +224,7 @@ MK_PEOPLE.il.traders.push(
         ["אֲנִי נוֹתֶנֶת {offer}, וְאַתָּה נוֹתֵן {item}. מַתְאִים כְּמוֹ כַּפְתּוֹר!", "I give {offer}, and you give {item}. Fits like a button!", "אֲנִי נוֹתֶנֶת {offer}, וְאַתְּ נוֹתֶנֶת {item}. מַתְאִים כְּמוֹ כַּפְתּוֹר!"]
       ],
       nobuy: [
-        ["אוֹי, בּוּבָּה, זֶה לֹא בַּד. אֲנִי קוֹנָה רַק בַּדִּים וְחוּטִים.", "Oh, doll, that's not fabric. I only buy fabrics and threads."],
+        ["אוֹי, בּוּבָּה, אֲנִי קוֹנָה רַק בַּדִּים וְחוּטִים.", "Oh, doll, I only buy fabrics and threads."],
         ["לֹא, מֹתֶק. אֵין לִי מָקוֹם, אֲפִילוּ לְכַפְתּוֹר אֶחָד.", "No, sweetie. I have no room, not even for one button."]
       ],
       giftLove: [
@@ -245,17 +245,17 @@ MK_PEOPLE.il.traders.push(
       ],
       levelUp: [
         ["אַתָּה כְּבָר כְּמוֹ מִשְׁפָּחָה! מֵעַכְשָׁו, מְחִיר שֶׁל מִשְׁפָּחָה.", "You're like family now! From now on, a family price.", "אַתְּ כְּבָר כְּמוֹ מִשְׁפָּחָה! מֵעַכְשָׁו, מְחִיר שֶׁל מִשְׁפָּחָה."],
-        ["בּוֹא, אֲנִי אֲסַפֵּר לְךָ סוֹד שֶׁל הַשְּׁכוּנָה... אֲבָל רַק לְךָ!", "Come here, I'll tell you a neighborhood secret... but only you!", "בּוֹאִי, אֲנִי אֲסַפֵּר לָךְ סוֹד שֶׁל הַשְּׁכוּנָה... אֲבָל רַק לָךְ!"]
+        ["בּוֹא, אֲסַפֵּר לְךָ סוֹד... אֲבָל רַק לְךָ!", "Come, I'll tell you a secret... but only you!", "בּוֹאִי, אֲסַפֵּר לָךְ סוֹד... אֲבָל רַק לָךְ!"]
       ],
       gossip: [
-        ["שָׁמַעְתָּ? שׁוּלָה מֵהַמְּתוּקִים מְאֹהֶבֶת בְּעוּזִי מֵהַזֵּיתִים! כֻּלָּם יוֹדְעִים, חוּץ מִמֶּנּוּ.", "Did you hear? Shula from the sweets is in love with Uzi from the olives! Everyone knows, except him.", "שָׁמַעְתְּ? שׁוּלָה מֵהַמְּתוּקִים מְאֹהֶבֶת בְּעוּזִי מֵהַזֵּיתִים! כֻּלָּם יוֹדְעִים, חוּץ מִמֶּנּוּ."],
-        ["אֲחוֹתִי אֲבִיבָה אוֹמֶרֶת שֶׁהַבַּדִּים שֶׁלִּי זוֹלִים. אֲנִי אוֹמֶרֶת שֶׁהִיא שָׁרָה חָזָק מִדַּי. וְאָז אֲנַחְנוּ שׁוֹתוֹת קָפֶה.", "My sister Aviva says my fabrics are cheap. I say she sings too loud. And then we drink coffee."],
-        ["גַ׳מִיל מֵהָעִיר הָעַתִּיקָה מוֹכֵר ׳מֶשִׁי׳ שֶׁהוּא בִּכְלָל פּוֹלִיאֶסְטֶר. אֲנִי מַרְגִּישָׁה אֶת זֶה בָּאֶצְבָּעוֹת!", "Jamil from the Old City sells 'silk' that's really polyester. I can feel it with my fingers!"],
-        ["מָאיָה מֵחֲנוּת הַחַיּוֹת? אֲנִי נוֹתֶנֶת לָהּ שְׁאֵרִיּוֹת צֶמֶר לַחֲתוּלִים. הֵם מְשַׂחֲקִים שָׁעוֹת!", "Maya from the pet shop? I give her wool scraps for the cats. They play for hours!"]
+        ["שָׁמַעְתָּ? שׁוּלָה מְאֹהֶבֶת בְּעוּזִי! כֻּלָּם יוֹדְעִים.", "Did you hear? Shula is in love with Uzi! Everyone knows.", "שָׁמַעְתְּ? שׁוּלָה מְאֹהֶבֶת בְּעוּזִי! כֻּלָּם יוֹדְעִים."],
+        ["אֲחוֹתִי אֲבִיבָה שָׁרָה חָזָק מִדַּי. אֲנִי אוֹהֶבֶת אוֹתָהּ!", "My sister Aviva sings too loud. I love her!"],
+        ["הַמֶּשִׁי שֶׁל גַ׳מִיל? זֶה בִּכְלָל פּוֹלִיאֶסְטֶר!", "Jamil's silk? It's really polyester!"],
+        ["אֲנִי נוֹתֶנֶת לְמָאיָה צֶמֶר לַחֲתוּלִים. הֵם מְשַׂחֲקִים!", "I give Maya wool for the cats. They play!"]
       ],
       jealous: [
-        ["קָנִיתָ אֵצֶל {name}? אוֹי, הַלֵּב שֶׁלִּי. נוּ, לְפָחוֹת זֶה צֶבַע יָפֶה.", "You bought from {name}? Oh, my heart. Well, at least it's a nice color.", "קָנִית אֵצֶל {name}? אוֹי, הַלֵּב שֶׁלִּי. נוּ, לְפָחוֹת זֶה צֶבַע יָפֶה."],
-        ["{name}? פְּפְף. בַּפַּעַם הַבָּאָה תָּבוֹא אֵלַי, אֲנִי אֶתֵּן לְךָ מְחִיר יוֹתֵר טוֹב.", "{name}? Pfft. Next time come to me, I'll give you a better price.", "{name}? פְּפְף. בַּפַּעַם הַבָּאָה תָּבוֹאִי אֵלַי, אֲנִי אֶתֵּן לָךְ מְחִיר יוֹתֵר טוֹב."]
+        ["קָנִיתָ אֵצֶל {name}? אוֹי, הַלֵּב שֶׁלִּי!", "You bought from {name}? Oh, my heart!", "קָנִית אֵצֶל {name}? אוֹי, הַלֵּב שֶׁלִּי!"],
+        ["{name}? בַּפַּעַם הַבָּאָה תָּבוֹא אֵלַי!", "{name}? Next time, come to me!", "{name}? בַּפַּעַם הַבָּאָה תָּבוֹאִי אֵלַי!"]
       ],
       request: [
         ["בּוּבָּה, אַתָּה יָכוֹל לְהָבִיא לִי {item}? בִּשְׁבִיל הַחַלּוֹן הֶחָדָשׁ.", "Doll, could you bring me {item}? For my new window display.", "בּוּבָּה, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? בִּשְׁבִיל הַחַלּוֹן הֶחָדָשׁ."],
@@ -327,12 +327,12 @@ MK_PEOPLE.il.traders.push(
         ["שָׁלוֹם. הַדֶּלֶת חוֹרֶקֶת, אֲנִי יוֹדֵעַ. נַגָּר עִם דֶּלֶת חוֹרֶקֶת!", "Goodbye. The door squeaks, I know. A carpenter with a squeaky door!"]
       ],
       chat: [
-        ["כָּל טַבַּעַת בַּגֶּזַע הִיא שָׁנָה אַחַת. תִּסְפֹּר אוֹתָן, וְתֵדַע בֶּן כַּמָּה הָעֵץ.", "Every ring in the trunk is one year. Count them, and you'll know how old the tree is.", "כָּל טַבַּעַת בַּגֶּזַע הִיא שָׁנָה אַחַת. תִּסְפְּרִי אוֹתָן, וְתֵדְעִי בֶּן כַּמָּה הָעֵץ."],
-        ["עֵץ זַיִת הוּא הֲכִי יָקָר. הוּא גָּדֵל לְאַט מְאֹד, וְיֵשׁ לוֹ סִיבִים מְסֻלְסָלִים.", "Olive wood is the most precious. It grows very slowly, and it has curly grain."],
-        ["אֹרֶן רַךְ וְקַל. אַלּוֹן קָשֶׁה וְכָבֵד. לְכָל עֵץ יֵשׁ אֹפִי.", "Pine is soft and light. Oak is hard and heavy. Every wood has its own character."],
-        ["אוֹמְרִים שֶׁאָדָם הוּא כְּמוֹ עֵץ. אֲנִי אוֹמֵר: גַּם כְּמוֹ כִּסֵּא. צָרִיךְ אַרְבַּע רַגְלַיִם טוֹבוֹת.", "They say a person is like a tree. I say: also like a chair. You need four good legs."],
+        ["כָּל טַבַּעַת בַּגֶּזַע הִיא שָׁנָה אַחַת.", "Every ring in the trunk is one year."],
+        ["עֵץ זַיִת הוּא יָקָר. הוּא גָּדֵל לְאַט.", "Olive wood is expensive. It grows slowly."],
+        ["אֹרֶן קַל וְרַךְ. אַלּוֹן כָּבֵד וְקָשֶׁה.", "Pine is light and soft. Oak is heavy and hard."],
+        ["אָדָם הוּא כְּמוֹ כִּסֵּא: צָרִיךְ רַגְלַיִם טוֹבוֹת.", "A person is like a chair: you need good legs."],
         ["כָּל קֶשֶׁר בָּעֵץ הוּא זִכָּרוֹן שֶׁל עָנָף.", "Every knot in the wood is the memory of a branch."],
-        ["אֶת הָעֵצִים מֵבִיא לִי גִּידִי מֵהָרֵי יְרוּשָׁלַיִם. רַק עֵצִים שֶׁנָּפְלוּ, אוֹ שֶׁמֻּתָּר לִכְרֹת.", "Gidi brings me wood from the Jerusalem hills. Only trees that fell, or that may be cut."]
+        ["גִּידִי מֵבִיא לִי עֵצִים מֵהָרֵי יְרוּשָׁלַיִם.", "Gidi brings me wood from the Jerusalem hills."]
       ],
       buy: [
         ["{item}? הַמְמְ, עֵץ יָפֶה. {price}.", "{item}? Hmm, beautiful wood. {price}."],
@@ -363,28 +363,28 @@ MK_PEOPLE.il.traders.push(
         ["לֹא, יְדִידִי. גַּם פִילוֹסוֹף יוֹדֵעַ לְהַגִּיד לֹא.", "No, my friend. Even a philosopher knows how to say no.", "לֹא, יְדִידָתִי. גַּם פִילוֹסוֹף יוֹדֵעַ לְהַגִּיד לֹא."]
       ],
       levelUp: [
-        ["אַתָּה כְּמוֹ עֵץ טוֹב: כָּל פַּעַם אֲנִי מְגַלֶּה בְּךָ עוֹד טַבַּעַת.", "You're like good wood: every time, I discover another ring in you.", "אַתְּ כְּמוֹ עֵץ טוֹב: כָּל פַּעַם אֲנִי מְגַלֶּה בָּךְ עוֹד טַבַּעַת."],
+        ["אַתָּה כְּמוֹ עֵץ טוֹב: חָזָק וְיָפֶה!", "You're like good wood: strong and beautiful!", "אַתְּ כְּמוֹ עֵץ טוֹב: חֲזָקָה וְיָפָה!"],
         ["מֵעַכְשָׁו אַתָּה יוֹשֵׁב עַל הַכִּסֵּא הַטּוֹב. נְסֹרֶת תָּזוּז.", "From now on you sit on the good chair. Sawdust will move over.", "מֵעַכְשָׁו אַתְּ יוֹשֶׁבֶת עַל הַכִּסֵּא הַטּוֹב. נְסֹרֶת תָּזוּז."]
       ],
       gossip: [
-        ["גִּידִי הַחוֹטֵב מֵבִיא לְגַל מֵהַפְּרָחִים אִצְטְרֻבָּלִים. כָּל שָׁבוּעַ. הַמְמְ. אֲנִי חוֹשֵׁב שֶׁזֶּה לֹא בִּגְלַל הָאִצְטְרֻבָּלִים.", "Gidi the lumberjack brings Gal from the flowers pine cones. Every week. Hmm. I don't think it's about the pine cones."],
-        ["שִׁימִי מֵהַיַּד הַשְּׁנִיָּה מוֹכֵר כִּסְאוֹת שֶׁל בְּרָגִים וּפְלַסְטִיק. כִּסֵּא בְּלִי נְשָׁמָה.", "Shimi from the secondhand shop sells chairs of screws and plastic. A chair without a soul."],
-        ["הָגוֹפּ מֵהַקֵּרָמִיקָה מַזְמִין אֶצְלִי מִסְגְּרוֹת לָאֲרִיחִים שֶׁלּוֹ. אֲנַחְנוּ מְדַבְּרִים שָׁעוֹת עַל צְבָעִים וְעֵצִים.", "Hagop from the ceramics orders frames for his tiles from me. We talk for hours about colors and woods."]
+        ["גִּידִי מֵבִיא לְגַל אִצְטְרֻבָּלִים. כָּל שָׁבוּעַ! הַמְמְ...", "Gidi brings Gal pine cones. Every week! Hmm..."],
+        ["שִׁימִי מוֹכֵר כִּסְאוֹת פְּלַסְטִיק. כִּסֵּא בְּלִי נְשָׁמָה!", "Shimi sells plastic chairs. A chair without a soul!"],
+        ["הָגוֹפּ מַזְמִין אֶצְלִי מִסְגְּרוֹת. אֲנַחְנוּ מְדַבְּרִים שָׁעוֹת!", "Hagop orders frames from me. We talk for hours!"]
       ],
       jealous: [
-        ["קָנִיתָ אֵצֶל {name}? הַמְמְ. כָּל אֶחָד בּוֹחֵר אֶת הַדֶּרֶךְ שֶׁלּוֹ. גַּם דֶּרֶךְ עֲקֻמָּה.", "You bought from {name}? Hmm. Everyone chooses their own path. Even a crooked one.", "קָנִית אֵצֶל {name}? הַמְמְ. כָּל אֶחָד בּוֹחֵר אֶת הַדֶּרֶךְ שֶׁלּוֹ. גַּם דֶּרֶךְ עֲקֻמָּה."],
+        ["קָנִיתָ אֵצֶל {name}? הַמְמְ. זֹאת דֶּרֶךְ עֲקֻמָּה.", "You bought from {name}? Hmm. That's a crooked path.", "קָנִית אֵצֶל {name}? הַמְמְ. זֹאת דֶּרֶךְ עֲקֻמָּה."],
         ["{name}? בְּסֵדֶר. אֲבָל תִּבְדֹּק אֶת הָרַגְלַיִם. הֵן מִתְנַדְנְדוֹת, נָכוֹן?", "{name}? Fine. But check the legs. They wobble, right?", "{name}? בְּסֵדֶר. אֲבָל תִּבְדְּקִי אֶת הָרַגְלַיִם. הֵן מִתְנַדְנְדוֹת, נָכוֹן?"]
       ],
       request: [
         ["אֲנִי צָרִיךְ {item} בִּשְׁבִיל עֲבוֹדָה חֲדָשָׁה. אַתָּה יָכוֹל לְהָבִיא?", "I need {item} for a new piece. Could you bring some?", "אֲנִי צָרִיךְ {item} בִּשְׁבִיל עֲבוֹדָה חֲדָשָׁה. אַתְּ יְכוֹלָה לְהָבִיא?"],
-        ["אִם תַּעֲבֹר בֶּהָרִים, תָּבִיא לִי {item}. אֲנִי אֶזְכֹּר אֶת זֶה.", "If you pass through the hills, bring me {item}. I'll remember it.", "אִם תַּעַבְרִי בֶּהָרִים, תָּבִיאִי לִי {item}. אֲנִי אֶזְכֹּר אֶת זֶה."]
+        ["תָּבִיא לִי {item} מֵהֶהָרִים? אֲנִי אֶזְכֹּר אֶת זֶה.", "Will you bring me {item} from the hills? I'll remember it.", "תָּבִיאִי לִי {item} מֵהֶהָרִים? אֲנִי אֶזְכֹּר אֶת זֶה."]
       ],
       requestThanks: [
         ["הֵבֵאתָ. מִלָּה שֶׁל אָדָם הִיא כְּמוֹ קוֹרָה: עָלֶיהָ בּוֹנִים.", "You brought it. A person's word is like a beam: you build on it.", "הֵבֵאת. מִלָּה שֶׁל אָדָם הִיא כְּמוֹ קוֹרָה: עָלֶיהָ בּוֹנִים."],
         ["תּוֹדָה. מִזֶּה יֵצֵא מַשֶּׁהוּ יָפֶה. אוּלַי גַּם בִּשְׁבִילְךָ.", "Thanks. Something beautiful will come of this. Maybe for you, too.", "תּוֹדָה. מִזֶּה יֵצֵא מַשֶּׁהוּ יָפֶה. אוּלַי גַּם בִּשְׁבִילֵךְ."]
       ],
       waiting: [
-        ["{item}? עוֹד לֹא? בְּסֵדֶר. עֵצִים מְחַכִּים מֵאָה שָׁנָה. אֲנִי יָכוֹל לְחַכּוֹת שָׁבוּעַ.", "{item}? Not yet? Fine. Trees wait a hundred years. I can wait a week."],
+        ["{item}? עוֹד לֹא? אֲנִי יָכוֹל לְחַכּוֹת.", "{item}? Not yet? I can wait."],
         ["אֲנִי עֲדַיִן צָרִיךְ {item}. בְּלִי לַחַץ. קְצָת לַחַץ.", "I still need {item}. No pressure. A little pressure."]
       ],
       craftPrice: [
@@ -429,7 +429,7 @@ MK_PEOPLE.il.traders.push(
       ],
       accept: [
         ["{offer}! בְּרָאבוֹ! מְחִיאוֹת כַּפַּיִם!", "{offer}! Bravo! Applause!"],
-        ["{offer}... טוֹב, יַקִּירִי. רַק כִּי יֵשׁ לְךָ כְּתֵפַיִם שֶׁל זַמָּר.", "{offer}... okay, darling. Only because you have a singer's shoulders.", "{offer}... טוֹב, יַקִּירָתִי. רַק כִּי יֵשׁ לָךְ כְּתֵפַיִם שֶׁל זַמֶּרֶת."]
+        ["{offer}... טוֹב, יַקִּירִי. רַק בִּשְׁבִילְךָ!", "{offer}... okay, darling. Only for you!", "{offer}... טוֹב, יַקִּירָתִי. רַק בִּשְׁבִילֵךְ!"]
       ],
       final: [
         ["{price}! זֶה הַצְּלִיל הָאַחֲרוֹן שֶׁל הָאוֹפֶּרָה!", "{price}! That's the final note of the opera!"],
@@ -458,9 +458,9 @@ MK_PEOPLE.il.traders.push(
       chat: [
         ["שַׁרְתִּי שְׁלוֹשִׁים שָׁנָה בָּאוֹפֶּרָה. עַכְשָׁו הַמְּכוֹנָה שָׁרָה, וַאֲנִי תּוֹפֶרֶת.", "I sang in the opera for thirty years. Now the machine sings, and I sew."],
         ["כַּרְמֶן? זוֹ אוֹפֶּרָה מְפֻרְסֶמֶת. וְגַם הֶחָתוּלָה שֶׁלִּי!", "Carmen? It's a famous opera. And also my cat!"],
-        ["מְכוֹנַת הַתְּפִירָה שֶׁלִּי הָיְתָה שֶׁל סַבְתָּא שֶׁלִּי. הִיא עוֹד עוֹבֶדֶת!", "My sewing machine was my grandmother's. It still works!"],
+        ["מְכוֹנַת הַתְּפִירָה הָיְתָה שֶׁל סַבְתָּא. הִיא עוֹד עוֹבֶדֶת!", "The sewing machine was my grandmother's. It still works!"],
         ["בַּד גּוֹזְרִים לְפִי הַכִּוּוּן שֶׁל הַחוּטִים. אַחֶרֶת הַבֶּגֶד מִתְעַקֵּם.", "You cut fabric along the direction of the threads. Otherwise the garment twists."],
-        ["אֲחוֹתִי מַרְגָּלִית מוֹכֶרֶת בַּדִּים מִמּוּל, וַאֲנִי תּוֹפֶרֶת אוֹתָם. מִשְׁפָּחָה שֶׁל בַּדִּים!", "My sister Margalit sells fabric across the street, and I sew it. A family of fabric!"],
+        ["אֲחוֹתִי מַרְגָּלִית מוֹכֶרֶת בַּדִּים, וַאֲנִי תּוֹפֶרֶת!", "My sister Margalit sells fabric, and I sew!"],
         ["כִּפָּה סְרוּגָה עוֹשִׂים בְּמַסְרֵגָה קְטַנָּה, עַיִן אַחֲרֵי עַיִן.", "A knitted kippah is made with a tiny crochet hook, loop after loop."]
       ],
       buy: [
@@ -493,13 +493,13 @@ MK_PEOPLE.il.traders.push(
       ],
       levelUp: [
         ["מֵעַכְשָׁו אַתָּה בַּשּׁוּרָה הָרִאשׁוֹנָה בָּאוֹפֶּרָה שֶׁלִּי!", "From now on you're in the front row of my opera!", "מֵעַכְשָׁו אַתְּ בַּשּׁוּרָה הָרִאשׁוֹנָה בָּאוֹפֶּרָה שֶׁלִּי!"],
-        ["♪ חָבֵר חָדָשׁ, חָבֵר טוֹב! ♪ אֲנִי כּוֹתֶבֶת עָלֶיךָ שִׁיר.", "♪ A new friend, a good friend! ♪ I'm writing a song about you.", "♪ חֲבֵרָה חֲדָשָׁה, חֲבֵרָה טוֹבָה! ♪ אֲנִי כּוֹתֶבֶת עָלַיִךְ שִׁיר."]
+        ["♪ חָבֵר חָדָשׁ! ♪ אֲנִי כּוֹתֶבֶת עָלֶיךָ שִׁיר!", "♪ A new friend! ♪ I'm writing a song about you!", "♪ חֲבֵרָה חֲדָשָׁה! ♪ אֲנִי כּוֹתֶבֶת עָלַיִךְ שִׁיר!"]
       ],
       gossip: [
-        ["סַסּוֹן מֵהַפָלָאפֶל! הָרֵיחַ שֶׁל הַשֶּׁמֶן נִכְנָס לִי לַמֶּשִׁי! אֲבָל... הַפָלָאפֶל שֶׁלּוֹ שָׁוֶה אַרְיָה.", "Sasson from the falafel! The smell of the frying oil gets into my silk! But... his falafel is worth an aria."],
-        ["נָטַשָׁה מֵהַכֶּסֶף בָּאָה אֵלַי בְּיוֹם שִׁשִּׁי. אֲנַחְנוּ שׁוֹמְעוֹת אוֹפֶּרָה וּבוֹכוֹת בְּיַחַד.", "Natasha from the silver stall comes over on Fridays. We listen to opera and cry together."],
-        ["אֵלִי עִם הַדַּרְבּוּקָה מְנַגֵּן מִתַּחַת לַחַלּוֹן שֶׁלִּי. דּוּם־טַק! אָז אֲנִי שָׁרָה עוֹד יוֹתֵר חָזָק!", "Eli with the darbuka plays under my window. Doom-tak! So I sing even louder!"],
-        ["אֲחוֹתִי מַרְגָּלִית יוֹדַעַת אֶת כָּל הַסּוֹדוֹת שֶׁל הַשְּׁכוּנָה. אַל תְּסַפֵּר לָהּ כְּלוּם!", "My sister Margalit knows all the neighborhood's secrets. Don't tell her anything!", "אֲחוֹתִי מַרְגָּלִית יוֹדַעַת אֶת כָּל הַסּוֹדוֹת שֶׁל הַשְּׁכוּנָה. אַל תְּסַפְּרִי לָהּ כְּלוּם!"]
+        ["הָרֵיחַ שֶׁל הַפָלָאפֶל נִכְנָס לִי לַמֶּשִׁי!", "The falafel smell gets into my silk!"],
+        ["נָטַשָׁה וַאֲנִי שׁוֹמְעוֹת אוֹפֶּרָה וּבוֹכוֹת בְּיַחַד.", "Natasha and I listen to opera and cry together."],
+        ["אֵלִי מְנַגֵּן מִתַּחַת לַחַלּוֹן. אָז אֲנִי שָׁרָה!", "Eli plays under the window. So I sing!"],
+        ["אֲחוֹתִי מַרְגָּלִית יוֹדַעַת אֶת כָּל הַסּוֹדוֹת!", "My sister Margalit knows all the secrets!"]
       ],
       jealous: [
         ["קָנִיתָ אֵצֶל {name}? ♪ בְּגִידָה! ♪ ...טוֹב, אֲנִי סוֹלַחַת.", "You bought from {name}? ♪ Betrayal! ♪ ...okay, I forgive you.", "קָנִית אֵצֶל {name}? ♪ בְּגִידָה! ♪ ...טוֹב, אֲנִי סוֹלַחַת."],
@@ -586,11 +586,11 @@ MK_PEOPLE.il.traders.push(
         ["שָׁלוֹם. הַמְּנוֹרָה שֶׁלִּי דּוֹלֶקֶת עַד הָעֶרֶב.", "Goodbye. My lamp stays on until evening."]
       ],
       chat: [
-        ["סַבָּא שֶׁלִּי הָיָה צוֹרֵף בְּצַנְעָא, בְּתֵימָן. הוּא לִמֵּד אוֹתִי כְּשֶׁהָיִיתִי בֶּן שֶׁבַע.", "My grandfather was a silversmith in Sana'a, in Yemen. He taught me when I was seven."],
+        ["סַבָּא שֶׁלִּי הָיָה צוֹרֵף בְּתֵימָן. הוּא לִמֵּד אוֹתִי.", "My grandfather was a silversmith in Yemen. He taught me."],
         ["פִילִיגְרָן עוֹשִׂים מֵחוּטֵי כֶּסֶף דַּקִּים, מְסֻלְסָלִים כְּמוֹ תַּחְרָה.", "Filigree is made from thin silver wires, curled like lace."],
-        ["יְהוּדֵי תֵּימָן הָיוּ הַצּוֹרְפִים הֲכִי מְפֻרְסָמִים בְּכָל חֲצִי הָאִי עֲרָב.", "The Jews of Yemen were the most famous silversmiths in the whole Arabian Peninsula."],
-        ["נָטַשָׁה מֵהַשּׁוּק הָיְתָה הַתַּלְמִידָה שֶׁלִּי. עַכְשָׁו הִיא מְלַמֶּדֶת אוֹתִי מַחְשְׁבִים.", "Natasha from the shuk was my student. Now she teaches me computers."],
-        ["כֶּסֶף מַשְׁחִיר עִם הַזְּמַן. מְנַקִּים אוֹתוֹ עִם קְצָת סוֹדָה לִשְׁתִיָּה.", "Silver turns dark over time. You clean it with a little baking soda."],
+        ["יְהוּדֵי תֵּימָן הָיוּ צוֹרְפִים מְפֻרְסָמִים מְאוֹד.", "The Jews of Yemen were very famous silversmiths."],
+        ["נָטַשָׁה הָיְתָה הַתַּלְמִידָה שֶׁלִּי. עַכְשָׁו הִיא צוֹרֶפֶת!", "Natasha was my student. Now she's a silversmith!"],
+        ["כֶּסֶף מַשְׁחִיר עִם הַזְּמַן. מְנַקִּים אוֹתוֹ!", "Silver turns dark over time. You clean it!"],
         ["בַּחֲתֻנָּה תֵּימָנִית הַכַּלָּה עוֹנֶדֶת הַרְבֵּה תַּכְשִׁיטִים, וְכֶתֶר גָּבוֹהַּ!", "At a Yemenite wedding the bride wears lots of jewelry, and a tall crown!"]
       ],
       buy: [
@@ -626,16 +626,16 @@ MK_PEOPLE.il.traders.push(
         ["מֵעַכְשָׁו, הַקָּפֶה עִם הַחַוָּאיִג׳ עָלַי. זֶה תַּבְלִין תֵּימָנִי!", "From now on, the coffee with hawaij is on me. It's a Yemenite spice mix!"]
       ],
       gossip: [
-        ["עֶזְרָא מֵהַתַּבְלִינִים וַאֲנִי מִתְוַכְּחִים כְּבָר חֲמִשִּׁים שָׁנָה: הֵל אוֹ חַוָּאיִג׳ בַּקָּפֶה? אַף אֶחָד עוֹד לֹא נִצַּח.", "Ezra from the spices and I have argued for fifty years: cardamom or hawaij in the coffee? Nobody has won yet."],
-        ["גַ׳מִיל מֵהַמַּזְכָּרוֹת מוֹכֵר ׳כֶּסֶף׳ שֶׁמַּשְׁחִיר אַחֲרֵי שָׁבוּעַ. זֶה לֹא כֶּסֶף, זֶה חֲלוֹם.", "Jamil from the souvenirs sells 'silver' that turns black after a week. That's not silver, that's a dream."],
-        ["רוּתִי מֵהָאֲבָנִים מְבִיאָה לִי אַבְנֵי אֵילַת. הִיא יוֹדַעַת אֶת הַגִּיל שֶׁל כָּל אֶבֶן!", "Ruti from the stones brings me Eilat stones. She knows the age of every stone!"]
+        ["עֶזְרָא וַאֲנִי מִתְוַכְּחִים: הֵל אוֹ חַוָּאיִג׳ בַּקָּפֶה?", "Ezra and I argue: cardamom or hawaij in the coffee?"],
+        ["הַכֶּסֶף שֶׁל גַ׳מִיל מַשְׁחִיר אַחֲרֵי שָׁבוּעַ!", "Jamil's silver turns black after a week!"],
+        ["רוּתִי מְבִיאָה לִי אַבְנֵי אֵילַת יָפוֹת.", "Ruti brings me beautiful Eilat stones."]
       ],
       jealous: [
-        ["קָנִיתָ אֵצֶל {name}? טוֹב... רַק תִּבְדֹּק שֶׁיֵּשׁ חוֹתֶמֶת תְּשַׁע מֵאוֹת עֶשְׂרִים וְחָמֵשׁ.", "You bought from {name}? Well... just check that it has the 925 stamp.", "קָנִית אֵצֶל {name}? טוֹב... רַק תִּבְדְּקִי שֶׁיֵּשׁ חוֹתֶמֶת תְּשַׁע מֵאוֹת עֶשְׂרִים וְחָמֵשׁ."],
-        ["{name}? אֲנִי לֹא אוֹמֵר כְּלוּם. סַבָּא לִמֵּד אוֹתִי לִשְׁתֹּק. אֲבָל... הַמְמְ.", "{name}? I'm not saying anything. Grandpa taught me to keep quiet. But... hmm."]
+        ["קָנִיתָ אֵצֶל {name}? תִּבְדֹּק שֶׁזֶּה כֶּסֶף אֲמִתִּי!", "You bought from {name}? Check that it's real silver!", "קָנִית אֵצֶל {name}? תִּבְדְּקִי שֶׁזֶּה כֶּסֶף אֲמִתִּי!"],
+        ["{name}? אֲנִי לֹא אוֹמֵר כְּלוּם. הַמְמְ.", "{name}? I'm not saying anything. Hmm."]
       ],
       request: [
-        ["בְּנִי, אַתָּה יָכוֹל לְהָבִיא לִי {item}? יֵשׁ לִי רַעְיוֹן לְתַכְשִׁיט.", "My son, could you bring me {item}? I have an idea for a piece of jewelry.", "בִּתִּי, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? יֵשׁ לִי רַעְיוֹן לְתַכְשִׁיט."],
+        ["בְּנִי, תּוּכַל לְהָבִיא לִי {item}? יֵשׁ לִי רַעְיוֹן!", "My son, could you bring me {item}? I have an idea!", "בִּתִּי, תּוּכְלִי לְהָבִיא לִי {item}? יֵשׁ לִי רַעְיוֹן!", "My daughter, could you bring me {item}? I have an idea!"],
         ["אִם תִּמְצָא {item}, תָּבִיא לִי. יֵצֵא מִזֶּה תַּכְשִׁיט יָפֶה.", "If you find {item}, bring it to me. A lovely jewel will come of it.", "אִם תִּמְצְאִי {item}, תָּבִיאִי לִי. יֵצֵא מִזֶּה תַּכְשִׁיט יָפֶה."]
       ],
       requestThanks: [
@@ -697,7 +697,7 @@ MK_PEOPLE.il.traders.push(
       ],
       refuse: [
         ["סְלִיחָה, לֹא יְכוֹלָה. אֲבָל אַתָּה רוֹצֶה לְלַטֵּף אֶת הָאַרְנָב?", "Sorry, I can't. But do you want to pet the rabbit?", "סְלִיחָה, לֹא יְכוֹלָה. אֲבָל אַתְּ רוֹצָה לְלַטֵּף אֶת הָאַרְנָב?"],
-        ["לֹא הַיּוֹם. יֵשׁ לִי מִבְחָן בְּחֶשְׁבּוֹן מָחָר, אֵין לִי כֹּחַ לְהִתְמַקֵּחַ.", "Not today. I have a math test tomorrow, I've got no energy to haggle."]
+        ["לֹא הַיּוֹם. יֵשׁ לִי מִבְחָן מָחָר.", "Not today. I have a test tomorrow."]
       ],
       insult: [
         ["{offer}?! גַּם הַתֻּכִּי צוֹחֵק עָלֶיךָ!", "{offer}?! Even the parrot is laughing at you!", "{offer}?! גַּם הַתֻּכִּי צוֹחֵק עָלַיִךְ!"],
@@ -716,12 +716,12 @@ MK_PEOPLE.il.traders.push(
         ["לְהִתְרָאוֹת! פְּרוֹפֶסוֹר, תַּגִּיד בַּיי! ...״בַּיי, בַּיי!״", "See you! Professor, say bye! ...\"Bye, bye!\""]
       ],
       chat: [
-        ["סַבְתָּא שֶׁלִּי פָּתְחָה אֶת הַחֲנוּת. אַחֲרֵי בֵּית הַסֵּפֶר אֲנִי פֹּה.", "My grandma opened the shop. After school I'm here."],
+        ["אַחֲרֵי בֵּית הַסֵּפֶר אֲנִי תָּמִיד פֹּה.", "After school I'm always here."],
         ["אֲנִי מַכִּירָה כָּל חָתוּל בְּנַחְלָאוֹת בַּשֵּׁם. יֵשׁ מֵאוֹת!", "I know every cat in Nachlaot by name. There are hundreds!"],
         ["חֲתוּלִים יְשֵׁנִים בְּעֵרֶךְ שֵׁשׁ עֶשְׂרֵה שָׁעוֹת בַּיּוֹם. אֵיזֶה חַיִּים!", "Cats sleep about sixteen hours a day. What a life!"],
-        ["תֻּכִּים יְכוֹלִים לִחְיוֹת יוֹתֵר מֵחֲמִשִּׁים שָׁנָה. פְּרוֹפֶסוֹר עוֹד יְלַמֵּד אֶת הַנְּכָדִים שֶׁלִּי!", "Parrots can live more than fifty years. Professor will still be teaching my grandkids!"],
+        ["תֻּכִּים יְכוֹלִים לִחְיוֹת יוֹתֵר מֵחֲמִשִּׁים שָׁנָה!", "Parrots can live more than fifty years!"],
         ["כֶּלֶב מְכַשְׁכֵּשׁ בַּזָּנָב כְּשֶׁהוּא שָׂמֵחַ. חָתוּל? כְּשֶׁהוּא עַצְבָּנִי!", "A dog wags its tail when it's happy. A cat? When it's annoyed!"],
-        ["שְׁפַן הַסְּלָעִים נִרְאֶה כְּמוֹ אַרְנָב גָּדוֹל, אֲבָל הַקָּרוֹב שֶׁלּוֹ הוּא הַפִּיל!", "The rock hyrax looks like a big rabbit, but its relative is the elephant!"]
+        ["הַקָּרוֹב שֶׁל שְׁפַן הַסְּלָעִים הוּא הַפִּיל!", "The rock hyrax's relative is the elephant!"]
       ],
       buy: [
         ["{item}? אוֹ, זֶה טוֹב לַחֲתוּלִים! {price}?", "{item}? Oh, that's good for the cats! {price}?"],
@@ -732,7 +732,7 @@ MK_PEOPLE.il.traders.push(
         ["אֲנִי נוֹתֶנֶת {offer}, אַתָּה נוֹתֵן {item}. סַבָּבָה?", "I give {offer}, you give {item}. Cool?", "אֲנִי נוֹתֶנֶת {offer}, אַתְּ נוֹתֶנֶת {item}. סַבָּבָה?"]
       ],
       nobuy: [
-        ["אֶמְ, זֶה לֹא לְחַיּוֹת. אֲנִי קוֹנָה רַק אֹכֶל וְצַעֲצוּעִים לְחַיּוֹת.", "Um, that's not for animals. I only buy pet food and pet toys."],
+        ["אֶמְ, אֲנִי קוֹנָה רַק דְּבָרִים לְחַיּוֹת.", "Um, I only buy things for animals."],
         ["לֹא, תּוֹדָה. פְּרוֹפֶסוֹר אוֹמֵר ׳לֹא, לֹא, לֹא׳.", "No, thanks. Professor says 'no, no, no'."]
       ],
       giftLove: [
@@ -756,10 +756,10 @@ MK_PEOPLE.il.traders.push(
         ["פְּרוֹפֶסוֹר לָמַד אֶת הַשֵּׁם שֶׁלְּךָ! זֶה כָּבוֹד גָּדוֹל.", "Professor learned your name! That's a big honor.", "פְּרוֹפֶסוֹר לָמַד אֶת הַשֵּׁם שֶׁלָּךְ! זֶה כָּבוֹד גָּדוֹל."]
       ],
       gossip: [
-        ["סַסּוֹן מֵהַפָלָאפֶל נוֹתֵן לַכֶּלֶב שֶׁלּוֹ פָלָאפֶל. אָסוּר! אָמַרְתִּי לוֹ מִילְיוֹן פַּעַם!", "Sasson from the falafel gives his dog falafel. Not allowed! I've told him a million times!"],
-        ["שִׁימִי מֵהַיַּד הַשְּׁנִיָּה מוֹצֵא גּוּרֵי חֲתוּלִים בְּתוֹךְ הַקֻּפְסָאוֹת שֶׁלּוֹ. כָּל שָׁבוּעַ! הַחֲנוּת שֶׁלּוֹ הִיא גּ׳וּנְגֶּל.", "Shimi from the secondhand shop finds kittens inside his boxes. Every week! His shop is a jungle."],
-        ["חַנָּה מֵהַסִּמְטָה מַאֲכִילָה אַרְבָּעִים חֲתוּלִים. הִיא הַלְּקוֹחָה הֲכִי טוֹבָה שֶׁלִּי, וְהַחֲבֵרָה הֲכִי טוֹבָה.", "Chana from the alley feeds forty cats. She's my best customer, and my best friend."],
-        ["מַרְגָּלִית מֵהַבַּדִּים יוֹדַעַת הַכֹּל עַל כֻּלָּם. הִיא יָדְעָה שֶׁקִּבַּלְתִּי מֵאָה בַּמִּבְחָן לִפְנֵי שֶׁאֲנִי יָדַעְתִּי!", "Margalit from the fabrics knows everything about everyone. She knew I got a hundred on my test before I did!"]
+        ["סַסּוֹן נוֹתֵן לַכֶּלֶב שֶׁלּוֹ פָלָאפֶל. אָסוּר!", "Sasson gives his dog falafel. Not allowed!"],
+        ["שִׁימִי מוֹצֵא גּוּרֵי חֲתוּלִים בַּקֻּפְסָאוֹת שֶׁלּוֹ!", "Shimi finds kittens in his boxes!"],
+        ["חַנָּה מַאֲכִילָה אַרְבָּעִים חֲתוּלִים. אֲנִי אוֹהֶבֶת אוֹתָהּ!", "Chana feeds forty cats. I love her!"],
+        ["מַרְגָּלִית יוֹדַעַת הַכֹּל עַל כֻּלָּם. הַכֹּל!", "Margalit knows everything about everyone. Everything!"]
       ],
       jealous: [
         ["קָנִיתָ אֵצֶל {name}? בְּסֵדֶר... אֲנִי לֹא נֶעֱלֶבֶת. טוֹב, קְצָת.", "You bought from {name}? Okay... I'm not offended. Okay, a little.", "קָנִית אֵצֶל {name}? בְּסֵדֶר... אֲנִי לֹא נֶעֱלֶבֶת. טוֹב, קְצָת."],
@@ -804,7 +804,7 @@ MK_PEOPLE.il.traders.push(
         ["זֶה? {price}. תְּנַקֶּה קְצָת אָבָק, וְזֶה מַבְרִיק!", "This? {price}. Wipe off a little dust, and it shines!", "זֶה? {price}. תְּנַקִּי קְצָת אָבָק, וְזֶה מַבְרִיק!"]
       ],
       counter: [
-        ["{offer}? אָחִי, אֲנִי מְשַׁלֵּם שְׂכַר דִּירָה עַל הַבָּלָגָן הַזֶּה! {price}.", "{offer}? Bro, I pay rent on this mess! {price}.", "{offer}? אֲחוֹתִי, אֲנִי מְשַׁלֵּם שְׂכַר דִּירָה עַל הַבָּלָגָן הַזֶּה! {price}."],
+        ["{offer}? אָחִי, גַּם אֲנִי מְשַׁלֵּם שְׂכַר דִּירָה! {price}.", "{offer}? Bro, I pay rent too! {price}.", "{offer}? אֲחוֹתִי, גַּם אֲנִי מְשַׁלֵּם שְׂכַר דִּירָה! {price}.", "{offer}? Sis, I pay rent too! {price}."],
         ["{offer}? בּוֹא נַחְלִיט בְּיַחַד: {price}.", "{offer}? Let's decide together: {price}.", "{offer}? בּוֹאִי נַחְלִיט בְּיַחַד: {price}."],
         ["{offer}? חָה! אַתָּה לוֹמֵד מַהֵר. {price}.", "{offer}? Ha! You learn fast. {price}.", "{offer}? חָה! אַתְּ לוֹמֶדֶת מַהֵר. {price}."]
       ],
@@ -813,12 +813,12 @@ MK_PEOPLE.il.traders.push(
         ["יַאלְלָה, {offer}. קַח לִפְנֵי שֶׁאֲנִי מִתְאַהֵב בּוֹ שׁוּב.", "Yalla, {offer}. Take it before I fall in love with it again.", "יַאלְלָה, {offer}. קְחִי לִפְנֵי שֶׁאֲנִי מִתְאַהֵב בּוֹ שׁוּב."]
       ],
       final: [
-        ["{price}. אַחֶרֶת זֶה חוֹזֵר לָעֲרֵמָה, וּמִי יוֹדֵעַ מָתַי נִמְצָא אוֹתוֹ שׁוּב.", "{price}. Otherwise it goes back on the pile, and who knows when we'll find it again."],
+        ["{price}. אַחֶרֶת זֶה חוֹזֵר לָעֲרֵמָה!", "{price}. Otherwise it goes back on the pile!"],
         ["{price}, וְזֶהוּ. גַּם לִמְצִיאוֹת יֵשׁ גְּבוּל.", "{price}, and that's it. Even bargains have limits."]
       ],
       refuse: [
         ["לֹא, אָחִי. אֲבָל תִּסְתּוֹבֵב, יֵשׁ עוֹד שְׁלוֹשָׁה חֲדָרִים!", "No, bro. But look around, there are three more rooms!", "לֹא, אֲחוֹתִי. אֲבָל תִּסְתּוֹבְבִי, יֵשׁ עוֹד שְׁלוֹשָׁה חֲדָרִים!"],
-        ["אֵין עִסְקָה. אֲבָל מָחָר יַגִּיעוּ דְּבָרִים חֲדָשִׁים. יְשָׁנִים, אֲנִי מִתְכַּוֵּן.", "No deal. But tomorrow new things arrive. Old ones, I mean."]
+        ["אֵין עִסְקָה. מָחָר יַגִּיעוּ דְּבָרִים חֲדָשִׁים!", "No deal. New things arrive tomorrow!"]
       ],
       insult: [
         ["{offer}?! בִּשְׁבִיל זֶה תִּקְנֶה... אֶת הָאָבָק.", "{offer}?! For that you can buy... the dust.", "{offer}?! בִּשְׁבִיל זֶה תִּקְנִי... אֶת הָאָבָק."],
@@ -838,14 +838,14 @@ MK_PEOPLE.il.traders.push(
       ],
       chat: [
         ["פַּעַם מָצָאתִי בְּתוֹךְ אָרוֹן יָשָׁן מִכְתָּב מִלִּפְנֵי מֵאָה שָׁנָה!", "Once I found a letter from a hundred years ago inside an old wardrobe!"],
-        ["יַד שְׁנִיָּה זֶה טוֹב לְכַדּוּר הָאָרֶץ. פָּחוֹת זֶבֶל, יוֹתֵר סִפּוּרִים.", "Secondhand is good for the planet. Less trash, more stories."],
-        ["קוֹצִי הַקִּפּוֹד גָּר מֵאֲחוֹרֵי הַסְּפָרִים. בַּלַּיְלָה הוּא יוֹצֵא לֶאֱכֹל חֲרָקִים.", "Kotzi the hedgehog lives behind the books. At night he comes out to eat bugs."],
-        ["קִפּוֹדִים הֵם חַיּוֹת לַיְלָה. בַּיּוֹם הֵם יְשֵׁנִים מְגֻלְגָּלִים כְּמוֹ כַּדּוּר.", "Hedgehogs are night animals. In the day they sleep curled up like a ball."],
-        ["אֶצְלִי יֵשׁ שֻׁלְחָנוֹת, מַדָּפִים, אַרְגָּזִים... כָּל מָה שֶׁצָּרִיךְ לַדּוּכָן שֶׁלְּךָ!", "I've got tables, shelves, crates... everything you need for your stall!", "אֶצְלִי יֵשׁ שֻׁלְחָנוֹת, מַדָּפִים, אַרְגָּזִים... כָּל מָה שֶׁצָּרִיךְ לַדּוּכָן שֶׁלָּךְ!"],
-        ["אֲנִי קוֹנֶה כִּמְעַט הַכֹּל. אֲבָל בְּזוֹל! זֶה הַסּוֹד שֶׁל יַד שְׁנִיָּה.", "I buy almost anything. But cheap! That's the secret of secondhand."]
+        ["יַד שְׁנִיָּה זֶה טוֹב לְכַדּוּר הָאָרֶץ!", "Secondhand is good for the planet!"],
+        ["קוֹצִי הַקִּפּוֹד גָּר מֵאֲחוֹרֵי הַסְּפָרִים!", "Kotzi the hedgehog lives behind the books!"],
+        ["קִפּוֹדִים יְשֵׁנִים בַּיּוֹם, כְּמוֹ כַּדּוּר קָטָן.", "Hedgehogs sleep in the day, like a little ball."],
+        ["צָרִיךְ מַשֶּׁהוּ לַדּוּכָן? יֵשׁ לִי שֻׁלְחָנוֹת וּמַדָּפִים!", "Need something for your stall? I've got tables and shelves!", "צְרִיכָה מַשֶּׁהוּ לַדּוּכָן? יֵשׁ לִי שֻׁלְחָנוֹת וּמַדָּפִים!"],
+        ["אֲנִי קוֹנֶה כִּמְעַט הַכֹּל. אֲבָל בְּזוֹל!", "I buy almost anything. But cheap!"]
       ],
       buy: [
-        ["{item}? אֲנִי לוֹקֵחַ! {price}. אַל תִּתְוַכֵּחַ, זֶה מְחִיר טוֹב לְיַד שְׁנִיָּה.", "{item}? I'll take it! {price}. Don't argue, that's a good secondhand price.", "{item}? אֲנִי לוֹקֵחַ! {price}. אַל תִּתְוַכְּחִי, זֶה מְחִיר טוֹב לְיַד שְׁנִיָּה."],
+        ["{item}? אֲנִי לוֹקֵחַ! {price}. מְחִיר טוֹב!", "{item}? I'll take it! {price}. Good price!"],
         ["{item}... יֵשׁ לִי כְּבָר שְׁלוֹשָׁה. אֲבָל בְּסֵדֶר, {price}.", "{item}... I already have three. But okay, {price}."],
         ["{item}? מְצִיאָה! בִּשְׁבִילִי, לֹא בִּשְׁבִילְךָ. {price}.", "{item}? A bargain! For me, not for you. {price}.", "{item}? מְצִיאָה! בִּשְׁבִילִי, לֹא בִּשְׁבִילֵךְ. {price}."]
       ],
@@ -874,18 +874,18 @@ MK_PEOPLE.il.traders.push(
         ["אֲפִילוּ אֲנִי לֹא יָכוֹל לִמְכֹּר אֶת זֶה. וַאֲנִי מוֹכֵר הַכֹּל!", "Even I can't sell that. And I sell everything!"]
       ],
       levelUp: [
-        ["אַתָּה חָבֵר שֶׁל הַחֲנוּת! מֵעַכְשָׁו אַתָּה רוֹאֶה אֶת הַמְּצִיאוֹת לִפְנֵי כֻּלָּם.", "You're a friend of the shop! From now on you see the bargains before everyone.", "אַתְּ חֲבֵרָה שֶׁל הַחֲנוּת! מֵעַכְשָׁו אַתְּ רוֹאָה אֶת הַמְּצִיאוֹת לִפְנֵי כֻּלָּם."],
-        ["בּוֹא, אַרְאֶה לְךָ אֶת הַחֶדֶר הַסּוֹדִי. יֵשׁ שָׁם... עוֹד עֲרֵמוֹת.", "Come, I'll show you the secret room. There are... more piles.", "בּוֹאִי, אַרְאֶה לָךְ אֶת הַחֶדֶר הַסּוֹדִי. יֵשׁ שָׁם... עוֹד עֲרֵמוֹת."]
+        ["אַתָּה חָבֵר שֶׁל הַחֲנוּת עַכְשָׁו!", "You're a friend of the shop now!", "אַתְּ חֲבֵרָה שֶׁל הַחֲנוּת עַכְשָׁו!"],
+        ["בּוֹא, אַרְאֶה לְךָ אֶת הַחֶדֶר הַסּוֹדִי!", "Come, I'll show you the secret room!", "בּוֹאִי, אַרְאֶה לָךְ אֶת הַחֶדֶר הַסּוֹדִי!"]
       ],
       gossip: [
-        ["צִילָה מִשּׁוּק הַפִּשְׁפְּשִׁים בְּיָפוֹ? אֲנַחְנוּ מִתְחָרִים עַל כָּל אָרוֹן יָשָׁן בָּאָרֶץ. הִיא תָּמִיד מַגִּיעָה רִאשׁוֹנָה!", "Tzila from the Jaffa flea market? We compete for every old wardrobe in the country. She always gets there first!"],
-        ["נַחוּם הַנַּגָּר אוֹמֵר שֶׁלַּכִּסְאוֹת שֶׁלִּי אֵין נְשָׁמָה. לַכִּסְאוֹת שֶׁלּוֹ אֵין מְחִיר נוֹרְמָלִי!", "Nachum the carpenter says my chairs have no soul. His chairs have no normal price!"],
-        ["אַבּוּ סָלִים מִשַּׁעַר יָפוֹ שׁוֹלֵחַ אֵלַי לָקוֹחוֹת. וַאֲנִי שׁוֹלֵחַ לוֹ כָּל מַטְבֵּעַ יָשָׁן שֶׁאֲנִי מוֹצֵא.", "Abu Salim from Jaffa Gate sends customers my way. And I send him every old coin I find."],
-        ["מָאיָה מֵחֲנוּת הַחַיּוֹת כּוֹעֶסֶת עָלַי, כִּי חֲתוּלוֹת יוֹלְדוֹת לִי בַּקֻּפְסָאוֹת. מָה, אֲנִי אָשֵׁם?", "Maya from the pet shop is mad at me because cats keep having kittens in my boxes. What, is it my fault?"]
+        ["צִילָה תָּמִיד מַגִּיעָה לָאֲרוֹנוֹת הַיְשָׁנִים רִאשׁוֹנָה!", "Tzila always gets to the old wardrobes first!"],
+        ["נַחוּם אוֹמֵר שֶׁלַּכִּסְאוֹת שֶׁלִּי אֵין נְשָׁמָה!", "Nachum says my chairs have no soul!"],
+        ["אֲנִי שׁוֹלֵחַ לְאַבּוּ סָלִים כָּל מַטְבֵּעַ יָשָׁן.", "I send Abu Salim every old coin."],
+        ["מָאיָה כּוֹעֶסֶת עָלַי: יֵשׁ חֲתוּלִים בַּקֻּפְסָאוֹת שֶׁלִּי!", "Maya is mad at me: there are cats in my boxes!"]
       ],
       jealous: [
-        ["קָנִיתָ אֵצֶל {name}? חֲבָל. אֶצְלִי הָיָה לְךָ אוֹתוֹ דָּבָר, עִם אָבָק בְּחִנָּם!", "You bought from {name}? Too bad. I'd have had the same thing for you, with free dust!", "קָנִית אֵצֶל {name}? חֲבָל. אֶצְלִי הָיָה לָךְ אוֹתוֹ דָּבָר, עִם אָבָק בְּחִנָּם!"],
-        ["{name}?! אוֹי, אָחִי, שָׁבַרְתָּ לִי אֶת הַלֵּב. וְגַם קְצָת אֶת הַכִּסֵּא.", "{name}?! Oy, bro, you broke my heart. And a bit of the chair, too.", "{name}?! אוֹי, אֲחוֹתִי, שָׁבַרְתְּ לִי אֶת הַלֵּב. וְגַם קְצָת אֶת הַכִּסֵּא."]
+        ["קָנִיתָ אֵצֶל {name}? אֶצְלִי יֵשׁ אָבָק בְּחִנָּם!", "You bought from {name}? I give free dust!", "קָנִית אֵצֶל {name}? אֶצְלִי יֵשׁ אָבָק בְּחִנָּם!"],
+        ["{name}?! אוֹי, אָחִי, שָׁבַרְתָּ לִי אֶת הַלֵּב!", "{name}?! Oy, bro, you broke my heart!", "{name}?! אוֹי, אֲחוֹתִי, שָׁבַרְתְּ לִי אֶת הַלֵּב!", "{name}?! Oy, sis, you broke my heart!"]
       ],
       request: [
         ["אַתָּה יָכוֹל לְהָבִיא לִי {item}? יֵשׁ לִי לָקוֹחַ שֶׁמְּחַפֵּשׂ.", "Could you bring me {item}? I've got a customer looking for one.", "אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? יֵשׁ לִי לָקוֹחַ שֶׁמְּחַפֵּשׂ."],
@@ -915,7 +915,7 @@ MK_PEOPLE.il.traders.push(
     lines: {
       hello: [
         ["פָלָאפֶל! פָלָאפֶל חַם! חֲצִי מָנָה, מָנָה, מָנָה וָחֵצִי!", "Falafel! Hot falafel! Half portion, portion, portion and a half!"],
-        ["אַהֲלָן, אַלּוּף! רוֹצֶה לִשְׁמֹעַ בְּדִיחָה? קֹדֶם תִּקְנֶה, אַחַר כָּךְ בְּדִיחָה!", "Hey, champ! Want to hear a joke? First you buy, then the joke!", "אַהֲלָן, אַלּוּפָה! רוֹצָה לִשְׁמֹעַ בְּדִיחָה? קֹדֶם תִּקְנִי, אַחַר כָּךְ בְּדִיחָה!"],
+        ["אַהֲלָן, אַלּוּף! רוֹצֶה לִשְׁמֹעַ בְּדִיחָה?", "Hey, champ! Want to hear a joke?", "אַהֲלָן, אַלּוּפָה! רוֹצָה לִשְׁמֹעַ בְּדִיחָה?"],
         ["חוּמוּס, תַּגִּיד שָׁלוֹם! ...לֹא אַתָּה, הַכֶּלֶב.", "Hummus, say hello! ...Not you, the dog.", "חוּמוּס, תַּגִּיד שָׁלוֹם! ...לֹא אַתְּ, הַכֶּלֶב."]
       ],
       price: [
@@ -960,9 +960,9 @@ MK_PEOPLE.il.traders.push(
         ["פָלָאפֶל עוֹשִׂים מֵחוּמוּס טָחוּן, פֶּטְרוֹזִילְיָה וְתַבְלִינִים. וְהַרְבֵּה אַהֲבָה!", "Falafel is made from ground chickpeas, parsley and spices. And lots of love!"],
         ["מָה אָמַר הַפָלָאפֶל לַפִּתָּה? ׳אַתְּ הַבַּיִת שֶׁלִּי!׳", "What did the falafel say to the pita? 'You're my home!'"],
         ["לָמָּה הָעַגְבָנִיָּה הִסְמִיקָה? כִּי הִיא רָאֲתָה אֶת הַסָּלָט מִתְלַבֵּשׁ!", "Why did the tomato blush? Because it saw the salad dressing!"],
-        ["סַבָּא שֶׁלִּי בָּא מֵעִירָאק וּפָתַח פֹּה דּוּכָן. עַכְשָׁו הוּא שֶׁלִּי.", "My grandpa came from Iraq and opened a stand here. Now it's mine."],
-        ["עַמְבָּה זֶה רֹטֶב מַנְגּוֹ חָמוּץ. סַבָּא הֵבִיא אֶת הַמַּתְכּוֹן מִבַּגְדָּד!", "Amba is a tangy mango sauce. Grandpa brought the recipe from Baghdad!"],
-        ["חוּמוּס הַכֶּלֶב מָצָא אוֹתִי בָּרְחוֹב לִפְנֵי חָמֵשׁ שָׁנִים. מֵאָז הוּא הַמְּנַהֵל.", "Hummus the dog found me on the street five years ago. Since then he's the boss."]
+        ["סַבָּא שֶׁלִּי בָּא מֵעִירָאק וּפָתַח פֹּה דּוּכָן.", "My grandpa came from Iraq and opened a stand here."],
+        ["עַמְבָּה זֶה רֹטֶב מַנְגּוֹ חָמוּץ. טָעִים!", "Amba is a tangy mango sauce. Yummy!"],
+        ["חוּמוּס הַכֶּלֶב הוּא הַמְּנַהֵל פֹּה!", "Hummus the dog is the boss here!"]
       ],
       buy: [
         ["{item}? אָשִׂים אֶת זֶה בַּפִּתָּה! {price}.", "{item}? I'll put it in the pita! {price}."],
@@ -997,17 +997,17 @@ MK_PEOPLE.il.traders.push(
         ["חוּמוּס נוֹתֵן לְךָ יָד! זֶה אוֹמֵר שֶׁאַתָּה מִשְׁפָּחָה.", "Hummus is giving you his paw! That means you're family.", "חוּמוּס נוֹתֵן לָךְ יָד! זֶה אוֹמֵר שֶׁאַתְּ מִשְׁפָּחָה."]
       ],
       gossip: [
-        ["שְׁמוּלִיק מֵהַמַּכּוֹלֶת כּוֹעֵס עַל הַכִּסְאוֹת שֶׁלִּי עֶשְׂרִים שָׁנָה. אֲבָל כָּל יוֹם בְּאַחַת הוּא יוֹשֵׁב עֲלֵיהֶם וְאוֹכֵל!", "Shmulik from the corner store has been mad about my chairs for twenty years. But every day at one he sits on them and eats!"],
-        ["קוֹבִּי מֵהַקִּיּוֹסְק בְּיָפוֹ אוֹהֵד מַכַּבִּי. אֲנִי הַפּוֹעֵל יְרוּשָׁלַיִם. בְּיָמֵי מִשְׂחָק אֲנַחְנוּ לֹא מְדַבְּרִים.", "Kobi from the kiosk in Jaffa is a Maccabi fan. I'm Hapoel Jerusalem. On game days we don't talk."],
-        ["אֲבִיבָה הַתּוֹפֶרֶת אוֹמֶרֶת שֶׁהָרֵיחַ שֶׁלִּי נִכְנָס לַבַּדִּים שֶׁלָּהּ. אֲבָל כָּל יוֹם רִאשׁוֹן הִיא קוֹנָה חֲצִי מָנָה. בְּסוֹד.", "Aviva the tailor says my smell gets into her fabrics. But every Sunday she buys a half portion. In secret."],
-        ["מַחְמוּד מֵהַכַּעַךְ וַאֲנִי מַחֲלִיפִים כָּל בֹּקֶר: כַּעַךְ תְּמוּרַת פָלָאפֶל. הָאֲרוּחָה הֲכִי טוֹבָה בָּעִיר!", "Mahmoud from the ka'ak and I swap every morning: ka'ak for falafel. Best meal in town!"]
+        ["שְׁמוּלִיק כּוֹעֵס עַל הַכִּסְאוֹת שֶׁלִּי, אֲבָל יוֹשֵׁב עֲלֵיהֶם!", "Shmulik is mad about my chairs, but he sits on them!"],
+        ["קוֹבִּי אוֹהֵד מַכַּבִּי. אֲנִי הַפּוֹעֵל! אֲנַחְנוּ לֹא מְדַבְּרִים.", "Kobi is a Maccabi fan. I'm Hapoel! We don't talk."],
+        ["אֲבִיבָה קוֹנָה פָלָאפֶל כָּל יוֹם רִאשׁוֹן. בְּסוֹד!", "Aviva buys falafel every Sunday. In secret!"],
+        ["מַחְמוּד וַאֲנִי מַחֲלִיפִים: כַּעַךְ תְּמוּרַת פָלָאפֶל!", "Mahmoud and I swap: ka'ak for falafel!"]
       ],
       jealous: [
         ["קָנִיתָ אֵצֶל {name}? בּוֹגֵד! סְתָם, סְתָם. אֲבָל קְצָת בּוֹגֵד.", "You bought from {name}? Traitor! Just kidding. But a little bit traitor.", "קָנִית אֵצֶל {name}? בּוֹגֶדֶת! סְתָם, סְתָם. אֲבָל קְצָת בּוֹגֶדֶת."],
         ["{name}? חוּמוּס, שָׁמַעְתָּ? {name}! עַכְשָׁו חוּמוּס עָצוּב.", "{name}? Hummus, did you hear? {name}! Now Hummus is sad."]
       ],
       request: [
-        ["אַלּוּף, אַתָּה יָכוֹל לְהָבִיא לִי {item}? נִגְמַר לִי בְּאֶמְצַע הַצָּהֳרַיִם!", "Champ, could you bring me {item}? I ran out in the middle of lunchtime!", "אַלּוּפָה, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? נִגְמַר לִי בְּאֶמְצַע הַצָּהֳרַיִם!"],
+        ["אַלּוּף, תּוּכַל לְהָבִיא לִי {item}? נִגְמַר לִי!", "Champ, could you bring me {item}? I ran out!", "אַלּוּפָה, תּוּכְלִי לְהָבִיא לִי {item}? נִגְמַר לִי!"],
         ["תָּבִיא לִי {item}, וּתְקַבֵּל מָנָה עַל חֶשְׁבּוֹן הַבַּיִת!", "Bring me {item}, and you get a portion on the house!", "תָּבִיאִי לִי {item}, וּתְקַבְּלִי מָנָה עַל חֶשְׁבּוֹן הַבַּיִת!"]
       ],
       requestThanks: [
@@ -1076,12 +1076,12 @@ MK_PEOPLE.il.traders.push(
         ["שָׁלוֹם. וְלֹא מַדְלִיקִים אֵשׁ בַּיַּעַר!", "Bye. And no lighting fires in the forest!"]
       ],
       chat: [
-        ["אֲנִי עוֹבֵד עִם הַיַּעֲרָנִים. חוֹתְכִים רַק עֵצִים חוֹלִים אוֹ עֵצִים שֶׁנָּפְלוּ.", "I work with the foresters. We only cut sick trees or trees that fell."],
-        ["כְּשֶׁהַיַּעַר צָפוּף מִדַּי, מְדַלְּלִים אוֹתוֹ. אָז לָעֵצִים הָאֲחֵרִים יֵשׁ אוֹר וּמַיִם.", "When the forest is too crowded, we thin it. Then the other trees get light and water."],
-        ["דֻּבָּה יָלְדָה חֲמִשָּׁה גּוּרִים. חֲמִשָּׁה! אֲנִי לֹא יָשֵׁן כְּבָר שָׁבוּעַ.", "Duba had five puppies. Five! I haven't slept for a week."],
-        ["אֹרֶן יְרוּשָׁלַיִם גָּדֵל מַהֵר. אַלּוֹן גָּדֵל לְאַט, אֲבָל חַי מֵאוֹת שָׁנִים.", "The Jerusalem pine grows fast. The oak grows slowly, but lives for hundreds of years."],
+        ["אֲנִי כּוֹרֵת רַק עֵצִים חוֹלִים.", "I only cut sick trees."],
+        ["כְּשֶׁיֵּשׁ פָּחוֹת עֵצִים, יֵשׁ יוֹתֵר אוֹר.", "When there are fewer trees, there's more light."],
+        ["דֻּבָּה יָלְדָה חֲמִשָּׁה גּוּרִים. אֲנִי לֹא יָשֵׁן!", "Duba had five puppies. I don't sleep!"],
+        ["אַלּוֹן גָּדֵל לְאַט, אֲבָל חַי מֵאוֹת שָׁנִים.", "An oak grows slowly, but lives for hundreds of years."],
         ["הַמְמְ... גַּל מֵהַפְּרָחִים אוֹהֶבֶת אִצְטְרֻבָּלִים? אֲנִי שׁוֹאֵל בִּשְׁבִיל... חָבֵר.", "Hmm... does Gal from the flowers like pine cones? I'm asking for... a friend."],
-        ["בּוּלֵי עֵץ זַיִת הֵם הֲכִי יְקָרִים. נַגָּרִים מְשַׁלְּמִים עֲלֵיהֶם הוֹן.", "Olive logs are the most precious. Carpenters pay a fortune for them."]
+        ["בּוּלֵי עֵץ זַיִת הֵם הֲכִי יְקָרִים.", "Olive logs are the most expensive."]
       ],
       buy: [
         ["{item}? עֵץ טוֹב. {price}.", "{item}? Good wood. {price}."],
@@ -1116,9 +1116,9 @@ MK_PEOPLE.il.traders.push(
         ["הַמְמְ. חָבֵר. ...זֶה הַרְבֵּה מִלִּים בִּשְׁבִילִי.", "Hmm. Friend. ...That's a lot of words for me."]
       ],
       gossip: [
-        ["נַחוּם הַנַּגָּר קוֹנֶה מִמֶּנִּי עֵצִים. הוּא מְדַבֵּר עִם הָעֵצִים. אֲנִי לֹא שׁוֹפֵט.", "Nachum the carpenter buys my wood. He talks to the trees. I don't judge."],
-        ["נַעֲמָה מֵהַמֶּשֶׁק קָמָה בְּאַרְבַּע. הָעִזִּים שֶׁלָּהּ צוֹעֲקוֹת. אֲנִי שׁוֹמֵעַ אוֹתָן מִפֹּה.", "Na'ama from the farm gets up at four. Her goats yell. I can hear them from here."],
-        ["יָעֵל הַיַּעֲרָנִית בּוֹדֶקֶת לִי אֶת הָאִשּׁוּרִים כָּל שָׁבוּעַ. כָּל שָׁבוּעַ!", "Yael the forest ranger checks my permits every week. Every week!"],
+        ["נַחוּם הַנַּגָּר מְדַבֵּר עִם הָעֵצִים. בֶּאֱמֶת!", "Nachum the carpenter talks to the trees. Really!"],
+        ["נַעֲמָה קָמָה בְּאַרְבַּע. הָעִזִּים שֶׁלָּהּ צוֹעֲקוֹת!", "Na'ama gets up at four. Her goats yell!"],
+        ["יָעֵל בּוֹדֶקֶת לִי אֶת הָאִשּׁוּרִים כָּל שָׁבוּעַ!", "Yael checks my permits every week!"],
         ["גַּל... מֵהַפְּרָחִים... הַמְמְ. שׁוּם דָּבָר. לֹא אָמַרְתִּי כְּלוּם.", "Gal... from the flowers... hmm. Nothing. I didn't say anything."]
       ],
       jealous: [
@@ -1152,8 +1152,8 @@ MK_PEOPLE.il.traders.push(
     wants: ["bucket", "olive-sapling", "basil", "fixture-basket"],
     lines: {
       hello: [
-        ["בֹּקֶר טוֹב! אֲנִי עֵרָה מֵאַרְבַּע, אָז בִּשְׁבִילִי זֶה כְּבָר צָהֳרַיִם!", "Good morning! I've been up since four, so for me it's already noon!"],
-        ["שָׁלוֹם! בּוֹא, תִּטְעַם גְּבִינַת עִזִּים. אֶת הֶחָלָב נָתְנָה שׁוֹשַׁנָּה. שׁוֹשַׁנָּה זֹאת הָעֵז.", "Hello! Come, taste the goat cheese. Shoshana gave the milk. Shoshana is the goat.", "שָׁלוֹם! בּוֹאִי, תִּטְעֲמִי גְּבִינַת עִזִּים. אֶת הֶחָלָב נָתְנָה שׁוֹשַׁנָּה. שׁוֹשַׁנָּה זֹאת הָעֵז."],
+        ["בֹּקֶר טוֹב! אֲנִי עֵרָה מֵאַרְבַּע!", "Good morning! I've been up since four!"],
+        ["שָׁלוֹם! בּוֹא, תִּטְעַם גְּבִינַת עִזִּים!", "Hello! Come, taste the goat cheese!", "שָׁלוֹם! בּוֹאִי, תִּטְעֲמִי גְּבִינַת עִזִּים!"],
         ["אַהֲלָן! הַכֹּל פֹּה מֵהַמֶּשֶׁק שֶׁלִּי, מֵהֶהָרִים. טָרִי טָרִי!", "Hi! Everything here is from my farm, from the hills. Super fresh!"]
       ],
       price: [
@@ -1197,10 +1197,10 @@ MK_PEOPLE.il.traders.push(
       chat: [
         ["לָעִזִּים שֶׁלִּי יֵשׁ שְׁמוֹת שֶׁל זַמָּרִים: שׁוֹשַׁנָּה, אַרִיק, יַרְדֵּנָה...", "My goats are named after singers: Shoshana, Arik, Yardena..."],
         ["דְּבוֹרָה מְבַקֶּרֶת בְּאַלְפֵי פְּרָחִים כְּדֵי לַעֲשׂוֹת כַּפִּית דְּבַשׁ אַחַת.", "A bee visits thousands of flowers to make one spoonful of honey."],
-        ["הַשְּׁקֵדִיָּה פּוֹרַחַת רִאשׁוֹנָה, בְּט״וּ בִּשְׁבָט. כָּל הָהָר נֶהְיֶה וָרֹד וְלָבָן!", "The almond tree blooms first, around Tu BiShvat. The whole hill turns pink and white!"],
-        ["עִזִּים מְטַפְּסוֹת עַל הַכֹּל. אַחַת עָלְתָה לִי עַל הַגַּג שֶׁל הָאוֹטוֹ!", "Goats climb everything. One got onto the roof of my car!"],
-        ["שְׁלֹמֹה הַצָּב חַי פֹּה יוֹתֵר זְמַן מִמֶּנִּי. הוּא הַבּוֹס הָאֲמִתִּי.", "Shlomo the tortoise has lived here longer than me. He's the real boss."],
-        ["אֶת הַטֵּרָסוֹת בֶּהָרִים בָּנוּ לִפְנֵי אַלְפֵי שָׁנִים, אֶבֶן עַל אֶבֶן.", "The terraces on the hills were built thousands of years ago, stone on stone."]
+        ["הַשְּׁקֵדִיָּה פּוֹרַחַת, וְכָל הָהָר וָרֹד וְלָבָן!", "The almond tree blooms, and the whole hill is pink and white!"],
+        ["עֵז אַחַת עָלְתָה לִי עַל הָאוֹטוֹ!", "One goat climbed on my car!"],
+        ["הַבּוֹס הָאֲמִתִּי פֹּה הוּא שְׁלֹמֹה הַצָּב!", "The real boss here is Shlomo the tortoise!"],
+        ["אֶת הַטֵּרָסוֹת בָּנוּ לִפְנֵי אַלְפֵי שָׁנִים!", "The terraces were built thousands of years ago!"]
       ],
       buy: [
         ["{item}? יֹפִי, אֲנִי לוֹקַחַת! {price}?", "{item}? Great, I'll take it! {price}?"],
@@ -1232,20 +1232,20 @@ MK_PEOPLE.il.traders.push(
       ],
       levelUp: [
         ["מֵעַכְשָׁו מֻתָּר לְךָ לַחְלֹב אֶת שׁוֹשַׁנָּה! זֶה כָּבוֹד גָּדוֹל.", "From now on you may milk Shoshana! That's a big honor.", "מֵעַכְשָׁו מֻתָּר לָךְ לַחְלֹב אֶת שׁוֹשַׁנָּה! זֶה כָּבוֹד גָּדוֹל."],
-        ["אַתָּה חָבֵר שֶׁל הַמֶּשֶׁק! קַח צִנְצֶנֶת דְּבַשׁ בְּמַתָּנָה... טוֹב, חֲצִי צִנְצֶנֶת.", "You're a friend of the farm! Take a jar of honey as a gift... okay, half a jar.", "אַתְּ חֲבֵרָה שֶׁל הַמֶּשֶׁק! קְחִי צִנְצֶנֶת דְּבַשׁ בְּמַתָּנָה... טוֹב, חֲצִי צִנְצֶנֶת."]
+        ["אַתָּה חָבֵר שֶׁל הַמֶּשֶׁק! קַח דְּבַשׁ!", "You're a friend of the farm! Have some honey!", "אַתְּ חֲבֵרָה שֶׁל הַמֶּשֶׁק! קְחִי דְּבַשׁ!"]
       ],
       gossip: [
-        ["עוּזִי מֵהַשּׁוּק אוֹמֵר שֶׁהַגְּבִינָה הַבֻּלְגָּרִית שֶׁלּוֹ יוֹתֵר טוֹבָה מִגְּבִינַת הָעִזִּים שֶׁלִּי. חָה! שֶׁיִּטְעַם קֹדֶם.", "Uzi from the shuk says his Bulgarian cheese is better than my goat cheese. Ha! Let him taste first."],
-        ["גִּידִי הַחוֹטֵב? הַכֶּלֶב שֶׁלּוֹ רוֹדֵף אַחֲרֵי הָעִזִּים שֶׁלִּי, וְהָעִזִּים שֶׁלִּי אוֹכְלוֹת לוֹ אֶת הַשְּׁתִילִים. אָז אֲנַחְנוּ תֵּיקוּ.", "Gidi the lumberjack? His dog chases my goats, and my goats eat his saplings. So we're even."],
-        ["גַּל מֵהַפְּרָחִים קוֹנָה מִמֶּנִּי נַעְנַע. הִיא נִרְדֶּמֶת עַל הַדּוּכָן שֶׁלִּי כָּל פַּעַם!", "Gal from the flowers buys mint from me. She falls asleep at my stand every time!"],
-        ["שׁוּלָה מֵהַמְּתוּקִים אוֹפָה מֵהַדְּבַשׁ שֶׁלִּי עוּגַת דְּבַשׁ לְרֹאשׁ הַשָּׁנָה. כָּל יְרוּשָׁלַיִם עוֹמֶדֶת בַּתּוֹר!", "Shula from the sweets bakes honey cake from my honey for Rosh Hashana. All of Jerusalem lines up!"]
+        ["עוּזִי חוֹשֵׁב שֶׁהַגְּבִינָה שֶׁלּוֹ יוֹתֵר טוֹבָה. חָה!", "Uzi thinks his cheese is better. Ha!"],
+        ["הַכֶּלֶב שֶׁל גִּידִי רוֹדֵף אַחֲרֵי הָעִזִּים שֶׁלִּי!", "Gidi's dog chases my goats!"],
+        ["גַּל תָּמִיד נִרְדֶּמֶת עַל הַדּוּכָן שֶׁלִּי!", "Gal always falls asleep at my stand!"],
+        ["שׁוּלָה אוֹפָה עוּגָה מֵהַדְּבַשׁ שֶׁלִּי. טָעִים!", "Shula bakes a cake with my honey. Yummy!"]
       ],
       jealous: [
         ["קָנִיתָ אֵצֶל {name}? טוֹב... שׁוֹשַׁנָּה הָעֵז נֶעֶלְבָה.", "You bought from {name}? Okay... Shoshana the goat is offended.", "קָנִית אֵצֶל {name}? טוֹב... שׁוֹשַׁנָּה הָעֵז נֶעֶלְבָה."],
         ["{name}?! בַּפַּעַם הַבָּאָה תָּבוֹא קֹדֶם אֵלַי, כֵּן?", "{name}?! Next time come to me first, okay?", "{name}?! בַּפַּעַם הַבָּאָה תָּבוֹאִי קֹדֶם אֵלַי, כֵּן?"]
       ],
       request: [
-        ["אַתָּה יָכוֹל לְהָבִיא לִי {item}? אֲנִי לֹא יְכוֹלָה לַעֲזֹב אֶת הָעִזִּים.", "Could you bring me {item}? I can't leave the goats.", "אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? אֲנִי לֹא יְכוֹלָה לַעֲזֹב אֶת הָעִזִּים."],
+        ["תּוּכַל לְהָבִיא לִי {item}? הָעִזִּים מְחַכּוֹת!", "Could you bring me {item}? The goats are waiting!", "תּוּכְלִי לְהָבִיא לִי {item}? הָעִזִּים מְחַכּוֹת!"],
         ["חָסֵר לִי {item} בַּמֶּשֶׁק. תָּבִיא לִי, וּתְקַבֵּל גְּבִינָה!", "I'm missing {item} on the farm. Bring it, and you'll get cheese!", "חָסֵר לִי {item} בַּמֶּשֶׁק. תָּבִיאִי לִי, וּתְקַבְּלִי גְּבִינָה!"]
       ],
       requestThanks: [
@@ -1298,7 +1298,7 @@ MK_PEOPLE.il.traders.push(
       ],
       insult: [
         ["{offer}?! זֶה פָּחוֹת מֵהַמְּחִיר שֶׁל הַחֳמָרִים!", "{offer}?! That's less than the price of the ingredients!"],
-        ["{offer}? אֲפִילוּ סִיוָן לֹא הָיְתָה מוֹכֶרֶת בִּמְחִיר כָּזֶה. וְהִיא מוֹכֶרֶת הַכֹּל!", "{offer}? Not even Sivan would sell at that price. And she sells anything!"]
+        ["{offer}? אֲפִילוּ סִיוָן לֹא מוֹכֶרֶת בִּמְחִיר כָּזֶה!", "{offer}? Not even Sivan sells at that price!"]
       ],
       confused: [
         ["מָה? הָיִיתִי בְּאֶמְצַע נִסּוּי. עוֹד פַּעַם?", "What? I was in the middle of an experiment. Again?"],
@@ -1313,12 +1313,12 @@ MK_PEOPLE.il.traders.push(
         ["שָׁלוֹם. תִּשְׁתֶּה מַיִם, יֵשׁ פֹּה אַרְבָּעִים מַעֲלוֹת.", "Bye. Drink water, it's forty degrees here.", "שָׁלוֹם. תִּשְׁתִּי מַיִם, יֵשׁ פֹּה אַרְבָּעִים מַעֲלוֹת."]
       ],
       chat: [
-        ["עָבַדְתִּי עֶשְׂרִים שָׁנָה כְּכִימַאי בְּמִפְעֲלֵי יָם הַמֶּלַח. עַכְשָׁו אֲנִי עוֹשֶׂה סַבּוֹן.", "I worked twenty years as a chemist at the Dead Sea Works. Now I make soap."],
-        ["הַבֹּץ פֹּה שָׁחֹר כִּי יֵשׁ בּוֹ הַרְבֵּה מִינֵרָלִים וּשְׁאֵרִיּוֹת שֶׁל צְמָחִים עַתִּיקִים.", "The mud here is black because it's full of minerals and remains of ancient plants."],
-        ["בַּמַּיִם שֶׁל יָם הַמֶּלַח יֵשׁ בְּעֵרֶךְ שְׁלוֹשִׁים וְאַרְבָּעָה אֲחוּזִים מֶלַח. בַּיָּם הַתִּיכוֹן? רַק אַרְבָּעָה.", "Dead Sea water is about 34 percent salt. The Mediterranean? Only about four."],
+        ["הָיִיתִי כִּימַאי. עַכְשָׁו אֲנִי עוֹשֶׂה סַבּוֹן.", "I was a chemist. Now I make soap."],
+        ["הַבֹּץ פֹּה שָׁחֹר, עִם הַרְבֵּה מִינֵרָלִים.", "The mud here is black, with lots of minerals."],
+        ["יָם הַמֶּלַח מָלוּחַ מְאוֹד: שְׁלוֹשִׁים וְאַרְבָּעָה אֲחוּזִים!", "The Dead Sea is very salty: about 34 percent!"],
         ["רוּתִי מֵהָאֲבָנִים הָיְתָה הַמּוֹרָה שֶׁלִּי לְגֵאוֹלוֹגְיָה. בִּגְלָלָהּ אֲנִי פֹּה!", "Ruti from the stones was my geology teacher. Because of her, I'm here!"],
-        ["סִיוָן מֵהַקִּיּוֹסְק אוֹמֶרֶת ׳קְלֵאוֹפַּטְרָה׳. אֲנִי אוֹמֵר ׳מַגְנֶזְיוּם׳. שְׁנֵינוּ מוֹכְרִים בֹּץ.", "Sivan from the kiosk says 'Cleopatra'. I say 'magnesium'. We both sell mud."],
-        ["לַגְּבִישִׁים שֶׁל הַמֶּלַח יֵשׁ צוּרָה שֶׁל קֻבִּיָּה. תִּסְתַּכֵּל בִּזְכוּכִית מַגְדֶּלֶת!", "Salt crystals are shaped like cubes. Look through a magnifying glass!", "לַגְּבִישִׁים שֶׁל הַמֶּלַח יֵשׁ צוּרָה שֶׁל קֻבִּיָּה. תִּסְתַּכְּלִי בִּזְכוּכִית מַגְדֶּלֶת!"]
+        ["סִיוָן וַאֲנִי מוֹכְרִים בֹּץ. שֶׁלִּי יוֹתֵר טוֹב!", "Sivan and I both sell mud. Mine is better!"],
+        ["לַגְּבִישִׁים שֶׁל הַמֶּלַח יֵשׁ צוּרָה שֶׁל קֻבִּיָּה!", "Salt crystals are shaped like cubes!"]
       ],
       buy: [
         ["{item}? מְצֻיָּן! זֶה בְּדִיּוּק מָה שֶׁאֲנִי צָרִיךְ. {price}!", "{item}? Excellent! That's exactly what I need. {price}!"],
@@ -1330,7 +1330,7 @@ MK_PEOPLE.il.traders.push(
         ["אֲנִי נוֹתֵן {offer}, אַתָּה נוֹתֵן {item}. מְאֻזָּן?", "I give {offer}, you give {item}. Balanced?", "אֲנִי נוֹתֵן {offer}, אַתְּ נוֹתֶנֶת {item}. מְאֻזָּן?"]
       ],
       nobuy: [
-        ["זֶה לֹא בֹּץ וְלֹא מֶלַח. אֵין לִי מָה לַעֲשׂוֹת עִם זֶה בַּמַּעְבָּדָה.", "That's not mud or salt. I can't use it in the lab."],
+        ["זֶה לֹא בֹּץ. זֶה לֹא מֶלַח. לֹא, תּוֹדָה.", "It's not mud. It's not salt. No, thanks."],
         ["לֹא, תּוֹדָה. רַק בֹּץ, מֶלַח וּמוּצְרֵי טִפּוּחַ.", "No, thanks. Only mud, salt and beauty products."]
       ],
       giftLove: [
@@ -1350,13 +1350,13 @@ MK_PEOPLE.il.traders.push(
         ["לֹא, תּוֹדָה. בַּמַּעְבָּדָה שֶׁלִּי יֵשׁ חֻקִּים.", "No, thanks. My lab has rules."]
       ],
       levelUp: [
-        ["אַתָּה עוֹזֵר מַעְבָּדָה מְצֻיָּן! הִנֵּה, חָלוּק לָבָן, כִּמְעַט בַּמִּדָּה שֶׁלְּךָ.", "You're an excellent lab assistant! Here, a white coat, almost your size.", "אַתְּ עוֹזֶרֶת מַעְבָּדָה מְצֻיֶּנֶת! הִנֵּה, חָלוּק לָבָן, כִּמְעַט בַּמִּדָּה שֶׁלָּךְ."],
+        ["אַתָּה עוֹזֵר מַעְבָּדָה מְצֻיָּן! הִנֵּה חָלוּק לָבָן.", "You're an excellent lab assistant! Here's a white coat.", "אַתְּ עוֹזֶרֶת מַעְבָּדָה מְצֻיֶּנֶת! הִנֵּה חָלוּק לָבָן."],
         ["מֵעַכְשָׁו אַתָּה שֻׁתָּף לַמֶּחְקָר! זֶה מַדָּע שֶׁל חֲבֵרוּת.", "From now on you're my research partner! That's the science of friendship.", "מֵעַכְשָׁו אַתְּ שֻׁתָּפָה לַמֶּחְקָר! זֶה מַדָּע שֶׁל חֲבֵרוּת."]
       ],
       gossip: [
-        ["סִיוָן מֵהַקִּיּוֹסְק מְסַפֶּרֶת לַתַּיָּרִים שֶׁהִיא בַּת שִׁשִּׁים. הִיא בַּת אַרְבָּעִים! זֶה לֹא מַדָּע, זֶה תֵּאַטְרוֹן.", "Sivan from the kiosk tells tourists she's sixty. She's forty! That's not science, that's theater."],
-        ["רוּתִי מֵהָאֲבָנִים עוֹד שׁוֹלַחַת לִי שִׁעוּרֵי בַּיִת. אֲנִי בֶּן חֲמִשִּׁים!", "Ruti from the stones still sends me homework. I'm fifty!"],
-        ["בְּרָכָה מֵהַקֻּפָּה פּוֹתֶרֶת תַּשְׁבֵּצִים כָּל הַיּוֹם. פַּעַם הִיא שָׁאֲלָה אוֹתִי שְׁאֵלָה עַל מֶלַח, וְקִבְּלָה הַרְצָאָה שֶׁל שָׁעָה!", "Bracha from the ticket booth does crosswords all day. Once she asked me a question about salt, and got an hour-long lecture!"]
+        ["סִיוָן אוֹמֶרֶת שֶׁהִיא בַּת שִׁשִּׁים. לֹא נָכוֹן!", "Sivan says she's sixty. Not true!"],
+        ["רוּתִי עוֹד שׁוֹלַחַת לִי שִׁעוּרֵי בַּיִת!", "Ruti still sends me homework!"],
+        ["בְּרָכָה פּוֹתֶרֶת תַּשְׁבֵּצִים כָּל הַיּוֹם.", "Bracha does crosswords all day."]
       ],
       jealous: [
         ["קָנִיתָ אֵצֶל {name}? בָּדַקְתָּ אֶת הָרְכִיבִים? אֲנִי בָּדַקְתִּי. הַמְמְ.", "You bought from {name}? Did you check the ingredients? I did. Hmm.", "קָנִית אֵצֶל {name}? בָּדַקְתְּ אֶת הָרְכִיבִים? אֲנִי בָּדַקְתִּי. הַמְמְ."],
@@ -1402,7 +1402,7 @@ MK_PEOPLE.il.traders.push(
       hello: [
         ["כַּרְטִיסִים לַחוֹף! שָׁלוֹם. הַבָּא בַּתּוֹר.", "Beach tickets! Hello. Next in line."],
         ["שָׁלוֹם, חָמוּד. כַּרְטִיס? רֶגַע, אֲנִי גּוֹמֶרֶת אֶת הַתַּשְׁבֵּץ.", "Hello, dear. A ticket? Wait, I'm finishing the crossword.", "שָׁלוֹם, חֲמוּדָה. כַּרְטִיס? רֶגַע, אֲנִי גּוֹמֶרֶת אֶת הַתַּשְׁבֵּץ."],
-        ["בֹּקֶר טוֹב. כּוֹבַע? מַיִם? קְרֶם הֲגָנָה? טוֹב, עַכְשָׁו אֶפְשָׁר לְדַבֵּר.", "Good morning. Hat? Water? Sunscreen? Good, now we can talk."]
+        ["בֹּקֶר טוֹב. כּוֹבַע? מַיִם? קְרֶם הֲגָנָה?", "Good morning. Hat? Water? Sunscreen?"]
       ],
       price: [
         ["{item}? {price}. מְחִיר קָבוּעַ, כָּתוּב עַל הַשֶּׁלֶט.", "{item}? {price}. Fixed price, it's on the sign."],
@@ -1425,7 +1425,7 @@ MK_PEOPLE.il.traders.push(
         ["אֵין מָה לַעֲשׂוֹת. הַחֻקִּים הֵם הַחֻקִּים.", "Nothing I can do. Rules are rules."]
       ],
       insult: [
-        ["{offer}? חָה. בִּשְׁבִיל זֶה מֻתָּר לְךָ לְהִסְתַּכֵּל עַל הַיָּם מִפֹּה.", "{offer}? Ha. For that you may look at the sea from here.", "{offer}? חָה. בִּשְׁבִיל זֶה מֻתָּר לָךְ לְהִסְתַּכֵּל עַל הַיָּם מִפֹּה."],
+        ["{offer}? חָה. אֶפְשָׁר לְהִסְתַּכֵּל עַל הַיָּם מִפֹּה.", "{offer}? Ha. You can look at the sea from here."],
         ["{offer}? בַּתַּשְׁבֵּץ זֶה נִקְרָא: ׳לֹא׳. שְׁתֵּי אוֹתִיּוֹת.", "{offer}? In the crossword that's called: 'no'. Two letters."]
       ],
       confused: [
@@ -1441,12 +1441,12 @@ MK_PEOPLE.il.traders.push(
         ["לְהִתְרָאוֹת, חָמוּד. תִּשְׁתֶּה מַיִם!", "See you, dear. Drink water!", "לְהִתְרָאוֹת, חֲמוּדָה. תִּשְׁתִּי מַיִם!"]
       ],
       chat: [
-        ["אֲנִי יוֹשֶׁבֶת בַּקֻּפָּה הַזֹּאת עֶשְׂרִים שָׁנָה. רָאִיתִי אֶת הַיָּם מִתְרַחֵק, מֶטֶר אַחֲרֵי מֶטֶר.", "I've sat in this booth for twenty years. I've watched the sea move away, meter after meter."],
+        ["אֲנִי יוֹשֶׁבֶת בַּקֻּפָּה הַזֹּאת עֶשְׂרִים שָׁנָה.", "I've sat in this booth for twenty years."],
         ["הַכֶּסֶף מֵהַכַּרְטִיסִים הוֹלֵךְ לַמִּקְלָחוֹת, לַמַּצִּילִים וְלַנִּקָּיוֹן שֶׁל הַחוֹף.", "The ticket money goes to the showers, the lifeguards and cleaning the beach."],
-        ["קוֹבִּי מֵהַקִּיּוֹסְק בְּיָפוֹ הוּא בֶּן הַדּוֹד שֶׁלִּי. גַּם אֶצְלוֹ ׳מְחִיר קָבוּעַ׳. זֶה בַּמִּשְׁפָּחָה.", "Kobi from the kiosk in Jaffa is my cousin. With him it's 'fixed price' too. It runs in the family."],
-        ["מִי שֶׁעוֹד לֹא בֶּן שְׁמוֹנֶה עֶשְׂרֵה מְשַׁלֵּם מְחִיר נֹעַר. זֶה אַתָּה!", "Anyone under eighteen pays the youth price. That's you!", "מִי שֶׁעוֹד לֹא בֶּן שְׁמוֹנֶה עֶשְׂרֵה מְשַׁלֵּם מְחִיר נֹעַר. זוֹ אַתְּ!"],
-        ["תַּשְׁבֵּץ: ׳הַמָּקוֹם הֲכִי נָמוּךְ בָּעוֹלָם׳. נוּ, זֶה קַל: יָם הַמֶּלַח!", "Crossword: 'the lowest place on Earth'. Come on, that's easy: the Dead Sea!"],
-        ["בַּחוֹף יֵשׁ בֹּץ שָׁחֹר. אֲנָשִׁים מוֹרְחִים אוֹתוֹ וְנִרְאִים כְּמוֹ שׁוֹקוֹלָד!", "On the beach there's black mud. People smear it on and look like chocolate!"]
+        ["קוֹבִּי מֵהַקִּיּוֹסְק בְּיָפוֹ הוּא בֶּן הַדּוֹד שֶׁלִּי.", "Kobi from the kiosk in Jaffa is my cousin."],
+        ["יֵשׁ מְחִיר מְיֻחָד לְנֹעַר. זֶה אַתָּה!", "There's a special price for youth. That's you!", "יֵשׁ מְחִיר מְיֻחָד לְנֹעַר. זֹאת אַתְּ!"],
+        ["הַמָּקוֹם הֲכִי נָמוּךְ בָּעוֹלָם? יָם הַמֶּלַח!", "The lowest place in the world? The Dead Sea!"],
+        ["אֲנָשִׁים בַּבֹּץ נִרְאִים כְּמוֹ שׁוֹקוֹלָד!", "People in the mud look like chocolate!"]
       ],
       buy: [
         ["{item}? אֲנִי לֹא קוֹנָה דְּבָרִים, אֲבָל... טוֹב, {price}.", "{item}? I don't buy things, but... okay, {price}."],
@@ -1477,20 +1477,20 @@ MK_PEOPLE.il.traders.push(
         ["לֹא, תּוֹדָה, חָמוּד. זֶה לֹא לְפִי הַנֹּהַל.", "No, thanks, dear. That's against the rules.", "לֹא, תּוֹדָה, חֲמוּדָה. זֶה לֹא לְפִי הַנֹּהַל."]
       ],
       levelUp: [
-        ["אַתָּה בְּסֵדֶר גָּמוּר. אֲנִי שׁוֹמֶרֶת לְךָ מָקוֹם בַּצֵּל עַל הַחוֹף.", "You're perfectly alright. I'll save you a spot in the shade on the beach.", "אַתְּ בְּסֵדֶר גָּמוּר. אֲנִי שׁוֹמֶרֶת לָךְ מָקוֹם בַּצֵּל עַל הַחוֹף."],
+        ["אֲנִי שׁוֹמֶרֶת לְךָ מָקוֹם בַּצֵּל!", "I'm saving you a spot in the shade!", "אֲנִי שׁוֹמֶרֶת לָךְ מָקוֹם בַּצֵּל!"],
         ["מֵעַכְשָׁו אַתָּה עוֹזֵר לִי בַּתַּשְׁבֵּץ. זֶה כָּבוֹד!", "From now on you help me with the crossword. That's an honor!", "מֵעַכְשָׁו אַתְּ עוֹזֶרֶת לִי בַּתַּשְׁבֵּץ. זֶה כָּבוֹד!"]
       ],
       gossip: [
-        ["סִיוָן מֵהַקִּיּוֹסְק שׁוֹלַחַת אֵלַי תַּיָּרִים מְרוּחִים בְּבֹץ. הַמִּקְלָחוֹת שֶׁלִּי מְלֻכְלָכוֹת!", "Sivan from the kiosk sends me tourists covered in mud. My showers are filthy!"],
-        ["עוֹפֵר מֵהַמַּעְבָּדָה נָתַן לִי הַרְצָאָה שֶׁל שָׁעָה עַל מֶלַח. רַק שָׁאַלְתִּי מָה הַשָּׁעָה!", "Ofer from the lab gave me an hour-long lecture on salt. I only asked what time it was!"],
-        ["דּוּדוּ הַמַּצִּיל שׁוֹרֵק כָּל הַיּוֹם. כָּל הַיּוֹם! אֲנִי שׁוֹמַעַת אוֹתוֹ בַּחֲלוֹמוֹת.", "Dudu the lifeguard whistles all day. All day! I hear him in my dreams."]
+        ["הַתַּיָּרִים שֶׁל סִיוָן מִתְקַלְּחִים אֶצְלִי. הַכֹּל בֹּץ!", "Sivan's tourists shower at my place. Mud everywhere!"],
+        ["עוֹפֶר דִּבֵּר עַל מֶלַח שָׁעָה שְׁלֵמָה!", "Ofer talked about salt for a whole hour!"],
+        ["דּוּדוּ הַמַּצִּיל שׁוֹרֵק כָּל הַיּוֹם!", "Dudu the lifeguard whistles all day!"]
       ],
       jealous: [
         ["{name}? אֵצֶל {name} אֵין כַּרְטִיסִים לַחוֹף. רַק אֶצְלִי.", "{name}? {name} doesn't have beach tickets. Only I do."],
         ["קָנִיתָ אֵצֶל {name}? בְּסֵדֶר. אֲבָל לַחוֹף נִכְנָסִים רַק דַּרְכִּי.", "You bought from {name}? Fine. But you only get to the beach through me.", "קָנִית אֵצֶל {name}? בְּסֵדֶר. אֲבָל לַחוֹף נִכְנָסִים רַק דַּרְכִּי."]
       ],
       request: [
-        ["חָמוּד, אַתָּה יָכוֹל לְהָבִיא לִי {item}? אֲנִי לֹא יְכוֹלָה לַעֲזֹב אֶת הַקֻּפָּה.", "Dear, could you bring me {item}? I can't leave the booth.", "חֲמוּדָה, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? אֲנִי לֹא יְכוֹלָה לַעֲזֹב אֶת הַקֻּפָּה."],
+        ["חָמוּד, תּוּכַל לְהָבִיא לִי {item}? אֲנִי בַּקֻּפָּה.", "Dear, could you bring me {item}? I'm in the booth.", "חֲמוּדָה, תּוּכְלִי לְהָבִיא לִי {item}? אֲנִי בַּקֻּפָּה."],
         ["תָּבִיא לִי {item}? חַם פֹּה כְּמוֹ בְּתַנּוּר.", "Would you bring me {item}? It's as hot as an oven in here.", "תָּבִיאִי לִי {item}? חַם פֹּה כְּמוֹ בְּתַנּוּר."]
       ],
       requestThanks: [
@@ -1545,17 +1545,17 @@ mkMoreAbout("rocks", {
     ["לְחָבֵר טוֹב אֲנִי מַרְאָה אֶת הַקֻּפְסָה הַסּוֹדִית שֶׁלִּי. תִּרְאֶה!", "To a good friend I show my secret box. Look!", "לַחֲבֵרָה טוֹבָה אֲנִי מַרְאָה אֶת הַקֻּפְסָה הַסּוֹדִית שֶׁלִּי. תִּרְאִי!"]
   ],
   gossip: [
-    ["סִיוָן מִיָּם הַמֶּלַח אוֹמֶרֶת שֶׁהַבֹּץ שֶׁלָּהּ מְרַפֵּא הַכֹּל. הַכֹּל! אֲפִילוּ לֵב שָׁבוּר?", "Sivan from the Dead Sea says her mud heals everything. Everything! Even a broken heart?"],
-    ["עוֹפֶר מֵהַקּוֹסְמֶטִיקָה הָיָה הַתַּלְמִיד שֶׁלִּי. עַכְשָׁו הוּא מֵבִין בְּמֶלַח יוֹתֵר מִמֶּנִּי. אֲנִי גֵּאָה!", "Ofer from the cosmetics shop was my student. Now he knows more about salt than I do. I'm proud!"],
-    ["סְעַדְיָה הַצּוֹרֵף קוֹנֶה מִמֶּנִּי אַבְנֵי אֵילַת. הוּא מַחֲזִיק כָּל אֶבֶן מוּל הַשֶּׁמֶשׁ חָמֵשׁ דַּקּוֹת!", "Saadia the silversmith buys Eilat stones from me. He holds every stone up to the sun for five minutes!"]
+    ["סִיוָן אוֹמֶרֶת שֶׁהַבֹּץ שֶׁלָּהּ מְרַפֵּא הַכֹּל. הַכֹּל?!", "Sivan says her mud heals everything. Everything?!"],
+    ["עוֹפֶר הָיָה הַתַּלְמִיד שֶׁלִּי. אֲנִי גֵּאָה!", "Ofer was my student. I'm proud!"],
+    ["סְעַדְיָה בּוֹדֵק כָּל אֶבֶן מוּל הַשֶּׁמֶשׁ!", "Saadia checks every stone against the sun!"]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}? טוֹב... אֲבָל אֶצְלִי הָאֲבָנִים אֲמִתִּיּוֹת.", "You bought from {name}? Okay... but my stones are real.", "קָנִית אֵצֶל {name}? טוֹב... אֲבָל אֶצְלִי הָאֲבָנִים אֲמִתִּיּוֹת."],
-    ["אָה, {name}. הַכֹּל שָׁם מַבְרִיק, אֲבָל לֹא כָּל מָה שֶׁמַּבְרִיק הוּא זָהָב.", "Ah, {name}. Everything there shines, but not all that glitters is gold."]
+    ["{name}? לֹא כָּל מָה שֶׁמַּבְרִיק הוּא זָהָב.", "{name}? Not all that glitters is gold."]
   ],
   request: [
     ["אַתָּה יָכוֹל לְחַפֵּשׂ לִי {item}? חָסֵר לִי בָּאוֹסֶף.", "Could you look for {item} for me? It's missing from my collection.", "אַתְּ יְכוֹלָה לְחַפֵּשׂ לִי {item}? חָסֵר לִי בָּאוֹסֶף."],
-    ["אִם תִּמְצָא {item}, תָּבִיא לִי? אֲנִי אֶשְׁמֹר לְךָ מַשֶּׁהוּ מְיֻחָד.", "If you find {item}, will you bring it to me? I'll save you something special.", "אִם תִּמְצְאִי {item}, תָּבִיאִי לִי? אֲנִי אֶשְׁמֹר לָךְ מַשֶּׁהוּ מְיֻחָד."]
+    ["תָּבִיא לִי {item}? אֶשְׁמֹר לְךָ מַשֶּׁהוּ מְיֻחָד!", "Will you bring me {item}? I'll save you something special!", "תָּבִיאִי לִי {item}? אֶשְׁמֹר לָךְ מַשֶּׁהוּ מְיֻחָד!"]
   ],
   requestThanks: [
     ["מָצָאתָ! אַתָּה חוֹקֵר אֲמִתִּי!", "You found it! You're a real explorer!", "מָצָאת! אַתְּ חוֹקֶרֶת אֲמִתִּית!"],
@@ -1590,20 +1590,20 @@ mkMoreAbout("produce", {
     ["מָה אֲנִי אֶעֱשֶׂה עִם זֶה? אֲנִי מוֹכֵר פֵּרוֹת, לֹא אֶת זֶה!", "What would I do with this? I sell fruit, not this!"]
   ],
   levelUp: [
-    ["מֵהַיּוֹם אַתָּה מִשְׁפָּחָה! לְמִשְׁפָּחָה אֲנִי בּוֹחֵר אֶת הָעַגְבָנִיּוֹת הֲכִי טוֹבוֹת!", "From today you're family! For family I pick the best tomatoes!", "מֵהַיּוֹם אַתְּ מִשְׁפָּחָה! לְמִשְׁפָּחָה אֲנִי בּוֹחֵר אֶת הָעַגְבָנִיּוֹת הֲכִי טוֹבוֹת!"],
+    ["מֵהַיּוֹם אַתָּה מִשְׁפָּחָה!", "From today you're family!", "מֵהַיּוֹם אַתְּ מִשְׁפָּחָה!"],
     ["אַתָּה יוֹדֵעַ מָה? תַּעֲמֹד לְיָדִי וְתִצְעַק אִתִּי: 'אֲבַטִּיחַ, אֲבַטִּיחַ!'", "You know what? Stand next to me and shout with me: 'Watermelon, watermelon!'", "אַתְּ יוֹדַעַת מָה? תַּעַמְדִי לְיָדִי וְתִצְעֲקִי אִתִּי: 'אֲבַטִּיחַ, אֲבַטִּיחַ!'"]
   ],
   gossip: [
-    ["עֶזְרָא מֵהַתַּבְלִינִים? מָכַרְתִּי פַּעַם פֶּטְרוֹזִילְיָה בְּתוֹר זַעְתָּר — רַק פַּעַם אַחַת! — וְהוּא לֹא שָׁכַח עַד הַיּוֹם.", "Ezra from the spices? I once sold parsley as za'atar — just once! — and he still hasn't forgotten."],
-    ["סַסּוֹן מֵהַפָלָאפֶל קוֹנֶה מִמֶּנִּי עַגְבָנִיּוֹת כָּל בֹּקֶר. בֶּן אָדָם טוֹב. בְּדִיחוֹת גְּרוּעוֹת.", "Sasson from the falafel buys tomatoes from me every morning. Good man. Terrible jokes."],
-    ["פְּנִינָה מְמַשֶּׁשֶׁת כָּל מְלָפְפוֹן. כָּל אֶחָד! אֲבָל הִיא הַלָּקוֹחָה הֲכִי נֶאֱמָנָה שֶׁלִּי.", "Pnina squeezes every cucumber. Every one! But she's my most loyal customer."]
+    ["מָכַרְתִּי לְעֶזְרָא פֶּטְרוֹזִילְיָה בְּתוֹר זַעְתָּר. פַּעַם אַחַת!", "I sold Ezra parsley as za'atar. Once!"],
+    ["סַסּוֹן אִישׁ טוֹב. אֲבָל הַבְּדִיחוֹת שֶׁלּוֹ גְּרוּעוֹת!", "Sasson is a good man. But his jokes are terrible!"],
+    ["פְּנִינָה בּוֹדֶקֶת כָּל מְלָפְפוֹן. כָּל אֶחָד!", "Pnina checks every cucumber. Every one!"]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}?! וּמָה אִתִּי? אֶצְלִי הַכֹּל טָרִי!", "You bought from {name}?! What about me? Everything here is fresh!", "קָנִית אֵצֶל {name}?! וּמָה אִתִּי? אֶצְלִי הַכֹּל טָרִי!"],
     ["{name}?! אוֹי, הַלֵּב שֶׁלִּי. הַלֵּב!", "{name}?! Oy, my heart. My heart!"]
   ],
   request: [
-    ["אָחִי, תָּבִיא לִי {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב אֶת הַדּוּכָן!", "Bro, bring me {item}? I can't leave the stall!", "אֲחוֹתִי, תָּבִיאִי לִי {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב אֶת הַדּוּכָן!", "Sis, bring me {item}? I can't leave the stall!"],
+    ["אָחִי, תָּבִיא לִי {item}? אֲנִי עָסוּק בַּדּוּכָן!", "Bro, bring me {item}? I'm busy at the stall!", "אֲחוֹתִי, תָּבִיאִי לִי {item}? אֲנִי עָסוּק בַּדּוּכָן!", "Sis, bring me {item}? I'm busy at the stall!"],
     ["חַבִּיבִּי, צָרִיךְ {item}. דָּחוּף! אַתָּה הַתִּקְוָה שֶׁלִּי.", "Habibi, I need {item}. Urgent! You're my hope.", "חַבִּיבְּתִי, צָרִיךְ {item}. דָּחוּף! אַתְּ הַתִּקְוָה שֶׁלִּי.", "Habibti, I need {item}. Urgent! You're my hope."]
   ],
   requestThanks: [
@@ -1640,25 +1640,25 @@ mkMoreAbout("spices", {
     ["אוֹי, הַתַּבְלִינִים שֶׁלִּי יִבְרְחוּ מִזֶּה. תִּשְׁמֹר אַתָּה.", "Oy, my spices will run away from this. You keep it.", "אוֹי, הַתַּבְלִינִים שֶׁלִּי יִבְרְחוּ מִזֶּה. תִּשְׁמְרִי אַתְּ."]
   ],
   levelUp: [
-    ["עַכְשָׁו אַתָּה חָבֵר שֶׁל הַבַּיִת. אֲגַלֶּה לְךָ סוֹד: הַסּוֹד שֶׁל הַחַוַאיְג׳ הוּא סַבְלָנוּת.", "Now you're a friend of the house. I'll tell you a secret: the secret of hawaij is patience.", "עַכְשָׁו אַתְּ חֲבֵרָה שֶׁל הַבַּיִת. אֲגַלֶּה לָךְ סוֹד: הַסּוֹד שֶׁל הַחַוַאיְג׳ הוּא סַבְלָנוּת."],
+    ["סוֹד לֶחָבֵר שֶׁלִּי: חַוַאיְג׳ צָרִיךְ סַבְלָנוּת.", "A secret for my friend: hawaij needs patience.", "סוֹד לַחֲבֵרָה שֶׁלִּי: חַוַאיְג׳ צָרִיךְ סַבְלָנוּת."],
     ["לְחָבֵר אֲנִי מְעַרְבֵּב תַּעֲרֹבֶת מְיֻחֶדֶת. רַק לְךָ.", "For a friend I mix a special blend. Just for you.", "לַחֲבֵרָה אֲנִי מְעַרְבֵּב תַּעֲרֹבֶת מְיֻחֶדֶת. רַק לָךְ."]
   ],
   gossip: [
-    ["מוֹשִׁיקוֹ מָכַר פַּעַם פֶּטְרוֹזִילְיָה וְקָרָא לָזֶה 'זַעְתָּר טָרִי'. פֶּטְרוֹזִילְיָה! עַד הַיּוֹם אֲנִי לֹא סוֹלֵחַ.", "Moshiko once sold parsley and called it 'fresh za'atar'. Parsley! To this day I haven't forgiven him."],
-    ["סְעַדְיָה הַצּוֹרֵף וַאֲנִי מִתְוַכְּחִים כְּבָר שְׁלוֹשִׁים שָׁנָה: הֵל אוֹ חַוַאיְג׳ בַּקָּפֶה? אֲנִי צוֹדֵק, כַּמּוּבָן.", "Saadia the silversmith and I have argued for thirty years: cardamom or hawaij in the coffee? I'm right, of course."],
-    ["שׁוּלָה מֵהַמְּתוּקִים... תִּרְאֶה אֵיךְ הִיא מִסְתַּכֶּלֶת עַל עוּזִי. אֲבָל אֲנִי לֹא אָמַרְתִּי כְּלוּם!", "Shula from the sweets... look how she looks at Uzi. But I didn't say anything!", "שׁוּלָה מֵהַמְּתוּקִים... תִּרְאִי אֵיךְ הִיא מִסְתַּכֶּלֶת עַל עוּזִי. אֲבָל אֲנִי לֹא אָמַרְתִּי כְּלוּם!"]
+    ["מוֹשִׁיקוֹ מָכַר לִי פֶּטְרוֹזִילְיָה בְּתוֹר זַעְתָּר!", "Moshiko sold me parsley as za'atar!"],
+    ["סְעַדְיָה וַאֲנִי מִתְוַכְּחִים עַל קָפֶה שְׁלוֹשִׁים שָׁנָה!", "Saadia and I have argued about coffee for thirty years!"],
+    ["שׁוּלָה תָּמִיד מִסְתַּכֶּלֶת עַל עוּזִי. שֶׁקֶט, זֶה סוֹד!", "Shula always looks at Uzi. Shh, it's a secret!"]
   ],
   jealous: [
     ["{name}? נוּ. לְכָל אֶחָד יֵשׁ אַף מִשֶּׁלּוֹ.", "{name}? Well. Everyone has their own nose."],
     ["קָנִיתָ אֵצֶל {name}... אֲנִי לֹא כּוֹעֵס. רַק קְצָת עָצוּב.", "You bought from {name}... I'm not angry. Just a little sad.", "קָנִית אֵצֶל {name}... אֲנִי לֹא כּוֹעֵס. רַק קְצָת עָצוּב."]
   ],
   request: [
-    ["בְּנִי, אַתָּה יָכוֹל לְהָבִיא לִי {item}? הָרַגְלַיִם שֶׁלִּי כְּבָר לֹא כְּמוֹ פַּעַם.", "My son, could you bring me {item}? My legs aren't what they used to be.", "בִּתִּי, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? הָרַגְלַיִם שֶׁלִּי כְּבָר לֹא כְּמוֹ פַּעַם.", "My daughter, could you bring me {item}? My legs aren't what they used to be."],
+    ["בְּנִי, תּוּכַל לְהָבִיא לִי {item}? הָרַגְלַיִם כּוֹאֲבוֹת.", "My son, could you bring me {item}? My legs hurt.", "בִּתִּי, תּוּכְלִי לְהָבִיא לִי {item}? הָרַגְלַיִם כּוֹאֲבוֹת.", "My daughter, could you bring me {item}? My legs hurt."],
     ["חָסֵר לִי {item} לַתַּעֲרֹבֶת הַחֲדָשָׁה. תָּבִיא?", "I'm missing {item} for my new blend. Will you bring it?", "חָסֵר לִי {item} לַתַּעֲרֹבֶת הַחֲדָשָׁה. תָּבִיאִי?"]
   ],
   requestThanks: [
     ["תּוֹדָה, יַלְדִּי. שֶׁיִּהְיֶה לְךָ רַק טוֹב.", "Thank you, my child. May you have only good things.", "תּוֹדָה, יַלְדָּתִי. שֶׁיִּהְיֶה לָךְ רַק טוֹב."],
-    ["בְּדִיּוּק מָה שֶׁהָיָה חָסֵר. אַתָּה כְּמוֹ תַּבְלִין טוֹב: קָטָן, אֲבָל עוֹשֶׂה הֶבְדֵּל.", "Exactly what was missing. You're like a good spice: small, but you make a difference.", "בְּדִיּוּק מָה שֶׁהָיָה חָסֵר. אַתְּ כְּמוֹ תַּבְלִין טוֹב: קְטַנָּה, אֲבָל עוֹשָׂה הֶבְדֵּל."]
+    ["בְּדִיּוּק מָה שֶׁהָיָה חָסֵר. תּוֹדָה!", "Exactly what was missing. Thank you!"]
   ],
   waiting: [
     ["{item}? עוֹד לֹא? אֵין לַחַץ. הַקָּפֶה מְחַכֶּה.", "{item}? Not yet? No pressure. The coffee is waiting."],
@@ -1693,17 +1693,17 @@ mkMoreAbout("sweets", {
     ["אַתָּה כְּמוֹ מִשְׁפָּחָה. תָּבוֹא לֶאֱכֹל אֶצְלִי בְּשַׁבָּת!", "You're like family. Come eat at my place on Shabbat!", "אַתְּ כְּמוֹ מִשְׁפָּחָה. תָּבוֹאִי לֶאֱכֹל אֶצְלִי בְּשַׁבָּת!"]
   ],
   gossip: [
-    ["עוּזִי מֵהַזֵּיתִים... יֵשׁ לוֹ עֵינַיִם יָפוֹת, לֹא? אַל תַּגִּיד לוֹ שֶׁאָמַרְתִּי!", "Uzi from the olives... he has nice eyes, doesn't he? Don't tell him I said that!", "עוּזִי מֵהַזֵּיתִים... יֵשׁ לוֹ עֵינַיִם יָפוֹת, לֹא? אַל תַּגִּידִי לוֹ שֶׁאָמַרְתִּי!"],
-    ["מַחְמוּד מֵהַכַּעַךְ אוֹמֵר שֶׁהַכַּעַךְ שֶׁלּוֹ הֲכִי טָעִים בָּעִיר. הֲכִי טָעִים?! וּמָה עִם הָרוּגָלָךְ שֶׁלִּי?", "Mahmoud from the ka'ak says his ka'ak is the tastiest in the city. Tastiest?! And what about my rugelach?"],
-    ["נַעֲמָה מֵהַחַוָּה מְבִיאָה לִי דְּבַשׁ. הָעִזִּים שֶׁלָּהּ נִקְרָאוֹת עַל שֵׁם זַמָּרִים. מְשֻׁגַּעַת, אֲבָל מְתוּקָה.", "Na'ama from the farm brings me honey. Her goats are named after singers. Crazy, but sweet."]
+    ["לְעוּזִי יֵשׁ עֵינַיִם יָפוֹת, לֹא? שֶׁקֶט!", "Uzi has nice eyes, doesn't he? Shh!"],
+    ["הַכַּעַךְ שֶׁל מַחְמוּד טָעִים? הָרוּגָלָךְ שֶׁלִּי טָעִים יוֹתֵר!", "Mahmoud's ka'ak is tasty? My rugelach is tastier!"],
+    ["לָעִזִּים שֶׁל נַעֲמָה יֵשׁ שֵׁמוֹת שֶׁל זַמָּרִים!", "Na'ama's goats have singers' names!"]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}? בְּלִי לִטְעֹם אֶצְלִי קֹדֶם? אוֹי, אוֹי.", "You bought from {name}? Without tasting mine first? Oy, oy.", "קָנִית אֵצֶל {name}? בְּלִי לִטְעֹם אֶצְלִי קֹדֶם? אוֹי, אוֹי."],
     ["{name}... טוֹב, שֶׁיִּהְיֶה. אֲבָל הַמָּתוֹק נִמְצָא פֹּה!", "{name}... fine, whatever. But the sweet stuff is here!"]
   ],
   request: [
-    ["חָמוּד, אַתָּה יָכוֹל לְהָבִיא לִי {item}? זֶה בִּשְׁבִיל מַתְכֹּנֶת סוֹדִית.", "Sweetie, could you bring me {item}? It's for a secret recipe.", "חֲמוּדָה, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? זֶה בִּשְׁבִיל מַתְכֹּנֶת סוֹדִית."],
-    ["אִם תִּרְאֶה {item}, תָּבִיא לִי? אֲנִי אֶתֵּן לְךָ עוּגָה שְׁלֵמָה!", "If you see {item}, bring it to me? I'll give you a whole cake!", "אִם תִּרְאִי {item}, תָּבִיאִי לִי? אֲנִי אֶתֵּן לָךְ עוּגָה שְׁלֵמָה!"]
+    ["חָמוּד, תּוּכַל לְהָבִיא לִי {item}? זֶה לָעוּגָה!", "Sweetie, could you bring me {item}? It's for the cake!", "חֲמוּדָה, תּוּכְלִי לְהָבִיא לִי {item}? זֶה לָעוּגָה!"],
+    ["תָּבִיא לִי {item}? אֶתֵּן לְךָ עוּגָה שְׁלֵמָה!", "Bring me {item}? I'll give you a whole cake!", "תָּבִיאִי לִי {item}? אֶתֵּן לָךְ עוּגָה שְׁלֵמָה!"]
   ],
   requestThanks: [
     ["אוֹי, תּוֹדָה! אַתָּה מַלְאָךְ!", "Oh, thank you! You're an angel!", "אוֹי, תּוֹדָה! אַתְּ מַלְאָךְ!"],
@@ -1743,8 +1743,8 @@ mkMoreAbout("deli", {
   ],
   gossip: [
     ["שְׁמוּלִיק מֵהַמַּכּוֹלֶת מוֹכֵר חֲמוּצִים מִקֻּפְסָה. מִקֻּפְסָה! וְקוֹרֵא לְעַצְמוֹ מַכּוֹלְתָּן.", "Shmulik from the corner store sells pickles from a can. A can! And he calls himself a grocer."],
-    ["שׁוּלָה מֵהַמְּתוּקִים... אֲנִי שׁוֹמֵר לָהּ אֶת הַזֵּיתִים הֲכִי טוֹבִים. אֲבָל שֶׁקֶט! זֶה סוֹד.", "Shula from the sweets... I save her the best olives. But shh! It's a secret."],
-    ["נַעֲמָה מֵהַחַוָּה עוֹשָׂה גְּבִינַת עִזִּים. טוֹבָה. טוֹבָה מִדַּי. הַלָּקוֹחוֹת שֶׁלִּי הוֹלְכִים אֵלֶיהָ!", "Na'ama from the farm makes goat cheese. Good. Too good. My customers go to her!"]
+    ["אֲנִי שׁוֹמֵר לְשׁוּלָה זֵיתִים טוֹבִים. זֶה סוֹד!", "I save good olives for Shula. It's a secret!"],
+    ["הַגְּבִינָה שֶׁל נַעֲמָה טוֹבָה. טוֹבָה מִדַּי!", "Na'ama's cheese is good. Too good!"]
   ],
   jealous: [
     ["{name}? הַזֵּיתִים שָׁם מֵהַסּוּפֶּר. תַּאֲמִין לִי.", "{name}? The olives there are from the supermarket. Believe me.", "{name}? הַזֵּיתִים שָׁם מֵהַסּוּפֶּר. תַּאֲמִינִי לִי."],
@@ -1787,20 +1787,20 @@ mkMoreAbout("jewelry", {
     ["אוֹי. זֶה לֹא תַּכְשִׁיט, זֶה... פְּלַסְטִיק.", "Oy. That's not jewelry, that's... plastic."]
   ],
   levelUp: [
-    ["אַתָּה חָבֵר שֶׁלִּי עַכְשָׁו. בּוֹא, אַרְאֶה לְךָ אֵיךְ מְלַטְּשִׁים כֶּסֶף.", "You're my friend now. Come, I'll show you how to polish silver.", "אַתְּ חֲבֵרָה שֶׁלִּי עַכְשָׁו. בּוֹאִי, אַרְאֶה לָךְ אֵיךְ מְלַטְּשִׁים כֶּסֶף."],
+    ["אַתָּה חָבֵר! אַרְאֶה לְךָ אֵיךְ מְלַטְּשִׁים כֶּסֶף.", "You're a friend! I'll show you how to polish silver.", "אַתְּ חֲבֵרָה! אַרְאֶה לָךְ אֵיךְ מְלַטְּשִׁים כֶּסֶף."],
     ["לְחָבֵר טוֹב — טַבַּעַת בִּמְחִיר שֶׁל חָבֵר.", "For a good friend — a ring at a friend's price.", "לַחֲבֵרָה טוֹבָה — טַבַּעַת בִּמְחִיר שֶׁל חֲבֵרָה."]
   ],
   gossip: [
-    ["סְעַדְיָה לִמֵּד אוֹתִי לַעֲבֹד עִם כֶּסֶף כְּשֶׁבָּאתִי מֵרוּסְיָה. הוּא קָשׁוּחַ, אֲבָל הַיָּדַיִם שֶׁלּוֹ — זָהָב!", "Saadia taught me to work silver when I came from Russia. He's tough, but his hands — gold!"],
-    ["גַ׳מִיל מוֹכֵר 'כֶּסֶף' בִּשְׁנֵי שְׁקָלִים. כֶּסֶף?! זֶה פַּח עִם צֶבַע!", "Jamil sells 'silver' for two shekels. Silver?! That's tin with paint!"],
-    ["אֲבִיבָה הַתּוֹפֶרֶת שָׁרָה אוֹפֶּרָה כְּשֶׁהִיא תּוֹפֶרֶת. כָּל הָרְחוֹב שׁוֹמֵעַ. אֲנִי אוֹהֶבֶת!", "Aviva the tailor sings opera while she sews. The whole street hears. I love it!"]
+    ["סְעַדְיָה לִמֵּד אוֹתִי. הַיָּדַיִם שֶׁלּוֹ — זָהָב!", "Saadia taught me. His hands — gold!"],
+    ["הַכֶּסֶף שֶׁל גַ׳מִיל? זֶה פַּח עִם צֶבַע!", "Jamil's silver? It's tin with paint!"],
+    ["אֲבִיבָה שָׁרָה אוֹפֶּרָה, וְכָל הָרְחוֹב שׁוֹמֵעַ!", "Aviva sings opera, and the whole street hears!"]
   ],
   jealous: [
     ["{name}? שָׁם הַכֹּל מַבְרִיק יוֹמַיִם, וְאָז מַשְׁחִיר.", "{name}? Everything there shines for two days, and then turns black."],
     ["קָנִיתָ אֵצֶל {name}... טוֹב. בַּפַּעַם הַבָּאָה תָּבוֹא לְכֶסֶף אֲמִתִּי.", "You bought from {name}... okay. Next time come for real silver.", "קָנִית אֵצֶל {name}... טוֹב. בַּפַּעַם הַבָּאָה תָּבוֹאִי לְכֶסֶף אֲמִתִּי."]
   ],
   request: [
-    ["אַתָּה יָכוֹל לְהָבִיא לִי {item}? יֵשׁ לִי רַעְיוֹן לְתַכְשִׁיט חָדָשׁ!", "Could you bring me {item}? I have an idea for a new piece!", "אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? יֵשׁ לִי רַעְיוֹן לְתַכְשִׁיט חָדָשׁ!"],
+    ["תּוּכַל לְהָבִיא לִי {item}? אֲנִי מְכִינָה תַּכְשִׁיט!", "Could you bring me {item}? I'm making a piece of jewelry!", "תּוּכְלִי לְהָבִיא לִי {item}? אֲנִי מְכִינָה תַּכְשִׁיט!"],
     ["אֲנִי צְרִיכָה {item}. אִם תָּבִיא, אֶעֱשֶׂה לְךָ מַשֶּׁהוּ קָטָן.", "I need {item}. If you bring it, I'll make you something small.", "אֲנִי צְרִיכָה {item}. אִם תָּבִיאִי, אֶעֱשֶׂה לָךְ מַשֶּׁהוּ קָטָן."]
   ],
   requestThanks: [
@@ -1840,9 +1840,9 @@ mkMoreAbout("crafts", {
     ["בּוֹא לִשְׁתּוֹת קָפֶה בַּסַּדְנָה. רַק חֲבֵרִים נִכְנָסִים לְשָׁם.", "Come drink coffee in the workshop. Only friends go in there.", "בּוֹאִי לִשְׁתּוֹת קָפֶה בַּסַּדְנָה. רַק חֲבֵרִים נִכְנָסִים לְשָׁם."]
   ],
   gossip: [
-    ["סָבָא שֶׁלִּי וְסָבָא שֶׁל אַבּוּ סָלִים רָבוּ עַל צַלַּחַת אַחַת. שִׁשִּׁים שָׁנָה לֹא דִּבְּרוּ! עַכְשָׁו אֲנַחְנוּ שׁוֹתִים קָפֶה כָּל יוֹם שִׁשִּׁי.", "My grandfather and Abu Salim's grandfather fought over one plate. Sixty years they didn't speak! Now we drink coffee every Friday."],
-    ["גַ׳מִיל מוֹכֵר 'קֵרָמִיקָה אַרְמֶנִית' מִמִּפְעָל. הַצִּפּוֹרִים שֶׁלּוֹ נִרְאוֹת כְּמוֹ תַּרְנְגוֹלוֹת!", "Jamil sells 'Armenian ceramics' from a factory. His birds look like chickens!"],
-    ["נַחוּם הַנַּגָּר בָּנָה לִי מַדָּפִים. הוּא דִּבֵּר עַל פִילוֹסוֹפְיָה שָׁלוֹשׁ שָׁעוֹת. הַמַּדָּפִים מְצֻיָּנִים.", "Nachum the carpenter built me shelves. He talked philosophy for three hours. The shelves are excellent."]
+    ["אַבּוּ סָלִים וַאֲנִי שׁוֹתִים קָפֶה כָּל יוֹם שִׁשִּׁי.", "Abu Salim and I drink coffee every Friday."],
+    ["הַצִּפּוֹרִים שֶׁל גַ׳מִיל נִרְאוֹת כְּמוֹ תַּרְנְגוֹלוֹת!", "Jamil's birds look like chickens!"],
+    ["נַחוּם בָּנָה לִי מַדָּפִים, וְדִבֵּר שָׁלוֹשׁ שָׁעוֹת!", "Nachum built me shelves, and talked for three hours!"]
   ],
   jealous: [
     ["{name}? טוֹב. אֲבָל אֶת זֶה לֹא צִיְּרוּ בַּיָּד.", "{name}? Fine. But that wasn't painted by hand."],
@@ -1850,7 +1850,7 @@ mkMoreAbout("crafts", {
   ],
   request: [
     ["יְדִידִי, אַתָּה יָכוֹל לְהָבִיא לִי {item}? צָרִיךְ בִּשְׁבִיל הַסַּדְנָה.", "My friend, could you bring me {item}? The workshop needs it.", "יְדִידָתִי, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? צָרִיךְ בִּשְׁבִיל הַסַּדְנָה."],
-    ["אִם תָּבִיא לִי {item}, אֲצַיֵּר אֶת הַשֵּׁם שֶׁלְּךָ עַל אָרִיחַ.", "If you bring me {item}, I'll paint your name on a tile.", "אִם תָּבִיאִי לִי {item}, אֲצַיֵּר אֶת הַשֵּׁם שֶׁלָּךְ עַל אָרִיחַ."]
+    ["תָּבִיא לִי {item}? אֲצַיֵּר לְךָ אָרִיחַ יָפֶה!", "Will you bring me {item}? I'll paint you a beautiful tile!", "תָּבִיאִי לִי {item}? אֲצַיֵּר לָךְ אָרִיחַ יָפֶה!"]
   ],
   requestThanks: [
     ["מְצֻיָּן! תּוֹדָה, יְדִידִי.", "Excellent! Thank you, my friend.", "מְצֻיָּן! תּוֹדָה, יְדִידָתִי."],
@@ -1885,13 +1885,13 @@ mkMoreAbout("flowers", {
     ["{item}? לֹא, תּוֹדָה. זֶה בִּכְלָל לֹא בִּשְׁבִילִי.", "{item}? No, thanks. That's not for me at all."]
   ],
   levelUp: [
-    ["אַתָּה חָבֵר שֶׁלִּי עַכְשָׁו. כָּל יוֹם — פֶּרַח אֶחָד בְּחִנָּם.", "You're my friend now. Every day — one flower for free.", "אַתְּ חֲבֵרָה שֶׁלִּי עַכְשָׁו. כָּל יוֹם — פֶּרַח אֶחָד בְּחִנָּם."],
+    ["אַתָּה חָבֵר שֶׁלִּי! בּוֹא, קַח פֶּרַח.", "You're my friend! Come, take a flower.", "אַתְּ חֲבֵרָה שֶׁלִּי! בּוֹאִי, קְחִי פֶּרַח."],
     ["בִּשְׁבִיל חֲבֵרִים אֲנִי אֲפִילוּ מִתְעוֹרֶרֶת מֻקְדָּם!", "For friends I even wake up early!"]
   ],
   gossip: [
-    ["גִּידִי הַחוֹטֵב בָּא כָּל יוֹם לִקְנוֹת פֶּרַח אֶחָד. רַק אֶחָד! בִּשְׁבִיל מִי, אֲנִי שׁוֹאֶלֶת?", "Gidi the lumberjack comes every day to buy one flower. Just one! Who is it for, I wonder?"],
-    ["נַעֲמָה מֵהַחַוָּה נוֹתֶנֶת לִי זַרְעֵי חַמָּנִיּוֹת. הָעִזִּים שֶׁלָּהּ אוֹכְלוֹת אֶת הַשְּׁאָר.", "Na'ama from the farm gives me sunflower seeds. Her goats eat the rest."],
-    ["אִיצִיק הַפַּקָּח תָּמִיד אוֹמֵר: 'אָסוּר לִקְטֹף כַּלָּנִיּוֹת בַּטֶּבַע!' אֲנִי יוֹדַעַת! שֶׁלִּי מֵהַמַּשְׁתֵּלָה!", "Itzik the ranger always says: 'No picking anemones in the wild!' I know! Mine are from the nursery!"]
+    ["גִּידִי קוֹנֶה פֶּרַח אֶחָד כָּל יוֹם. לְמִי?", "Gidi buys one flower every day. For whom?"],
+    ["נַעֲמָה נוֹתֶנֶת לִי זַרְעֵי חַמָּנִיּוֹת.", "Na'ama gives me sunflower seeds."],
+    ["אִיצִיק אוֹמֵר: אָסוּר לִקְטֹף כַּלָּנִיּוֹת בַּטֶּבַע!", "Itzik says: no picking anemones in the wild!"]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}? בְּסֵדֶר... גַּם לְשָׁם מַגִּיעָה שֶׁמֶשׁ.", "You bought from {name}? That's okay... the sun shines there too.", "קָנִית אֵצֶל {name}? בְּסֵדֶר... גַּם לְשָׁם מַגִּיעָה שֶׁמֶשׁ."],
@@ -1934,17 +1934,17 @@ mkMoreAbout("antiques", {
     ["לֹא, חַבִּיבִּי. זֶה צַעֲצוּעַ, לֹא עַתִּיקָה.", "No, habibi. That's a toy, not an antique.", "לֹא, חַבִּיבְּתִי. זֶה צַעֲצוּעַ, לֹא עַתִּיקָה.", "No, habibti. That's a toy, not an antique."]
   ],
   levelUp: [
-    ["אַתָּה חָבֵר שֶׁל אַבּוּ סָלִים עַכְשָׁו. אַרְאֶה לְךָ אֶת הַמַּטְבֵּעַ הֲכִי יָשָׁן שֶׁלִּי.", "You're Abu Salim's friend now. I'll show you my oldest coin.", "אַתְּ חֲבֵרָה שֶׁל אַבּוּ סָלִים עַכְשָׁו. אַרְאֶה לָךְ אֶת הַמַּטְבֵּעַ הֲכִי יָשָׁן שֶׁלִּי."],
+    ["אַתָּה חָבֵר! אַרְאֶה לְךָ מַטְבֵּעַ יָשָׁן מְאוֹד.", "You're a friend! I'll show you a very old coin.", "אַתְּ חֲבֵרָה! אַרְאֶה לָךְ מַטְבֵּעַ יָשָׁן מְאוֹד."],
     ["שֵׁב, שֵׁב. קָפֶה? לְחָבֵר תָּמִיד יֵשׁ קָפֶה.", "Sit, sit. Coffee? For a friend there's always coffee.", "שְׁבִי, שְׁבִי. קָפֶה? לַחֲבֵרָה תָּמִיד יֵשׁ קָפֶה."]
   ],
   gossip: [
-    ["הָגוֹפּ וַאֲנִי? הַסַּבִּים שֶׁלָּנוּ רָבוּ עַל צַלַּחַת. שִׁשִּׁים שָׁנָה! הַיּוֹם אֲנִי מֵבִיא לוֹ קָפֶה כָּל יוֹם שִׁשִּׁי. וְהַצַּלַּחַת? אַף אֶחָד לֹא זוֹכֵר אֵיפֹה הִיא.", "Hagop and me? Our grandfathers fought over a plate. Sixty years! Today I bring him coffee every Friday. And the plate? Nobody remembers where it is."],
-    ["צִילָה מֵהַפִּשְׁפְּשִׁים קוֹרֵאת לְכָל דָּבָר 'עַתִּיק'. פַּעַם הִיא מָכְרָה לִי טֶלֶפוֹן מִשְּׁנוֹת הַתִּשְׁעִים בְּתוֹר 'עַתִּיקָה'!", "Tzila from the flea market calls everything 'antique'. Once she sold me a phone from the nineties as an 'antique'!"],
-    ["גַ׳מִיל הוּא הַבֵּן שֶׁל חָבֵר שֶׁלִּי. כֻּלָּם כּוֹעֲסִים עָלָיו, אֲבָל יֵשׁ לוֹ לֵב טוֹב.", "Jamil is my friend's son. Everyone's angry with him, but he has a good heart."]
+    ["הַסַּבִּים שֶׁל הָגוֹפּ וְשֶׁלִּי רָבוּ עַל צַלַּחַת!", "Hagop's grandfather and mine fought over a plate!"],
+    ["צִילָה מָכְרָה לִי טֶלֶפוֹן יָשָׁן בְּתוֹר 'עַתִּיקָה'!", "Tzila sold me an old phone as an 'antique'!"],
+    ["כֻּלָּם כּוֹעֲסִים עַל גַ׳מִיל. יֵשׁ לוֹ לֵב טוֹב.", "Everyone's angry at Jamil. He has a good heart."]
   ],
   jealous: [
     ["{name}? שָׁם הָ'עַתִּיקוֹת' מֵאֶתְמוֹל.", "{name}? The 'antiques' there are from yesterday."],
-    ["קָנִיתָ אֵצֶל {name}? חַבִּיבִּי, חַבִּיבִּי... בַּפַּעַם הַבָּאָה תָּבוֹא אֵלַי קֹדֶם.", "You bought from {name}? Habibi, habibi... next time come to me first.", "קָנִית אֵצֶל {name}? חַבִּיבְּתִי, חַבִּיבְּתִי... בַּפַּעַם הַבָּאָה תָּבוֹאִי אֵלַי קֹדֶם.", "You bought from {name}? Habibti, habibti... next time come to me first."]
+    ["קָנִיתָ אֵצֶל {name}? חַבִּיבִּי, תָּבוֹא אֵלַי קֹדֶם!", "You bought from {name}? Habibi, come to me first!", "קָנִית אֵצֶל {name}? חַבִּיבְּתִי, תָּבוֹאִי אֵלַי קֹדֶם!", "You bought from {name}? Habibti, come to me first!"]
   ],
   request: [
     ["חַבִּיבִּי, אִם תִּמְצָא {item}, תָּבִיא לִי? אֲנִי מְשַׁלֵּם טוֹב.", "Habibi, if you find {item}, bring it to me? I pay well.", "חַבִּיבְּתִי, אִם תִּמְצְאִי {item}, תָּבִיאִי לִי? אֲנִי מְשַׁלֵּם טוֹב.", "Habibti, if you find {item}, bring it to me? I pay well."],
@@ -1983,13 +1983,13 @@ mkMoreAbout("souvenirs", {
     ["אוּף, זֶה מְלַכְלֵךְ לִי אֶת כָּל הַמַּגְנֵטִים!", "Ugh, that gets all my magnets dirty!"]
   ],
   levelUp: [
-    ["אַתָּה לֹא כּוֹעֵס עָלַי? כֻּלָּם כּוֹעֲסִים עָלַי! אַתָּה חָבֵר אֲמִתִּי!", "You're not angry at me? Everyone's angry at me! You're a real friend!", "אַתְּ לֹא כּוֹעֶסֶת עָלַי? כֻּלָּם כּוֹעֲסִים עָלַי! אַתְּ חֲבֵרָה אֲמִתִּית!"],
+    ["אַתָּה לֹא כּוֹעֵס עָלַי? אַתָּה חָבֵר אֲמִתִּי!", "You're not angry at me? You're a real friend!", "אַתְּ לֹא כּוֹעֶסֶת עָלַי? אַתְּ חֲבֵרָה אֲמִתִּית!"],
     ["לְחָבֵר — מַגְנֵט בְּחִנָּם! לֹא, שְׁנַיִם!", "For a friend — a free magnet! No, two!", "לַחֲבֵרָה — מַגְנֵט בְּחִנָּם! לֹא, שְׁנַיִם!"]
   ],
   gossip: [
-    ["נָטַשָׁה, הָגוֹפּ, סְעַדְיָה, מַרְגָּלִית... כֻּלָּם כּוֹעֲסִים עָלַי. לָמָּה? אֲנִי רַק מוֹכֵר מַגְנֵטִים!", "Natasha, Hagop, Saadia, Margalit... they're all angry at me. Why? I just sell magnets!"],
-    ["מַחְמוּד מֵהַכַּעַךְ הוּא בֶּן הַדּוֹד שֶׁלִּי. הוּא נוֹתֵן לִי כַּעַךְ, אֲנִי נוֹתֵן לוֹ מַגְנֵט. עֵסֶק טוֹב!", "Mahmoud from the ka'ak is my cousin. He gives me ka'ak, I give him a magnet. Good deal!"],
-    ["אַבּוּ סָלִים אוֹמֵר שֶׁיֵּשׁ לִי לֵב טוֹב. הוּא הַיָּחִיד שֶׁאוֹמֵר אֶת זֶה. אֲנִי אוֹהֵב אוֹתוֹ.", "Abu Salim says I have a good heart. He's the only one who says it. I love him."]
+    ["כֻּלָּם כּוֹעֲסִים עָלַי. אֲנִי רַק מוֹכֵר מַגְנֵטִים!", "Everyone's angry at me. I just sell magnets!"],
+    ["מַחְמוּד נוֹתֵן לִי כַּעַךְ. אֲנִי נוֹתֵן מַגְנֵט!", "Mahmoud gives me ka'ak. I give a magnet!"],
+    ["אַבּוּ סָלִים אוֹמֵר שֶׁיֵּשׁ לִי לֵב טוֹב.", "Abu Salim says I have a good heart."]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}? שָׁם יָקָר! אֶצְלִי שְׁלוֹשָׁה בְּעֶשֶׂר!", "You bought from {name}? It's expensive there! Here it's three for ten!", "קָנִית אֵצֶל {name}? שָׁם יָקָר! אֶצְלִי שְׁלוֹשָׁה בְּעֶשֶׂר!"],
@@ -2033,19 +2033,19 @@ mkMoreAbout("kaak", {
   ],
   levelUp: [
     ["מֵהַיּוֹם, כָּל בֹּקֶר כַּעַךְ חַם בִּשְׁבִילְךָ. יָשָׁר מֵהַתַּנּוּר!", "From today, a hot ka'ak for you every morning. Straight from the oven!", "מֵהַיּוֹם, כָּל בֹּקֶר כַּעַךְ חַם בִּשְׁבִילֵךְ. יָשָׁר מֵהַתַּנּוּר!"],
-    ["אַתָּה חָבֵר. בּוֹא, אַרְאֶה לְךָ אֶת הַמַּאֲפִיָּה שֶׁל אַבָּא שֶׁלִּי בָּעִיר הָעַתִּיקָה.", "You're a friend. Come, I'll show you my father's bakery in the Old City.", "אַתְּ חֲבֵרָה. בּוֹאִי, אַרְאֶה לָךְ אֶת הַמַּאֲפִיָּה שֶׁל אַבָּא שֶׁלִּי בָּעִיר הָעַתִּיקָה."]
+    ["אַתָּה חָבֵר! אַרְאֶה לְךָ אֶת הַמַּאֲפִיָּה שֶׁל אַבָּא.", "You're a friend! I'll show you my father's bakery.", "אַתְּ חֲבֵרָה! אַרְאֶה לָךְ אֶת הַמַּאֲפִיָּה שֶׁל אַבָּא."]
   ],
   gossip: [
-    ["שׁוּלָה אוֹמֶרֶת שֶׁהָרוּגָלָךְ שֶׁלָּהּ יוֹתֵר טוֹב מֵהַכַּעַךְ שֶׁלִּי. יוֹתֵר טוֹב?! טוֹב... הוּא טָעִים. אֲבָל אַל תַּגִּיד לָהּ!", "Shula says her rugelach is better than my ka'ak. Better?! Well... it is tasty. But don't tell her!", "שׁוּלָה אוֹמֶרֶת שֶׁהָרוּגָלָךְ שֶׁלָּהּ יוֹתֵר טוֹב מֵהַכַּעַךְ שֶׁלִּי. יוֹתֵר טוֹב?! טוֹב... הוּא טָעִים. אֲבָל אַל תַּגִּידִי לָהּ!"],
-    ["גַ׳מִיל הוּא בֶּן הַדּוֹד שֶׁלִּי. הוּא נוֹתֵן לִי מַגְנֵטִים. יֵשׁ לִי חֲמִשִּׁים מַגְנֵטִים עַל הַמְּקָרֵר!", "Jamil is my cousin. He gives me magnets. I have fifty magnets on my fridge!"],
-    ["סַסּוֹן מֵהַפָלָאפֶל וַאֲנִי מַחְלִיפִים: כַּעַךְ תְּמוּרַת פָלָאפֶל. כָּל יוֹם, עֶשֶׂר שָׁנִים.", "Sasson from the falafel and I trade: ka'ak for falafel. Every day, for ten years."]
+    ["הָרוּגָלָךְ שֶׁל שׁוּלָה טָעִים. אַל תַּגִּיד לָהּ!", "Shula's rugelach is tasty. Don't tell her!", "הָרוּגָלָךְ שֶׁל שׁוּלָה טָעִים. אַל תַּגִּידִי לָהּ!"],
+    ["גַ׳מִיל נָתַן לִי חֲמִשִּׁים מַגְנֵטִים לַמְּקָרֵר!", "Jamil gave me fifty magnets for the fridge!"],
+    ["סַסּוֹן וַאֲנִי מַחֲלִיפִים כַּעַךְ וּפָלָאפֶל כָּל יוֹם!", "Sasson and I swap ka'ak and falafel every day!"]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}? טוֹב, אֲבָל אֶצְלִי זֶה חַם!", "You bought from {name}? Okay, but mine is hot!", "קָנִית אֵצֶל {name}? טוֹב, אֲבָל אֶצְלִי זֶה חַם!"],
     ["{name}? נוּ, חַבִּיבִּי... גַּם כַּעַךְ זֶה קִנּוּחַ, אַתָּה יוֹדֵעַ.", "{name}? Well, habibi... ka'ak is a treat too, you know.", "{name}? נוּ, חַבִּיבְּתִי... גַּם כַּעַךְ זֶה קִנּוּחַ, אַתְּ יוֹדַעַת.", "{name}? Well, habibti... ka'ak is a treat too, you know."]
   ],
   request: [
-    ["חַבִּיבִּי, אַתָּה יָכוֹל לְהָבִיא לִי {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב אֶת הָעֲגָלָה.", "Habibi, could you bring me {item}? I can't leave the cart.", "חַבִּיבְּתִי, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב אֶת הָעֲגָלָה.", "Habibti, could you bring me {item}? I can't leave the cart."],
+    ["חַבִּיבִּי, תּוּכַל לְהָבִיא לִי {item}? אֲנִי עִם הָעֲגָלָה.", "Habibi, could you bring me {item}? I'm with the cart.", "חַבִּיבְּתִי, תּוּכְלִי לְהָבִיא לִי {item}? אֲנִי עִם הָעֲגָלָה.", "Habibti, could you bring me {item}? I'm with the cart."],
     ["צָרִיךְ {item}. תָּבִיא, וְכָל הַשָּׁבוּעַ כַּעַךְ בְּחִנָּם!", "I need {item}. Bring it, and ka'ak is free all week!", "צָרִיךְ {item}. תָּבִיאִי, וְכָל הַשָּׁבוּעַ כַּעַךְ בְּחִנָּם!"]
   ],
   requestThanks: [
@@ -2053,7 +2053,7 @@ mkMoreAbout("kaak", {
     ["אַתָּה זָהָב, חַבִּיבִּי.", "You're gold, habibi.", "אַתְּ זָהָב, חַבִּיבְּתִי.", "You're gold, habibti."]
   ],
   waiting: [
-    ["נוּ? {item}? אֲנִי עוֹמֵד פֹּה כָּל הַיּוֹם, אַתָּה יוֹדֵעַ אֵיפֹה לִמְצֹא אוֹתִי.", "Well? {item}? I stand here all day, you know where to find me.", "נוּ? {item}? אֲנִי עוֹמֵד פֹּה כָּל הַיּוֹם, אַתְּ יוֹדַעַת אֵיפֹה לִמְצֹא אוֹתִי."],
+    ["נוּ? {item}? אֲנִי פֹּה כָּל הַיּוֹם!", "Well? {item}? I'm here all day!"],
     ["עוֹד אֵין {item}? בְּסֵדֶר, מָחָר.", "Still no {item}? Okay, tomorrow."]
   ]
 });
@@ -2082,12 +2082,12 @@ mkMoreAbout("deadsea", {
   ],
   levelUp: [
     ["אַתָּה חָבֵר עַכְשָׁו — מַסֵּכַת הַבֹּץ הָרִאשׁוֹנָה עָלַי!", "You're a friend now — your first mud mask is on me!", "אַתְּ חֲבֵרָה עַכְשָׁו — מַסֵּכַת הַבֹּץ הָרִאשׁוֹנָה עָלַי!"],
-    ["בּוֹא, אֲגַלֶּה לְךָ סוֹד: בְּיָם הַמֶּלַח אִי אֶפְשָׁר לִשְׁקֹעַ. אַתָּה פָּשׁוּט צָף!", "Come, I'll tell you a secret: in the Dead Sea you can't sink. You just float!", "בּוֹאִי, אֲגַלֶּה לָךְ סוֹד: בְּיָם הַמֶּלַח אִי אֶפְשָׁר לִשְׁקֹעַ. אַתְּ פָּשׁוּט צָפָה!"]
+    ["סוֹד: בְּיָם הַמֶּלַח כֻּלָּם צָפִים!", "A secret: in the Dead Sea everyone floats!"]
   ],
   gossip: [
-    ["עוֹפֶר מֵהַקּוֹסְמֶטִיקָה? 'כִּימַאי'. הוּא בּוֹדֵק אֶת הַבֹּץ בְּמִיקְרוֹסְקוֹפּ! אֲנִי פָּשׁוּט מְרִיחָה. הָאַף לֹא מְשַׁקֵּר.", "Ofer from the cosmetics shop? 'A chemist.' He checks the mud under a microscope! I just smell it. The nose doesn't lie."],
-    ["רוּתִי מֵהָאֲבָנִים אוֹמֶרֶת שֶׁהַבֹּץ שֶׁלִּי הוּא 'סְתָם אֲדָמָה רְטֻבָּה'. סְתָם?! זֶה מִינֵרָלִים!", "Ruti from the stones says my mud is 'just wet dirt'. Just?! It's minerals!"],
-    ["דּוּדוּ הַמַּצִּיל צוֹעֵק עַל כֻּלָּם: 'לֹא לָשִׂים רֹאשׁ בַּמַּיִם!' הוּא צוֹדֵק, זֶה שׂוֹרֵף בָּעֵינַיִם.", "Dudu the lifeguard shouts at everyone: 'Don't put your head in the water!' He's right, it stings your eyes."]
+    ["עוֹפֶר בּוֹדֵק בֹּץ בְּמִיקְרוֹסְקוֹפּ. אֲנִי פָּשׁוּט מְרִיחָה!", "Ofer checks mud with a microscope. I just smell it!"],
+    ["רוּתִי אוֹמֶרֶת שֶׁהַבֹּץ שֶׁלִּי הוּא סְתָם אֲדָמָה. סְתָם?!", "Ruti says my mud is just dirt. Just?!"],
+    ["דּוּדוּ צוֹעֵק: לֹא לָשִׂים רֹאשׁ בַּמַּיִם!", "Dudu shouts: don't put your head in the water!"]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}? מֹתֶק... אֶצְלִי הַכֹּל טִבְעִי!", "You bought from {name}? Honey... everything here is natural!", "קָנִית אֵצֶל {name}? מֹתֶק... אֶצְלִי הַכֹּל טִבְעִי!"],
@@ -2134,9 +2134,9 @@ mkMoreAbout("kiosk", {
     ["מֵעַכְשָׁו אַתָּה רוֹאֶה אִתִּי אֶת הַמִּשְׂחָקִים בַּטֶּלֶוִיזְיָה הַקְּטַנָּה!", "From now on you watch the games with me on the little TV!", "מֵעַכְשָׁו אַתְּ רוֹאָה אִתִּי אֶת הַמִּשְׂחָקִים בַּטֶּלֶוִיזְיָה הַקְּטַנָּה!"]
   ],
   gossip: [
-    ["סַסּוֹן מֵהַפָלָאפֶל אוֹהֵד הַפּוֹעֵל. הַפּוֹעֵל! אֲנִי מַכַּבִּי. אַחֲרֵי כָּל מִשְׂחָק אֲנַחְנוּ לֹא מְדַבְּרִים יוֹם שָׁלֵם.", "Sasson from the falafel is a Hapoel fan. Hapoel! I'm Maccabi. After every game we don't speak for a whole day."],
-    ["בְּרָכָה מֵהַקֻּפָּה בְּיָם הַמֶּלַח הִיא בַּת הַדּוֹד שֶׁלִּי. הִיא פּוֹתֶרֶת תַּשְׁבֵּצִים מַהֵר מִכֻּלָּם.", "Bracha from the ticket booth at the Dead Sea is my cousin. She solves crosswords faster than anyone."],
-    ["צִילָה מֵהַפִּשְׁפְּשִׁים קוֹנָה אֶצְלִי סוֹדָה כָּל יוֹם, וּמְסַפֶּרֶת לִי אֶת כָּל הַחֲדָשׁוֹת שֶׁל הַשּׁוּק.", "Tzila from the flea market buys a soda from me every day, and tells me all the market news."]
+    ["סַסּוֹן אוֹהֵד הַפּוֹעֵל. הַפּוֹעֵל! אֲנִי מַכַּבִּי!", "Sasson is a Hapoel fan. Hapoel! I'm Maccabi!"],
+    ["בְּרָכָה הִיא בַּת הַדּוֹד שֶׁלִּי. הִיא חֲכָמָה!", "Bracha is my cousin. She's smart!"],
+    ["צִילָה קוֹנָה סוֹדָה וּמְסַפֶּרֶת לִי חֲדָשׁוֹת.", "Tzila buys a soda and tells me the news."]
   ],
   jealous: [
     ["קָנִיתָ אֵצֶל {name}? מָה, אֶצְלִי אֵין שְׁתִיָּה קָרָה?", "You bought from {name}? What, don't I have cold drinks?", "קָנִית אֵצֶל {name}? מָה, אֶצְלִי אֵין שְׁתִיָּה קָרָה?"],
@@ -2144,7 +2144,7 @@ mkMoreAbout("kiosk", {
   ],
   request: [
     ["אָחִי, תָּבִיא לִי {item}? הַמְּקָרֵר רֵיק.", "Bro, bring me {item}? The fridge is empty.", "אֲחוֹתִי, תָּבִיאִי לִי {item}? הַמְּקָרֵר רֵיק.", "Sis, bring me {item}? The fridge is empty."],
-    ["יֵשׁ לְךָ אֵיךְ לְהַשִּׂיג {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב, יֵשׁ מִשְׂחָק!", "Can you get hold of {item}? I can't leave, there's a game on!", "יֵשׁ לָךְ אֵיךְ לְהַשִּׂיג {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב, יֵשׁ מִשְׂחָק!"]
+    ["תּוּכַל לְהָבִיא לִי {item}? יֵשׁ עַכְשָׁו מִשְׂחָק!", "Could you bring me {item}? There's a game on!", "תּוּכְלִי לְהָבִיא לִי {item}? יֵשׁ עַכְשָׁו מִשְׂחָק!"]
   ],
   requestThanks: [
     ["גּוֹל! תּוֹדָה!", "Goal! Thanks!"],
@@ -2180,16 +2180,16 @@ mkMoreAbout("flea", {
     ["לֹא, לֹא. זֶה מְלַכְלֵךְ לִי אֶת הַשָּׁטִיחַ.", "No, no. That gets my rug dirty."]
   ],
   levelUp: [
-    ["אַתָּה חָבֵר שֶׁל צִילָה עַכְשָׁו. מַרְשְׁמֶלוֹ מַרְשָׁה לְךָ לְלַטֵּף אוֹתָהּ!", "You're Tzila's friend now. Marshmallow lets you pet her!", "אַתְּ חֲבֵרָה שֶׁל צִילָה עַכְשָׁו. מַרְשְׁמֶלוֹ מַרְשָׁה לָךְ לְלַטֵּף אוֹתָהּ!"],
-    ["לְחָבֵר אֲנִי מַרְאָה אֶת הַקֻּפְסָה מִתַּחַת לַשֻּׁלְחָן. שָׁם הַדְּבָרִים הַטּוֹבִים!", "For a friend I show the box under the table. That's where the good stuff is!", "לַחֲבֵרָה אֲנִי מַרְאָה אֶת הַקֻּפְסָה מִתַּחַת לַשֻּׁלְחָן. שָׁם הַדְּבָרִים הַטּוֹבִים!"]
+    ["אַתָּה חָבֵר! מַרְשְׁמֶלוֹ רוֹצָה שֶׁתְּלַטֵּף אוֹתָהּ!", "You're a friend! Marshmallow wants you to pet her!", "אַתְּ חֲבֵרָה! מַרְשְׁמֶלוֹ רוֹצָה שֶׁתְּלַטְּפִי אוֹתָהּ!"],
+    ["הַדְּבָרִים הַטּוֹבִים נִמְצָאִים מִתַּחַת לַשֻּׁלְחָן. רַק לַחֲבֵרִים!", "The good stuff is under the table. Only for friends!"]
   ],
   gossip: [
-    ["שִׁימִי מֵהַיַּד הַשְּׁנִיָּה גָּנַב לִי לָקוֹחַ! הוּא מוֹכֵר כִּסְאוֹת שְׁבוּרִים כְּאִלּוּ הֵם שֶׁל מְלָכִים.", "Shimi from the secondhand shop stole a customer from me! He sells broken chairs like they belonged to kings."],
-    ["אַבּוּ סָלִים אוֹמֵר שֶׁאֲנִי קוֹרֵאת לְכָל דָּבָר 'עַתִּיק'. נוּ, אֲנִי בַּת שִׁבְעִים — גַּם אֲנִי עַתִּיקָה!", "Abu Salim says I call everything 'antique'. Well, I'm seventy — I'm antique too!"],
-    ["אַבּוּ גְ׳וֹרְג׳ הַדַּיָּג מֵבִיא לִי בַּקְבּוּקִים מֵהַיָּם. פַּעַם הָיָה בְּאֶחָד מִכְתַּב אַהֲבָה!", "Abu George the fisherman brings me bottles from the sea. Once one had a love letter in it!"]
+    ["שִׁימִי גָּנַב לִי לָקוֹחַ! אֵיזוֹ חֻצְפָּה!", "Shimi stole a customer from me! What chutzpah!"],
+    ["אֲנִי בַּת שִׁבְעִים. גַּם אֲנִי עַתִּיקָה!", "I'm seventy. I'm antique too!"],
+    ["אַבּוּ גְ׳וֹרְג׳ מָצָא בַּיָּם מִכְתַּב אַהֲבָה!", "Abu George found a love letter in the sea!"]
   ],
   jealous: [
-    ["קָנִיתָ אֵצֶל {name}? שָׁם הַכֹּל מְאֻבָּק! אֶצְלִי... גַּם, אֲבָל זֶה אָבָק עִם אֹפִי!", "You bought from {name}? Everything there is dusty! Here... too, but it's dust with character!", "קָנִית אֵצֶל {name}? שָׁם הַכֹּל מְאֻבָּק! אֶצְלִי... גַּם, אֲבָל זֶה אָבָק עִם אֹפִי!"],
+    ["קָנִיתָ אֵצֶל {name}? הָאָבָק שֶׁלִּי יוֹתֵר טוֹב!", "You bought from {name}? My dust is better!", "קָנִית אֵצֶל {name}? הָאָבָק שֶׁלִּי יוֹתֵר טוֹב!"],
     ["{name}? מַרְשְׁמֶלוֹ, שָׁמַעְתְּ? {name}!", "{name}? Marshmallow, did you hear? {name}!"]
   ],
   request: [
@@ -2236,11 +2236,11 @@ mkMoreAbout("busker", {
     ["הַשִּׁיר הַבָּא — בִּשְׁבִילְךָ!", "The next song is for you!", "הַשִּׁיר הַבָּא — בִּשְׁבִילֵךְ!"]
   ],
   gossip: [
-    ["אֲבִיבָה הַתּוֹפֶרֶת שָׁרָה אוֹפֶּרָה בַּחַלּוֹן, וַאֲנִי מְתוֹפֵף לְמַטָּה. הִיא אוֹמֶרֶת שֶׁאֲנִי הוֹרֵס לָהּ אֶת הָאַרְיָה!", "Aviva the tailor sings opera at her window, and I drum down below. She says I'm ruining her aria!"],
-    ["מוֹשִׁיקוֹ צוֹעֵק 'אֲבַטִּיחַ!' בַּקֶּצֶב שֶׁלִּי. אֲנַחְנוּ לַהֲקָה, וְהוּא לֹא יוֹדֵעַ.", "Moshiko shouts 'watermelon!' to my beat. We're a band, and he doesn't know it."]
+    ["אֲבִיבָה שָׁרָה בַּחַלּוֹן, וַאֲנִי מְתוֹפֵף לְמַטָּה!", "Aviva sings at the window, and I drum below!"],
+    ["מוֹשִׁיקוֹ צוֹעֵק 'אֲבַטִּיחַ!' בַּקֶּצֶב שֶׁלִּי. אֲנַחְנוּ לַהֲקָה!", "Moshiko shouts 'watermelon!' to my beat. We're a band!"]
   ],
   request: [
-    ["אָחִי, אַתָּה יָכוֹל לְהָבִיא לִי {item}? אֲנִי לֹא יָכוֹל לְהַפְסִיק לְנַגֵּן!", "Bro, could you bring me {item}? I can't stop playing!", "אֲחוֹתִי, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? אֲנִי לֹא יָכוֹל לְהַפְסִיק לְנַגֵּן!", "Sis, could you bring me {item}? I can't stop playing!"],
+    ["אָחִי, תּוּכַל לְהָבִיא לִי {item}? אֲנִי מְנַגֵּן!", "Bro, could you bring me {item}? I'm playing!", "אֲחוֹתִי, תּוּכְלִי לְהָבִיא לִי {item}? אֲנִי מְנַגֵּן!", "Sis, could you bring me {item}? I'm playing!"],
     ["אִם תָּבִיא לִי {item}, אַקְדִּישׁ לְךָ שִׁיר.", "If you bring me {item}, I'll dedicate a song to you.", "אִם תָּבִיאִי לִי {item}, אַקְדִּישׁ לָךְ שִׁיר."]
   ],
   requestThanks: [
@@ -2281,7 +2281,7 @@ mkMoreAbout("shopper", {
   ],
   gossip: [
     ["מוֹשִׁיקוֹ צוֹעֵק כָּל הַיּוֹם, אֲבָל הָעַגְבָנִיּוֹת שֶׁלּוֹ — זָהָב.", "Moshiko shouts all day, but his tomatoes — gold."],
-    ["חַנָּה עִם הַחֲתוּלִים? הִיא מַאֲכִילָה אַרְבָּעִים חֲתוּלִים בְּנַחְלָאוֹת. אַרְבָּעִים! אֲנִי בְּקֹשִׁי מַאֲכִילָה עֶשְׂרִים אוֹרְחִים.", "Chana with the cats? She feeds forty cats in Nachlaot. Forty! I can barely feed twenty guests."],
+    ["חַנָּה מַאֲכִילָה אַרְבָּעִים חֲתוּלִים! וַאֲנִי רַק עֶשְׂרִים אוֹרְחִים.", "Chana feeds forty cats! And I only feed twenty guests."],
     ["שׁוּלָה וְעוּזִי... כֻּלָּם רוֹאִים. רַק הֵם לֹא רוֹאִים!", "Shula and Uzi... everyone sees it. Only they don't!"]
   ],
   request: [
@@ -2322,11 +2322,11 @@ mkMoreAbout("guide", {
   ],
   levelUp: [
     ["אַתָּה חָבֵר עַכְשָׁו — סִיּוּר בְּחִנָּם בָּעִיר הָעַתִּיקָה!", "You're a friend now — a free tour of the Old City!", "אַתְּ חֲבֵרָה עַכְשָׁו — סִיּוּר בְּחִנָּם בָּעִיר הָעַתִּיקָה!"],
-    ["בּוֹא, אַרְאֶה לְךָ מָקוֹם סוֹדִי: גַּג שֶׁרוֹאִים מִמֶּנּוּ אֶת כָּל הָעִיר.", "Come, I'll show you a secret place: a roof you can see the whole city from.", "בּוֹאִי, אַרְאֶה לָךְ מָקוֹם סוֹדִי: גַּג שֶׁרוֹאִים מִמֶּנּוּ אֶת כָּל הָעִיר."]
+    ["בּוֹא, אַרְאֶה לְךָ גַּג עִם נוֹף יָפֶה!", "Come, I'll show you a roof with a beautiful view!", "בּוֹאִי, אַרְאֶה לָךְ גַּג עִם נוֹף יָפֶה!"]
   ],
   gossip: [
-    ["אַבּוּ סָלִים יוֹדֵעַ יוֹתֵר הִיסְטוֹרְיָה מִמֶּנִּי. אַל תַּגִּיד לוֹ שֶׁאָמַרְתִּי!", "Abu Salim knows more history than me. Don't tell him I said so!", "אַבּוּ סָלִים יוֹדֵעַ יוֹתֵר הִיסְטוֹרְיָה מִמֶּנִּי. אַל תַּגִּידִי לוֹ שֶׁאָמַרְתִּי!"],
-    ["אַבְשָׁלוֹם הַמְּטַיֵּל הָלַךְ אֶת כָּל שְׁבִיל יִשְׂרָאֵל. פַּעֲמַיִם! עַכְשָׁו הוּא רוֹצֶה לָלֶכֶת אוֹתוֹ אֲחוֹרָה.", "Avshalom the hiker walked the whole Israel Trail. Twice! Now he wants to walk it backwards."]
+    ["אַבּוּ סָלִים יוֹדֵעַ יוֹתֵר הִיסְטוֹרְיָה מִמֶּנִּי. שֶׁקֶט!", "Abu Salim knows more history than me. Shh!"],
+    ["אַבְשָׁלוֹם הָלַךְ אֶת כָּל שְׁבִיל יִשְׂרָאֵל. פַּעֲמַיִם!", "Avshalom walked the whole Israel Trail. Twice!"]
   ],
   request: [
     ["אַתָּה יָכוֹל לְהָבִיא לִי {item}? אֲנִי רוֹצָה לְהַרְאוֹת לַקְּבוּצָה.", "Could you bring me {item}? I want to show my group.", "אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? אֲנִי רוֹצָה לְהַרְאוֹת לַקְּבוּצָה."],
@@ -2365,12 +2365,12 @@ mkMoreAbout("alley-kid", {
     ["מָה אֶעֱשֶׂה עִם זֶה? אִי אֶפְשָׁר לְשַׂחֵק בָּזֶה!", "What would I do with this? You can't play with it!"]
   ],
   levelUp: [
-    ["אַתָּה חָבֵר שֶׁלִּי עַכְשָׁו! אַרְאֶה לְךָ אֶת קִצּוּר הַדֶּרֶךְ הַסּוֹדִי!", "You're my friend now! I'll show you the secret shortcut!", "אַתְּ חֲבֵרָה שֶׁלִּי עַכְשָׁו! אַרְאֶה לָךְ אֶת קִצּוּר הַדֶּרֶךְ הַסּוֹדִי!"],
+    ["אַתָּה חָבֵר! אַרְאֶה לְךָ דֶּרֶךְ סוֹדִית!", "You're a friend! I'll show you a secret way!", "אַתְּ חֲבֵרָה! אַרְאֶה לָךְ דֶּרֶךְ סוֹדִית!"],
     ["רוֹצֶה לְשַׂחֵק אִתִּי בְּגֻלּוֹת? רַק חֲבֵרִים מְשַׂחֲקִים!", "Want to play marbles with me? Only friends get to play!", "רוֹצָה לְשַׂחֵק אִתִּי בְּגֻלּוֹת? רַק חֲבֵרִים מְשַׂחֲקִים!"]
   ],
   gossip: [
-    ["מַחְמוּד מֵהַכַּעַךְ נוֹתֵן לִי כַּעַךְ בְּחִנָּם כְּשֶׁאֲנִי עוֹזֵר לוֹ לִדְחֹף אֶת הָעֲגָלָה.", "Mahmoud from the ka'ak gives me free ka'ak when I help him push the cart."],
-    ["גַ׳מִיל אוֹמֵר שֶׁכֻּלָּם כּוֹעֲסִים עָלָיו. אֲנִי לֹא! הוּא נָתַן לִי מַגְנֵט שֶׁל גָּמָל.", "Jamil says everyone's angry at him. I'm not! He gave me a camel magnet."]
+    ["אֲנִי דּוֹחֵף אֶת הָעֲגָלָה, וּמַחְמוּד נוֹתֵן כַּעַךְ!", "I push the cart, and Mahmoud gives me ka'ak!"],
+    ["גַ׳מִיל נָתַן לִי מַגְנֵט שֶׁל גָּמָל!", "Jamil gave me a camel magnet!"]
   ],
   request: [
     ["יֵשׁ לְךָ {item}? אֲנִי מְחַפֵּשׂ כְּבָר שָׁבוּעַ!", "Do you have {item}? I've been looking for a week!", "יֵשׁ לָךְ {item}? אֲנִי מְחַפֵּשׂ כְּבָר שָׁבוּעַ!"],
@@ -2413,8 +2413,8 @@ mkMoreAbout("ranger", {
     ["לְחָבֵר אֲנִי מַרְאֶה אֵיפֹה הַיְּעֵלִים שׁוֹתִים בַּבֹּקֶר.", "To a friend I show where the ibex drink in the morning.", "לַחֲבֵרָה אֲנִי מַרְאֶה אֵיפֹה הַיְּעֵלִים שׁוֹתִים בַּבֹּקֶר."]
   ],
   gossip: [
-    ["יָעֵל מִקֶּרֶן קַיֶּמֶת וַאֲנִי לָמַדְנוּ בְּיַחַד. הִיא שָׁתְלָה יוֹתֵר עֵצִים מִמֶּנִּי. הַרְבֵּה יוֹתֵר.", "Yael from KKL and I studied together. She has planted more trees than me. Lots more."],
-    ["דּוּדוּ הַמַּצִּיל וַאֲנִי שׁוֹתִים קָפֶה בַּבֹּקֶר. הוּא מְסַפֵּר עַל תַּיָּרִים, אֲנִי מְסַפֵּר עַל יְעֵלִים.", "Dudu the lifeguard and I have coffee in the morning. He tells stories about tourists, I tell stories about ibex."]
+    ["יָעֵל שָׁתְלָה יוֹתֵר עֵצִים מִמֶּנִּי. הַרְבֵּה יוֹתֵר!", "Yael planted more trees than me. Lots more!"],
+    ["דּוּדוּ וַאֲנִי שׁוֹתִים קָפֶה כָּל בֹּקֶר.", "Dudu and I have coffee every morning."]
   ],
   request: [
     ["אַתָּה יָכוֹל לְהָבִיא לִי {item}? זֶה בִּשְׁבִיל הַחַיּוֹת.", "Could you bring me {item}? It's for the animals.", "אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? זֶה בִּשְׁבִיל הַחַיּוֹת."],
@@ -2457,11 +2457,11 @@ mkMoreAbout("lifeguard", {
     ["לְחָבֵר אֲנִי מַשְׁאִיל אֶת הַמַּשְׁרוֹקִית. רַק לְשָׁנִיָּה!", "To a friend I lend my whistle. Just for a second!", "לַחֲבֵרָה אֲנִי מַשְׁאִיל אֶת הַמַּשְׁרוֹקִית. רַק לְשָׁנִיָּה!"]
   ],
   gossip: [
-    ["בְּרָכָה מֵהַקֻּפָּה לֹא נוֹתֶנֶת לְאַף אֶחָד לְהִכָּנֵס בְּלִי כַּרְטִיס. אֲפִילוּ לִי! וַאֲנִי הַמַּצִּיל!", "Bracha at the ticket booth doesn't let anyone in without a ticket. Not even me! And I'm the lifeguard!"],
-    ["סִיוָן וְעוֹפֶר רָבִים עַל הַבֹּץ כָּל יוֹם. לְדַעְתִּי, בֹּץ זֶה בֹּץ. אֲבָל אַל תַּגִּיד לָהֶם!", "Sivan and Ofer argue about mud every day. If you ask me, mud is mud. But don't tell them!", "סִיוָן וְעוֹפֶר רָבִים עַל הַבֹּץ כָּל יוֹם. לְדַעְתִּי, בֹּץ זֶה בֹּץ. אֲבָל אַל תַּגִּידִי לָהֶם!"]
+    ["אֵין כַּרְטִיס? בְּרָכָה אוֹמֶרֶת לֹא. אֲפִילוּ לִי!", "No ticket? Bracha says no. Even to me!"],
+    ["סִיוָן וְעוֹפֶר רָבִים עַל בֹּץ כָּל יוֹם!", "Sivan and Ofer argue about mud every day!"]
   ],
   request: [
-    ["אָחִי, אַתָּה יָכוֹל לְהָבִיא לִי {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב אֶת הַכִּסֵּא.", "Bro, could you bring me {item}? I can't leave my chair.", "אֲחוֹתִי, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? אֲנִי לֹא יָכוֹל לַעֲזֹב אֶת הַכִּסֵּא.", "Sis, could you bring me {item}? I can't leave my chair."],
+    ["אָחִי, תּוּכַל לְהָבִיא לִי {item}? אֲנִי שׁוֹמֵר פֹּה.", "Bro, could you bring me {item}? I'm on duty here.", "אֲחוֹתִי, תּוּכְלִי לְהָבִיא לִי {item}? אֲנִי שׁוֹמֵר פֹּה.", "Sis, could you bring me {item}? I'm on duty here."],
     ["חַם פֹּה! צָרִיךְ {item}. דָּחוּף!", "It's hot here! I need {item}. Urgent!"]
   ],
   requestThanks: [
@@ -2497,12 +2497,12 @@ mkMoreAbout("fisher", {
     ["לֹא, חַבִּיבִּי. דַּיָּג צָרִיךְ רַק חַכָּה וְסַבְלָנוּת.", "No, habibi. A fisherman needs only a rod and patience.", "לֹא, חַבִּיבְּתִי. דַּיָּג צָרִיךְ רַק חַכָּה וְסַבְלָנוּת.", "No, habibti. A fisherman needs only a rod and patience."]
   ],
   levelUp: [
-    ["אַתָּה חָבֵר שֶׁל הַיָּם עַכְשָׁו. מָחָר בַּבֹּקֶר — הַדָּג הָרִאשׁוֹן שֶׁלְּךָ!", "You're a friend of the sea now. Tomorrow morning — the first fish is yours!", "אַתְּ חֲבֵרָה שֶׁל הַיָּם עַכְשָׁו. מָחָר בַּבֹּקֶר — הַדָּג הָרִאשׁוֹן שֶׁלָּךְ!"],
+    ["אַתָּה חָבֵר שֶׁל הַיָּם! מָחָר תְּקַבֵּל דָּג!", "You're a friend of the sea! Tomorrow you get a fish!", "אַתְּ חֲבֵרָה שֶׁל הַיָּם! מָחָר תְּקַבְּלִי דָּג!"],
     ["שֵׁב, חַבִּיבִּי. אֲלַמֵּד אוֹתְךָ לִקְשֹׁר קֶשֶׁר שֶׁל דַּיָּגִים.", "Sit, habibi. I'll teach you to tie a fisherman's knot.", "שְׁבִי, חַבִּיבְּתִי. אֲלַמֵּד אוֹתָךְ לִקְשֹׁר קֶשֶׁר שֶׁל דַּיָּגִים.", "Sit, habibti. I'll teach you to tie a fisherman's knot."]
   ],
   gossip: [
-    ["צִילָה מֵהַפִּשְׁפְּשִׁים קוֹנָה מִמֶּנִּי כָּל בַּקְבּוּק שֶׁהַיָּם מֵבִיא. פַּעַם הָיָה בְּאֶחָד מִכְתַּב אַהֲבָה מִקַּפְרִיסִין!", "Tzila from the flea market buys every bottle the sea brings me. Once one had a love letter from Cyprus!"],
-    ["קוֹבִּי מֵהַקִּיּוֹסְק שׁוֹמֵר לִי לִימוֹנָדָה קָרָה. הוּא אוֹהֵד מַכַּבִּי, וַאֲנִי לֹא מֵבִין כְּלוּם בְּכַדּוּרֶגֶל. זֶה עוֹבֵד.", "Kobi from the kiosk saves me cold lemonade. He's a Maccabi fan, and I don't understand football at all. It works."]
+    ["צִילָה קוֹנָה מִמֶּנִּי כָּל בַּקְבּוּק מֵהַיָּם.", "Tzila buys every bottle I get from the sea."],
+    ["קוֹבִּי שׁוֹמֵר לִי לִימוֹנָדָה קָרָה. חָבֵר טוֹב!", "Kobi saves me cold lemonade. A good friend!"]
   ],
   request: [
     ["חַבִּיבִּי, אִם תִּמְצָא {item}, תָּבִיא לִי? בִּשְׁבִיל הַסִּירָה.", "Habibi, if you find {item}, will you bring it? For the boat.", "חַבִּיבְּתִי, אִם תִּמְצְאִי {item}, תָּבִיאִי לִי? בִּשְׁבִיל הַסִּירָה.", "Habibti, if you find {item}, will you bring it? For the boat."],
@@ -2545,12 +2545,12 @@ mkMoreAbout("matkot", {
     ["בּוֹא, נְשַׂחֵק עַד הַשְּׁקִיעָה!", "Come on, let's play till sunset!", "בּוֹאִי, נְשַׂחֵק עַד הַשְּׁקִיעָה!"]
   ],
   gossip: [
-    ["קוֹבִּי מֵהַקִּיּוֹסְק נוֹתֵן לִי אַרְטִיק כְּשֶׁאֲנִי מְנַצַּחַת. אָז אֲנִי תָּמִיד מְנַצַּחַת!", "Kobi from the kiosk gives me an ice pop when I win. So I always win!"],
-    ["הַמַּצִּיל שׁוֹרֵק עָלַי כָּל פַּעַם שֶׁהַכַּדּוּר עָף לַמַּיִם. כָּל פַּעַם!", "The lifeguard whistles at me every time the ball flies into the water. Every time!"]
+    ["כְּשֶׁאֲנִי מְנַצַּחַת, קוֹבִּי נוֹתֵן לִי אַרְטִיק!", "When I win, Kobi gives me an ice pop!"],
+    ["הַכַּדּוּר עָף לַמַּיִם, וְהַמַּצִּיל שׁוֹרֵק!", "The ball flies into the water, and the lifeguard whistles!"]
   ],
   request: [
     ["יֵשׁ לְךָ {item}? הַשֶּׁמֶשׁ חֲזָקָה הַיּוֹם!", "Got {item}? The sun is strong today!", "יֵשׁ לָךְ {item}? הַשֶּׁמֶשׁ חֲזָקָה הַיּוֹם!"],
-    ["תָּבִיא לִי {item}? אֲנִי לֹא יְכוֹלָה לַעֲזֹב, אֲנִי בְּאֶמְצַע מִשְׂחָק!", "Bring me {item}? I can't leave, I'm in the middle of a game!", "תָּבִיאִי לִי {item}? אֲנִי לֹא יְכוֹלָה לַעֲזֹב, אֲנִי בְּאֶמְצַע מִשְׂחָק!"]
+    ["תָּבִיא לִי {item}? אֲנִי בְּאֶמְצַע מִשְׂחָק!", "Bring me {item}? I'm in the middle of a game!", "תָּבִיאִי לִי {item}? אֲנִי בְּאֶמְצַע מִשְׂחָק!"]
   ],
   requestThanks: [
     ["יֵשׁ! תּוֹדָה! אַתָּה תּוֹתָח!", "Yes! Thanks! You're awesome!", "יֵשׁ! תּוֹדָה! אַתְּ תּוֹתָחִית!"],
@@ -2577,12 +2577,12 @@ MK_PEOPLE.il.street.push(
     lines: {
       chat: [
         ["אֲנִי מַאֲכִילָה אַרְבָּעִים חֲתוּלִים בְּנַחְלָאוֹת. לְכָל אֶחָד יֵשׁ שֵׁם!", "I feed forty cats in Nachlaot. Every one has a name!"],
-        ["בִּירוּשָׁלַיִם יֵשׁ הַמּוֹן חֲתוּלֵי רְחוֹב. יֵשׁ אוֹמְרִים שֶׁהַבְּרִיטִים הֵבִיאוּ אוֹתָם, כְּדֵי לָצוּד עַכְבְּרוֹשִׁים.", "Jerusalem has loads of street cats. Some say the British brought them, to hunt rats."],
-        ["אַף פַּעַם לֹא נוֹתְנִים לַחֲתוּלִים חָלָב! זֶה כּוֹאֵב לָהֶם בַּבֶּטֶן. רַק מַיִם.", "Never give cats milk! It hurts their tummies. Only water."],
-        ["חָתוּל עִם חֲתָךְ קָטָן בָּאֹזֶן? זֶה סִימָן שֶׁהַוֵּטֵרִינָר כְּבָר טִפֵּל בּוֹ.", "A cat with a little notch in its ear? That's a sign the vet has already taken care of it."],
-        ["חָתוּל מְגַרְגֵּר כְּשֶׁהוּא שָׂמֵחַ. אֲבָל לִפְעָמִים גַּם כְּשֶׁהוּא חוֹלֶה. צָרִיךְ לְהַקְשִׁיב.", "A cat purrs when it's happy. But sometimes also when it's sick. You have to listen."],
-        ["נַחְלָאוֹת זֶה הַרְבֵּה שְׁכוּנוֹת קְטַנּוֹת. כָּל אַחַת הִתְחִילָה מֵחָצֵר אַחַת.", "Nachlaot is lots of little neighborhoods. Each one started from a single courtyard."],
-        ["חֲתוּלִים יְשֵׁנִים שְׁתֵּים עֶשְׂרֵה עַד שֵׁשׁ עֶשְׂרֵה שָׁעוֹת בְּיוֹם. כְּמוֹ גַּל מֵהַפְּרָחִים!", "Cats sleep twelve to sixteen hours a day. Like Gal from the flowers!"]
+        ["בִּירוּשָׁלַיִם יֵשׁ הֲמוֹן חֲתוּלֵי רְחוֹב!", "Jerusalem has loads of street cats!"],
+        ["לֹא נוֹתְנִים לַחֲתוּלִים חָלָב! רַק מַיִם.", "Don't give cats milk! Only water."],
+        ["חָתוּל עִם חֲתָךְ בָּאֹזֶן? הַוֵּטֵרִינָר טִפֵּל בּוֹ.", "A cat with a notch in its ear? The vet took care of it."],
+        ["חָתוּל שָׂמֵחַ מְגַרְגֵּר. תַּקְשִׁיב!", "A happy cat purrs. Listen!", "חָתוּל שָׂמֵחַ מְגַרְגֵּר. תַּקְשִׁיבִי!"],
+        ["בְּנַחְלָאוֹת יֵשׁ הַרְבֵּה שְׁכוּנוֹת קְטַנּוֹת.", "Nachlaot has lots of little neighborhoods."],
+        ["חֲתוּלִים יְשֵׁנִים חֲצִי יוֹם! כְּמוֹ גַּל מֵהַפְּרָחִים.", "Cats sleep half the day! Like Gal from the flowers."]
       ],
       adopt: [
         ["הַחֲתוּלָה הַזֹּאת אוֹהֶבֶת אוֹתְךָ! תִּקַּח אוֹתָהּ הַבַּיְתָה?", "This cat likes you! Will you take her home?", "הַחֲתוּלָה הַזֹּאת אוֹהֶבֶת אוֹתָךְ! תִּקְחִי אוֹתָהּ הַבַּיְתָה?"],
@@ -2591,7 +2591,7 @@ MK_PEOPLE.il.street.push(
       ],
       feed: [
         ["הִיא רְעֵבָה, מִסְכֵּנָה. יֵשׁ לְךָ אֹכֶל לַחֲתוּלִים?", "She's hungry, poor thing. Do you have cat food?", "הִיא רְעֵבָה, מִסְכֵּנָה. יֵשׁ לָךְ אֹכֶל לַחֲתוּלִים?"],
-        ["תִּשְׁמַע אֵיךְ הִיא מְיַלֶּלֶת... הִיא רוֹצָה לֶאֱכֹל. אֶפְשָׁר לִקְנוֹת אֹכֶל אֵצֶל מָאיָה בַּחֲנוּת הַחַיּוֹת.", "Hear how she's meowing... she wants to eat. You can buy food from Maya at the pet shop.", "תִּשְׁמְעִי אֵיךְ הִיא מְיַלֶּלֶת... הִיא רוֹצָה לֶאֱכֹל. אֶפְשָׁר לִקְנוֹת אֹכֶל אֵצֶל מָאיָה בַּחֲנוּת הַחַיּוֹת."]
+        ["הִיא רְעֵבָה. קוֹנִים אֹכֶל אֵצֶל מָאיָה.", "She's hungry. You can buy food from Maya."]
       ],
       giftLove: [
         ["{item}! אוֹי, הַחֲתוּלִים שֶׁלִּי יַחְגְּגוּ הַלַּיְלָה!", "{item}! Oh, my cats will party tonight!"],
@@ -2611,12 +2611,12 @@ MK_PEOPLE.il.street.push(
       ],
       levelUp: [
         ["אַתָּה חָבֵר שֶׁל הַחֲתוּלִים עַכְשָׁו. וְגַם שֶׁלִּי.", "You're a friend of the cats now. And mine too.", "אַתְּ חֲבֵרָה שֶׁל הַחֲתוּלִים עַכְשָׁו. וְגַם שֶׁלִּי."],
-        ["בּוֹא, אַכִּיר לְךָ אֶת כָּל הַחֲתוּלִים בַּשֵּׁמוֹת שֶׁלָּהֶם. זֶה יִקַּח שָׁעָה.", "Come, I'll introduce you to all the cats by name. It'll take an hour.", "בּוֹאִי, אַכִּיר לָךְ אֶת כָּל הַחֲתוּלִים בַּשֵּׁמוֹת שֶׁלָּהֶם. זֶה יִקַּח שָׁעָה."]
+        ["בּוֹא, תַּכִּיר אֶת כָּל הַחֲתוּלִים שֶׁלִּי!", "Come, meet all my cats!", "בּוֹאִי, תַּכִּירִי אֶת כָּל הַחֲתוּלִים שֶׁלִּי!"]
       ],
       gossip: [
-        ["שְׁמוּלִיק מֵהַמַּכּוֹלֶת עוֹשֶׂה כְּאִלּוּ הוּא קָשׁוּחַ. אֲבָל כָּל לַיְלָה הוּא מַשְׁאִיר קְעָרַת מַיִם לַחֲתוּלִים.", "Shmulik from the corner store acts tough. But every night he leaves out a bowl of water for the cats."],
-        ["מָאיָה מֵחֲנוּת הַחַיּוֹת מַכִּירָה כָּל חָתוּל בַּשְּׁכוּנָה. הִיא רַק בַּת שֵׁשׁ עֶשְׂרֵה, וּכְבָר יוֹדַעַת יוֹתֵר מִמֶּנִּי!", "Maya from the pet shop knows every cat in the neighborhood. She's only sixteen and already knows more than me!"],
-        ["סַסּוֹן מֵהַפָלָאפֶל אוֹמֵר שֶׁהַכֶּלֶב שֶׁלּוֹ, חוּמוּס, אוֹהֵב חֲתוּלִים. הַחֲתוּלִים לֹא מַסְכִּימִים.", "Sasson from the falafel says his dog Hummus loves cats. The cats don't agree."]
+        ["שְׁמוּלִיק נוֹתֵן מַיִם לַחֲתוּלִים כָּל לַיְלָה.", "Shmulik gives the cats water every night."],
+        ["מָאיָה מַכִּירָה כָּל חָתוּל בַּשְּׁכוּנָה!", "Maya knows every cat in the neighborhood!"],
+        ["הַכֶּלֶב שֶׁל סַסּוֹן אוֹהֵב חֲתוּלִים. הֵם לֹא!", "Sasson's dog loves cats. They don't!"]
       ],
       request: [
         ["מָתוֹק, אַתָּה יָכוֹל לְהָבִיא לִי {item}? בִּשְׁבִיל הַחֲתוּלִים.", "Sweetie, could you bring me {item}? For the cats.", "מְתוּקָה, אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? בִּשְׁבִיל הַחֲתוּלִים."],
@@ -2640,13 +2640,13 @@ MK_PEOPLE.il.street.push(
     wants: ["garinim", "sachlab", "record"],
     lines: {
       chat: [
-        ["אַתָּה יוֹדֵעַ מָה זֶה 'שֵׁשׁ־בֵּשׁ'? בְּטוּרְקִית זֶה 'שֵׁשׁ וְחָמֵשׁ'. הַזְּרִיקָה הֲכִי טוֹבָה בַּקֻּבִּיּוֹת!", "Do you know what 'shesh-besh' means? In Turkish it's 'six and five'. The best throw of the dice!", "אַתְּ יוֹדַעַת מָה זֶה 'שֵׁשׁ־בֵּשׁ'? בְּטוּרְקִית זֶה 'שֵׁשׁ וְחָמֵשׁ'. הַזְּרִיקָה הֲכִי טוֹבָה בַּקֻּבִּיּוֹת!"],
-        ["מִשְׁכְּנוֹת שַׁאֲנַנִּים, עִם טַחֲנַת הָרוּחַ, הָיְתָה הַשְּׁכוּנָה הָרִאשׁוֹנָה מִחוּץ לַחוֹמוֹת. בְּעֵרֶךְ בִּשְׁנַת 1860!", "Mishkenot Sha'ananim, with the windmill, was the first neighborhood outside the walls. Around 1860!"],
-        ["כְּשֶׁהָיִיתִי יֶלֶד, לַשּׁוּק לֹא הָיָה גַּג. בַּחֹרֶף כֻּלָּם הָיוּ רְטֻבִּים!", "When I was a boy, the market had no roof. In winter everyone got wet!"],
-        ["פַּעַם בְּכַמָּה שָׁנִים יוֹרֵד שֶׁלֶג בִּירוּשָׁלַיִם. כָּל הָעִיר יוֹצֵאת לִבְנוֹת בֻּבּוֹת שֶׁלֶג!", "Every few years it snows in Jerusalem. The whole city goes out to build snowmen!"],
-        ["יֵשׁ חֹק בִּירוּשָׁלַיִם: כָּל בִּנְיָן חָדָשׁ צָרִיךְ לִהְיוֹת מְצֻפֶּה בְּאֶבֶן יְרוּשַׁלְמִית. לָכֵן הָעִיר כֻּלָּהּ זְהֻבָּה.", "There's a law in Jerusalem: every new building has to be faced with Jerusalem stone. That's why the whole city is golden."],
-        ["הָרַכֶּבֶת הַקַּלָּה נוֹסַעַת בִּרְחוֹב יָפוֹ. פַּעַם הָיוּ פֹּה סוּסִים וַעֲגָלוֹת!", "The light rail runs along Jaffa Street. Once there were horses and carts here!"],
-        ["פַּעַם בְּכָל חָצֵר בִּירוּשָׁלַיִם הָיָה בּוֹר מַיִם שֶׁאָסַף אֶת הַגֶּשֶׁם. כָּכָה הָיוּ לָנוּ מַיִם בַּקַּיִץ.", "Once every courtyard in Jerusalem had a cistern that collected the rain. That's how we had water in summer."]
+        ["בְּטוּרְקִית, 'שֵׁשׁ־בֵּשׁ' זֶה 'שֵׁשׁ וְחָמֵשׁ'!", "In Turkish, 'shesh-besh' is 'six and five'!"],
+        ["הַשְּׁכוּנָה הָרִאשׁוֹנָה מִחוּץ לַחוֹמוֹת: מִשְׁכְּנוֹת שַׁאֲנַנִּים!", "The first neighborhood outside the walls: Mishkenot Sha'ananim!"],
+        ["פַּעַם לַשּׁוּק לֹא הָיָה גַּג. כֻּלָּם נִרְטְבוּ!", "Once the market had no roof. Everyone got wet!"],
+        ["לִפְעָמִים יוֹרֵד שֶׁלֶג בִּירוּשָׁלַיִם. כֻּלָּם יוֹצְאִים לְשַׂחֵק!", "Sometimes it snows in Jerusalem. Everyone goes out to play!"],
+        ["כָּל הַבָּתִּים בִּירוּשָׁלַיִם מְצֻפִּים בְּאֶבֶן. זֶה חֹק!", "All the houses in Jerusalem are covered in stone. It's the law!"],
+        ["פַּעַם הָיוּ בִּרְחוֹב יָפוֹ סוּסִים וַעֲגָלוֹת!", "Once there were horses and carts on Jaffa Street!"],
+        ["פַּעַם הָיָה בְּכָל חָצֵר בּוֹר מַיִם.", "Once every courtyard had a water cistern."]
       ],
       giftLove: [
         ["{item}! אוֹי, יַלְדִּי... זֶה מַזְכִּיר לִי אֶת הַיָּמִים הַטּוֹבִים.", "{item}! Oh, my child... this reminds me of the good old days.", "{item}! אוֹי, יַלְדָּתִי... זֶה מַזְכִּיר לִי אֶת הַיָּמִים הַטּוֹבִים."],
@@ -2665,17 +2665,17 @@ MK_PEOPLE.il.street.push(
         ["אוֹי, הָרֵיחַ! זֶה עוֹשֶׂה לִי עִטּוּשׁ!", "Oy, the smell! That makes me sneeze!"]
       ],
       levelUp: [
-        ["עַכְשָׁו אַתָּה כְּמוֹ נֶכֶד שֶׁלִּי. שֵׁב, אֲלַמֵּד אוֹתְךָ אֶת הַטְּרִיק הַסּוֹדִי בְּשֵׁשׁ־בֵּשׁ.", "Now you're like my grandson. Sit, I'll teach you the secret backgammon trick.", "עַכְשָׁו אַתְּ כְּמוֹ נֶכְדָּה שֶׁלִּי. שְׁבִי, אֲלַמֵּד אוֹתָךְ אֶת הַטְּרִיק הַסּוֹדִי בְּשֵׁשׁ־בֵּשׁ.", "Now you're like my granddaughter. Sit, I'll teach you the secret backgammon trick."],
-        ["לְחָבֵר טוֹב אֲנִי מְסַפֵּר אֶת הַסִּפּוּר עַל הַשֶּׁלֶג הַגָּדוֹל שֶׁל 1950.", "To a good friend I tell the story of the big snow of 1950.", "לַחֲבֵרָה טוֹבָה אֲנִי מְסַפֵּר אֶת הַסִּפּוּר עַל הַשֶּׁלֶג הַגָּדוֹל שֶׁל 1950."]
+        ["אַתָּה כְּמוֹ נֶכֶד שֶׁלִּי. אֲלַמֵּד אוֹתְךָ טְרִיק!", "You're like my grandson. I'll teach you a trick!", "אַתְּ כְּמוֹ נֶכְדָּה שֶׁלִּי. אֲלַמֵּד אוֹתָךְ טְרִיק!", "You're like my granddaughter. I'll teach you a trick!"],
+        ["אֲסַפֵּר לְךָ עַל הַשֶּׁלֶג שֶׁל 1950!", "I'll tell you about the snow of 1950!", "אֲסַפֵּר לָךְ עַל הַשֶּׁלֶג שֶׁל 1950!"]
       ],
       gossip: [
-        ["שְׁמוּלִיק אוֹמֵר שֶׁהוּא נוֹתֵן לִי לְנַצֵּחַ בְּשֵׁשׁ־בֵּשׁ. חַ! הוּא פָּשׁוּט לֹא יוֹדֵעַ לְשַׂחֵק.", "Shmulik says he lets me win at backgammon. Ha! He just doesn't know how to play."],
-        ["נַחוּם הַנַּגָּר תִּקֵּן לִי אֶת לוּחַ הַשֵּׁשׁ־בֵּשׁ, וְהִסְבִּיר לִי שָׁעָה שְׁלֵמָה לָמָּה הָעֵץ 'זוֹכֵר'. עֵץ זוֹכֵר! מָה אַתָּה אוֹמֵר?", "Nachum the carpenter fixed my backgammon board, and spent a whole hour explaining why wood 'remembers'. Wood remembers! What do you say?", "נַחוּם הַנַּגָּר תִּקֵּן לִי אֶת לוּחַ הַשֵּׁשׁ־בֵּשׁ, וְהִסְבִּיר לִי שָׁעָה שְׁלֵמָה לָמָּה הָעֵץ 'זוֹכֵר'. עֵץ זוֹכֵר! מָה אַתְּ אוֹמֶרֶת?"],
-        ["סַסּוֹן מֵהַפָלָאפֶל? הִכַּרְתִּי אֶת סָבָא שֶׁלּוֹ. הוּא בָּא מִבַּגְדָּד, וְהַבְּדִיחוֹת שֶׁלּוֹ הָיוּ עוֹד יוֹתֵר גְּרוּעוֹת!", "Sasson from the falafel? I knew his grandfather. He came from Baghdad, and his jokes were even worse!"]
+        ["שְׁמוּלִיק לֹא יוֹדֵעַ לְשַׂחֵק שֵׁשׁ־בֵּשׁ. חַ!", "Shmulik doesn't know how to play backgammon. Ha!"],
+        ["נַחוּם אוֹמֵר שֶׁעֵץ זוֹכֵר. עֵץ זוֹכֵר?!", "Nachum says wood remembers. Wood remembers?!"],
+        ["הִכַּרְתִּי אֶת סַבָּא שֶׁל סַסּוֹן. אִישׁ מַצְחִיק!", "I knew Sasson's grandfather. A funny man!"]
       ],
       request: [
-        ["יַלְדִּי, אַתָּה יָכוֹל לְהָבִיא לְסַבָּא {item}? הָרַגְלַיִם כְּבָר לֹא כְּמוֹ פַּעַם.", "My child, could you bring Grandpa {item}? The legs aren't what they used to be.", "יַלְדָּתִי, אַתְּ יְכוֹלָה לְהָבִיא לְסַבָּא {item}? הָרַגְלַיִם כְּבָר לֹא כְּמוֹ פַּעַם."],
-        ["אִם תָּבִיא לִי {item}, אֲסַפֵּר לְךָ סִפּוּר מֵהַיָּמִים שֶׁל הַבְּרִיטִים.", "If you bring me {item}, I'll tell you a story from the days of the British.", "אִם תָּבִיאִי לִי {item}, אֲסַפֵּר לָךְ סִפּוּר מֵהַיָּמִים שֶׁל הַבְּרִיטִים."]
+        ["יַלְדִּי, תּוּכַל לְהָבִיא לְסַבָּא {item}?", "My child, could you bring Grandpa {item}?", "יַלְדָּתִי, תּוּכְלִי לְהָבִיא לְסַבָּא {item}?"],
+        ["תָּבִיא לִי {item}? אֲסַפֵּר לְךָ סִפּוּר!", "Will you bring me {item}? I'll tell you a story!", "תָּבִיאִי לִי {item}? אֲסַפֵּר לָךְ סִפּוּר!"]
       ],
       requestThanks: [
         ["תּוֹדָה, יַלְדִּי. שֶׁתִּהְיֶה בָּרִיא!", "Thank you, my child. Stay healthy!", "תּוֹדָה, יַלְדָּתִי. שֶׁתִּהְיִי בְּרִיאָה!"],
@@ -2683,7 +2683,7 @@ MK_PEOPLE.il.street.push(
       ],
       waiting: [
         ["{item}, יַלְדִּי? סַבָּא מְחַכֶּה. סַבָּא תָּמִיד מְחַכֶּה.", "{item}, my child? Grandpa is waiting. Grandpa is always waiting.", "{item}, יַלְדָּתִי? סַבָּא מְחַכֶּה. סַבָּא תָּמִיד מְחַכֶּה."],
-        ["אֵין לַחַץ. יֵשׁ לִי זְמַן. יֵשׁ לִי רַק זְמַן. {item}?", "No pressure. I have time. Time is all I have. {item}?"]
+        ["אֵין לַחַץ. יֵשׁ לִי זְמַן. {item}?", "No pressure. I have time. {item}?"]
       ]
     } },
 
@@ -2695,12 +2695,12 @@ MK_PEOPLE.il.street.push(
     wants: ["fish-fossil", "raven-feather", "hyrax-greens"],
     lines: {
       chat: [
-        ["אֲנִי לוֹמֶדֶת בִּיּוֹלוֹגְיָה בָּאוּנִיבֶרְסִיטָה הָעִבְרִית. אֶת אֶבֶן הַפִּנָּה שֶׁלָּהּ שָׂמוּ בִּשְׁנַת 1918!", "I study biology at the Hebrew University. Its cornerstone was laid in 1918!"],
-        ["אַלְבֶּרְט אַיְנְשְׁטַיְן הוֹרִישׁ אֶת הַכְּתָבִים שֶׁלּוֹ לָאוּנִיבֶרְסִיטָה הָעִבְרִית. הֵם שְׁמוּרִים אֶצְלֵנוּ!", "Albert Einstein left his papers to the Hebrew University. They're kept with us!"],
-        ["הַדּוּכִיפַת הִיא הַצִּפּוֹר הַלְּאֻמִּית שֶׁל יִשְׂרָאֵל. יֵשׁ לָהּ כֶּתֶר שֶׁל נוֹצוֹת!", "The hoopoe is Israel's national bird. It has a crown of feathers!"],
+        ["אֲנִי לוֹמֶדֶת בִּיּוֹלוֹגְיָה בָּאוּנִיבֶרְסִיטָה הָעִבְרִית.", "I study biology at the Hebrew University."],
+        ["הַכְּתָבִים שֶׁל אַיְנְשְׁטַיְן נִמְצָאִים בָּאוּנִיבֶרְסִיטָה שֶׁלָּנוּ!", "Einstein's papers are at our university!"],
+        ["הַדּוּכִיפַת הִיא הַצִּפּוֹר הַלְּאֻמִּית שֶׁל יִשְׂרָאֵל.", "The hoopoe is Israel's national bird."],
         ["הַשָּׁפָן הוּא קְרוֹב מִשְׁפָּחָה רָחוֹק שֶׁל הַפִּיל. בֶּאֱמֶת! תִּבְדֹּק.", "The hyrax is a distant relative of the elephant. Really! Check it.", "הַשָּׁפָן הוּא קְרוֹב מִשְׁפָּחָה רָחוֹק שֶׁל הַפִּיל. בֶּאֱמֶת! תִּבְדְּקִי."],
-        ["יְרוּשָׁלַיִם נִמְצֵאת בְּגֹבַהּ שֶׁל בְּעֵרֶךְ שְׁמוֹנֶה מֵאוֹת מֶטֶר. לָכֵן הַלֵּילוֹת פֹּה קְרִירִים, גַּם בַּקַּיִץ.", "Jerusalem is about eight hundred meters high. That's why the nights here are cool, even in summer."],
-        ["עוֹרְבִים הֵם צִפּוֹרִים חֲכָמוֹת מְאוֹד. עוֹרֵב יָכוֹל לִזְכֹּר פַּרְצוּף שֶׁל בֶּן אָדָם!", "Crows are very smart birds. A crow can remember a human face!"],
+        ["יְרוּשָׁלַיִם גְּבוֹהָה, לָכֵן הַלֵּילוֹת פֹּה קְרִירִים.", "Jerusalem is high, so the nights here are cool."],
+        ["עוֹרֵב יָכוֹל לִזְכֹּר פַּרְצוּף שֶׁל בֶּן אָדָם!", "A crow can remember a human face!"],
         ["בַּגַּן הַבּוֹטָנִי שֶׁל הָאוּנִיבֶרְסִיטָה יֵשׁ צְמָחִים מִכָּל הָעוֹלָם.", "The university's botanical garden has plants from all over the world."]
       ],
       giftLove: [
@@ -2720,11 +2720,11 @@ MK_PEOPLE.il.street.push(
         ["אֲנִי סְטוּדֶנְטִית לְבִיּוֹלוֹגְיָה. אֲנִי אוֹהֶבֶת דְּבָרִים מֵהַטֶּבַע, לֹא אֶת זֶה.", "I'm a biology student. I love things from nature, not this."]
       ],
       levelUp: [
-        ["אַתָּה חָבֵר שֶׁלִּי עַכְשָׁו! בּוֹא אִתִּי לַמַּעְבָּדָה, אַרְאֶה לְךָ מִיקְרוֹסְקוֹפּ.", "You're my friend now! Come with me to the lab, I'll show you a microscope.", "אַתְּ חֲבֵרָה שֶׁלִּי עַכְשָׁו! בּוֹאִי אִתִּי לַמַּעְבָּדָה, אַרְאֶה לָךְ מִיקְרוֹסְקוֹפּ."],
+        ["אַתָּה חָבֵר! בּוֹא, אַרְאֶה לְךָ מִיקְרוֹסְקוֹפּ!", "You're a friend! Come, I'll show you a microscope!", "אַתְּ חֲבֵרָה! בּוֹאִי, אַרְאֶה לָךְ מִיקְרוֹסְקוֹפּ!"],
         ["לְחָבֵר אֲנִי מַשְׁאִילָה אֶת הַסִּכּוּמִים שֶׁלִּי. הֵם מֻשְׁלָמִים!", "To a friend I lend my notes. They're perfect!", "לַחֲבֵרָה אֲנִי מַשְׁאִילָה אֶת הַסִּכּוּמִים שֶׁלִּי. הֵם מֻשְׁלָמִים!"]
       ],
       gossip: [
-        ["מָאיָה מֵחֲנוּת הַחַיּוֹת רוֹצָה לִלְמֹד וֵטֵרִינַרְיָה. אֲנִי עוֹזֶרֶת לָהּ לְהִתְכּוֹנֵן!", "Maya from the pet shop wants to study to be a vet. I'm helping her prepare!"],
+        ["מָאיָה רוֹצָה לִהְיוֹת וֵטֵרִינָרִית. אֲנִי עוֹזֶרֶת לָהּ!", "Maya wants to be a vet. I'm helping her!"],
         ["אַבְשָׁלוֹם הַמְּטַיֵּל מְסַפֵּר שֶׁרָאָה תַּן בַּלַּיְלָה בַּגְּבָעוֹת. אֲנִי מְקַנֵּאת!", "Avshalom the hiker says he saw a jackal at night in the hills. I'm jealous!"],
         ["רוּתִי מֵהָאֲבָנִים יוֹדַעַת יוֹתֵר גֵּאוֹלוֹגְיָה מֵהַמַּרְצֶה שֶׁלִּי. אֲבָל שֶׁקֶט!", "Ruti from the stones knows more geology than my lecturer. But shh!"]
       ],
@@ -2750,13 +2750,13 @@ MK_PEOPLE.il.street.push(
     wants: ["olive-sapling", "bucket", "water"],
     lines: {
       chat: [
-        ["אֶת יַעַר יְרוּשָׁלַיִם הִתְחִילוּ לִשְׁתֹּל בִּשְׁנַת 1956. כָּל עֵץ פֹּה מִישֶׁהוּ שָׁתַל בַּיָּד!", "They started planting the Jerusalem Forest in 1956. Every tree here, someone planted by hand!"],
+        ["אֶת יַעַר יְרוּשָׁלַיִם שָׁתְלוּ בַּיָּד. כָּל עֵץ!", "The Jerusalem Forest was planted by hand. Every tree!"],
         ["קֶרֶן קַיֶּמֶת שָׁתְלָה בְּיִשְׂרָאֵל יוֹתֵר מִמָּאתַיִם וַחֲמִשִּׁים מִילְיוֹן עֵצִים.", "KKL has planted more than 250 million trees in Israel."],
-        ["הָעֵץ הֲכִי נָפוֹץ פֹּה הוּא אֹרֶן יְרוּשָׁלַיִם. הָאִצְטְרֻבָּלִים שֶׁלּוֹ נִפְתָּחִים בַּחֹם.", "The most common tree here is the Jerusalem pine. Its cones open up in the heat."],
-        ["הַזְּרָעִים שֶׁל הֶחָרוּב שׁוֹקְלִים כִּמְעַט אוֹתוֹ דָּבָר. פַּעַם שָׁקְלוּ בָּהֶם זָהָב, וּמִשָּׁם בָּאָה הַמִּלָּה 'קָרָט'!", "Carob seeds all weigh almost the same. People once weighed gold with them, and that's where the word 'carat' comes from!"],
-        ["הַשְּׁקֵדִיָּה פּוֹרַחַת רִאשׁוֹנָה, בִּסְבִיבוֹת ט״וּ בִּשְׁבָט. לָבָן וְוָרֹד עַל כָּל הַגְּבָעוֹת!", "The almond tree blooms first, around Tu BiShvat. White and pink over all the hills!"],
+        ["הָאִצְטְרֻבָּלִים שֶׁל הָאֹרֶן נִפְתָּחִים בַּחֹם.", "Pine cones open up in the heat."],
+        ["פַּעַם שָׁקְלוּ זָהָב עִם זְרָעִים שֶׁל חָרוּב!", "People once weighed gold with carob seeds!"],
+        ["הַשְּׁקֵדִיָּה פּוֹרַחַת רִאשׁוֹנָה, בִּסְבִיבוֹת ט״וּ בִּשְׁבָט.", "The almond tree blooms first, around Tu BiShvat."],
         ["יֵשׁ בָּאָרֶץ עֲצֵי זַיִת שֶׁחַיִּים יוֹתֵר מֵאֶלֶף שָׁנָה!", "There are olive trees in this land that have lived more than a thousand years!"],
-        ["רוֹאֶה אֶת הַמַּדְרֵגוֹת בַּגְּבָעוֹת? אֵלֶּה טֶרָסוֹת. אֲנָשִׁים בָּנוּ אוֹתָן לִפְנֵי אַלְפֵי שָׁנִים, כְּדֵי לְגַדֵּל עֲנָבִים וְזֵיתִים.", "See the steps on the hills? Those are terraces. People built them thousands of years ago, to grow grapes and olives.", "רוֹאָה אֶת הַמַּדְרֵגוֹת בַּגְּבָעוֹת? אֵלֶּה טֶרָסוֹת. אֲנָשִׁים בָּנוּ אוֹתָן לִפְנֵי אַלְפֵי שָׁנִים, כְּדֵי לְגַדֵּל עֲנָבִים וְזֵיתִים."],
+        ["הַמַּדְרֵגוֹת בַּגְּבָעוֹת הֵן טֶרָסוֹת. הֵן עַתִּיקוֹת מְאוֹד!", "The steps on the hills are terraces. They're very old!"],
         ["בַּקַּיִץ אָסוּר לְהַדְלִיק אֵשׁ בַּיַּעַר. וְאֶת הַזֶּבֶל לוֹקְחִים הַבַּיְתָה!", "In summer you mustn't light fires in the forest. And you take your trash home!"]
       ],
       giftLove: [
@@ -2777,12 +2777,12 @@ MK_PEOPLE.il.street.push(
       ],
       levelUp: [
         ["אַתָּה שׁוֹמֵר יַעַר שֶׁל כָּבוֹד עַכְשָׁו! בּוֹא נִשְׁתֹּל בְּיַחַד.", "You're an honorary forest keeper now! Let's plant together.", "אַתְּ שׁוֹמֶרֶת יַעַר שֶׁל כָּבוֹד עַכְשָׁו! בּוֹאִי נִשְׁתֹּל בְּיַחַד."],
-        ["לְחָבֵר אֲנִי מַרְאָה אֶת הָעֵץ הַסּוֹדִי שֶׁלִּי: אַלּוֹן בֶּן חָמֵשׁ מֵאוֹת שָׁנָה.", "To a friend I show my secret tree: a five-hundred-year-old oak.", "לַחֲבֵרָה אֲנִי מַרְאָה אֶת הָעֵץ הַסּוֹדִי שֶׁלִּי: אַלּוֹן בֶּן חָמֵשׁ מֵאוֹת שָׁנָה."]
+        ["יֵשׁ לִי עֵץ סוֹדִי: אַלּוֹן עַתִּיק!", "I have a secret tree: an ancient oak!"]
       ],
       gossip: [
-        ["גִּידִי הַחוֹטֵב וַאֲנִי מִתְוַכְּחִים: הוּא כּוֹרֵת, אֲנִי שׁוֹתֶלֶת. אֲבָל הוּא כּוֹרֵת רַק עֵצִים חוֹלִים, אָז זֶה בְּסֵדֶר.", "Gidi the lumberjack and I argue: he cuts, I plant. But he only cuts sick trees, so it's fine."],
-        ["אִיצִיק הַפַּקָּח וַאֲנִי לָמַדְנוּ בְּיַחַד. הוּא אוֹהֵב חַיּוֹת, אֲנִי אוֹהֶבֶת עֵצִים. בְּיַחַד אֲנַחְנוּ שׁוֹמְרִים עַל הַכֹּל!", "Itzik the ranger and I studied together. He loves animals, I love trees. Together we look after everything!"],
-        ["אַבְשָׁלוֹם הַמְּטַיֵּל תָּמִיד שׁוֹאֵל אוֹתִי שְׁאֵלוֹת עַל עֵצִים. אֲנִי חוֹשֶׁבֶת שֶׁהוּא פָּשׁוּט אוֹהֵב לְדַבֵּר.", "Avshalom the hiker always asks me questions about trees. I think he just likes to talk."]
+        ["גִּידִי כּוֹרֵת וַאֲנִי שׁוֹתֶלֶת. זֶה בְּסֵדֶר!", "Gidi cuts and I plant. It's fine!"],
+        ["אִיצִיק אוֹהֵב חַיּוֹת, וַאֲנִי אוֹהֶבֶת עֵצִים.", "Itzik loves animals, and I love trees."],
+        ["אַבְשָׁלוֹם שׁוֹאֵל וְשׁוֹאֵל. הוּא אוֹהֵב לְדַבֵּר!", "Avshalom asks and asks. He loves to talk!"]
       ],
       request: [
         ["אַתָּה יָכוֹל לְהָבִיא לִי {item}? יֵשׁ לִי שְׁתִילִים צְמֵאִים.", "Could you bring me {item}? I have thirsty saplings.", "אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? יֵשׁ לִי שְׁתִילִים צְמֵאִים."],
@@ -2794,7 +2794,7 @@ MK_PEOPLE.il.street.push(
       ],
       waiting: [
         ["{item}? הַשְּׁתִילִים עוֹד מְחַכִּים.", "{item}? The saplings are still waiting."],
-        ["עֵץ גָּדֵל לְאַט. אֲנִי יְכוֹלָה לְחַכּוֹת. אֲבָל לֹא לָנֶצַח! {item}?", "A tree grows slowly. I can wait. But not forever! {item}?"]
+        ["עֵץ גָּדֵל לְאַט. אֲנִי יְכוֹלָה לְחַכּוֹת. {item}?", "A tree grows slowly. I can wait. {item}?"]
       ]
     } },
 
@@ -2806,12 +2806,12 @@ MK_PEOPLE.il.street.push(
     wants: ["dates", "water", "bag-medium"],
     lines: {
       chat: [
-        ["שְׁבִיל יִשְׂרָאֵל אָרֹךְ בְּעֵרֶךְ אֶלֶף קִילוֹמֶטֶר: מִדָּן בַּצָּפוֹן וְעַד אֵילַת בַּדָּרוֹם!", "The Israel National Trail is about a thousand kilometers long: from Dan in the north to Eilat in the south!"],
-        ["בַּסָּטָף, לְיַד יְרוּשָׁלַיִם, יֵשׁ מַעְיָנוֹת וְטֶרָסוֹת עַתִּיקוֹת. אֲנָשִׁים מְגַדְּלִים שָׁם יְרָקוֹת כְּמוֹ פַּעַם.", "At Sataf, near Jerusalem, there are springs and ancient terraces. People grow vegetables there like in the old days."],
-        ["כַּלָּנִיּוֹת פּוֹרְחוֹת בְּסוֹף הַחֹרֶף, בְּעֵרֶךְ בְּיָנוּאָר וּפֶבְּרוּאָר. אֲבָל אָסוּר לִקְטֹף!", "Anemones bloom at the end of winter, around January and February. But no picking!"],
-        ["לִמְעָרַת הַנְּטִיפִים לְיַד יְרוּשָׁלַיִם קוֹרְאִים גַּם 'מְעָרַת אַבְשָׁלוֹם'. כְּמוֹ הַשֵּׁם שֶׁלִּי!", "The Stalactite Cave near Jerusalem is also called 'Avshalom Cave'. Like my name!"],
+        ["שְׁבִיל יִשְׂרָאֵל אָרֹךְ בְּעֵרֶךְ אֶלֶף קִילוֹמֶטֶר!", "The Israel Trail is about a thousand kilometers long!"],
+        ["בַּסָּטָף יֵשׁ מַעְיָנוֹת וְטֶרָסוֹת עַתִּיקוֹת.", "At Sataf there are springs and ancient terraces."],
+        ["כַּלָּנִיּוֹת פּוֹרְחוֹת בַּחֹרֶף. אֲבָל אָסוּר לִקְטֹף!", "Anemones bloom in winter. But no picking!"],
+        ["יֵשׁ גַּם מְעָרָה עִם הַשֵּׁם שֶׁלִּי: מְעָרַת אַבְשָׁלוֹם!", "There's a cave with my name too: Avshalom Cave!"],
         ["בְּעֵמֶק הַצְּבָאִים, בְּאֶמְצַע יְרוּשָׁלַיִם, חַיִּים צְבָאִים אֲמִתִּיִּים!", "In Gazelle Valley, right in the middle of Jerusalem, real gazelles live!"],
-        ["בַּלַּיְלָה בַּגְּבָעוֹת שׁוֹמְעִים תַּנִּים מְיַלְּלִים. אַל תִּפְחַד, הֵם בּוֹרְחִים מִבְּנֵי אָדָם.", "At night in the hills you hear jackals howling. Don't be scared, they run away from people.", "בַּלַּיְלָה בַּגְּבָעוֹת שׁוֹמְעִים תַּנִּים מְיַלְּלִים. אַל תִּפְחֲדִי, הֵם בּוֹרְחִים מִבְּנֵי אָדָם."],
+        ["בַּלַּיְלָה שׁוֹמְעִים תַּנִּים בַּגְּבָעוֹת. אַל תִּפְחַד!", "At night you hear jackals in the hills. Don't be scared!", "בַּלַּיְלָה שׁוֹמְעִים תַּנִּים בַּגְּבָעוֹת. אַל תִּפְחֲדִי!"],
         ["בְּטִיּוּל שׁוֹתִים הַרְבֵּה מַיִם, גַּם כְּשֶׁלֹּא צְמֵאִים!", "On a hike you drink lots of water, even when you're not thirsty!"]
       ],
       giftLove: [
@@ -2835,12 +2835,12 @@ MK_PEOPLE.il.street.push(
         ["לְחָבֵר אֲנִי מַרְאֶה אֶת הַמַּעְיָן הַסּוֹדִי שֶׁלִּי.", "To a friend I show my secret spring.", "לַחֲבֵרָה אֲנִי מַרְאֶה אֶת הַמַּעְיָן הַסּוֹדִי שֶׁלִּי."]
       ],
       gossip: [
-        ["יָעֵל מִקֶּרֶן קַיֶּמֶת יוֹדַעַת אֶת הַשֵּׁם שֶׁל כָּל עֵץ. כָּל עֵץ! אֲנִי שׁוֹאֵל אוֹתָהּ רַק כְּדֵי לִשְׁמֹעַ.", "Yael from KKL knows the name of every tree. Every tree! I ask her just to listen."],
-        ["נַעֲמָה מֵהַחַוָּה נָתְנָה לִי גְּבִינַת עִזִּים לַדֶּרֶךְ. הָעֵז שׁוֹשַׁנָּה הִסְתַּכְּלָה עָלַי כְּאִלּוּ גָּנַבְתִּי.", "Na'ama from the farm gave me goat cheese for the road. Shoshana the goat looked at me like I'd stolen it."],
-        ["נוּרִית הַמַּדְרִיכָה אוֹמֶרֶת שֶׁאֲנִי מְדַבֵּר יוֹתֵר מִדַּי. אֲנִי? אֲנִי בְּקֹשִׁי... טוֹב, אוּלַי.", "Nurit the guide says I talk too much. Me? I barely... okay, maybe."]
+        ["יָעֵל יוֹדַעַת אֶת הַשֵּׁם שֶׁל כָּל עֵץ!", "Yael knows the name of every tree!"],
+        ["הָעֵז שׁוֹשַׁנָּה חוֹשֶׁבֶת שֶׁגָּנַבְתִּי אֶת הַגְּבִינָה!", "Shoshana the goat thinks I stole the cheese!"],
+        ["אֲנִי מְדַבֵּר יוֹתֵר מִדַּי? אֲנִי?! טוֹב, אוּלַי.", "I talk too much? Me?! Okay, maybe."]
       ],
       request: [
-        ["אַתָּה יָכוֹל לְהָבִיא לִי {item}? יֵשׁ לִי עוֹד דֶּרֶךְ אֲרֻכָּה.", "Could you bring me {item}? I've still got a long way to go.", "אַתְּ יְכוֹלָה לְהָבִיא לִי {item}? יֵשׁ לִי עוֹד דֶּרֶךְ אֲרֻכָּה."],
+        ["תּוּכַל לְהָבִיא לִי {item}? הַדֶּרֶךְ אֲרֻכָּה!", "Could you bring me {item}? It's a long way!", "תּוּכְלִי לְהָבִיא לִי {item}? הַדֶּרֶךְ אֲרֻכָּה!"],
         ["חָסֵר לִי {item} לַטִּיּוּל. תָּבִיא?", "I'm missing {item} for the hike. Will you bring it?", "חָסֵר לִי {item} לַטִּיּוּל. תָּבִיאִי?"]
       ],
       requestThanks: [

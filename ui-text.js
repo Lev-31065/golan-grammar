@@ -446,17 +446,13 @@ You only have {}. | Solo tienes {}. | Du hast nur {}.
 🚪 Close the stall | 🚪 Cerrar el puesto | 🚪 Stand schließen
 🤑 Great deal! | 🤑 ¡Qué buen trato! | 🤑 Super Geschäft!
 Sold cheap… it's worth more. | Lo vendiste barato… vale más. | Billig verkauft … es ist mehr wert.
-Tap something to ask its price. | Toca algo para preguntar su precio. | Tippe auf etwas, um nach dem Preis zu fragen.
 What do you say? (Ask the price.) | ¿Qué dices? (Pregunta el precio.) | Was sagst du? (Frag nach dem Preis.)
-What now? (Tap the bubble to see it in your language.) | ¿Y ahora? (Toca el globo para verlo en tu idioma.) | Und jetzt? (Tippe auf die Blase, um sie in deiner Sprache zu sehen.)
-Tap the bubble to see it in your language. | Toca el globo para verlo en tu idioma. | Tippe auf die Blase, um sie in deiner Sprache zu sehen.
 Your price: | Tu precio: | Dein Preis:
 Your offer: | Tu oferta: | Dein Angebot:
 You want: | Quieres: | Du willst:
 Name your price. (It's worth about {}.) | Di tu precio. (Vale unos {}.) | Nenn deinen Preis. (Es ist etwa {} wert.)
 Pay {}: put money on the counter. | Paga {}: pon dinero en el mostrador. | Bezahl {}: Leg Geld auf die Theke.
 In your wallet: {} | En tu cartera: {} | In deinem Geldbeutel: {}
-Tap one of your things to offer it. | Toca una de tus cosas para ofrecerla. | Tippe auf eine deiner Sachen, um sie anzubieten.
 Tap one of yours: they'll offer something for it. | Toca una de las tuyas: te ofrecerán algo a cambio. | Tippe auf eine deiner Sachen: Sie bieten dir etwas dafür an.
 You have nothing they buy. | No tienes nada que compren. | Du hast nichts, was sie kaufen.
 Find things to swap first (✨). | Primero encuentra cosas para cambiar (✨). | Finde zuerst Sachen zum Tauschen (✨).
@@ -520,15 +516,10 @@ Best friend | Mejor amigo | Beste Freunde
 ❤️ {}: {} hearts! | ❤️ {}: ¡{} corazones! | ❤️ {}: {} Herzen!
 You have the {} they asked for! | ¡Tienes lo que te pidieron: {}! | Du hast, worum sie dich gebeten haben: {}!
 Later | Luego | Später
-A favor: bring {}. Reward: {} and ❤️. | Un favor: trae {}. Premio: {} y ❤️. | Ein Gefallen: Bring {}. Belohnung: {} und ❤️.
 Yes, I'll bring it! | ¡Sí, te lo traigo! | Ja, ich bring's dir!
 Added to your notebook. | Quedó anotado en tu libreta. | Steht jetzt in deinem Notizbuch.
 One gift a day counts the most: come back tomorrow! | Un regalo al día es lo que más cuenta: ¡vuelve mañana! | Ein Geschenk pro Tag zählt am meisten: Komm morgen wieder!
 Nothing to give yet. | Todavía no tienes nada que regalar. | Noch nichts zum Verschenken.
-You already gave a gift today. (Another one counts a little.) | Hoy ya diste un regalo. (Otro cuenta un poquito.) | Du hast heute schon etwas geschenkt. (Noch eins zählt ein bisschen.)
-Give something from your bag. What do they love? Try and see! | Regala algo de tu mochila. ¿Qué le encantará? ¡Prueba y verás! | Schenk etwas aus deiner Tasche. Was gefällt wohl am meisten? Probier's aus!
-A friend tells you things… (tap the bubble to see it in your language) | Un amigo te cuenta cosas… (toca el globo para verlo en tu idioma) | Freunde erzählen dir Sachen … (tippe auf die Blase, um sie in deiner Sprache zu sehen)
-Chat once a day to become friends. Friends tell you more! | Platica una vez al día para hacerse amigos. ¡Los amigos te cuentan más! | Plaudere einmal am Tag, um Freunde zu werden. Freunde erzählen dir mehr!
 My notebook | Mi libreta | Mein Notizbuch
 Favors & orders | Favores y encargos | Gefallen & Bestellungen
 My people | Mi gente | Meine Leute
@@ -554,7 +545,6 @@ It trusts you! Take it home? | ¡Ya confía en ti! ¿Te lo llevas a casa? | Es v
 What will you call it? | ¿Cómo le vas a poner? | Wie willst du es nennen?
 🐾 {} is yours! It follows you now. | 🐾 ¡{} ya es de tu familia! Ahora te sigue. | 🐾 {} gehört jetzt zu dir! Es folgt dir überallhin.
 Take it: {} | Recoger: {} | Abholen: {}
-What should they make? Bring the materials, pay for the work. | ¿Qué quieres que te hagan? Trae los materiales y paga el trabajo. | Was sollen sie dir machen? Bring das Material mit und bezahl die Arbeit.
 You need: {} | Necesitas: {} | Du brauchst: {}
 Which one should they use? Tap it. | ¿Cuál deben usar? Tócalo. | Welches sollen sie nehmen? Tippe darauf.
 How do you ask them to make it? | ¿Cómo les pides que te lo hagan? | Wie bittest du darum, dass sie es machen?
@@ -891,9 +881,7 @@ A notice costs {}. | Un anuncio cuesta {}. | Ein Aushang kostet {}.
 👋 Let go | 👋 Despedir | 👋 Entlassen
 🤝 {}: partner level {}! {}% better prices there. | 🤝 {}: ¡nivel de socio {}! Ahí tienes precios {}% mejores. | 🤝 {}: Partner-Level {}! Dort {}% bessere Preise.
 How many would you like? | ¿Cuántos quieres? | Wie viele möchtest du?
-How many will you sell them? ({} each, up to {}) | ¿Cuántos les vas a vender? ({} cada uno, hasta {}) | Wie viele verkaufst du ihnen? ({} pro Stück, bis zu {})
 They don't buy anything. | No compran nada. | Die kaufen nichts.
-You have no {}. Where to get it: {}. | No tienes {}. Dónde conseguirlo: {}. | Du hast kein(e) {}. Wo du es bekommst: {}.
 Every shop has enough right now. | Ahorita todas las tiendas tienen suficiente. | Gerade haben alle Läden genug.
 ❌ Out! | ❌ ¡Agotado! | ❌ Leer!
 · you have {} | · tienes {} | · du hast {}
@@ -1360,8 +1348,6 @@ You already rent {}. Moving here ends that one. | Ya rentas {}. Si te mudas aqu�
 Closed. {} needs a worker and things to sell. | Cerrado. A {} le falta un empleado o mercancía. | Geschlossen. {} braucht einen Mitarbeiter und Ware.
 Closed. {} needs a cook, a waiter and food. | Cerrado. A {} le falta cocinero, mesero o comida. | Geschlossen. {} braucht Koch, Kellner und Zutaten.
 How many? 5 = 10% off · 10 = 20% off | ¿Cuántos? 5 = 10% menos · 10 = 20% menos | Wie viele? 5 = 10% Rabatt · 10 = 20% Rabatt
-They need these. 🔥 = they pay more. | Necesitan esto. 🔥 = pagan más. | Das brauchen sie. 🔥 = sie zahlen mehr.
-They have enough right now. Come back later. | Ahora tienen suficiente. Vuelve más tarde. | Sie haben gerade genug. Komm später wieder.
 They pay {} each, up to {}. | Pagan {} cada uno, hasta {}. | Sie zahlen {} pro Stück, bis zu {}.
 Shops pay more for these (✅ = you have it) | Las tiendas pagan más por esto (✅ = lo tienes) | Dafür zahlen Läden mehr (✅ = du hast es)
 Nobody else is here now. Invite friends when they play. | No hay nadie más ahora. Invita a tus amigos cuando jueguen. | Gerade ist niemand hier. Lade Freunde ein, wenn sie spielen.
@@ -1392,13 +1378,11 @@ Everyone starts again: no stall and no home. | Todos empiezan de nuevo: sin pues
 Your things are in your bag. You keep your money. | Tus cosas están en tu mochila. Conservas tu dinero. | Deine Sachen sind in deiner Tasche. Dein Geld bleibt dir.
 Earn money, then rent a stall or a home. | Gana dinero y luego renta un puesto o una casa. | Verdien Geld und miete dann einen Stand oder ein Zuhause.
 It's hungry. Give it something to eat! | Tiene hambre. ¡Dale algo de comer! | Es hat Hunger. Gib ihm etwas zu fressen!
-You have {} pets already. No room for more! | Ya tienes {} mascotas. ¡No hay lugar para más! | Du hast schon {} Haustiere. Kein Platz für mehr!
 Let's go! | ¡Vamos! | Los geht's!
 # ----- Market Traders 28: short instructions -----
 3 rooms: living room with kitchen, bedroom, bathroom. | 3 cuartos: sala con cocina, recámara y baño. | 3 Zimmer: Wohnküche, Schlafzimmer, Bad.
 4 rooms: living room, kitchen, bedroom, bathroom. | 4 cuartos: sala, cocina, recámara y baño. | 4 Zimmer: Wohnzimmer, Küche, Schlafzimmer, Bad.
 6 rooms, with a kids' room and a playroom. | 6 cuartos, con cuarto de niños y cuarto de juegos. | 6 Zimmer, mit Kinderzimmer und Spielzimmer.
-Sold out! They need {} ({}). | ¡Agotado! Necesitan {} ({}). | Ausverkauft! Sie brauchen {} ({}).
 Yours looks good for {} more days. A new one: {} | El tuyo se ve bien {} días más. Uno nuevo: {} | Deine Frisur hält noch {} Tage. Eine neue: {}
 Tap a haircut to try it on ({}). | Toca un corte para probártelo ({}). | Tippe auf eine Frisur, um sie anzuprobieren ({}).
 Pick a job. You get paid after the shift. | Elige un trabajo. Te pagan al final del turno. | Such dir einen Job aus. Nach der Schicht wirst du bezahlt.
@@ -1413,4 +1397,31 @@ It's in your backpack. Tap 🎒 to look! | Está en tu mochila. ¡Toca 🎒 para
 Answer to pick up: {} | Contesta para recoger: {} | Antworte zum Aufheben: {}
 Answer to pick up: {} ({} of {}) | Contesta para recoger: {} ({} de {}) | Antworte zum Aufheben: {} ({} von {})
 Pick! | ¡A recoger! | Pflücken!
+# ----- Market Traders 29c: clearer traders (market-trade.js) -----
+Ask the price: | Pregunta el precio: | Frag nach dem Preis:
+Give them: {} | Entrega: {} | Übergib: {}
+They have a request | Tienen un encargo | Sie haben eine Bitte
+You have no {}. | No tienes {}. | Du hast nichts davon: {}.
+Sold out! They need {}. | ¡Agotado! Necesitan {}. | Ausverkauft! Sie brauchen {}.
+Where to get it: | Dónde conseguirlo: | Wo du es bekommst:
+Buy | Comprar | Kaufen
+Tree | Árbol | Baum
+Gather | Recoger | Sammeln
+Find it | Buscar | Suchen
+Ask around! | ¡Pregunta por ahí! | Frag herum!
+Walk around and look for it! | ¡Camina y búscalo! | Lauf herum und such danach!
+Tap something to buy it. | Toca algo para comprarlo. | Tippe auf etwas, um es zu kaufen.
+Tap something to sell it. | Toca algo para venderlo. | Tippe auf etwas, um es zu verkaufen.
+What now? | ¿Y ahora? | Und jetzt?
+Tap the bubble to translate. | Toca el globo para traducir. | Tippe auf die Blase zum Übersetzen.
+How many? {} each (up to {}) | ¿Cuántos? {} cada uno (hasta {}) | Wie viele? {} pro Stück (bis zu {})
+They have enough. Come back later. | Ya tienen suficiente. Vuelve más tarde. | Sie haben genug. Komm später wieder.
+They need: (🔥 = more money) | Necesitan: (🔥 = más dinero) | Sie brauchen: (🔥 = mehr Geld)
+Your order: {} = {}. Hand it over! | Tu pedido: {} = {}. ¡Entrégalo! | Dein Auftrag: {} = {}. Übergib es!
+Bring {}. Reward: {} and ❤️. | Trae {}. Premio: {} y ❤️. | Bring {}. Belohnung: {} und ❤️.
+You already gave a gift today. | Hoy ya diste un regalo. | Du hast heute schon etwas geschenkt.
+Give a gift. What do they love? | Da un regalo. ¿Qué le encanta? | Schenk etwas. Was gefällt am besten?
+Chat every day to become friends! | ¡Platica cada día para hacerse amigos! | Plaudere jeden Tag, um Freunde zu werden!
+What should they make? Bring materials. | ¿Qué quieres que te hagan? Trae los materiales. | Was sollen sie machen? Bring Material mit.
+You have {} pets already. No room for more! | Ya tienes {} mascotas. ¡No hay lugar para más! | Du hast schon {} Haustiere. Kein Platz für mehr!
 `;

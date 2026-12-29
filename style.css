@@ -2673,3 +2673,37 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .mk-reward, .mk-reward-rays, .mk-reward-pic, .mk-got { animation: none; } .mk-reward-star { display: none; } }
 body.mk-shining .toast-area { top: 100px; bottom: auto; left: 12px; right: 12px; }
 @media (max-height: 500px) { body.mk-shining .toast-area { top: 64px; right: auto; width: 30%; } }
+
+/* ---------- Market Traders 29c: clearer traders (market-trade.js) ---------- */
+.mk-tabs.mk-gone { display: none; }
+.mk-tab[data-mode="chat"] { flex: 0 0 74px; font-size: 12px; opacity: 0.85; }
+/* the first screen: two big buttons with pictures */
+.mk-actions.mk-start { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mk-start .mk-choose { padding: 12px 8px; border-radius: 20px; border: 3px solid #c98a1d; background: linear-gradient(180deg, #ffd87a, #f2b134); box-shadow: 0 4px 0 #b9801a, 0 6px 12px rgba(0, 0, 0, 0.18); font-weight: 800; }
+.mk-start .mk-choose-sell { border-color: #1e5233; background: linear-gradient(180deg, #7fd49a, #3f9a62); box-shadow: 0 4px 0 #1e5233, 0 6px 12px rgba(0, 0, 0, 0.18); }
+.mk-start .mk-choose .he { font-size: 23px; } .mk-start .mk-choose .en { font-size: 15px; opacity: 0.9; }
+.mk-start .mk-choose:only-of-type { grid-column: 1 / -1; }
+.mk-choose-icon { font-size: 40px; line-height: 1.1; }
+.mk-choose-pics { display: flex; justify-content: center; gap: 4px; margin-top: 6px; min-height: 42px; }
+.mk-choose-pic { position: relative; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 252, 240, 0.92); display: grid; place-items: center; }
+.mk-choose-img { width: 34px; height: 34px; object-fit: contain; }
+.mk-choose-pic.have { box-shadow: 0 0 0 3px #fff; } .mk-choose-pic.have::after { content: "✅"; position: absolute; top: -7px; right: -7px; font-size: 14px; }
+.mk-start .mk-wide-act { grid-column: 1 / -1; position: relative; padding: 10px 60px; min-height: 54px; justify-content: center; }
+.mk-wide-pic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; object-fit: contain; background: rgba(255, 252, 240, 0.92); border-radius: 12px; }
+/* where to get it */
+.mk-list.mk-sources { order: 1; } .mk-list.mk-sources ~ .mk-actions { order: 2; }
+.mk-src-head { margin: 4px 0 0; display: flex; direction: ltr; justify-content: space-between; font-size: 15px; font-weight: 700; color: #6b3f1f; }
+.mk-src-head .en { order: 1; font-size: 13px; font-weight: 500; } .mk-src-head .he { order: 2; } .mk-src-head .en[dir="rtl"] { order: 3; }
+.mk-src-row { display: flex; align-items: center; gap: 8px; padding: 6px; background: #fff; border: 2px solid #eadbbf; border-radius: 14px; }
+.mk-src-what { flex: 0 0 78px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.mk-src-pic { width: 44px; height: 44px; object-fit: contain; }
+.mk-src-name { display: flex; flex-direction: column; line-height: 1.1; font-size: 13px; } .mk-src-name .mk-n, .mk-src-name .en { font-size: 10.5px; opacity: 0.75; }
+.mk-src-ways { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-src { flex: 1 1 120px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; min-height: 44px; border: 2px solid #9cc7de; background: #e6f5ff; border-radius: 14px; cursor: pointer; text-align: start; }
+.mk-src .mk-src-name { flex: 1; min-width: 0; align-items: flex-start; }
+.mk-src-face { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #f6ecd8; } .mk-src-icon { width: 34px; flex: none; text-align: center; font-size: 24px; } .mk-src-go { font-size: 18px; }
+.mk-popbag { position: absolute; right: 14px; top: 42%; z-index: 4; font-size: 46px; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); animation: mk-popbag 2.2s ease-out forwards; }
+@keyframes mk-popbag { 0% { transform: scale(0); } 12% { transform: scale(1.15); } 18%, 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.6); opacity: 0; } }
+@media (max-height: 500px) { .mk-choose-icon { font-size: 28px; } .mk-start .mk-choose { padding: 6px; } }
+.mk-pet-row .mk-row-mid { flex: 0 0 66px; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.mk-pet-row .mk-mini { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }

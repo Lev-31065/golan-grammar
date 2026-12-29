@@ -1169,11 +1169,11 @@ function mkHomeOpenPets() {
   const body = panel.querySelector(".mk-panel-body");
   if (!s.pets.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "No pets yet. Feed a street animal 🐈 and take it home!", "עוֹד אֵין חַיּוֹת. מַאֲכִילִים חַיַּת רְחוֹב 🐈 וְלוֹקְחִים אוֹתָהּ הַבַּיְתָה!"); body.append(p); return; }
   s.pets.forEach((pet, i) => {
-    const r = mkNode("div", "mk-row");
+    const r = mkNode("div", "mk-row mk-pet-row");
     if (typeof mkPetPic === "function") { const img = mkNode("img", "mk-row-pic"); img.src = mkPetPic(pet, "pet-" + i + pet.kind + pet.c1); r.append(img); }
     const mid = mkNode("div", "mk-row-mid");
     mid.append(mkNode("b", null, pet.name || "?"));
-    const where = mkNode("small", "mk-row-sub"); setBilingual(where, pet.home ? "🏠 At home" : "🐾 With me", pet.home ? "🏠 בַּבַּיִת" : "🐾 אִתִּי"); mid.append(where);
+    // (home or with me: the green button says it)
     r.append(mid);
     const set = (atHome) => {
       const ok = typeof mkSetPetHome === "function" ? mkSetPetHome(pet, atHome) : (pet.home = atHome, mkStore(), true);
