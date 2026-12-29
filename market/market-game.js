@@ -528,8 +528,8 @@ function mkPickUp(spot) {
   let got = 0;
   mk.busy = true;
   const ask = () => {
-    const title = need > 1 ? `✨ Pick it up! (${got + 1} of ${need})` : "✨ Pick it up!";
-    const titleHe = need > 1 ? `✨ מְרִימִים! (${got + 1} מִתּוֹךְ ${need})` : "✨ מְרִימִים!";
+    const title = `✨ Answer to pick up: ${mkEnName(item)}${need > 1 ? ` (${got + 1} of ${need})` : ""}`;
+    const titleHe = `✨ עוֹנִים וּמְרִימִים: ${mkLang() === "he" ? item.t : item.n}${need > 1 ? ` (${got + 1} מִתּוֹךְ ${need})` : ""}`;
     openQuiz({
       title, titleHe,
       onCorrect: () => {
@@ -541,6 +541,7 @@ function mkPickUp(spot) {
         mkFound(item);
       },
     });
+    mkQuizShows(item);
   };
   ask();
   // closed the question without answering? The map goes on (the ✨ stays).
@@ -561,55 +562,8 @@ const MK_CASH_LINE = {
   de: ["Ich habe {price} auf dem Boden gefunden!", "מצאתי {price} על הרצפה!"],
   en: ["I found {price} on the ground!", "מצאתי {price} על הרצפה!"],
 };
-function mkCashFound(item) {
-  const n = typeof item.cash === "number" && item.cash > 1 ? item.cash : mkPick(MK_CASH_FINDS[mk.country] || [1]);
-  const s = mkSave();
-  mkMoney(n);
-  s.stats.found = (s.stats.found || 0) + 1;
-  s.stats.cash = (s.stats.cash || 0) + n;
-  if (item.album && !s.album[item.id]) s.album[item.id] = Date.now(); // (it still counts in the album)
-  mkStore();
-  playSound("score");
-  const panel = mkPanel("💰", "You found money!", "מְצָאתֶם כֶּסֶף!");
-  const body = panel.querySelector(".mk-panel-body");
-  const card = mkNode("div", "mk-found");
-  card.append(mkItemPic(item, "mk-found-pic"));
-  card.append(mkNode("div", "mk-found-cash", `+${mkDigits(n)}`));
-  const note = mkNode("p", "mk-found-value");
-  setBilingual(note, `It went into your purse: you have ${mkDigits(s.money)} now.`, `זֶה נִכְנַס לָאַרְנָק: יֵשׁ לָכֶם עַכְשָׁו ${mkDigits(s.money)}.`);
-  card.append(note);
-  body.append(card);
-  const said = mkFill(MK_CASH_LINE[mkLang()] || MK_CASH_LINE.en, { price: n });
-  body.append(mkTwo(mkNode("p", "mk-found-say"), said));
-  mkSpeak(said.t);
-}
-
-function mkFound(item) {
-  if (item && item.cash) { mkCashFound(item); return; }
-  const fresh = mkAdd(item.id, 1);
-  const s = mkSave();
-  s.stats.found = (s.stats.found || 0) + 1;
-  mkStore();
-  playSound(item.rare >= 2 ? "win" : "item");
-  const panel = mkPanel("✨", "You found something!", "מְצָאתֶם מַשֶּׁהוּ!");
-  const body = panel.querySelector(".mk-panel-body");
-  const card = mkNode("div", "mk-found");
-  card.append(mkItemPic(item, "mk-found-pic"));
-  const name = mkNode("div", "mk-found-name");
-  mkTwo(name, { t: item.t, n: item.n });
-  card.append(name);
-  if (item.rare) card.append(mkNode("div", "mk-stars", mkStars(item)));
-  const value = mkNode("p", "mk-found-value");
-  const sells = Math.max(1, mkNice(item.price * 0.55 * (typeof mkFoundK === "function" ? mkFoundK(item) : 1))); // (what a trader pays for it)
-  setBilingual(value, `A trader pays about ${mkDigits(sells)}${mkPerUnit(item)}`, `סוֹחֵר מְשַׁלֵּם בְּעֵרֶךְ ${mkDigits(sells)}${mkPerUnit(item)}`);
-  card.append(value);
-  if (fresh) { const badge = mkNode("p", "mk-new"); setBilingual(badge, "📖 New in your album!", "📖 חָדָשׁ בָּאַלְבּוֹם!"); card.append(badge); }
-  body.append(card);
-  const said = mkPhrase("found", { item, askForm: true });
-  const line = mkTwo(mkNode("p", "mk-found-say"), said);
-  body.append(line);
-  mkSpeak(said.t);
-}
+function mkCashFound(item) { void item; } // (the real ones: market-reward.js)
+function mkFound(item, o) { void item; void o; }
 
 // The finds on the map (Daniel 2026-12-23: "make them look like the actual item it is but glowing on the ground").
 // Each one = the thing's own picture (the same drawing as in the bag), lying on the ground with a soft glow in its

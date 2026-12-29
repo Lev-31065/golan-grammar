@@ -1404,4 +1404,13 @@ Tap a haircut to try it on ({}). | Toca un corte para probártelo ({}). | Tippe 
 Pick a job. You get paid after the shift. | Elige un trabajo. Te pagan al final del turno. | Such dir einen Job aus. Nach der Schicht wirst du bezahlt.
 Pick a job. The first shift today = a free meal! | Elige un trabajo. El primer turno de hoy = ¡una comida gratis! | Such dir einen Job aus. Erste Schicht heute = ein Gratisessen!
 No food for it. Buy some at a stall! | No tienes comida para él. ¡Compra algo en un puesto! | Kein Futter dabei. Kauf etwas an einem Stand!
+# ----- Market Traders 29b: finding things (market-reward.js) -----
+You found: | Encontraste: | Gefunden:
+You picked: | Recogiste: | Gepflückt:
+You chopped: | Cortaste: | Gehackt:
+You gathered: | Juntaste: | Gesammelt:
+It's in your backpack. Tap 🎒 to look! | Está en tu mochila. ¡Toca 🎒 para ver! | Es ist in deinem Rucksack. Tippe auf 🎒!
+Answer to pick up: {} | Contesta para recoger: {} | Antworte zum Aufheben: {}
+Answer to pick up: {} ({} of {}) | Contesta para recoger: {} ({} de {}) | Antworte zum Aufheben: {} ({} von {})
+Pick! | ¡A recoger! | Pflücken!
 `;

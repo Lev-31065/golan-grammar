@@ -570,6 +570,7 @@ function mkMovePet(dt) {
     if (fed && (pet.love || 0) >= 2 && it && mkBagRoom(it.id) && !mk.busy) {
       const fresh = mkAdd(it.id, 1);
       mkStore();
+      { const at = (mk.petsPos || []).find((p) => p.pet === pet); if (at) { const k = mk.cam.s / mk.cam.dpr, box = mkEl.getBoundingClientRect(); mkFlyTo(it, { x: box.left + (at.x - mk.cam.x) * k, y: box.top + (at.y - MK.tile * 0.4 - mk.cam.y) * k }, mkBagButton(), { size: 56, text: "+1" }); } }
       playSound(pet.kind === "parrot" ? "squawk" : "item", 0.7);
       showToast(`🐾 ${pet.name} brought you ${mkEnName(it)}!${fresh ? " 📖" : ""}`, `🐾 ${pet.name} הֵבִיא לָכֶם ${it.t}!${fresh ? " 📖" : ""}`);
       if (pet.kind === "parrot") mkSpeak(it.t, null, { id: "parrot" + pet.name, look: { age: "kid" } }); // (the parrot says its name: in the language you learn)

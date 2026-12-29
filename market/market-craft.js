@@ -343,12 +343,11 @@ function mkGather(p) {
         mk.busy = false;
         mkSave().gath[mkGatherKey(p)] = Date.now();
         const extra = g.fruit ? 1 + (Math.random() < 0.5 ? 1 : 0) : g.logs ? g.logs - 1 + (Math.random() < 0.4 ? 1 : 0) : Math.random() < 0.3 ? 1 : 0; // (a fruit tree gives 2 or 3)
-        if (extra) mkAdd(item.id, extra);
         const s = mkSave(); s.stats.gathered = (s.stats.gathered || 0) + 1 + extra;
-        mkFound(item);
-        if (extra) mkHint(`+${extra} more ${mkEnName(item)}!`, `עוֹד ${extra}! ${item.t}`);
+        mkFound(item, { how: g.fruit ? "pick" : g.logs ? "chop" : "gather", n: 1 + extra });
       },
     });
+    mkQuizShows(item);
   };
   ask();
   const watch = setInterval(() => {

@@ -2636,3 +2636,40 @@ body:not([data-site="word"]) .site-word-only { display: none !important; }
 @media (max-width: 480px) { .mk-guide-idea { flex-wrap: wrap; } .mk-guide-idea .mk-row-mid { flex: 1 1 60%; } .mk-guide-idea > button { flex: 1 1 100%; } }
 @media (max-width: 480px) { .mk-panel h2 { font-size: 18px; } .mk-panel h2 .en { font-size: 16px; } }
 .mk-panel button.mk-good-act, .mk-panel button.mk-btn:not(.mk-quiet) { color: #fff; }
+
+/* ---------- Market Traders 29b: ✨ you found something, and it flies into 🎒 (market-reward.js) ---------- */
+.mk-reward { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none;
+  background: radial-gradient(circle at 50% 42%, rgba(var(--glow), 0.28), rgba(20, 12, 4, 0.78) 62%); animation: mk-reward-in 0.2s ease-out; }
+.mk-reward-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(420px, 92%); margin-bottom: 70px; color: #fff; text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+.mk-reward-say { margin: 0; display: flex; direction: ltr; justify-content: center; align-items: baseline; gap: 22px; font-size: 22px; font-weight: 800; }
+.mk-reward-say .en { order: 1; font-size: 18px; font-weight: 600; opacity: 0.92; } .mk-reward-say .he { order: 2; } .mk-reward-say .en[dir="rtl"] { order: 3; }
+.mk-reward-shine { position: relative; width: 210px; height: 210px; display: grid; place-items: center; }
+.mk-reward-rays { position: absolute; inset: -46px; border-radius: 50%; background: repeating-conic-gradient(rgba(var(--glow), 0.55) 0 9deg, rgba(var(--glow), 0) 9deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 22%, transparent 70%); mask: radial-gradient(circle, #000 22%, transparent 70%); animation: mk-reward-turn 14s linear infinite; }
+.mk-reward-pic { position: relative; width: 160px; height: 160px; object-fit: contain; filter: drop-shadow(0 0 16px rgb(var(--glow))) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45)); animation: mk-reward-pop 0.55s cubic-bezier(0.2, 1.7, 0.4, 1); }
+.mk-reward-star { position: absolute; left: 50%; top: 50%; font-style: normal; font-size: 22px; color: rgb(var(--glow)); opacity: 0; pointer-events: none; animation: mk-reward-star 1.2s ease-out forwards; }
+.mk-reward-n { position: absolute; right: 8px; bottom: 14px; background: #2f7d4f; border-radius: 16px; padding: 2px 12px; font-size: 24px; text-shadow: none; }
+.mk-reward-name { display: flex; flex-direction: column; line-height: 1.2; }
+.mk-reward-name .mk-t { font-size: 34px; font-weight: 800; } .mk-reward-name .mk-n { font-size: 18px; opacity: 0.92; }
+.mk-reward .mk-stars { color: #ffd35c; font-size: 26px; }
+.mk-reward .mk-new { margin: 6px 0 0; color: #2b1d10; background: #ffd35c; border-radius: 14px; padding: 5px 14px; text-shadow: none; }
+.mk-reward .mk-new > span { flex: 0 1 auto; }
+.mk-reward-out { animation: mk-reward-off 0.45s ease-in forwards; pointer-events: none; } .mk-reward-out .mk-reward-pic { visibility: hidden; }
+/* the backpack stays bright: that's where it goes */
+.mk-rewarding .mk-tools { z-index: 8; pointer-events: none; } .mk-rewarding .mk-tools > :not(#mk-bag) { opacity: 0.3; }
+.mk-rewarding .mk-top { z-index: 8; pointer-events: none; } .mk-rewarding .mk-top > :not(.mk-money) { opacity: 0.3; }
+.mk-fly { position: absolute; z-index: 9; object-fit: contain; pointer-events: none; filter: drop-shadow(0 0 10px #ffe9a8); }
+.mk-got { animation: mk-got 0.6s ease-out; }
+.mk-plus { position: absolute; z-index: 9; transform: translate(-50%, -50%); color: #fff; background: #2f7d4f; border-radius: 12px; padding: 1px 9px; font-size: 18px; white-space: nowrap; pointer-events: none; animation: mk-plus 1.3s ease-out forwards; }
+.mk-quiz-pic { float: left; width: 64px; height: 64px; object-fit: contain; margin: -4px 10px 2px 0; filter: drop-shadow(0 0 8px #ffd35c); }
+@keyframes mk-reward-in { from { opacity: 0; } }
+@keyframes mk-reward-off { to { opacity: 0; } }
+@keyframes mk-reward-turn { to { transform: rotate(360deg); } }
+@keyframes mk-reward-pop { from { transform: scale(0.2) rotate(-25deg); } }
+@keyframes mk-reward-star { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(90deg); } }
+@keyframes mk-got { 0% { transform: scale(1); } 30% { transform: scale(1.4) rotate(-9deg); background: #ffd35c; } 60% { transform: scale(0.94) rotate(5deg); } 100% { transform: scale(1); } }
+@keyframes mk-plus { from { margin-top: -30px; opacity: 1; } 60% { opacity: 1; } to { margin-top: -74px; opacity: 0; } }
+@media (max-height: 500px) { .mk-reward-card { margin-bottom: 0; } .mk-reward-shine { width: 150px; height: 150px; } .mk-reward-pic { width: 125px; height: 125px; } .mk-reward-name .mk-t { font-size: 26px; } }
+@media (prefers-reduced-motion: reduce) { .mk-reward, .mk-reward-rays, .mk-reward-pic, .mk-got { animation: none; } .mk-reward-star { display: none; } }
+body.mk-shining .toast-area { top: 100px; bottom: auto; left: 12px; right: 12px; }
+@media (max-height: 500px) { body.mk-shining .toast-area { top: 64px; right: auto; width: 30%; } }
