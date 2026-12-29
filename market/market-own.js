@@ -71,7 +71,9 @@ const MK_FOR_SALE = { he: "לְהַשְׂכָּרָה", es: "Se renta", en: "For
 const MK_PER_MONTH = { he: "לְחֹדֶשׁ", es: "al mes", en: "a month", de: "im Monat" };
 
 // The places for rent that are on the map now (HaEgoz Street: only the sections built so far), and any one by its id.
-function mkEstates() { return (MK_ESTATE[mk.country] || []).filter((e) => e.egoz === undefined || e.egoz < mkEgozBuilt()); }
+// (nach = a new row of homes in Nachlaot, market-jerusalem.js: like egoz)
+function mkEstates() { return (MK_ESTATE[mk.country] || []).filter((e) => (e.egoz === undefined || e.egoz < mkEgozBuilt()) && (e.nach === undefined || e.nach < mkNachBuilt())); }
+function mkNachBuilt() { const z = (mk.zones && mk.zones.market) || (mk.zoneData && mk.zoneData.market); return (z && z.nachN) || 0; }
 function mkEstate(id) { return (MK_ESTATE[mk.country] || []).find((e) => e.id === id) || null; }
 function mkOwn() {
   const s = mkSave();
@@ -131,6 +133,7 @@ MK_ZONE_EXTRAS.push((z) => {
   for (const e of MK_ESTATE[z.country] || []) {
     if ((e.zone || "market") !== z.id || (z.id === "market" && !z.areas)) continue; // (the village's cottages are in the forest)
     if (e.egoz !== undefined && e.egoz >= (z.egozN || 0)) continue; // (HaEgoz Street: only the sections this map has)
+    if (e.nach !== undefined && e.nach >= (z.nachN || 0)) continue; // (Nachlaot's new rows: the same)
     if (e.stall) { // a stall on the Old City square, like the one in the shuk (5 × 3, you stand in front)
       const [bx, by] = e.stall;
       for (let x = bx; x < bx + 5; x++) { for (let y = by; y < by + 4; y++) mkClearSquare(z, x, y); }
@@ -192,8 +195,8 @@ function mkShukGrowCheck() {
   if (!mk.on) return;
   const z = mk.zones && mk.zones.market;
   if (!z || !z.egozN) return;
-  const want = mkShukSections();
-  if (want <= z.egozN) return;
+  const want = mkShukSections(), rows = z.nachN !== undefined && typeof mkNachRows === "function" && mkNachRows() > z.nachN;
+  if (want <= z.egozN && !rows) return;
   if (mk.zone === z && (mk.busy || mk.scene || mk.home)) return; // (wait for a quiet moment)
   delete mk.zones.market;
   if (mk.zoneData) delete mk.zoneData.market;
@@ -202,6 +205,7 @@ function mkShukGrowCheck() {
   mk.zone = fresh;
   mkSyncEstate(fresh);
   if (mk.country !== "il") { const [t, g] = mkmEgoz(mk.country).sign; mkHint(`🏗️ New stalls for rent, on the right: ${t}!`, `🏗️ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה, בְּצַד יָמִין: ${g}!`); }
+  else if (rows) mkHint("🏗️ New homes for rent in Nachlaot!", "🏗️ בָּתִּים חֲדָשִׁים לְהַשְׂכָּרָה בְּנַחְלָאוֹת!");
   else if (want > z.egozN) mkHint("🏗️ New stalls for rent on HaEgoz Street!", "🏗️ דּוּכָנִים חֲדָשִׁים לְהַשְׂכָּרָה בִּרְחוֹב הָאֱגוֹז!");
 }
 setInterval(() => { try { mkShukGrowCheck(); } catch (error) { reportProblem(error, "market shuk grows"); } }, 4000);

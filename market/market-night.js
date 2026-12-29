@@ -489,6 +489,7 @@ function mknPlan(z) {
 
 // The night plans to use here, with how far to move each: one place, or (Jerusalem) each of its parts.
 function mknParts(z) {
+  if (z.nightParts) return z.nightParts; // (new Jerusalem has its own places for tonight: market-jerusalem.js)
   const all = MK_NIGHT_PLANS[z.country] || {};
   if (!z.areas) return all[z.id] ? [{ plan: all[z.id], acts: all[z.id].acts, dx: 0, dy: 0, area: z.id }] : [];
   return z.areas.filter((A) => all[A.id]).map((A) => {

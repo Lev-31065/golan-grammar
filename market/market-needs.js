@@ -820,7 +820,7 @@ const MK_FRUIT_FAR = { il: { market: ["lemon", "fig", "lemon", "pomegranate"] },
 MK_GATHER.lemon.yields = { il: "lemon", mx: "limes" };
 MK_ZONE_EXTRAS.push((z) => {
   const list = (MK_FRUIT_FAR[z.country] || {})[z.id];
-  if (!list) return;
+  if (!list || z.noFarFruit) return; // (new Jerusalem has its fruit trees in the park already)
   const stop = z.points.find((p) => p.kind === "stop") || { x: 0, y: 0 };
   const trees = z.points.filter((p) => p.kind === "gather");
   const tiles = z.walkTiles.filter(([a, b]) => mkOpenSquare(z, a, b) && trees.every((p) => Math.hypot(p.x - a, p.y - b) > 7))

@@ -1424,4 +1424,13 @@ Give a gift. What do they love? | Da un regalo. ¿Qué le encanta? | Schenk etwa
 Chat every day to become friends! | ¡Platica cada día para hacerse amigos! | Plaudere jeden Tag, um Freunde zu werden!
 What should they make? Bring materials. | ¿Qué quieres que te hagan? Trae los materiales. | Was sollen sie machen? Bring Material mit.
 You have {} pets already. No room for more! | Ya tienes {} mascotas. ¡No hay lugar para más! | Du hast schon {} Haustiere. Kein Platz für mehr!
+# ----- Market Traders 30a: the new Jerusalem (market-jerusalem.js) -----
+The stall at the entrance of HaEgoz Street | El puesto a la entrada de la calle HaEgoz | Der Stand am Eingang der HaEgoz-Straße
+A cheap stall on HaEgoz Street, top row | Un puesto barato en la calle HaEgoz, fila de arriba | Ein billiger Stand in der HaEgoz-Straße, obere Reihe
+A cheap stall on HaEgoz Street, bottom row | Un puesto barato en la calle HaEgoz, fila de abajo | Ein billiger Stand in der HaEgoz-Straße, untere Reihe
+The big house in Nachlaot | La casa grande en Nachlaot | Das große Haus in Nachlaot
+A new house in Nachlaot, number {} | Una casa nueva en Nachlaot, número {} | Ein neues Haus in Nachlaot, Nummer {}
+New homes for rent in Nachlaot! | ¡Casas nuevas en renta en Nachlaot! | Neue Häuser zu vermieten in Nachlaot!
+The city center | El centro | Die Innenstadt
+HaEgoz Street | La calle HaEgoz | Die HaEgoz-Straße
 `;

@@ -274,6 +274,10 @@ function mkShowMoney() {
 // Which name the top shows: "home" (in my house), or the part of the place I'm in (a big place has parts: mkAreaAt).
 function mkPlaceKey() {
   if (mk.home || (typeof mkInHouse === "function" && mkInHouse())) return "home";
+  if (mk.zone && mk.zone.names) { // (new Jerusalem: the area's name, or "the park" between the areas)
+    const x = mk.me.x / MK.tile, y = mk.me.y / MK.tile, a = mk.zone.names.find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+    return a ? a.id : "park";
+  }
   return typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id;
 }
 function mkShowPlace() {
@@ -381,6 +385,7 @@ function mkZone(id) {
   if (!mk.zones[id]) {
     const z = mkMakeZone(mk.country, id);
     if (typeof MK_ZONE_EXTRAS !== "undefined") for (const add of MK_ZONE_EXTRAS) { try { add(z); } catch (error) { reportProblem(error, "market zone extra"); } } // (Market Traders 4: fruit trees, the barber, shops and houses for sale…)
+    if (z.tiled) { mktStart(z); return (mk.zones[id] = z); } // (a very big place: drawn in pieces near me, market-tiles.js)
     // (big places get a less sharp picture, so phones don't run out of memory: at most ~10 million pixels a picture)
     const k = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1), Math.sqrt(10e6 / (z.w * MK.tile * z.h * MK.tile)));
     z.picture = mkRenderZone(z, k, mkItems());
@@ -508,7 +513,7 @@ function mkNewSpot() {
     at = [x, y];
   }
   if (!at) return;
-  const part = typeof mkAreaAt === "function" ? mkAreaAt(z, at[0], at[1]) : z.id, area = part === "quarter" ? "town" : part; // (the Jewish Quarter: the Old City's finds)
+  const part = typeof mkAreaAt === "function" ? mkAreaAt(z, at[0], at[1]) : z.id, area = part === "quarter" ? z.quarterFinds || "town" : part; // (the Jewish Quarter: the Old City's finds)
   const pool = mkItems().filter((it) => (it.found || []).includes(area));
   if (!pool.length) return;
   // how rare: common most of the time
@@ -673,7 +678,7 @@ function mkOpenAlbum() {
       card.append(mkItemPic(it));
       if (got) card.append(mkTwo(mkNode("span", "mk-card-name"), { t: it.t, n: it.n }));
       else card.append(mkNode("span", "mk-card-name", "?"));
-      const where = (it.found || []).map((zid) => MK_ZONE_ICONS[zid]).join("") || "🏪";
+      const where = (it.found || []).map((zid) => MK_ZONE_ICONS[zid === "market" && MK_ZONE_ICONS.shuk ? "shuk" : zid]).join("") || "🏪";
       card.append(mkNode("span", "mk-card-price", `${mkStars(it) || "·"} ${got ? "≈" + mkDigits(it.price) : where}`));
       if (got) card.addEventListener("click", () => mkSpeak(it.t));
       grid.append(card);
@@ -902,7 +907,8 @@ function mkDrawMap() {
   ctx.setTransform(s, 0, 0, s, -cx * s, -cy * s);
   ctx.imageSmoothingEnabled = true;
   const view = { x: cx, y: cy, w: vw, h: vh };
-  mkDrawPicPart(ctx, z.picture, mapW, mapH, view); // (only the part on the screen: Jerusalem's place is 100 squares wide)
+  if (z.tiles) { mktWork(z, view); mktDraw(ctx, z, "ground", view); }
+  else mkDrawPicPart(ctx, z.picture, mapW, mapH, view); // (only the part on the screen: Jerusalem's place is 100 squares wide)
   if (typeof mkDrawNeighbors === "function") mkDrawNeighbors(ctx, view, "ground"); // the places next door (market-world.js)
   if (typeof mkDrawAmbient === "function") { try { mkDrawAmbient(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient"); } }
 
@@ -967,7 +973,8 @@ function mkDrawMap() {
   for (const sp of sprites) { if (sp.x !== undefined && (sp.x < cx - t * 3 || sp.x > cx + vw + t * 3)) continue; sp.draw(); }
   // the Dead Sea gate's barrier, then what's above people's heads (tree tops, awnings, arches…)
   if (typeof mkDrawGateBar === "function" && z.points.some((p) => p.kind === "gate")) { try { mkDrawGateBar(ctx, z, Boolean(mk.gateOpen), mk.time); } catch (error) { reportProblem(error, "market gate"); } }
-  if (z.over) mkDrawPicPart(ctx, z.over, mapW, mapH, view);
+  if (z.tiles) mktDraw(ctx, z, "over", view);
+  else if (z.over) mkDrawPicPart(ctx, z.over, mapW, mapH, view);
   if (typeof mkDrawNeighbors === "function") mkDrawNeighbors(ctx, view, "over");
   if (typeof mkDrawAmbientOver === "function") { try { mkDrawAmbientOver(ctx, z, mk.time, view); } catch (error) { reportProblem(error, "market ambient over"); } }
   if (typeof mkDrawDaylight === "function") mkDrawDaylight(ctx, z, view);
@@ -1263,7 +1270,8 @@ function mkFixed(person) { return person.style === "fixed"; }
 // The asking price for an item at this stall (their markup, my friendship with them, and where we are).
 function mkStartPrice(person, item) {
   const mood = Math.max(-3, Math.min(5, mkSave().mood[person.id] || 0));
-  const place = { market: 1, streets: 0.94, town: 1.08, quarter: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id] || 1; // (the side streets are a bit cheaper)
+  const at = (mk.zone.keepPrices && mk.zone.keepPrices[person.id]) || (typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id); // (new Jerusalem: who moved keeps the same prices)
+  const place = { market: 1, streets: 0.94, town: 1.08, quarter: 1.08, hills: 1, nature: 1.15, beach: 1.12 }[at] || 1; // (the side streets are a bit cheaper)
   const markup = typeof person.markup === "number" ? person.markup : 1.3;
   const friend = typeof mkDealBonus === "function" ? mkDealBonus(person.id) : 0; // regular partners pay less (🤝 market-supply.js)
   const scarce = typeof mkScarce === "function" ? mkScarce(person, item) : 1; // (dearer when its materials run low)

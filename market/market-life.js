@@ -576,7 +576,7 @@ function mkMovePet(dt) {
     mk.petGiftAt = mk.time + MK.petGiftEvery[0] + Math.random() * (MK.petGiftEvery[1] - MK.petGiftEvery[0]);
     const pet = mkPick(pets);
     const fed = Date.now() - (pet.fed || 0) < MK.petHungry * 60000;
-    const part = typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id, here = part === "quarter" ? "town" : part; // (the part of a big place I'm in)
+    const part = typeof mkAreaHere === "function" ? mkAreaHere() : mk.zone.id, here = part === "quarter" ? mk.zone.quarterFinds || "town" : part; // (the part of a big place I'm in)
     const pool = mkItems().filter((it) => (it.found || []).includes(here) && (it.rare || 0) <= 1 && !it.cash);
     const it = mkPick(pool);
     if (fed && (pet.love || 0) >= 2 && it && mkBagRoom(it.id) && !mk.busy) {
@@ -750,8 +750,9 @@ function mkBackdropKind(sc) {
   if (sc.kind === "pet" || sc.kind === "chat") return { streets: "street", hills: "forest", nature: "sea", beach: "sea", town: "street", quarter: "street" }[zone] || "stall";
   const id = sc.person && sc.person.id;
   if (MK_SCENE_KINDS[id]) return MK_SCENE_KINDS[id];
-  if (zone === "streets") return "shop";
   const th = mk.zone && mk.zone.things.find((x) => x.trader === id);
+  if (th && mk.zone.keepPrices) return th.kind === "cart" ? "kiosk" : th.kind === "stall" ? "stall" : "shop"; // (new Jerusalem: who moved to a stall stands in a stall)
+  if (zone === "streets") return "shop";
   if (th && (th.kind === "kiosk" || th.kind === "hut" || th.kind === "cart")) return "kiosk";
   if (zone === "town") return "shop";
   return "stall";

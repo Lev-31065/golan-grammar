@@ -972,19 +972,33 @@ function mkSolid(z, x, y) {
 }
 
 // The shortest way from one square to another (8 directions, no cutting corners). A list of squares, or null.
+// (2026-12-30: it looks towards the goal first, with the open squares kept in order (a "heap"), so it stays fast on the
+// big new Jerusalem. The way it finds is still always one of the shortest.)
 function mkPath(z, from, to) {
   const W = z.w, N = W * z.h;
   const start = from[1] * W + from[0], goal = to[1] * W + to[0];
   if (mkSolid(z, to[0], to[1])) return null;
   if (start < 0 || start >= N) return null;
   const dist = new Float32Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), done = new Uint8Array(N);
-  dist[start] = 0;
-  const open = [start];
-  while (open.length) {
-    let bi = 0;
-    for (let i = 1; i < open.length; i++) if (dist[open[i]] < dist[open[bi]]) bi = i;
-    const cur = open[bi];
-    open[bi] = open[open.length - 1]; open.pop();
+  const left = (i) => { const dx = Math.abs((i % W) - to[0]), dy = Math.abs(((i / W) | 0) - to[1]); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+  const heap = [], cost = []; // (heap = squares, cost = how long the way through each would be; the smallest is on top)
+  const push = (i, c) => {
+    let k = heap.length; heap.push(i); cost.push(c);
+    while (k) { const up = (k - 1) >> 1; if (cost[up] <= c) break; heap[k] = heap[up]; cost[k] = cost[up]; k = up; }
+    heap[k] = i; cost[k] = c;
+  };
+  const pop = () => {
+    const top = heap[0], i = heap.pop(), c = cost.pop(), n = heap.length;
+    if (n) {
+      let k = 0;
+      for (;;) { let s = 2 * k + 1; if (s >= n) break; if (s + 1 < n && cost[s + 1] < cost[s]) s++; if (cost[s] >= c) break; heap[k] = heap[s]; cost[k] = cost[s]; k = s; }
+      heap[k] = i; cost[k] = c;
+    }
+    return top;
+  };
+  dist[start] = 0; push(start, left(start));
+  while (heap.length) {
+    const cur = pop();
     if (done[cur]) continue;
     done[cur] = 1;
     if (cur === goal) break;
@@ -995,7 +1009,7 @@ function mkPath(z, from, to) {
       if (mkSolid(z, nx, ny)) continue;
       if (dx && dy && (mkSolid(z, cx + dx, cy) || mkSolid(z, cx, cy + dy))) continue;
       const ni = ny * W + nx, nd = dist[cur] + (dx && dy ? 1.414 : 1);
-      if (nd < dist[ni]) { dist[ni] = nd; prev[ni] = cur; open.push(ni); }
+      if (nd < dist[ni] - 0.0001) { dist[ni] = nd; prev[ni] = cur; push(ni, nd + left(ni)); }
     }
   }
   if (!done[goal]) return null;
@@ -1334,9 +1348,32 @@ function mkmGroundPath(ctx, g, rand, t) {
   ctx.restore();
 }
 
+// Paint one patch of ground (x, y, w, h in map units), each kind in its own way.
+function mkmGroundPatch(ctx, z, g, rand, [gx, gy, gw, gh]) {
+  const base = g.c || z.theme.ground || z.style.pave; // (c = its own color: a part with another theme)
+  switch (g.k) {
+    case "slab": mkmGroundSlabs(ctx, gx, gy, gw, gh, z.country === "il" ? "#ddcda9" : base, rand, false); break;
+    case "bigslab": mkmGroundSlabs(ctx, gx, gy, gw, gh, z.country === "il" ? "#dccaa4" : base, rand, true); break;
+    case "street": mkmGroundPavers(ctx, gx, gy, gw, gh, "#b9b2a4", rand); break;
+    case "terracotta": mkmGroundTiles(ctx, gx, gy, gw, gh, base, rand); break;
+    case "plank": mkmGroundPlanks(ctx, gx, gy, gw, gh, base, rand); break;
+    case "cobble": mkmGroundCobbles(ctx, gx, gy, gw, gh, base, rand); break;
+    case "sand": mkmGroundSand(ctx, gx, gy, gw, gh, base, rand, false); break;
+    case "pebbles": mkmGroundSand(ctx, gx, gy, gw, gh, "#ddd0b6", rand, true); break;
+    case "grass": mkmGroundGrass(ctx, gx, gy, gw, gh, z.id === "hills" ? "#8f9f55" : base, rand, "grass"); break;
+    case "drygrass": mkmGroundGrass(ctx, gx, gy, gw, gh, base, rand, "drygrass"); break;
+    case "forest": mkmGroundGrass(ctx, gx, gy, gw, gh, z.id === "hills" ? "#7c8448" : base, rand, "forest"); break;
+    case "gravel": mkmGroundGravel(ctx, gx, gy, gw, gh, base, rand); break;
+    case "asphalt": mkmGroundAsphalt(ctx, gx, gy, gw, gh, rand); break;
+    case "sidewalk": mkmGroundPavers(ctx, gx, gy, gw, gh, z.country === "il" ? "#d3c5a8" : "#b8b4ac", rand); break;
+    case "promenade": mkmGroundPavers(ctx, gx, gy, gw, gh, z.country === "il" ? "#d9cdb6" : z.country === "de" ? "#c9c2b0" : "#cdbfa6", rand); break;
+    default: ctx.fillStyle = base; ctx.fillRect(gx, gy, gw, gh);
+  }
+}
+
 // Paint all the ground surfaces of a place.
 function mkmPaintGround(ctx, z, R) {
-  const t = MK.tile, S = z.style, rand = R.rand;
+  const t = MK.tile, rand = R.rand;
   for (const g of z.ground) {
     if (g.pts) { mkmGroundPath(ctx, g, rand, t); continue; }
     const [gx, gy, gw, gh] = g.r.map((v) => v * t);
@@ -1348,25 +1385,7 @@ function mkmPaintGround(ctx, z, R) {
       ctx = oc.getContext("2d"); ctx.setTransform(real.getTransform());
     }
     ctx.save(); ctx.beginPath(); ctx.rect(gx, gy, gw, gh); ctx.clip();
-    const base = g.c || z.theme.ground || S.pave; // (c = its own color: a part with another theme)
-    switch (g.k) {
-      case "slab": mkmGroundSlabs(ctx, gx, gy, gw, gh, z.country === "il" ? "#ddcda9" : base, rand, false); break;
-      case "bigslab": mkmGroundSlabs(ctx, gx, gy, gw, gh, z.country === "il" ? "#dccaa4" : base, rand, true); break;
-      case "street": mkmGroundPavers(ctx, gx, gy, gw, gh, "#b9b2a4", rand); break;
-      case "terracotta": mkmGroundTiles(ctx, gx, gy, gw, gh, base, rand); break;
-      case "plank": mkmGroundPlanks(ctx, gx, gy, gw, gh, base, rand); break;
-      case "cobble": mkmGroundCobbles(ctx, gx, gy, gw, gh, base, rand); break;
-      case "sand": mkmGroundSand(ctx, gx, gy, gw, gh, base, rand, false); break;
-      case "pebbles": mkmGroundSand(ctx, gx, gy, gw, gh, "#ddd0b6", rand, true); break;
-      case "grass": mkmGroundGrass(ctx, gx, gy, gw, gh, z.id === "hills" ? "#8f9f55" : base, rand, "grass"); break;
-      case "drygrass": mkmGroundGrass(ctx, gx, gy, gw, gh, base, rand, "drygrass"); break;
-      case "forest": mkmGroundGrass(ctx, gx, gy, gw, gh, z.id === "hills" ? "#7c8448" : base, rand, "forest"); break;
-      case "gravel": mkmGroundGravel(ctx, gx, gy, gw, gh, base, rand); break;
-      case "asphalt": mkmGroundAsphalt(ctx, gx, gy, gw, gh, rand); break;
-      case "sidewalk": mkmGroundPavers(ctx, gx, gy, gw, gh, z.country === "il" ? "#d3c5a8" : "#b8b4ac", rand); break;
-      case "promenade": mkmGroundPavers(ctx, gx, gy, gw, gh, z.country === "il" ? "#d9cdb6" : z.country === "de" ? "#c9c2b0" : "#cdbfa6", rand); break;
-      default: ctx.fillStyle = base; ctx.fillRect(gx, gy, gw, gh);
-    }
+    mkmGroundPatch(ctx, z, g, rand, [gx, gy, gw, gh]);
     ctx.restore();
     if (real) {
       const L = gx > 0 ? 1 : 0, T = gy > 0 ? 1 : 0, Rt = gx + gw < z.w * t ? 1 : 0, Bt = gy + gh < z.h * t ? 1 : 0;
@@ -3912,8 +3931,8 @@ function mkmAmbientList(z) {
   // (a big place made of parts: each part's own bits, at its spot: mkmJerusalem)
   for (const a of z.areas || [{ id: z.id, x: 0, y: 0, w: z.w, h: z.h, theme: z.theme }]) {
     const ox = a.x * t, oy = a.y * t;
-    if (a.id === "market" && (a.theme.over === "ironroof" || a.theme.over === "beams")) for (const gx of [4.5, 12.5, 21, 29.5]) list.push({ k: "ray", x: ox + gx * t, y: oy + t, over: true, ph: rand() * 6 });
-    if (a.id === "town" && z.country === "il") for (const gx of [5, 17, 27]) list.push({ k: "ray", x: ox + gx * t, y: oy + 13 * t, over: true, ph: rand() * 6, short: true });
+    if (a.id === "market" && (a.theme.over === "ironroof" || a.theme.over === "beams")) for (const gx of [4.5, 12.5, 21, 29.5]) list.push({ k: "ray", x: ox + gx * t, y: oy + (a.rayY || 1) * t, over: true, ph: rand() * 6 });
+    if (a.id === "town" && z.country === "il") for (const gx of [5, 17, 27]) list.push({ k: "ray", x: ox + gx * t, y: oy + (a.rayY || 13) * t, over: true, ph: rand() * 6, short: true });
     if (a.id === "hills" || a.id === "streets") for (let i = 0; i < 8; i++) list.push({ k: "leaf", x: ox + rand() * a.w * t, y: oy + rand() * a.h * t, ph: rand() * 20, over: true, petal: z.id === "hills" && i % 2 === 0 });
   }
   z._amb = list;

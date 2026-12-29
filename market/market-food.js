@@ -478,7 +478,7 @@ function mkDrawFoodTable(ctx, tx, ty, i, P0, indoor) {
 const MK_FOOD_WAITER_LOOK = { g: "m", age: "teen", skin: "s2", hair: "curly", hairColor: "brown", beard: "none", hat: "none", glasses: false, shirt: "#ffffff", apron: "#2b2b2b", extra: "none" };
 const MK_FOOD_WAITER = [[89.5, 20.4], [92.5, 20.4], [92.5, 22.7], [95.5, 22.7], [95.5, 25.6], [98.5, 25.6]]; // (2026-12-24k: the terrace moved up)
 function mkFoodWaiterAt(time) {
-  const pts = MK_FOOD_WAITER, legs = [];
+  const own = MKM_FOOD[mk.zone.country].waiter, pts = own || MK_FOOD_WAITER, legs = []; // (own = new Jerusalem's walk between its tables)
   let total = 0;
   for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); legs.push(l); total += l; }
   const speed = 1.1, pause = 2, cycle = (total / speed + pause) * 2;
@@ -508,7 +508,7 @@ MK_SPRITE_EXTRAS.push((sprites, ctx) => {
   tables.forEach(([tx, ty], i) => sprites.push({ y: (ty + 1) * t + t * 0.05, draw: () => { try { mkDrawFoodTable(ctx, tx, ty, i); } catch (error) { reportProblem(error, "market food table"); } } }));
   if (typeof mkWaiterOn === "function" && mkWaiterOn()) return; // (I am the waiter now: market-waiter.js)
   const w = mkFoodWaiterAt(mk.time || 0);
-  w.x += MKM_FOOD[mk.zone.country].dx;
+  if (!MKM_FOOD[mk.zone.country].waiter) w.x += MKM_FOOD[mk.zone.country].dx;
   sprites.push({ y: w.y * t, draw: () => {
     try {
       mkDrawWalker(ctx, w.x * t, w.y * t, t * 0.95, MK_FOOD_WAITER_LOOK, w.dir, w.step);
