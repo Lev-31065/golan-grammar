@@ -42,7 +42,7 @@ function mkCashSay(sc) {
   // two other prices that look or sound like the right one
   const T = sc.total, tens = Math.floor(T / 10) % 10, ones = T % 10, near = new Set([T + 10, T - 10, T + 5, T + 1, T + 100, Math.floor(T / 100) * 100 + ones * 10 + tens]);
   const wrong = shuffle([...near].filter((v) => v > 0 && v !== T)).slice(0, 2);
-  mkActions([...shuffle([T, ...wrong]).map((v) => ({ line: mkWorkLine("cashTotal", { price: v }), noGloss: true, go: () => {
+  mkActions([...shuffle([T, ...wrong]).map((v) => ({ ok: v === T, line: mkWorkLine("cashTotal", { price: v }), noGloss: true, go: () => {
     const line = mkWorkLine("cashTotal", { price: v });
     mkActions([]); mkISay(line);
     mkLater(1.3, () => {
@@ -72,7 +72,7 @@ function mkCashDrawer(sc) {
   sc.per = {};
   mkActions([
     { line: mkWorkLine("cashBack"), cls: "mk-good-act", go: () => mkCashGive(sc) },
-    { english: "↩️ Start over", hebrew: "↩️ מֵהַהַתְחָלָה", cls: "mk-quiet", go: () => { sc.given = 0; mkCashDrawer(sc); } },
+    { english: "↩️ Start over", hebrew: "↩️ מֵהַהַתְחָלָה", cls: "mk-quiet", hand: "reset", go: () => { sc.given = 0; mkCashDrawer(sc); } },
     mkWorkStopAct(sc),
   ]);
   mkCashHint(sc);
@@ -178,7 +178,7 @@ function mkBossActs(sc) {
 function mkBossTell(sc) {
   const T = sc.trouble, right = mkBossLine(T.tell);
   const wrong = shuffle(MK_BOSS_TROUBLE.filter((q) => q !== T)).slice(0, 2).map((q) => mkBossLine(q.tell));
-  mkActions([...shuffle([{ line: right, ok: true }, ...wrong.map((line) => ({ line }))]).map((o) => ({ line: o.line, noGloss: sc.level >= 2, go: () => {
+  mkActions([...shuffle([{ line: right, ok: true }, ...wrong.map((line) => ({ line }))]).map((o) => ({ line: o.line, ok: o.ok, noGloss: sc.level >= 2, go: () => {
     mkActions([]); mkISay(o.line);
     mkLater(1.5, () => {
       if (mk.scene !== sc) return;

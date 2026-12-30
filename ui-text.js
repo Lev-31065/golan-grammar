@@ -1367,6 +1367,8 @@ Restaurants are hiring! Go in and tap 💼 Work here. | ¡Los restaurantes contr
 Need money? Get a job at a restaurant! | ¿Necesitas dinero? ¡Trabaja en un restaurante! | Brauchst du Geld? Arbeite in einem Restaurant!
 Get a haircut 💈 | córtate el pelo 💈 | zum Friseur 💈
 Buy new clothes 👕 | compra ropa nueva 👕 | neue Kleidung kaufen 👕
+📦 Your lost things are back in your stall! | 📦 ¡Tus cosas perdidas volvieron a tu puesto! | 📦 Deine verlorenen Sachen sind wieder in deinem Stand!
+📦 Your lost things are back in your bag! | 📦 ¡Tus cosas perdidas volvieron a tu mochila! | 📦 Deine verlorenen Sachen sind wieder in deiner Tasche!
 Walk around and find things. | Camina y encuentra cosas. | Lauf herum und finde Sachen.
 Answer a question to pick them up. | Contesta una pregunta para recogerlas. | Beantworte eine Frage, um sie aufzuheben.
 Sell them to a trader who needs them. | Véndelas a un comerciante que las necesite. | Verkauf sie einem Händler, der sie braucht.

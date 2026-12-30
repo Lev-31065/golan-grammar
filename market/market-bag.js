@@ -191,10 +191,26 @@ function mkTakeFromDisplay(id) {
   if (best.slot.n <= 0) best.pos.slots[best.i] = null;
   return true;
 }
-function mkStock(id, n) {
+// (Until 2026-12-30e this was called mkStock, and market-supply.js has another mkStock that replaced it: whatever went
+// into the boxes was gone. Never give two functions one name!)
+function mkBoxes(id, n) {
   const s = mkSave();
   s.stock[id] = Math.max(0, (s.stock[id] || 0) + n);
   if (!s.stock[id]) delete s.stock[id];
+}
+// Give back what was lost that way: each time left a trace in s.sup, "lemon:3" = 3 lemons (a shop's own supplies are
+// "deli:lemon"). Into the boxes, or into my bag if I have no stall. Called from mkStart; true = something came back.
+function mkFindLost() {
+  const s = mkSave(), box = typeof mkOwn === "function" && mkOwn().shop ? s.stock : s.inv;
+  let n = 0;
+  for (const key of Object.keys(s.sup || {})) {
+    const m = key.match(/^(.+):(-?\d+)$/);
+    if (!m || !mkItem(m[1])) continue;
+    if (Number(m[2]) > 0) { box[m[1]] = (box[m[1]] || 0) + Number(m[2]); n += Number(m[2]); }
+    delete s.sup[key];
+  }
+  if (n) mkStore();
+  return n > 0;
 }
 
 // How nice my stall is: 0…100, and tips to make it nicer.
@@ -293,7 +309,7 @@ function mkArrange() {
   });
   mkActions([
     { english: "📦 Put my bag in the boxes", hebrew: "📦 מְרוֹקְנִים אֶת הַתִּיק לַקֻּפְסָאוֹת", go: () => { mkUnloadBag(); mkArrange(); } },
-    { english: "✨ Arrange it for me", hebrew: "✨ תְּסַדְּרוּ לִי", go: () => { mkAutoArrange(); playSound("item"); mkArrange(); } },
+    { english: "✨ Arrange it for me", hebrew: "✨ תְּסַדְּרוּ לִי", hand: "arrange", go: () => { mkAutoArrange(); playSound("item"); mkArrange(); } },
     { english: "🛎️ Open for customers", hebrew: "🛎️ פּוֹתְחִים לַלָּקוֹחוֹת", cls: "mk-good-act", go: () => mkStallMode("sell") },
   ]);
 }
@@ -305,7 +321,7 @@ function mkUnloadBag() {
   for (const id of Object.keys(s.inv)) {
     const it = mkItem(id);
     if (!it || s.lock[id] || ["tool", "ticket", "petfood", "pettoy"].includes(it.cat) || it.bag) continue;
-    mkStock(id, s.inv[id]); moved += s.inv[id]; delete s.inv[id];
+    mkBoxes(id, s.inv[id]); moved += s.inv[id]; delete s.inv[id];
   }
   mkStore();
   playSound(moved ? "grab" : "wrong", 0.7);
@@ -320,14 +336,14 @@ function mkArrangeTap(hit) {
   // a piece of furniture or a decoration I'm holding
   if (pick && pick.fixture) {
     const it = mkItem(pick.fixture);
-    const take = () => { if (pick.from === "stock") mkStock(it.id, -1); else mkAdd(it.id, -1); };
+    const take = () => { if (pick.from === "stock") mkBoxes(it.id, -1); else mkAdd(it.id, -1); };
     if (it && it.fixture) {
       if (pos.type) { mkHint("Empty the old furniture and take it away first.", "קֹדֶם מְרוֹקְנִים וּמְפַנִּים אֶת הָרָהִיט הַיָּשָׁן."); return; }
       take();
       pos.type = it.fixture; pos.fx = it.id; pos.slots = new Array(MK.fixtureSlots[it.fixture] || 3).fill(null);
     } else if (it && it.decor) {
       const old = s.stall[it.decor];
-      if (old) mkStock(old, 1);
+      if (old) mkBoxes(old, 1);
       take();
       s.stall[it.decor] = it.id;
     }
@@ -338,22 +354,22 @@ function mkArrangeTap(hit) {
     if (!pos.type) { mkHint("Pick a piece of furniture from your things first (🪑).", "קֹדֶם בּוֹחֲרִים רָהִיט מֵהַדְּבָרִים שֶׁלָּכֶם (🪑)."); return; }
     if ((pos.slots || []).some((slot) => slot && slot.n)) { mkHint("Empty it first: tap each thing on it.", "קֹדֶם מְרוֹקְנִים: לוֹחֲצִים עַל כָּל דָּבָר שֶׁעָלָיו."); return; }
     if (!pos.fx) { mkHint("This one came with your stall: it stays.", "הָרָהִיט הַזֶּה בָּא עִם הַדּוּכָן: הוּא נִשְׁאָר."); return; }
-    mkStock(pos.fx, 1);
+    mkBoxes(pos.fx, 1);
     pos.type = null; pos.fx = null; pos.slots = [];
     playSound("thump", 0.6); mkStore(); mkArrange(); return;
   }
   const slot = pos.slots[hit.slot];
   if (!pick) {
     // take what's there back into the boxes
-    if (slot && slot.n) { mkStock(slot.id, slot.n); pos.slots[hit.slot] = null; playSound("swish", 0.5); mkStore(); mkArrange(); }
+    if (slot && slot.n) { mkBoxes(slot.id, slot.n); pos.slots[hit.slot] = null; playSound("swish", 0.5); mkStore(); mkArrange(); }
     return;
   }
   const have = pick.from === "stock" ? (s.stock[pick.id] || 0) : (s.inv[pick.id] || 0);
   if (!have) { sc.pick = null; mkArrange(); return; }
-  if (slot && slot.n && slot.id !== pick.id) mkStock(slot.id, slot.n); // (what was there goes back to the boxes)
+  if (slot && slot.n && slot.id !== pick.id) mkBoxes(slot.id, slot.n); // (what was there goes back to the boxes)
   const n = (slot && slot.id === pick.id ? slot.n : 0) + have;
   pos.slots[hit.slot] = { id: pick.id, n };
-  if (pick.from === "stock") mkStock(pick.id, -have); else mkAdd(pick.id, -have);
+  if (pick.from === "stock") mkBoxes(pick.id, -have); else mkAdd(pick.id, -have);
   sc.pick = null;
   playSound("grab", 0.7);
   mkStore();
@@ -364,7 +380,7 @@ function mkArrangeTap(hit) {
 function mkAutoArrange() {
   const s = mkSave();
   // everything back into the boxes first (with my bag, except what I keep)
-  for (const pos of mkLayout()) for (let i = 0; i < (pos.slots || []).length; i++) { const slot = pos.slots[i]; if (slot && slot.n) mkStock(slot.id, slot.n); pos.slots[i] = null; }
+  for (const pos of mkLayout()) for (let i = 0; i < (pos.slots || []).length; i++) { const slot = pos.slots[i]; if (slot && slot.n) mkBoxes(slot.id, slot.n); pos.slots[i] = null; }
   mkUnloadBag();
   // furniture I own (in the boxes) goes into the empty places
   for (const pos of mkLayout()) {
@@ -372,12 +388,12 @@ function mkAutoArrange() {
     const fx = Object.keys(s.stock).map(mkItem).find((it) => it && it.fixture && s.stock[it.id] > 0);
     if (!fx) break;
     pos.type = fx.fixture; pos.fx = fx.id; pos.slots = new Array(MK.fixtureSlots[fx.fixture] || 3).fill(null);
-    mkStock(fx.id, -1);
+    mkBoxes(fx.id, -1);
   }
   const pool = Object.keys(s.stock).map(mkItem).filter((it) => it && !it.fixture && !it.decor && !["tool", "ticket"].includes(it.cat))
     .sort((a, b) => b.price * s.stock[b.id] - a.price * s.stock[a.id]);
   const used = new Set();
-  const place = (pos, it) => { const i = pos.slots.indexOf(null); if (i < 0) return false; pos.slots[i] = { id: it.id, n: s.stock[it.id] }; mkStock(it.id, -s.stock[it.id]); used.add(it.id); return true; };
+  const place = (pos, it) => { const i = pos.slots.indexOf(null); if (i < 0) return false; pos.slots[i] = { id: it.id, n: s.stock[it.id] }; mkBoxes(it.id, -s.stock[it.id]); used.add(it.id); return true; };
   // furniture with favorite kinds first, then the rest, grouping by kind
   const order = [...mkLayout()].filter((p) => p.type).sort((a, b) => (MK_FIT[b.type] ? 1 : 0) - (MK_FIT[a.type] ? 1 : 0));
   for (const pos of order) {
@@ -393,7 +409,7 @@ function mkAutoArrange() {
   // decorations from the boxes
   for (const id of Object.keys(s.stock)) {
     const it = mkItem(id);
-    if (it && it.decor && !s.stall[it.decor]) { s.stall[it.decor] = id; mkStock(id, -1); }
+    if (it && it.decor && !s.stall[it.decor]) { s.stall[it.decor] = id; mkBoxes(id, -1); }
   }
   mkStore();
 }

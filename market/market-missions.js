@@ -100,8 +100,11 @@ function mkMisView(m) {
     if (!I || I.kind !== kind) { else_(); return; }
     mkWalkTo(I.keeper.stand[0], I.keeper.stand[1], () => { if (kind === "food") mkOpenFoodPlace(I.place, { tab: "work" }); else mkIndoorTalk(); });
   };
-  // not enough money for it yet: save up first (🧭 = the guide's ideas for earning)
-  const saving = (price, say) => ({ key: "save", say, icon: "💰", bar: { have: s.money, of: price }, go: () => mkOpenGuide() });
+  // not enough money for it yet: save up first (💡 = the guide's ideas for earning; already in a restaurant: ask for work)
+  const saving = (price, say) => ({ key: "save", say, icon: "💰", bar: { have: s.money, of: price }, go: inside("food", () => mkOpenGuide()) });
+
+  const shopCost = (item) => Math.ceil(item.price * 1.5), shopSave = ["Save money for shopping.", "חוֹסְכִים כֶּסֶף לִקְנִיּוֹת."];
+  const poor = (place, item) => Boolean(place && place.kind === "shop" && s.money < shopCost(item));
 
   if (m.kind === "bring") {
     const item = mkItem(m.item), left = m.n - S.n, have = Math.min(left, mkCount(m.item));
@@ -110,13 +113,16 @@ function mkMisView(m) {
     // (the beach of the Dead Sea is behind a gate: a ticket first)
     if (tree && tree.zone === mk.zone.id && mk.zone.locked && !mk.gateOpen) return { key: "gate", say: ["Buy a ticket to the beach.", "קוֹנִים כַּרְטִיס לַחוֹף."], icon: "🎟️", go: () => mkGuideGo(mk.zone.id, "gate") };
     const place = tree || places.find((p) => p.kind === "shop" && p.id === m.from) || places[0];
-    return { key: tree ? "get" : "buy", say: tree || !m.buy ? m.get : m.buy, item, dots: { n: m.n, have: S.n + have, item }, go: () => { if (place) mkGoToPlace(place); } };
+    // (no money left to buy even one: earn some first. 2026-12-30e)
+    if (poor(place, item)) return have ? { key: "give", say: m.give, item, dots: { n: m.n, have: S.n, item, sell: true }, go: toTrader(m.to) } : saving(shopCost(item), shopSave); // (sell the ones I have: that pays for the next)
+    return { key: tree ? "get" : "buy", zone: place && place.zone, say: tree || !m.buy ? m.get : m.buy, item, dots: { n: m.n, have: S.n + have, item }, go: () => { if (place) mkGoToPlace(place); } };
   }
   if (m.kind === "find") return { key: "find", say: m.say, icon: m.icon, dots: { n: m.n, have: S.n, icon: m.icon }, go: mkMisToFind };
   if (m.kind === "hair") return s.money < m.cost() ? saving(m.cost(), ["Save money for a haircut.", "חוֹסְכִים כֶּסֶף לְתִסְפֹּרֶת."]) : { key: "go", say: m.say, icon: m.icon, go: inside("barber", to("svc:barber")) };
   if (m.kind === "clothes") return s.money < m.cost() ? saving(m.cost(), ["Save money for new clothes.", "חוֹסְכִים כֶּסֶף לִבְגָדִים חֲדָשִׁים."]) : { key: "go", say: m.say, icon: m.icon, go: inside("clothes", to("svc:clothes")) };
   if (m.kind === "job") return { key: "go", say: m.say, icon: m.icon, go: inside("food", to("food")) };
   if (m.kind === "sale" && !mkOwn().shop) return mkMisView(mkMisList().find((x) => x.kind === "rent" && x.what === "shop")); // (I gave my stall up: first a new one)
+  if (m.kind === "sale" && !mkMisGoods()) return { key: "goods", say: ["First find something to sell ✨.", "קֹדֶם מוֹצְאִים מַשֶּׁהוּ לִמְכֹּר ✨."], icon: "✨", go: mkMisToFind };
   if (m.kind === "sale") return { key: "go", say: m.say, icon: m.icon, go: () => mkGuideGo("market", "mine") };
   if (m.kind === "order") {
     const known = s.tasks.filter((t) => mkPersonById(t.by) && mkItem(t.item)), task = known.find((t) => mkCount(t.item) >= t.n) || known[0];
@@ -125,7 +131,8 @@ function mkMisView(m) {
     const dots = { n: task.n, have, item };
     if (have >= task.n) return { key: "give", say: [`Bring this to ${who[0]}.`, `מְבִיאִים אֶת זֶה אֶל ${who[1]}.`], item, dots, go: toTrader(task.by) };
     const place = mkPlacesOf(item, task.by)[0];
-    return { key: "get", say: [`For ${who[0]}: ${mkEnName(item)}.`, `בִּשְׁבִיל ${who[1]}: ${item.t}.`], item, dots, go: () => { if (place) mkGoToPlace(place); else mkOpenGuide(); } };
+    if (poor(place, item)) return saving(shopCost(item), shopSave);
+    return { key: "get", zone: place && place.zone, say: [`For ${who[0]}: ${mkEnName(item)}.`, `בִּשְׁבִיל ${who[1]}: ${item.t}.`], item, dots, go: () => { if (place) mkGoToPlace(place); else mkOpenGuide(); } };
   }
   if (m.kind === "rent") {
     const free = mkEstates().filter((e) => e.kind === m.what && !e.zone && !mkEstateOwner(e.id)).sort((a, b) => a.rent - b.rent)[0];
@@ -157,11 +164,40 @@ function mkMisToFind() {
   };
 }
 
+// Anything I could sell at my stall? (on its tables, in its boxes or in my bag)
+function mkMisGoods() {
+  const s = mkSave(), fits = (id) => { const it = mkItem(id); return it && !it.fixture && !it.decor && !["tool", "ticket", "petfood", "pettoy"].includes(it.cat); };
+  return mkDisplayItems().length > 0 || Object.keys(s.stock).some((id) => s.stock[id] > 0 && fits(id)) || Object.keys(s.inv).some((id) => s.inv[id] > 0 && !s.lock[id] && fits(id));
+}
+// Is this the thing my mission brings to this trader? (it comes first on their "Sell" shelf)
+function mkMisGives(who, id) {
+  const m = mkMission(), S = mkSave().mission;
+  return Boolean(m && !S.hide && m.kind === "bring" && m.to === who && m.item === id && S.n < m.n);
+}
 // How many of a thing I still need, for the mission or for an order (the amount a shop offers first: mkQtyStep).
 function mkWantNow(id) {
   const m = mkMission(), S = mkSave().mission, have = mkCount(id), needs = mkSave().tasks.filter((t) => t.item === id).map((t) => t.n - have);
   if (m && !S.hide && m.kind === "bring" && m.item === id) needs.push(m.n - S.n - have);
   return Math.max(0, ...needs);
+}
+
+// The thing I need is the FIRST one on a shop's shelf, and it shines (2026-12-30e, Daniel: "make sure the thing you
+// need to buy shows up first in the buying shelf").
+{
+  const mkTraderGoodsBeforeMissions = mkTraderGoods;
+  mkTraderGoods = function () {
+    const list = mkTraderGoodsBeforeMissions(), need = new Set(list.filter((it) => mkWantNow(it.id) > 0));
+    return need.size ? [...need, ...list.filter((it) => !need.has(it))] : list;
+  };
+  const mkTraderModeBeforeMissions = mkTraderMode;
+  mkTraderMode = function (mode) {
+    const sc = mk.scene;
+    mkTraderModeBeforeMissions(mode);
+    if (!sc || mk.scene !== sc || !sc.person || (sc.mode !== "buy" && sc.mode !== "sell")) return;
+    const box = document.getElementById("mk-goods");
+    for (const card of box.querySelectorAll(".mk-good")) card.classList.toggle("mk-wanted", sc.mode === "buy" ? mkWantNow(card.dataset.id) > 0 : mkMisGives(sc.person.id, card.dataset.id));
+    box.scrollLeft = 0; // (the shelf starts at its beginning)
+  };
 }
 
 // ---------- Counting what I do ----------

@@ -133,7 +133,7 @@ function mkDeliverKnock(sc, d) {
 function mkDeliverWho(sc) {
   mkSay(mkWorkLine("delWho"), "think");
   const right = mkWorkLine("delMe"), wrong = shuffle(["w_bus", "w_cost", "w_hot", "w_cat"]).slice(0, 2).map((k) => mkWorkLine(k));
-  mkActions([...shuffle([{ line: right, ok: true }, ...wrong.map((line) => ({ line }))]).map((o) => ({ line: o.line, go: () => {
+  mkActions([...shuffle([{ line: right, ok: true }, ...wrong.map((line) => ({ line }))]).map((o) => ({ line: o.line, ok: o.ok, go: () => {
     mkActions([]); mkISay(o.line);
     mkLater(1.3, () => {
       if (mk.scene !== sc) return;

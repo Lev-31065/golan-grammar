@@ -383,7 +383,7 @@ function mkWorkInterview(sc, job) {
     const right = q === "name" ? mkWorkLine("myName", { name: (mkMe().name || "…") }) : mkWorkLine(`a_${q}`);
     const wrong = shuffle(["w_bus", "w_hot", "w_cat", "w_cost"]).slice(0, 2).map((k) => mkWorkLine(k));
     const opts = shuffle([{ line: right, ok: true }, ...wrong.map((line) => ({ line }))]);
-    mkActions(opts.map((o) => ({ line: o.line, go: () => {
+    mkActions(opts.map((o) => ({ line: o.line, ok: o.ok, go: () => {
       mkActions([]);
       mkISay(o.line);
       mkLater(1.2, () => {
@@ -528,7 +528,7 @@ function mkDishActs(sc) {
   mkActions([
     { line: mkWorkLine("dishHere"), cls: "mk-good-act", go: () => mkDishGive(sc) },
     { english: "🔁 Say it again", hebrew: "🔁 עוֹד פַּעַם", cls: "mk-quiet", go: () => { mkSay(sc.wantLine, "calm"); mkLater(0.3, () => mkDishActs(sc)); } },
-    { english: "↩️ Start over", hebrew: "↩️ מֵהַהַתְחָלָה", cls: "mk-quiet", go: () => { sc.given = {}; for (const c of document.querySelectorAll("#mk-goods .mk-good")) mkWorkTag(c, null); mkLater(0.2, () => mkDishActs(sc)); } },
+    { english: "↩️ Start over", hebrew: "↩️ מֵהַהַתְחָלָה", cls: "mk-quiet", hand: "reset", go: () => { sc.given = {}; for (const c of document.querySelectorAll("#mk-goods .mk-good")) mkWorkTag(c, null); mkLater(0.2, () => mkDishActs(sc)); } },
     mkWorkStopAct(sc),
   ]);
 }
@@ -595,7 +595,7 @@ function mkWaitGreet(sc) {
   const right = mkWorkLine("waitGreet", { fem: Boolean(sc.person && sc.person.look && sc.person.look.g === "f") });
   const wrong = shuffle(["w_bus", "w_cost", "w_bye", "w_hot"]).slice(0, 2).map((k) => mkWorkLine(k));
   const opts = shuffle([{ line: right, ok: true }, ...wrong.map((line) => ({ line }))]);
-  mkActions([...opts.map((o) => ({ line: o.line, go: () => {
+  mkActions([...opts.map((o) => ({ line: o.line, ok: o.ok, go: () => {
     mkActions([]);
     mkISay(o.line);
     mkLater(1.2, () => {

@@ -131,7 +131,7 @@ function mkClothDefaultActions() {
   const b = mkBody(), w = b.wear, acts = [];
   if (!w.old && b.clean < 90) {
     const wp = mkLocal(10);
-    acts.push({ english: `🧺 Wash my clothes (${mkDigits(wp)})`, hebrew: `🧺 לְכַבֵּס אֶת הַבְּגָדִים (${mkDigits(wp)})`, go: () => {
+    acts.push({ english: `🧺 Wash my clothes (${mkDigits(wp)})`, hebrew: `🧺 לְכַבֵּס אֶת הַבְּגָדִים (${mkDigits(wp)})`, hand: "wash", go: () => {
       if (!mkPayService(wp, "wash")) return;
       b.clean = 100; mkStore(); playSound("item"); mkShowMeButton();
       mkSay(mkClothLine("wash"), "happy"); mkClothDefaultActions();
@@ -209,7 +209,7 @@ function mkClothBargainActions() {
   mkHintIn(`She asks ${mkDigits(sc.ask)}. Take it, or offer less 🤏 (she won't go below about what it's worth).`, `הִיא מְבַקֶּשֶׁת ${mkDigits(sc.ask)}. לוֹקְחִים, אוֹ מַצִּיעִים פָּחוֹת 🤏 (מִתַּחַת לְמָה שֶׁזֶּה שָׁוֶה הִיא לֹא תֵּרֵד).`);
   mkActions([
     { line: take, cls: "mk-good-act", go: () => mkClothBuy(piece, sc.ask, take) },
-    { english: "🤏 Offer less", hebrew: "🤏 מַצִּיעִים פָּחוֹת", go: () => mkClothOffer() },
+    { english: "🤏 Offer less", hebrew: "🤏 מַצִּיעִים פָּחוֹת", hand: "offer", go: () => mkClothOffer() },
     { line: mkPhrase("noThanks"), cls: "mk-quiet", go: () => { mkISay(mkPhrase("noThanks")); mkLater(1, () => { if (mk.scene === sc) { mkSay(mkClothLine("browse"), "calm"); mkClothTab(sc.tab); } }); } },
   ]);
 }

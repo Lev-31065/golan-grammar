@@ -324,6 +324,8 @@ function mkStart() {
   enterFullscreen();
   const s = mkSave();
   if (typeof mkV4 === "function") mkV4(s); // (Market Traders 4: the new start, once: market-needs.js)
+  const lost = typeof mkFindLost === "function" && mkFindLost(); // (things that vanished from my stall's boxes: market-bag.js)
+  if (lost) mkLater(3, () => mkHint(mkOwn().shop ? "📦 Your lost things are back in your stall!" : "📦 Your lost things are back in your bag!", mkOwn().shop ? "📦 הַדְּבָרִים שֶׁאָבְדוּ חָזְרוּ לַדּוּכָן!" : "📦 הַדְּבָרִים שֶׁאָבְדוּ חָזְרוּ לַתִּיק!"));
   mkGoTo(s.zone && mkZoneList().includes(s.zone) ? s.zone : "market", null); // (Jerusalem's old "streets" / "town" are part of "market" now)
   mkShowMoney();
   playSound("ready");
@@ -1182,6 +1184,8 @@ function mkActions(list) {
   for (const a of list) {
     const b = mkNode("button", "mk-act " + (a.cls || ""));
     b.type = "button";
+    if (a.ok) b.dataset.ok = "1"; // (the right sentence of the three: the pointing hand looks for it, market-hand.js)
+    if (a.hand) b.dataset.hand = a.hand;
     if (a.line) mkTwo(b, a.line, { noGloss: a.noGloss });
     else setBilingual(b, a.english, a.hebrew);
     b.addEventListener("click", () => {
@@ -1335,7 +1339,7 @@ function mkAskPrice(item) {
   const options = shuffle([{ line: right, ok: true }, ...wrongs.map((l) => ({ line: l, ok: false }))]);
   mkHintIn("Ask the price:", "שׁוֹאֲלִים מָה הַמְּחִיר:");
   mkActions([
-    ...options.map((o) => ({ line: o.line, noGloss: true, cls: "mk-say-opt", go: (button) => {
+    ...options.map((o) => ({ line: o.line, ok: o.ok, noGloss: true, cls: "mk-say-opt", go: (button) => {
       if (o.ok) {
         playSound("correct", 0.6);
         button.classList.add("right");
@@ -1471,6 +1475,7 @@ function mkPay(price) {
   const counter = document.getElementById("mk-wallet-counter");
   const coins = document.getElementById("mk-wallet-coins");
   const show = () => {
+    sc.toPay = price; sc.onCounter = onCounter; // (for the pointing hand: which coin next)
     setBilingual(money, `In your wallet: ${mkDigits(s.money - onCounter)}`, `בָּאַרְנָק: ${mkDigits(s.money - onCounter)}`);
     counter.replaceChildren();
     const sum = mkNode("b", null, mkDigits(onCounter));
@@ -1741,7 +1746,7 @@ function mkCustomerWants() {
   mkSay(line, "calm");
   mkHintIn("What do they want? Tap it on your counter.", "מָה הֵם רוֹצִים? לוֹחֲצִים עָלָיו עַל הַדֶּלְפֵּק.");
   mkActions([
-    { line: mkPhrase("dontHave"), cls: "mk-quiet", go: () => mkCustomerPick(null) },
+    { line: mkPhrase("dontHave"), cls: "mk-quiet", hand: "none", go: () => mkCustomerPick(null) },
     { english: "🚪 Close the stall", hebrew: "🚪 סוֹגְרִים אֶת הַדּוּכָן", cls: "mk-quiet", go: () => mkCloseScene(true) },
   ]);
 }

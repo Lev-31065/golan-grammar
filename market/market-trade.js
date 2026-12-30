@@ -34,7 +34,7 @@ function mkStartMode() {
   mkHintIn("", "");
   // pictures on the buttons: what they sell; what they need (✅ = I have it, and those come first)
   const sells = mkTraderGoods().filter((it) => !mkOutOf(person, it)).slice(0, MK_TRADE.pics);
-  const needs = mkNeedsOf(person).filter((n) => n.left < MK_SUP.cap - 1).sort((a, b) => (b.have > 0) - (a.have > 0)).slice(0, MK_TRADE.pics);
+  const needs = mkNeedsOf(person).filter((n) => n.left < MK_SUP.cap - 1).sort((a, b) => mkMisGives(person.id, b.item.id) - mkMisGives(person.id, a.item.id) || (b.have > 0) - (a.have > 0)).slice(0, MK_TRADE.pics);
   const box = mkActions([
     ...(more ? [{ english: more.en, hebrew: more.he, cls: "mk-good-act mk-wide-act", go: () => { sc.special = null; mkTabsShow(true); more.go(); } }] : []),
     { english: "Buy", hebrew: "קוֹנִים", cls: "mk-choose mk-choose-buy", go: () => mkTraderMode("buy") },

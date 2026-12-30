@@ -329,7 +329,7 @@ function mkSupplySellMode(person) {
   const needs = mkSupplyOf(person.id);
   const needIds = new Set(needs.map((n) => n.id));
   const mats = needs.map((n) => mkItem(n.id)).filter(Boolean)
-    .sort((a, b) => (mkCount(b.id) > 0) - (mkCount(a.id) > 0) || mkStock(person.id, a.id).v / MK_SUP.cap - mkStock(person.id, b.id).v / MK_SUP.cap);
+    .sort((a, b) => mkMisGives(person.id, b.id) - mkMisGives(person.id, a.id) || (mkCount(b.id) > 0) - (mkCount(a.id) > 0) || mkStock(person.id, a.id).v / MK_SUP.cap - mkStock(person.id, b.id).v / MK_SUP.cap);
   const other = Object.keys(s.inv).map(mkItem).filter((it) => it && s.inv[it.id] > 0 && !s.lock[it.id] && !needIds.has(it.id) && (person.buys || []).includes(it.cat));
   const tag = (it) => {
     if (!needIds.has(it.id)) return `×${mkCount(it.id)}`;

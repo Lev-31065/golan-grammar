@@ -153,7 +153,7 @@ function mkAskCraft(product) {
   sc.done = false;
   mkHintIn("How do you ask them to make it?", "אֵיךְ מְבַקְּשִׁים שֶׁיָּכִינוּ אֶת זֶה?");
   mkActions([
-    ...shuffle([{ line: right, ok: true }, ...wrongs.map((l) => ({ line: l, ok: false }))]).map((o) => ({ line: o.line, noGloss: true, cls: "mk-say-opt", go: (button) => {
+    ...shuffle([{ line: right, ok: true }, ...wrongs.map((l) => ({ line: l, ok: false }))]).map((o) => ({ line: o.line, ok: o.ok, noGloss: true, cls: "mk-say-opt", go: (button) => {
       mkISay(o.line);
       if (o.ok) {
         playSound("correct", 0.6); button.classList.add("right");
@@ -238,7 +238,7 @@ function mkOpenGate() {
   const wrongs = shuffle([...say.distract]).slice(0, 2).map((l) => mkFill(l));
   mkHintIn("Ask for a ticket to the beach.", "מְבַקְּשִׁים כַּרְטִיס לַחוֹף.");
   mkActions([
-    ...shuffle([{ line: right, ok: true }, ...wrongs.map((l) => ({ line: l, ok: false }))]).map((o) => ({ line: o.line, noGloss: true, cls: "mk-say-opt", go: (button) => {
+    ...shuffle([{ line: right, ok: true }, ...wrongs.map((l) => ({ line: l, ok: false }))]).map((o) => ({ line: o.line, ok: o.ok, noGloss: true, cls: "mk-say-opt", go: (button) => {
       mkISay(o.line);
       if (!o.ok) { playSound("wrong", 0.7); button.classList.add("wrong"); button.disabled = true; mkLater(1, () => mkSay(mkTheir(person, "confused", {}), "think")); return; }
       playSound("correct", 0.6); button.classList.add("right");

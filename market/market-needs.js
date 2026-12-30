@@ -629,6 +629,7 @@ function mkOpenBoard() {
     const btns = mkNode("div", "mk-row-btns");
     if (!mineTask) {
       const take = mkNode("button", "mk-chipbtn on"); take.type = "button";
+      take.dataset.hand = "take";
       setBilingual(take, "✅ Take it", "✅ לוֹקְחִים");
       take.addEventListener("click", () => {
         if (s.tasks.length >= 4) { mkHint("You already have 4 orders: bring those first.", "כְּבָר יֵשׁ לָכֶם 4 הַזְמָנוֹת: קֹדֶם מְבִיאִים אוֹתָן."); playSound("wrong", 0.5); return; }

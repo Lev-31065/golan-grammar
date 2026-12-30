@@ -119,7 +119,7 @@ function mkOpenTravelPaid() {
     const way = zid === "market" ? { icon: back && back.by !== "walk" ? back.icon : "🏪", by: back ? back.by : "back" } : c.travel[zid];
     const fare = mkFare(here, zid);
     const row = mkNode("button", "mk-travel");
-    row.type = "button";
+    row.type = "button"; row.dataset.zone = zid;
     const name = c.zones[zid];
     row.append(mkNode("span", "mk-travel-icon", `${MK_ZONE_ICONS[zid]}${way.icon || ""}`));
     row.append(mkTwo(mkNode("span", "mk-travel-name"), { t: name[0], n: name[1] }));
