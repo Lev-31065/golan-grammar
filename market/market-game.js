@@ -413,7 +413,7 @@ function mkGoTo(zoneId, from) {
     const exit = z.points.find((p) => p.kind === "exit" && p.to === from);
     if (exit) at = [exit.x + (exit.x === 0 ? 1 : -1), exit.y];
   }
-  if (!at) { const stop = z.points.find((p) => p.kind === "stop"); if (stop) at = [stop.x, stop.y + (zoneId === "nature" ? 1 : 0)]; }
+  if (!at) { const stop = z.points.find((p) => p.kind === "stop"); if (stop) at = [stop.x, stop.y + (zoneId === "nature" ? 1 : z.arrive && !mkSolid(z, stop.x, stop.y + z.arrive) ? z.arrive : 0)]; }
   if (!at) { const mine = z.points.find((p) => p.kind === "mine"); at = mine ? [mine.x, mine.y + 1] : [Math.floor(z.w / 2), Math.floor(z.h / 2)]; }
   if (mkSolid(z, at[0], at[1])) at = z.walkTiles[0];
   mk.me.x = (at[0] + 0.5) * MK.tile; mk.me.y = (at[1] + 0.5) * MK.tile;
@@ -1509,10 +1509,10 @@ function mkPay(price) {
     playSound("grab");
     mkGiveBonus(); // (what they promised on top, if anything)
     const after = () => {
-      if (!mk.scene) return;
+      if (mk.scene !== sc) return; // (I left: never touch the next shop. 30c)
       mkSay(mkTheir(sc.person, "thanks", { item: sc.item }), "laugh");
       if (mkEatTip(sc.item)) { /* (how to eat it matters more than the album) */ } else if (fresh) mkHint("📖 New in your album!", "📖 חָדָשׁ בָּאַלְבּוֹם!");
-      mkLater(1.4, () => { if (mk.scene && mk.scene.kind === "trader") mkTraderMode(sc.mode === "make" ? "make" : "buy"); });
+      mkLater(1.4, () => { if (mk.scene === sc && sc.kind === "trader") mkTraderMode(sc.mode === "make" ? "make" : "buy"); });
     };
     if (change > 0) { mkSay(mkPhrase("change", { price: change }), "happy"); mkLater(1.8, after); }
     else if (paid) { mkSay(mkPhrase("exact"), "happy"); mkLater(1.2, after); }
@@ -1584,7 +1584,7 @@ function mkSoldToTrader(price) {
   playSound("score");
   mkSay(mkTheir(sc.person, "thanks", { item: sc.item }), "laugh");
   mkFloat(`+${mkDigits(price)}`);
-  mkLater(1.2, () => { if (mk.scene) mkTraderMode("sell"); });
+  mkLater(1.2, () => { if (mk.scene === sc) mkTraderMode("sell"); });
 }
 
 function mkSwapOffer(mine) {

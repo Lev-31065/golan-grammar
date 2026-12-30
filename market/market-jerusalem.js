@@ -97,6 +97,7 @@ function mkjJerusalem(c, zoneId) {
   // the names: at the top of the screen (mkPlaceKey) and on the big map
   z.names = [["town", 4, 6, 32, 32], ["streets", 44, 3, 32, 20], ["shuk", 84, 6, 28, 17], ["stalls", 114, 6, sEnd - 113, 17], ["quarter", 42, 28, 36, nEnd - 28]].map(([id, x, y, w, h]) => ({ id, x, y, w, h }));
   z.egozN = n; z.nachN = extra; z.crowdPlus = 6 + 2 * n;
+  z.arrive = 2; // (from the bus I stand 2 squares lower: on an upright phone the mission card hid my face. 30c)
   z.tiled = true; z.room = "market-new"; z.quarterFinds = "streets"; z.noFarFruit = true;
   // (everyone keeps the prices of the place they came from: trader → that place)
   z.keepPrices = {}; for (const [part, ids] of [["market", "shuk"], ["streets", "streets"], ["town", "town"]]) for (const id of MK_ROSTER.il[ids]) z.keepPrices[id] = part;

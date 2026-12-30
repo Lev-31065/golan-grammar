@@ -1,7 +1,7 @@
 # Next session
 
 ## DO FIRST: the teacher's plan (approved by Daniel 2026-12-29)
-Live: **v 2026-12-30b** = steps 1 to 4 (the new Jerusalem, for everyone). One step at a time; Daniel tests after each.
+Live: **v 2026-12-30c** = steps 1 to 5 (the missions, for everyone). One step at a time; Daniel tests after each.
 1. **DONE (29a)**: short instructions in two columns, picture welcome, one feeding for pets.
 2. **DONE (29b)**: a sparkle for every find, then it flies into 🎒 (market-reward.js). NO bank strip (Daniel). Idea: use `mkFlyTo` for buying at a shop too (in step 3; the bag button is hidden there).
 3. **DONE (29c)**: clearer traders (market-trade.js), 285 shorter spoken lines. Ask Daniel: does he like the two big buttons and the thought bubbles? Can the teacher check the new Hebrew?
@@ -11,8 +11,11 @@ Live: **v 2026-12-30b** = steps 1 to 4 (the new Jerusalem, for everyone). One st
    - Ask Daniel: are the thought bubbles above traders helpful, or too much? The teacher should check the new Hebrew.
    - Small thing seen: in Mexico the place's name at the top is cut off when it is long ("Mercado de Coyoacán").
    - Test rig (t6.js in the 2026-12-30 scratchpad): `s=nach` (Nachlaot grows; `&at=end|big`), `s=tiles`, `s=paths`, `s=cost`, `s=newmap`; `s=city` (the "rebuilt" note); every test runs on the new map now, `&newmap=0` = the old one.
-5. **NEXT: Missions, area by area** (new market/market-missions.js): one card, a picture, one short sentence, 🧭; for everyone, can be skipped; old players start at the first one they haven't done.
-6. The teacher tries again; then Mexico, Seattle, Berlin.
+5. **DONE (30c)**: 14 missions in Jerusalem (market/market-missions.js).
+   - Ask Daniel: is the card in the way on his phone? Are 14 missions right, and in a good order? Is the pay right (₪20 to ₪120)? Did he and his sister get missions that make sense for them?
+   - To see it as a new player: a private / incognito window.
+   - Test rig (plans/missions-tests.js = t7.js): `s=mis` plays them (`&n=5` = start after the first 5, `&steps=6`, `&neat=1`, `&own=1`, `&m=60` money; `&at=card|guide|ask|cheer` = pictures), `s=misui`, `s=misold`.
+6. **NEXT: the teacher tries again (Daniel sends the link; her notes first)**; then Mexico, Seattle, Berlin get areas, missions, shorter lines.
 
 **New ideas from Daniel (2026-12-29), each its own step after these:** a real use for furniture, fridges and shelves; prizes for opening the game. Better pet pictures and more kinds of pets (Daniel: "later you can improve pet visuals and variety"; only cats, dogs and hyraxes live on the street now).
 
@@ -211,7 +214,7 @@ Nothing decided or built. Suggested order: own domain → Google Play (a Trusted
 - **Tests must NEVER touch the live world.** (24j) The old t.js stub (`window.supa`) never worked: `supa` is a `let` in account.js, so it is never on `window`, and test runs rented 4 real places as "Test". Now the test rig injects `block.js` as the FIRST script in <head> (sync.sh): it fakes "OK" for `/rest/v1/rpc/mk_(claim|renew|release)_estate` and any non-GET to `mk_estates`, and gives a dead WebSocket for supabase.co (no live shared world) except in `s=net` / `s=net2`. `window.TEST_BLOCKED` lists what it stopped. Copy block.js + sync.sh with the rig to every new scratchpad.
 - ⚠️ Daniel edits rules.js in VS Code: an editor save once put GAME_VERSION back to an old value. Check it before each upload.
 - Upload to **Lev-31065/golan-grammar** (clone in the scratchpad as `gg`; NOT battle-of-the-golan, which only forwards). Compare first (`diff -rq --strip-trailing-cr -x .git -x supabase`), copy, `git add` NEW files by name, commit as Lev-31065, push, then wait until the live rules.js shows the new version. The push needs Daniel's OK each session (the auto-mode check blocks it): end the turn with the push as the last call. STATE.md, NEXT_SESSION.md and AGENTS.md are in that repo too: copy them with each upload.
-- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (80 now).
+- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (113 now).
 - Test rig (scratchpad `rig/`, rebuild from the newest old scratchpad if gone): `./run.sh <test.js> <budget ms> "?game=…"` with `C=<course>` (he / es / de / en / mh / me), `SHOT=<png>`, `SIZE=W,H`, `WIDE`, `LINES_MAX`. Word by Word tests: t-word.js (whole game), t-sent.js (a sentence), t-short.js (checks levels-short-he.js), t-wshot3.js (screenshots), t-wpick.js (share of single words), t-es.js (other courses). Market: t-mk.js. Home screen: t-home.js. Others: t-tower4.js, t-load.js (every game loads).
 - New question lists: writers make plain text parts, put together with `cat` (levels-short-he.js = head + short-he-0..3.txt + tail). Check them with a script, then have a reviewer read them.
 - New interface text? Add a line to `UI_TEXT` in ui-text.js (English | Spanish | German). Never declare a global another file already has.

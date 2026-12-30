@@ -2707,3 +2707,31 @@ body.mk-shining .toast-area { top: 100px; bottom: auto; left: 12px; right: 12px;
 @media (max-height: 500px) { .mk-choose-icon { font-size: 28px; } .mk-start .mk-choose { padding: 6px; } }
 .mk-pet-row .mk-row-mid { flex: 0 0 66px; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .mk-pet-row .mk-mini { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
+
+/* ---------- Market Traders 30c: 🎯 the mission card (market-missions.js) ----------
+   Upright: between 📣 (left) and the little map (right). Sideways: next to 📣. */
+.mk-mis { position: absolute; top: 62px; left: 54px; width: 300px; z-index: 2; background: rgba(255, 250, 238, 0.95); border: 2px solid #e0a52e; border-radius: 16px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); }
+.mk-mis[hidden] { display: none; }
+.mk-mis-go { width: 100%; display: grid; grid-template-columns: 40px 1fr; align-items: center; column-gap: 8px; row-gap: 4px; padding: 6px 8px; border: 0; background: none; color: #2b1d10; font: inherit; text-align: center; cursor: pointer; }
+.mk-mis-pic, .mk-row > .mk-mis-pic { width: 40px; height: 40px; object-fit: contain; flex: none; } .mk-mis-icon { font-size: 32px; line-height: 40px; text-align: center; }
+.mk-mis-say { display: flex; flex-direction: column; line-height: 1.2; padding-inline-end: 20px; }
+.mk-mis-say .he { font-size: 16px; font-weight: 700; } .mk-mis-say .en { font-size: 13px; opacity: 0.85; } .mk-mis-say .en:only-child { font-size: 15px; font-weight: 700; opacity: 1; }
+.mk-mis-low { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mk-mis-low:empty { display: none; }
+.mk-mis-no { font-size: 11px; opacity: 0.75; white-space: nowrap; }
+.mk-mis-dots { display: flex; gap: 4px; }
+.mk-mis-dot { width: 26px; height: 26px; border-radius: 8px; background: #efe2c8; display: grid; place-items: center; position: relative; font-size: 17px; }
+.mk-mis-dotpic { width: 21px; height: 21px; object-fit: contain; }
+.mk-mis-dot:not(.have):not(.ready) > .mk-mis-dotpic { filter: grayscale(1); opacity: 0.5; }
+.mk-mis-dot.have { background: #cfeed8; box-shadow: inset 0 0 0 2px #2f7d4f; }
+.mk-mis-dot.have::after { content: "✓"; position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px; border-radius: 50%; background: #2f7d4f; color: #fff; font-size: 10px; line-height: 14px; text-align: center; }
+.mk-mis-bar { position: relative; flex: 1; height: 18px; border-radius: 9px; background: #efe2c8; overflow: hidden; } .mk-mis-bar i { position: absolute; inset: 0 auto 0 0; background: #8fd3a4; } .mk-mis-bar b { position: relative; font-size: 11.5px; line-height: 18px; display: block; direction: ltr; }
+.mk-mis-nav { font-size: 20px; line-height: 28px; width: 34px; border-radius: 10px; background: #bfe8ff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.mk-mis-x { position: absolute; top: -2px; right: -2px; width: 34px; height: 34px; border: 0; background: none; color: #7a6650; font-size: 14px; cursor: pointer; }
+.mk-mis.done { background: #2f7d4f; border-color: #ffd35c; } .mk-mis.done .mk-mis-go { color: #fff; } .mk-mis.done .mk-mis-x { display: none; } .mk-mis.done .mk-mis-say { padding: 0; }
+.mk-mis-new { animation: mk-mis-new 0.7s ease-out; }
+@keyframes mk-mis-new { 0% { transform: scale(0.85); opacity: 0.3; } 45% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(255, 211, 92, 0.6); } 100% { transform: scale(1); } }
+.mk-rewarding .mk-mis { opacity: 0.3; pointer-events: none; }
+.mk-mis-ask .mk-act { width: 100%; margin-top: 8px; }
+@media (orientation: portrait) { .mk-mis { width: auto; right: 128px; } }
+@media (prefers-reduced-motion: reduce) { .mk-mis-new { animation: none; } }

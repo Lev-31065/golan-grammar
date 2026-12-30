@@ -52,6 +52,8 @@ function mkGuideGo(zid, navId) {
   const near = new Set(typeof mkBigLayout === "function" ? mkBigLayout().map((p) => p.z.id) : [mk.zone.id]);
   if (zid !== mk.zone.id && !near.has(zid)) { mkBusTo(zid); return; }
   const z = zid === mk.zone.id ? mk.zone : mkZoneData(zid);
+  const tree = navId.startsWith("@gather:") && z.points.find((q) => q.kind === "gather" && "@gather:" + q.gid === navId);
+  if (tree && typeof mkGoToPoint === "function") { mkGoToPoint(zid, { x: tree.x, y: tree.y }); return; } // (= a tap on the tree itself: the question opens when I get there. 30c)
   const p = mkNavPoint(z, navId);
   if (p && typeof mkGoToPoint === "function") mkGoToPoint(zid, p.box && navId[0] !== "@" ? p : { x: p.x, y: p.y });
 }

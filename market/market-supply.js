@@ -288,7 +288,8 @@ function mkQtyStep(o, done, back) {
   let used = false; // (one choice only: a second tap while the next line comes does nothing)
   const total = (n) => (o.sell ? o.unit * n : Math.max(1, Math.round(o.unit * n * (1 - mkBulkOff(n)))));
   const money = mkSave().money;
-  let choices = [...new Set([1, 5, 10, o.max])].filter((n) => n >= 1 && n <= o.max).sort((a, b) => a - b);
+  const want = !o.sell && sc.item && typeof mkWantNow === "function" ? mkWantNow(sc.item.id) : 0; // (as many as my mission or an order needs: market-missions.js)
+  let choices = [...new Set([1, want || 1, 5, 10, o.max])].filter((n) => n >= 1 && n <= o.max).sort((a, b) => a - b);
   if (!o.sell) choices = choices.filter((n) => n === 1 || total(n) <= money);
   if (choices.length <= 1) { done(1, total(1)); return; }
   mkSay(mkQtyLine(o.sell ? "sell" : "buy"), "think");
@@ -299,7 +300,7 @@ function mkQtyStep(o, done, back) {
       const off = o.sell ? 0 : mkBulkOff(n);
       const all = n === o.max && n > 1 && o.sell;
       return { english: `${all ? "All: " : ""}${n} = ${mkDigits(total(n))}${off ? ` (−${off * 100}%)` : ""}`, hebrew: `${all ? "הַכֹּל: " : ""}${n} = ${mkDigits(total(n))}${off ? ` (‎−${off * 100}%)` : ""}`,
-        cls: n === choices[choices.length - 1] ? "mk-good-act" : "", go: () => {
+        cls: n === (want && choices.includes(want) ? want : choices[choices.length - 1]) ? "mk-good-act" : "", go: () => {
           if (mk.scene !== sc || used) return;
           used = true;
           mkISay({ t: mkCountWords(n), n: String(n) });
