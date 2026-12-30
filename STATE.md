@@ -1,8 +1,18 @@
 # State
 
-**Session 2026-12-30: 30d = a right answer stays in green, in all the games. 30c = 🎯 missions in Jerusalem, live for everyone.** 30b = the new Jerusalem in clear areas is live for everyone, with a one-time "Jerusalem was rebuilt!" note. 30a = the same, private.
+**Session 2026-12-30: 30e = 👆 a hand shows what to tap in the missions, and the needed thing is first on the shelf. 30d = a right answer stays in green, in all the games. 30c = 🎯 missions in Jerusalem, live for everyone.** 30b = the new Jerusalem in clear areas is live for everyone, with a one-time "Jerusalem was rebuilt!" note. 30a = the same, private.
 
-## Latest (2026-12-30d): a right answer stays in GREEN, in every game
+## Latest (2026-12-30e): 👆 the helping hand, and the shelf in the right order
+- Daniel: "just make sure the thing you need to buy shows up first in the buying shelf, and maybe you could use little hands as pointers for what they need to click on at any time until they complete the missions".
+- **Shelf:** what my mission or order needs is first and shines, on Buy and on Sell.
+- **Hand (market/market-hand.js):** nothing tapped for 4 seconds = a hand on the next thing to tap (a right sentence to say, or a work exercise: 8 seconds; after following it, the next hand comes in 2). Everywhere in a mission: name, welcome, 🧭, bus, shops, paying, barber, clothes, jobs, order board, renting, my stall. Any tap hides it. No hand when the missions are done or hidden, or in Mexico / Seattle / Berlin / math (no missions there yet).
+- **No hand in the word questions** (✨, fruit, trees): it would give the answer away and make the Auto level think the player knows the word.
+- **No money for the mission:** the card and the hand lead to a job in a restaurant; "Save money for shopping." is new.
+- **Real bug fixed:** things put into my stall's boxes ("Put my bag in the boxes", "Arrange it for me", things taken off a table) vanished, since 27 December or earlier. Two functions had the same name (`mkStock`), and the later one won. What left a trace in the save comes back once, with a note ("📦 Your lost things are back").
+- Checked by code: a pretend player who taps ONLY where the hand points did the missions in groups (also with ₪3 and ₪20); older tests in Hebrew, Spanish, German, English and math; the two other games with questions. NOT checked: a real phone, the new Hebrew by a speaker.
+- The test tools are kept in `plans/test-rig/` now (never uploaded); how to use them: NEXT_SESSION.md.
+
+## 2026-12-30d: a right answer stays in GREEN, in every game
 - Daniel: "when chopping trees or picking fruit instead of holding the question in green after a right answer, the window goes away for a second" and "it should not just be for the market, i think its a problem in all games".
 - quiz.js: the right button turns green, "✅ Correct!" shows in the window, and it stays `RIGHT_ANSWER_HOLD` (0.8 s); then `onCorrect`. Market Traders: `MK.quizHold` (1.1 s). A task with more questions (tree, rare find, shop item, a gate owed after a splat) goes on in the SAME window, without closing.
 - Used by: Market Traders (finds, fruit, trees), Capture the Flag (shop, flag, rock, frozen), Hermon Racing (boulder, rock wall, splats, owed gates). Gamla Tower, Word by Word and the race gates have no question window.
