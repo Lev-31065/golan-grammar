@@ -1,16 +1,17 @@
 # Next session
 
 ## DO FIRST: the teacher's plan (approved by Daniel 2026-12-29)
-Live: **v 2026-12-30a** = steps 1, 2, 3 and 4b (the new Jerusalem, private). One step at a time; Daniel tests after each.
+Live: **v 2026-12-30b** = steps 1 to 4 (the new Jerusalem, for everyone). One step at a time; Daniel tests after each.
 1. **DONE (29a)**: short instructions in two columns, picture welcome, one feeding for pets.
 2. **DONE (29b)**: a sparkle for every find, then it flies into 🎒 (market-reward.js). NO bank strip (Daniel). Idea: use `mkFlyTo` for buying at a shop too (in step 3; the bag button is hidden there).
 3. **DONE (29c)**: clearer traders (market-trade.js), 285 shorter spoken lines. Ask Daniel: does he like the two big buttons and the thought bubbles? Can the teacher check the new Hebrew?
-4. **Jerusalem in clear areas** (NOT circles). 4a DONE (picture approved). **4b DONE (30a): live but private, `?newmap=1`.** Code: market/market-jerusalem.js + market/market-tiles.js (see AGENTS.md).
-   - **4c, NEXT, after Daniel has tried it on his phone:** put it live for everyone: in market-jerusalem.js make `MKJ_ON` always true (keep `?newmap=0` = the old map for one version), bump, upload. Then a "The city was rebuilt!" note once for old players (where is my stall / my home, with 🧭), and later delete the old Jerusalem code (mkmJerusalem, mkmStreets, mkmOldCity, the old MKM_* places; check first that the other countries don't use them).
+4. **Jerusalem in clear areas** (NOT circles). 4a DONE (picture approved). **4b, 4c DONE (30b): live for everyone.** Only Daniel and his sister really play, so he doesn't need private test links for most things. Code: market/market-jerusalem.js + market/market-tiles.js (see AGENTS.md).
+   - Later, when he is happy with it: delete the old Jerusalem code and `?newmap=0` (mkmJerusalem, mkmStreets, mkmOldCity, the old MKM_* places; check first that the other countries don't use them).
    - Ask Daniel: is walking smooth and is the picture sharp on his phone? Too much park, or right? The bottom right is a big empty park (idea: a lake, a playground, a place for pets). The entrance stall costs ₪900 and the two cheap stalls ₪500, all on the same street now: fine, or the same price?
    - Ask Daniel: are the thought bubbles above traders helpful, or too much? The teacher should check the new Hebrew.
-   - Test rig (t6.js in the 2026-12-30 scratchpad): `s=nach` (Nachlaot grows; `&at=end|big`), `s=tiles`, `s=paths`, `s=cost`, `s=newmap`; every old test runs on the new map with `&newmap=1`.
-5. **Missions, area by area** (new market/market-missions.js): one card, a picture, one short sentence, 🧭; for everyone, can be skipped; old players start at the first one they haven't done.
+   - Small thing seen: in Mexico the place's name at the top is cut off when it is long ("Mercado de Coyoacán").
+   - Test rig (t6.js in the 2026-12-30 scratchpad): `s=nach` (Nachlaot grows; `&at=end|big`), `s=tiles`, `s=paths`, `s=cost`, `s=newmap`; `s=city` (the "rebuilt" note); every test runs on the new map now, `&newmap=0` = the old one.
+5. **NEXT: Missions, area by area** (new market/market-missions.js): one card, a picture, one short sentence, 🧭; for everyone, can be skipped; old players start at the first one they haven't done.
 6. The teacher tries again; then Mexico, Seattle, Berlin.
 
 **New ideas from Daniel (2026-12-29), each its own step after these:** a real use for furniture, fridges and shelves; prizes for opening the game. Better pet pictures and more kinds of pets (Daniel: "later you can improve pet visuals and variety"; only cats, dogs and hyraxes live on the street now).

@@ -15,9 +15,9 @@
 // It replaces mkmJerusalem (market-map.js) and the places in MKM_BOARD, MKM_ALLEYS, MKM_FOOD, MKM_FOOD_ROW, MKM_EGOZ,
 // MK_FRUIT and MK_ESTATE.il. Nobody loses anything: a stall or a house is saved by its NAME, and every name is still here.
 // The map is big, so it is drawn in pieces (z.tiled: market-tiles.js).
-// Still private: only with ?newmap=1 in the address (MKJ_ON). The new map is its own room for the other players
+// Live for everyone since 2026-12-30b; ?newmap=0 in the address = the old map, for now. The new map is its own room for the other players
 // (mkNetZone), so nobody sees people walking through walls.
-const MKJ_ON = new URLSearchParams(location.search).get("newmap") === "1";
+const MKJ_ON = new URLSearchParams(location.search).get("newmap") !== "0";
 const MKN = {
   top: 7,                                  // the first row of the areas (above it: the road, a strip of park)
   old: [5, 30, 30], center: [45, 14], shuk: [85, 26], stalls: [121, 30],   // x, width(, height)
@@ -327,4 +327,40 @@ if (MKJ_ON) {
   // people on the old map and people on the new one don't see each other
   const netZoneBefore = mkNetZone;
   mkNetZone = function () { return (mk.zone && mk.zone.room) || netZoneBefore(); };
+
+  // Players who knew the old map: told once, with a trail to their stall and their home.
+  const welcomeBefore = mkWelcome;
+  mkWelcome = function (...args) { mkSave().newCity = 1; return welcomeBefore(...args); }; // (new to a new player: everything)
+  const tickBefore = mkTick;
+  mkTick = function (dt) {
+    tickBefore(dt);
+    mk.cityT = (mk.cityT || 0) + dt;
+    if (mk.cityT < 1.5) return;
+    mk.cityT = 0;
+    try { mkjNews(); } catch (error) { reportProblem(error, "market new city"); }
+  };
+}
+
+function mkjNews() {
+  const s = mkSave();
+  if (s.newCity || !s.welcomed || mk.country !== "il" || !mk.zone || !mk.zone.nachN && mk.zone.nachN !== 0) return;
+  if (mk.busy || mk.scene || mk.home || !document.getElementById("mk-panel").hidden) return; // (wait for a quiet moment)
+  s.newCity = 1; mkStore();
+  const body = mkPanel("🏗️", "Jerusalem was rebuilt!", "יְרוּשָׁלַיִם נִבְנְתָה מֵחָדָשׁ!").querySelector(".mk-panel-body");
+  body.append(
+    mkPicRow("⛲", "City center: food, haircuts, clothes.", "מֶרְכַּז הָעִיר: אֹכֶל, תִּסְפֹּרֶת וּבְגָדִים."),
+    mkPicRow("🏰", "Old City: handmade things.", "הָעִיר הָעַתִּיקָה: דְּבָרִים בַּעֲבוֹדַת יָד."),
+    mkPicRow("🍋", "The shuk, and stalls for rent.", "הַשּׁוּק, וְדוּכָנִים לְהַשְׂכָּרָה."),
+    mkPicRow("🏘️", "Nachlaot: all the homes.", "נַחְלָאוֹת: כָּל הַבָּתִּים."),
+  );
+  const own = mkOwn(), button = (en, he, go) => {
+    const b = mkNode("button", "mk-act" + (go ? "" : " mk-good-act"));
+    b.type = "button"; setBilingual(b, en, he);
+    b.addEventListener("click", () => { mkClosePanel(); if (go) go(); });
+    body.append(b);
+  };
+  const here = (id) => { const e = id && mkEstate(id); return e && !e.zone; }; // (a cottage by the forest didn't move)
+  if (here(own.shop)) button("🧭 Show me my stall", "🧭 אֵיפֹה הַדּוּכָן שֶׁלִּי?", () => mkNavTo("market", "mine"));
+  if (here(own.house)) button("🧭 Show me my home", "🧭 אֵיפֹה הַבַּיִת שֶׁלִּי?", () => mkNavTo("market", "home"));
+  button("👍 Let's go!", "👍 יַאלְלָה!");
 }
