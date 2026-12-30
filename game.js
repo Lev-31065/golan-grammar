@@ -765,7 +765,7 @@ function backToHome(english, hebrew) {
   for (const id of Object.keys(players)) delete players[id];
   roomDeckId = null; // the next room will tell us its words
   phoneGame().clear(); // forget the game (and close its popups)
-  closeQuiz();
+  dropQuiz();
   leaveEl.hidden = true;
   setHomeButtons(true);
   if (wasPublic) {
@@ -1338,7 +1338,7 @@ function changePhase(phase) {
     setTimeout(showRotateTip, 1200);
     iphoneTipOnce(); // (iPhone: how to play full screen)
   } else if (phase === "over") {
-    closeQuiz();
+    dropQuiz();
     playSound("win");
     countGame("game_end");
   }

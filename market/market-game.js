@@ -536,10 +536,10 @@ function mkPickUp(spot) {
     const title = `✨ Answer to pick up: ${mkEnName(item)}${need > 1 ? ` (${got + 1} of ${need})` : ""}`;
     const titleHe = `✨ עוֹנִים וּמְרִימִים: ${mkLang() === "he" ? item.t : item.n}${need > 1 ? ` (${got + 1} מִתּוֹךְ ${need})` : ""}`;
     openQuiz({
-      title, titleHe,
-      onCorrect: () => {
+      title, titleHe, hold: MK.quizHold,
+      onCorrect: ({ closed } = {}) => {
         got++;
-        if (got < need) { mkLater(0.9, ask); return; }
+        if (got < need) { if (closed) mk.busy = false; else ask(); return; }
         mk.busy = false;
         mk.spots = mk.spots.filter((s) => s !== spot);
         mk.respawns.push(mk.time + MK.findAgain[0] + Math.random() * (MK.findAgain[1] - MK.findAgain[0]));

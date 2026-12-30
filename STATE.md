@@ -1,8 +1,15 @@
 # State
 
-**Session 2026-12-30: 30c = 🎯 missions in Jerusalem, live for everyone.** 30b = the new Jerusalem in clear areas is live for everyone, with a one-time "Jerusalem was rebuilt!" note. 30a = the same, private.
+**Session 2026-12-30: 30d = a right answer stays in green, in all the games. 30c = 🎯 missions in Jerusalem, live for everyone.** 30b = the new Jerusalem in clear areas is live for everyone, with a one-time "Jerusalem was rebuilt!" note. 30a = the same, private.
 
-## Latest (2026-12-30c): 🎯 MISSIONS (step 5 of 6)
+## Latest (2026-12-30d): a right answer stays in GREEN, in every game
+- Daniel: "when chopping trees or picking fruit instead of holding the question in green after a right answer, the window goes away for a second" and "it should not just be for the market, i think its a problem in all games".
+- quiz.js: the right button turns green, "✅ Correct!" shows in the window, and it stays `RIGHT_ANSWER_HOLD` (0.8 s); then `onCorrect`. Market Traders: `MK.quizHold` (1.1 s). A task with more questions (tree, rare find, shop item, a gate owed after a splat) goes on in the SAME window, without closing.
+- Used by: Market Traders (finds, fruit, trees), Capture the Flag (shop, flag, rock, frozen), Hermon Racing (boulder, rock wall, splats, owed gates). Gamla Tower, Word by Word and the race gates have no question window.
+- Grabbing the flag and buying reach the referee at the moment of the answer (`onRight`). ✕ while green: the answer counts. Game over while green: dropped (`dropQuiz`).
+- Tested headless with real offline rooms (flag game, race) and the market; not on a real phone. In a race the 0.8 s also counts for a sled that is stopped.
+
+## 2026-12-30c: 🎯 MISSIONS (step 5 of 6)
 One card under the top bar: a picture, one short sentence, how far I am, 🧭. One mission at a time (market/market-missions.js).
 - **14 missions, area by area:** lemons from the tree → Uzi · tomatoes from Moshiko → Sasson's falafel · find 2 ✨ · haircut · new clothes · a first shift in a restaurant · an order from the board · old silver → Saadia · linen → Aviva · branches from the forest → Nachum · rent a stall · sell something there · rent a home · salt from the Dead Sea → Uzi. Each one pays ₪20 to ₪120.
 - **Tap the card = go there** (trail + walking; it opens the shop, the tree's question, the bus list). Not enough money for a haircut / stall / home: the card shows a money bar, and a tap opens the guide's ideas.
@@ -693,7 +700,7 @@ Daniel 2026-12-14 on 14q: "the rocks don't need to have so much detail. Make the
 - **After a game:** the winner screen shows for `WINNER_SCREEN_TIME` (6 s), then everyone goes back to the teams screen automatically. Tested on phones.
 - **Leaving:** 🚪 button in the game and 🏠 Home in the lobby, with an "Are you sure?" popup. Tested on phones. (The popups use z-index 40; the screens are 30.)
 - **Rejoining:** joining mid-game works. The room code shows on the left edge during play. A joiner's last room code is pre-filled for 3 hours. The same nickname goes back on the same team (`server.pastTeams`). The 2026-11-08 rejoin fixes (timer reset on clock jumps, auto re-join, replacing a silent same-name player) were tested by Daniel; no problems reported.
-- **Questions:** the popup closes instantly after a right answer. A flag-grab question closes by itself if the flag returns home or someone else grabs it.
+- **Questions:** a right answer stays in green for a moment (since 2026-12-30d), then the popup closes or shows the next question. A flag-grab question closes by itself if the flag returns home or someone else grabs it.
 - **Voice (`speech.js`) (silent on Daniel's Pixel right now, see Known problem):** reads the English when a question opens, the Hebrew after a wrong answer, and a recap after a right answer. 🗣️ turns it on/off.
 - **Flashcards (`progress.js`):** spaced repetition. Settings in `REVIEW_STEPS` in `rules.js`.
 - **Logins (`account.js` + Supabase):** email + password or a sign-in link, 13+ checkbox. Progress follows the account. Tested live.

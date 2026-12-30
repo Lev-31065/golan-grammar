@@ -1868,7 +1868,7 @@ function startSplat(kind) {
     penguin: ["🐧 A penguin knocked you over! Answer to get going", "🐧 פִּינְגְּוִין הִפִּיל אֶתְכֶם! עֲנוּ כְּדֵי לְהַמְשִׁיךְ"],
   }[kind];
   // (Never the same word as the gate just ahead: that one is asked at the gate.)
-  openQuiz({ title: titles[0], titleHe: titles[1], closable: false, avoid: gateQuestion ? gateQuestion.entry : null, onCorrect: () => {} });
+  openQuiz({ title: titles[0], titleHe: titles[1], closable: false, avoid: gateQuestion ? gateQuestion.entry : null, onCorrect: nextOwedGate });
 }
 
 // The mess on the screen: big splashes (mango: orange juice; rimon: red juice with seeds;
@@ -2030,6 +2030,11 @@ const GATE_SPOT = { x: 0, z: 0, heading: 0 };
 // Riding past a gate far out on the mountain: no question, no boost and no gift, but no bounce
 // either. (Daniel 2026-12-09: being sent back to the path out there was glitchy and confusing,
 // and riding off the path is slow enough already.)
+// Answered right, and I still owe a gate's question? That one straight away, in the same window.
+function nextOwedGate({ closed } = {}) {
+  if (!closed && splat && owedGates.length) askOwedGate();
+}
+
 // A gate I rode through during a splat: its question, now, in the popup (the same word as on the gate).
 function askOwedGate() {
   const owed = owedGates.shift();
@@ -2038,11 +2043,12 @@ function askOwedGate() {
     title: `🚩 Gate ${owed.gate.number + 1}: you rode through it. Now its question!`,
     titleHe: `🚩 שַׁעַר ${owed.gate.number + 1}: עַכְשָׁו הַשְּׁאֵלָה שֶׁלּוֹ!`,
     entry: owed.entry, closable: false,
-    onCorrect: () => {
+    onCorrect: (how) => {
       boostUntil = gameTime + RACE.boostTime;
       sendToServer({ type: "gift", gate: owed.gate.number });
       playSound("boost");
       playSound("item");
+      nextOwedGate(how);
     },
   });
 }
@@ -2507,7 +2513,7 @@ function forgetGates() {
 
 // A hit question (mango, rimon, pigeon) and the gate questions owed while it was up: all gone.
 function dropHitQuestion() {
-  if (splat || owedGates.length) closeQuiz();
+  if (splat || owedGates.length) dropQuiz();
   splat = null;
   owedGates.length = 0;
   owedEntry = null;

@@ -133,14 +133,18 @@ function startBuying(id) {
   openQuiz({
     title: `${item.icon} ${item.name}: question ${questionNumber} of ${item.cost}`,
     titleHe: `${item.nameHe}: שְׁאֵלָה ${questionNumber} מִתּוֹךְ ${item.cost}`,
-    onCorrect: () => {
+    // (Paid and bought at the very moment of the last right answer: knocked out while it's still green? It's mine.)
+    onRight: () => {
       shopPaid[id] = questionNumber;
-      if (questionNumber < item.cost) {
-        startBuying(id); // not paid off yet: straight on to the next question
-        return;
-      }
+      if (questionNumber < item.cost) return;
       delete shopPaid[id];
       sendToServer({ type: "buy", item: id });
+    },
+    onCorrect: ({ closed } = {}) => {
+      if (questionNumber < item.cost) {
+        if (!closed) startBuying(id); // not paid off yet: straight on to the next question
+        return;
+      }
       if (item.kind === "wear") {
         // Boots: you wear them, so they're not in your hand or your toolbar.
         const p = myPlayer();
@@ -524,7 +528,8 @@ function pressFlagButton() {
   openQuiz({
     title: `🚩 Answer correctly to grab the ${TEAM_NAMES[flag.team]} flag`,
     titleHe: `עוֹנִים נָכוֹן וְתוֹפְסִים אֶת ${TEAM_HE[flag.team].flag}`,
-    onCorrect: () => {
+    onRight: () => { // (right away, so nobody else takes it while the answer is still green)
+      flagQuizTeam = null; // (it's mine now: checkFlagQuiz must not close the window)
       sendToServer({ type: "grab", flag: flag.team });
       playSound("grab");
     },

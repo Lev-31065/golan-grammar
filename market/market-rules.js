@@ -37,6 +37,7 @@ const MK = {
   fixtureSlots: { table: 4, shelf: 6, crate: 3, basket: 3, case: 3, rack: 4, barrel: 2 }, // my stall's furniture: places for things
   dayStart: 8 * 60,      // the clock starts at 8:00 in the morning
   dayMinutes: 12,        // one day in the game = 12 real minutes
+  quizHold: 1100, // after a right answer the question stays, in green, this long (milliseconds); then the next one or the reward
   regrow: { pine: 25, oak: 30, carob: 30, almond: 30, olive: 40, /* (trees: a stump for a long while, 2026-12-24f) */ branch: 3, mud: 2, salt: 2 }, // real minutes until a gather spot is back
   hearts: 100,           // friendship points per heart (10 hearts = best friends)
   heartDiscount: 0.015,  // each heart makes a trader's prices this much lower

@@ -1,7 +1,7 @@
 # Next session
 
 ## DO FIRST: the teacher's plan (approved by Daniel 2026-12-29)
-Live: **v 2026-12-30c** = steps 1 to 5 (the missions, for everyone). One step at a time; Daniel tests after each.
+Live: **v 2026-12-30d** = steps 1 to 5 (the missions, for everyone) + a right answer stays in green in all the games. One step at a time; Daniel tests after each.
 1. **DONE (29a)**: short instructions in two columns, picture welcome, one feeding for pets.
 2. **DONE (29b)**: a sparkle for every find, then it flies into 🎒 (market-reward.js). NO bank strip (Daniel). Idea: use `mkFlyTo` for buying at a shop too (in step 3; the bag button is hidden there).
 3. **DONE (29c)**: clearer traders (market-trade.js), 285 shorter spoken lines. Ask Daniel: does he like the two big buttons and the thought bubbles? Can the teacher check the new Hebrew?

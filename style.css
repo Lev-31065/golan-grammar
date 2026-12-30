@@ -492,7 +492,7 @@ button, select, input { touch-action: manipulation; }
 .quiz-choice:active { transform: scale(0.97); }
 .quiz-choice.correct { border-color: #16a34a; background: #dcfce7; }
 .quiz-choice.wrong { border-color: #dc2626; background: #fee2e2; }
-.quiz-feedback { min-height: 22px; margin: 12px 0 0; font-size: 16px; font-weight: 600; }
+.quiz-feedback { min-height: 36px; margin: 12px 0 0; font-size: 16px; font-weight: 600; }
 .quiz-feedback.good { color: #15803d; }
 .quiz-feedback.bad { color: #b91c1c; }
 
@@ -512,7 +512,7 @@ button, select, input { touch-action: manipulation; }
   .quiz-choices { gap: 6px; }
   .quiz-choice { min-height: 44px; padding: 4px 8px; font-size: 21px; }
   .quiz-choices.long .quiz-choice { font-size: 19px; }
-  .quiz-feedback { min-height: 18px; margin: 4px 0 0; font-size: 14px; }
+  .quiz-feedback { min-height: 32px; margin: 4px 0 0; font-size: 14px; }
   .quiz-panel .close-button { top: 6px; right: 6px; width: 30px; height: 30px; }
   /* The shop: small cards, 4 in a row (picture, name, price), so the whole shop fits
      with the game still showing round it. (Daniel 2026-11-18: it was too big. The long

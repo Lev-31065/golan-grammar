@@ -334,12 +334,12 @@ function mkGather(p) {
     const titleEn = g.questions > 1 ? `${g.tool === "axe" ? "🪓 Chop!" : "✨ Gather!"} (${got + 1} of ${g.questions})` : g.tool === "bucket" ? "🪣 Scoop!" : g.fruit ? "🧺 Pick!" : "✨ Gather!";
     const titleHe = g.questions > 1 ? `${g.tool === "axe" ? "🪓 חוֹטְבִים!" : "✨ אוֹסְפִים!"} (${got + 1} מִתּוֹךְ ${g.questions})` : g.tool === "bucket" ? "🪣 מְמַלְּאִים!" : g.fruit ? "🧺 קוֹטְפִים!" : "✨ אוֹסְפִים!";
     openQuiz({
-      title: titleEn, titleHe,
-      onCorrect: () => {
+      title: titleEn, titleHe, hold: MK.quizHold,
+      onCorrect: ({ closed } = {}) => {
         got++;
         playSound(g.sound, 0.8);
         if (g.questions > 2) mkSave().chopping = got < g.questions ? { k: key, got } : null;
-        if (got < g.questions) { mkLater(0.8, ask); return; }
+        if (got < g.questions) { if (closed) { mk.busy = false; mkStore(); } else ask(); return; }
         mk.busy = false;
         mkSave().gath[mkGatherKey(p)] = Date.now();
         const extra = g.fruit ? 1 + (Math.random() < 0.5 ? 1 : 0) : g.logs ? g.logs - 1 + (Math.random() < 0.4 ? 1 : 0) : Math.random() < 0.3 ? 1 : 0; // (a fruit tree gives 2 or 3)

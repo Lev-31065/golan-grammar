@@ -3,7 +3,8 @@
 // Other code opens it like this:
 //     openQuiz({ title: "Earn the hammer", onCorrect: () => { ...reward... } });
 // Rules:
-//   • Right answer → the popup closes instantly and onCorrect() runs (you get your reward).
+//   • Right answer → it turns green and stays for a moment, then onCorrect() runs (you get your reward)
+//     and the popup closes, or shows the next question if onCorrect() opened one.
 //   • Wrong answer → you see the right answer, wait 3 seconds, then get a NEW question.
 //   • Closing the popup doesn't skip the wait — reopening it makes you finish waiting.
 //
@@ -16,12 +17,15 @@
 //   • A new question always stops whatever is still being read.
 
 const WRONG_ANSWER_WAIT = 3; // seconds
+const RIGHT_ANSWER_HOLD = 800; // milliseconds: a right answer stays on the screen in green this long (Market Traders: MK.quizHold)
 
 const quiz = {
   open: false,
   entry: null,          // the word being asked right now
   locked: false,        // true after you've picked an answer (so you can't click twice)
   onCorrect: null,
+  hold: 0,        // stay open this long after a right answer, in milliseconds
+  finish: null,   // while the right answer is green: what happens next
   waitUntil: 0,         // time (in ms) when the wrong-answer wait ends
   timer: null,
   missed: [],           // words you got wrong since your last right answer (read again at the end)
@@ -80,11 +84,18 @@ function buildChoices(entry) {
 // titleHe is the Hebrew for the title (shown underneath it).
 // entry = ask THIS word (and again after a wrong answer), like a race gate's word.
 // avoid = never this word (like the word on the race gate just ahead).
-function openQuiz({ title, titleHe, onCorrect, closable = true, entry = null, avoid = null }) {
+// hold = how long the window stays after a right answer, with the answer in green (milliseconds); onCorrect runs after
+// that. Does onCorrect open the next question? Then the window never goes away in between. onCorrect gets
+// { closed: true } when the window was closed while it was green (✕, knocked out…): the answer counts, but ask nothing more.
+// onRight = something that can't wait for that: it runs at the very moment of the right answer (grabbing the flag).
+function openQuiz({ title, titleHe, onCorrect, onRight = null, closable = true, entry = null, avoid = null, hold = RIGHT_ANSWER_HOLD }) {
   quiz.open = true;
+  quiz.hold = hold;
+  quiz.finish = null;
   quiz.fixedEntry = entry;
   quiz.avoid = avoid;
   quiz.onCorrect = onCorrect;
+  quiz.onRight = onRight;
   quiz.closable = closable;
   quizCloseButton.hidden = !closable;
   setBilingual(quizTitle, title, titleHe);
@@ -93,6 +104,7 @@ function openQuiz({ title, titleHe, onCorrect, closable = true, entry = null, av
 }
 
 function closeQuiz() {
+  if (quiz.finish) { quiz.finish(true); return; } // (closed while the right answer was green)
   const wasOpen = quiz.open;
   quiz.open = false;
   quizEl.hidden = true;
@@ -103,6 +115,12 @@ function closeQuiz() {
     quiz.missed = [];
     quizSafely("voice", () => speakSteps(speechInstead() || missed.map((entry) => ({ card: entry, lines: [englishLine(entry), hebrewLine(entry)] }))));
   }
+}
+
+// The game itself is over (or I left it): close the question, and forget a reward that was about to come.
+function dropQuiz() {
+  quiz.finish = null;
+  closeQuiz();
 }
 
 // If you still have to wait from a wrong answer, show a countdown first.
@@ -201,20 +219,29 @@ function choose(button) {
     if (quiz.missed.length === 0 && typeof raceFirstTry === "function") quizSafely("corn", raceFirstTry);
     // Read it back: Hebrew, then English + Hebrew, then every word you missed.
     const entry = quiz.entry;
-    const steps = [{ card: entry, lines: [hebrewLine(entry), englishLine(entry), hebrewLine(entry)] }];
+    // (No card for the first one: the window is still up then, with the word in green.)
+    const steps = [{ card: null, lines: [hebrewLine(entry)] }, { card: entry, lines: [englishLine(entry), hebrewLine(entry)] }];
     for (const missedEntry of quiz.missed) {
       steps.push({ card: missedEntry, lines: [englishLine(missedEntry), hebrewLine(missedEntry)] });
     }
     quiz.missed = [];
-    // Close the popup RIGHT AWAY so you can move again with no delay.
-    // A small "Correct!" message pops up over the game instead.
-    // (If the reward shows its own message, like "You earned the Hammer!",
-    // that message simply replaces this one.)
-    closeQuiz();
+    // The answer turns green and the window stays for a moment (Daniel 2026-12-30: in all the games; before that
+    // it closed right away). Then the reward, or the next question in the same window.
+    quiz.finish = (closed) => {
+      quiz.finish = null;
+      clearInterval(quiz.timer);
+      quiz.open = false;
+      // The reward ALWAYS runs, even if something else went wrong.
+      if (onCorrect) quizSafely("reward", () => onCorrect({ closed: closed === true }));
+      if (!quiz.open) closeQuiz(); // (no next question: now the window goes away)
+    };
+    clearInterval(quiz.timer);
+    quiz.timer = setTimeout(() => { if (quiz.finish) quiz.finish(false); }, quiz.hold);
+    button.classList.add("correct");
+    quizFeedback.className = "quiz-feedback good";
+    quizSafely("message", () => setBilingual(quizFeedback, "✅ Correct!", "נָכוֹן!"));
+    if (quiz.onRight) quizSafely("reward now", quiz.onRight);
     quizSafely("voice", () => speakSteps(speechInstead() || steps));
-    quizSafely("message", () => showToast("✅ Correct!", "נָכוֹן!"));
-    // The reward ALWAYS runs, even if something above went wrong.
-    if (onCorrect) quizSafely("reward", onCorrect);
   } else {
     quizSafely("sound", () => playSound("wrong"));
     if (!retry) quizSafely("saving", () => recordAnswer(quiz.entry, false));
@@ -234,7 +261,7 @@ function choose(button) {
   }
 }
 
-quizCloseButton.addEventListener("click", closeQuiz);
+quizCloseButton.addEventListener("click", () => closeQuiz()); // (looked up at the click: the market adds to closeQuiz)
 
 // Keyboard players can press 1, 2, 3 or 4 to answer.
 window.addEventListener("keydown", (event) => {
