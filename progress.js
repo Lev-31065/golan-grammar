@@ -209,6 +209,7 @@ let lastAskedKey = null; // so you never get the same word twice in a row
 // fits = (optional) a test a word should pass, like Gamla Tower's "answers not too long". It is SOFT:
 // if no word of the level passes it, any word can still be asked.
 function pickNextWord(avoid, fits) {
+  levelCheck(); // (my real level, the same in every game: game.js)
   const avoidKey = avoid ? wordKey(avoid) : null;
   const notLast = WORDS.filter((w) => wordKey(w) !== lastAskedKey && wordKey(w) !== avoidKey);
   const anyWord = notLast.length > 0 ? notLast : WORDS;

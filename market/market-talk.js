@@ -104,8 +104,8 @@ const MK_TALK_MORE = {
 // thing (a customer who repeats an order says it the same way).
 function mkTalkPick(set, key, row, seed) {
   const more = MK_TALK_MORE[set] && MK_TALK_MORE[set][key];
-  const L = mkLang(), rows = [row, ...((more && more[L]) || [])];
-  if (rows.length < 2) return row;
+  const L = mkLang(), rows = mkSpeechCut([row, ...((more && more[L]) || [])]); // (as hard as my level: market-speech.js)
+  if (rows.length < 2) return rows[0];
   let k;
   if (seed !== undefined) { k = 7; for (const ch of String(seed)) k = (k * 31 + ch.codePointAt(0)) % 100003; } else k = Math.floor(Math.random() * rows.length);
   return rows[k % rows.length];

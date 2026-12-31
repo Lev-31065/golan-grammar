@@ -144,7 +144,9 @@ function mkLineOf(line) {
 // Fill in {price}, {offer}, {item}, {name}, {color}, {cat}. Numbers become words in the learning line and ₪30 in the other.
 function mkFill(line, v = {}) {
   let { t, n } = mkLineOf(line);
-  const put = (key, learn, native) => { t = t.split(`{${key}}`).join(learn); n = n.split(`{${key}}`).join(native); };
+  // (a number that starts a new sentence gets its capital letter: "No. Cuarenta pesos.")
+  const start = (text, key, word) => text.replace(new RegExp(`([.!?]\\s+[¿¡„"(]*)\\{${key}\\}`, "g"), (all, before) => before + String(word).replace(/^\p{Ll}/u, (ch) => ch.toUpperCase()));
+  const put = (key, learn, native) => { t = start(t, key, learn).split(`{${key}}`).join(learn); n = start(n, key, native).split(`{${key}}`).join(native); };
   for (const key of ["price", "offer"]) {
     if (v[key] === undefined) continue;
     if (typeof v[key] === "number") put(key, mkWords(v[key], mk.country), mkDigits(v[key], mk.country));
@@ -163,7 +165,8 @@ function mkPhrase(key, v) { return mkFill(mkPick(MK_SAY[mkLang()][key]), v); }
 function mkTheir(person, key, v, fallback) {
   // ({name} in their own line, with no other name given = their own name: "Tell all your friends about {name}!")
   if (person && person.name && !(v && v.name)) v = { ...(v || {}), name: person.name };
-  const lines = person && person.lines && person.lines[key];
+  let lines = person && person.lines && person.lines[key];
+  if (lines && lines.length) lines = mkSpeechLines(key, lines, person); // (as hard as my level: market-speech.js)
   if (lines && lines.length) return mkFill(mkPick(lines), v);
   return fallback ? mkPhrase(fallback, v) : { t: "…", n: "…" };
 }
@@ -538,7 +541,7 @@ function mkPickUp(spot) {
     const title = `✨ Answer to pick up: ${mkEnName(item)}${need > 1 ? ` (${got + 1} of ${need})` : ""}`;
     const titleHe = `✨ עוֹנִים וּמְרִימִים: ${mkLang() === "he" ? item.t : item.n}${need > 1 ? ` (${got + 1} מִתּוֹךְ ${need})` : ""}`;
     openQuiz({
-      title, titleHe, hold: MK.quizHold,
+      title, titleHe, hold: MK.quizHold, keep: spot, // (✕ and tap it again = the same question)
       onCorrect: ({ closed } = {}) => {
         got++;
         if (got < need) { if (closed) mk.busy = false; else ask(); return; }
@@ -664,6 +667,7 @@ function mkOpenAlbum() {
   const have = all.filter((it) => s.album[it.id]).length;
   const panel = mkPanel("📖", `My album: ${have} of ${all.length}`, `הָאַלְבּוֹם שֶׁלִּי: ${have} מִתּוֹךְ ${all.length}`);
   const body = panel.querySelector(".mk-panel-body");
+  mkBagTabs(body, "album"); // (the backpack window: market-bag.js)
   const used = new Set();
   for (const page of MK_ALBUM_PAGES) {
     const list = all.filter((it) => !used.has(it.id) && (page.cats ? page.cats.includes(it.cat) : true));
@@ -1629,7 +1633,7 @@ function mkFloat(text) {
 function mkOpenChat(person) {
   mk.scene = { kind: "chat", person, mood: "happy", enterAt: 0, talkUntil: 0, said: 0 };
   mkOpenSceneShell(person.name[0], person.name[1]);
-  let lines = shuffle([...(person.lines && person.lines.chat) || []]);
+  let lines = shuffle([...mkSpeechLines("chat", person.lines && person.lines.chat, person)]);
   if (typeof mkFridayChat === "function") lines = mkFridayChat(lines);
   const next = () => {
     if (!mk.scene) return;
@@ -2024,7 +2028,12 @@ document.getElementById("mk-scene-back").addEventListener("click", () => mkClose
 document.getElementById("mk-bag").addEventListener("click", () => mkOpenBag());
 document.getElementById("mk-book").addEventListener("click", () => mkOpenBook()); // 📜 my tasks and my people (market-life.js)
 document.getElementById("mk-album").addEventListener("click", mkOpenAlbum);
-document.getElementById("mk-panel-close").addEventListener("click", () => mkClosePanel()); // (an arrow, same reason)
+// (on the first "Who are you?" page the ✕ leaves the game: nothing is started yet, and next time it asks again. Daniel 2026-12-31)
+document.getElementById("mk-panel-close").addEventListener("click", () => {
+  const first = document.getElementById("mk-panel").classList.contains("mk-first");
+  mkClosePanel(); // (called by name here: other files wrap it)
+  if (first) mkLeave();
+});
 window.addEventListener("resize", () => { if (mk.on) mkResize(); });
 
 // ▶ on Market Traders' page starts it (game.js asks SOLO_GAMES, site.js).

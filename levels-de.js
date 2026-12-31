@@ -32,61 +32,6 @@ const CHECKPOINTS_DE = ["level-de-present", "level-de-possessives", "level-de-da
 const LEVELS_DE = [];   // the A parts, in order
 const LEVEL_B_DE = {};  // the B parts, by level id
 
-// Turn the text of a level into questions: { english, hebrew, wrong, hint?, f? }.
-// (The game's old names: "english" = the question, here Hebrew; "hebrew" = the answer, here German.)
-function deLines(text, levelId) {
-  const words = [];
-  const answers = (part) => part.split("|").map((s) => s.trim()).filter(Boolean);
-  for (const raw of String(text || "").split(/\r?\n/)) {
-    let line = raw.trim();
-    if (!line || line.startsWith("//")) continue;
-    let hint = "";
-    const hash = line.indexOf(" # ");
-    // (The hint belongs to the boy's part: it comes before any || .)
-    const bars = line.indexOf("||");
-    if (hash !== -1 && (bars === -1 || hash < bars)) {
-      const end = bars === -1 ? line.length : bars;
-      hint = line.slice(hash + 3, end).trim();
-      line = line.slice(0, hash) + " " + line.slice(end);
-    }
-    const [boy, girl] = line.split("||");
-    const equals = boy.indexOf(" = ");
-    if (equals === -1) { console.warn("levels-de.js: no ' = ' in", levelId, raw); continue; }
-    const question = boy.slice(0, equals).trim();
-    const [right, ...wrong] = answers(boy.slice(equals + 3));
-    if (!question || !right) { console.warn("levels-de.js: empty part in", levelId, raw); continue; }
-    const word = { english: question, hebrew: right, wrong: wrong.filter((w) => w !== right) };
-    if (hint) word.hint = hint;
-    if (girl && girl.trim()) {
-      const g = girl.trim();
-      const at = g.endsWith(" =") ? g.length - 2 : g.indexOf(" = ");
-      const herQuestion = at === -1 ? "" : g.slice(0, at).trim();
-      const [fRight, ...fWrong] = answers(at === -1 ? g : g.slice(at + 2));
-      const f = {};
-      if (herQuestion && herQuestion !== question) f.english = herQuestion;
-      if (fRight) { f.hebrew = fRight; f.wrong = fWrong.filter((w) => w !== fRight); }
-      if (Object.keys(f).length) word.f = f;
-    }
-    words.push(word);
-  }
-  return words;
-}
-
-// A long text with a heading line before each level's questions ("## level-de-sein") → one list of
-// questions per level id. (The C lists use it: levels-c-es.js and levels-c-de.js.)
-function linesBySection(text, fileName) {
-  const lists = {};
-  let id = "", lines = [];
-  const close = () => { if (id) lists[id] = (lists[id] || []).concat(deLines(lines.join("\n"), fileName + " " + id)); };
-  for (const raw of String(text || "").split(/\r?\n/)) {
-    const heading = raw.trim().match(/^##\s*(\S+)/);
-    if (heading) { close(); id = heading[1]; lines = []; }
-    else lines.push(raw);
-  }
-  close();
-  return lists;
-}
-
 // Add one level (in order). Its id gets "level-" in front, so its B part is "review-…".
 // basics: true = a very first step (the numbers): before everything, no B part, not in the checkpoints,
 // and Auto never STARTS there.

@@ -1435,4 +1435,16 @@ A new house in Nachlaot, number {} | Una casa nueva en Nachlaot, número {} | Ei
 New homes for rent in Nachlaot! | ¡Casas nuevas en renta en Nachlaot! | Neue Häuser zu vermieten in Nachlaot!
 The city center | El centro | Die Innenstadt
 HaEgoz Street | La calle HaEgoz | Die HaEgoz-Straße
+# ----- Faster loading, the new map, the backpack's tabs (31a) -----
+Loading the game… | Cargando el juego… | Das Spiel wird geladen…
+Building the mountain… | Construyendo la montaña… | Der Berg wird gebaut…
+No internet? The game could not load. Try again. | ¿Sin internet? El juego no se pudo cargar. Inténtalo otra vez. | Kein Internet? Das Spiel konnte nicht geladen werden. Versuch es noch mal.
+Tap a place, then tap Go. | Toca un lugar y luego toca Ir. | Tippe auf einen Ort und dann auf Los.
+🚶 Go | 🚶 Ir | 🚶 Los
+🚌 Bus stop | 🚌 Parada del camión | 🚌 Bushaltestelle
+🍽️ My restaurant | 🍽️ Mi restaurante | 🍽️ Mein Restaurant
+Bag | Mochila | Tasche
+Me | Yo | Ich
+Favors | Favores | Gefallen
+Item book | Álbum | Sammelalbum
 `;

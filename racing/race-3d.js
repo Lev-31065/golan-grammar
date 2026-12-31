@@ -68,7 +68,12 @@ function rough2(x, z) {
 // much the path is tilted there, and whether walls rise or the ground falls away beside it.
 // x = sideways, y = height, z = forward is toward MINUS z.
 
-const P3 = (function buildPath3d() {
+// (Made at the first look at it, like TRACK in race-track.js: it needs the whole mountain.)
+let P3 = {};
+for (const key of ["N", "x", "y", "z", "heading", "cos", "sin", "half", "island", "islandAt", "tilt", "snow", "sand", "yLand", "wallL", "wallR", "drop", "bridge", "tunnel", "woods", "cave", "shelfL", "shelfR", "edgeL", "edgeR", "shL", "shR", "waterIndex", "finishIndex", "lakeY"]) {
+  Object.defineProperty(P3, key, { get() { P3 = buildPath3d(); sortPathIntoSquares(); return P3[key]; } });
+}
+function buildPath3d() {
   const segs = TRACK.segments, map = TRACK.layout;
   const N = segs.length;
   const make = () => new Float32Array(N + 1);
@@ -139,7 +144,7 @@ const P3 = (function buildPath3d() {
   }
   p.lakeY = p.y[Math.min(N, p.finishIndex)];
   return p;
-})();
+}
 
 // ---------- Finding the path near a spot ----------
 // The path wanders all over the mountain (it even crosses over itself), so to shape the
@@ -148,14 +153,14 @@ const P3 = (function buildPath3d() {
 // (Points on the BRIDGE are left out: the ground under a bridge is shaped by the path below it.)
 const NEAR_CELL = 300;
 const NEAR = { cells: new Map(), lists: new Map() };
-(function sortPathIntoSquares() {
+function sortPathIntoSquares() {
   for (let i = 0; i <= P3.N; i += 4) {
     if (P3.bridge[i]) continue;
     const key = Math.floor(P3.x[i] / NEAR_CELL) + "," + Math.floor(P3.z[i] / NEAR_CELL);
     if (!NEAR.cells.has(key)) NEAR.cells.set(key, []);
     NEAR.cells.get(key).push(i);
   }
-})();
+}
 // ---------- ROCK: the rock formations on the mountain (Daniel 2026-12-14) ----------
 // Rock is NOT part of the ground: the ground stays the way it is, and the rock stands on it as
 // its own shape, with sheer faces (buildRock draws it). rockAndCliffs (below landAt) says where
@@ -179,7 +184,11 @@ const NEAR = { cells: new Map(), lists: new Map() };
 //   - and two more lines of them along each side of the path, out on the mountainside.
 // A cliff is solid from below only (rockSolidAt): from the top you ride off it and fly.
 // (And there is the cliff JUMP on the path itself: race-track.js TRACK.cliffs.)
-const ROCK = (function findRock() {
+let ROCK = {}; // (made at the first look, like P3)
+for (const key of ["wedges", "zigs", "gorges", "cliffs", "canyons", "mounts", "caves"]) {
+  Object.defineProperty(ROCK, key, { get() { ROCK = findRock(); return ROCK[key]; } });
+}
+function findRock() {
   const box = (from, to, grow) => {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let n = Math.max(0, from); n <= Math.min(P3.N, to); n++) { x0 = Math.min(x0, P3.x[n]); x1 = Math.max(x1, P3.x[n]); z0 = Math.min(z0, P3.z[n]); z1 = Math.max(z1, P3.z[n]); }
@@ -210,7 +219,7 @@ const ROCK = (function findRock() {
     sinF: P3.sin[c.from], cosF: P3.cos[c.from], sinT: P3.sin[c.to], cosT: P3.cos[c.to],
   }));
   return { wedges, zigs, gorges, cliffs, canyons: TRACK.canyons || [], mounts, caves };
-})();
+}
 // The point of the path between points `from` and `to` that is closest to (px, pz). Fills in
 // rec.j + rec.f (which little piece, and how far along it), rec.lat (how far to the side: minus =
 // left) and rec.y (the path's height there). Gives the distance. (step = how finely it looks first.)
@@ -244,6 +253,7 @@ function pastStrip(rec) {
 
 // Every path point in the squares from (cx0, cz0) to (cx1, cz1), and in the 2 squares beyond them all round.
 function pathPointsIn(cx0, cz0, cx1, cz1) {
+  void P3.N; // (the squares are filled together with P3)
   const list = [];
   for (let cx = cx0 - 2; cx <= cx1 + 2; cx++) for (let cz = cz0 - 2; cz <= cz1 + 2; cz++) {
     const cell = NEAR.cells.get(cx + "," + cz);
@@ -433,6 +443,7 @@ function farAlong(gap) {
 // ground on the higher side of it. Worked out once, the first time anybody asks about the ground
 // (while that is being done there are no mountains yet).
 function mountBases() {
+  void ROCK.mounts; // (make the list first: "based" belongs to the finished one)
   ROCK.based = true;
   const bases = ROCK.mounts.map((m) => { const L = landAt(m.x, m.z); return Math.max(L.baseN, L.baseF); });
   ROCK.mounts.forEach((m, k) => { m.base = bases[k]; });

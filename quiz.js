@@ -31,6 +31,8 @@ const quiz = {
   missed: [],           // words you got wrong since your last right answer (read again at the end)
 };
 
+const quizKept = new Map(); // the questions closed before an answer: keep → { entry, choices } (openQuiz)
+
 const quizEl = document.getElementById("quiz");
 const quizTitle = document.getElementById("quiz-title");
 const quizPrompt = document.getElementById("quiz-prompt");
@@ -87,8 +89,11 @@ function buildChoices(entry) {
 // hold = how long the window stays after a right answer, with the answer in green (milliseconds); onCorrect runs after
 // that. Does onCorrect open the next question? Then the window never goes away in between. onCorrect gets
 // { closed: true } when the window was closed while it was green (✕, knocked out…): the answer counts, but ask nothing more.
+// keep = a name for this question's place ("tree 12"): closed with ✕ before answering? Opening it again with the same name
+// asks the SAME question, with the same answers (Daniel 2026-12-31: ✕ was a way to get an easier one).
 // onRight = something that can't wait for that: it runs at the very moment of the right answer (grabbing the flag).
-function openQuiz({ title, titleHe, onCorrect, onRight = null, closable = true, entry = null, avoid = null, hold = RIGHT_ANSWER_HOLD }) {
+function openQuiz({ title, titleHe, onCorrect, onRight = null, closable = true, entry = null, avoid = null, hold = RIGHT_ANSWER_HOLD, keep = null }) {
+  quiz.keep = keep;
   quiz.open = true;
   quiz.hold = hold;
   quiz.finish = null;
@@ -144,7 +149,8 @@ function askOrWait() {
 }
 
 function showNewQuestion() {
-  quiz.entry = quiz.fixedEntry || pickNextWord(quiz.avoid);
+  const kept = quiz.keep ? quizKept.get(quiz.keep) : null;
+  quiz.entry = quiz.fixedEntry || (kept && kept.entry) || pickNextWord(quiz.avoid);
   quiz.locked = false;
   quizPrompt.textContent = quiz.entry.english;
   quizPrompt.lang = PROMPT_LANG; // (the German course asks in Hebrew: right-to-left)
@@ -165,12 +171,13 @@ function showNewQuestion() {
   quizChoices.innerHTML = "";
   let choices;
   try {
-    choices = buildChoices(quiz.entry);
+    choices = kept ? kept.choices : buildChoices(quiz.entry);
   } catch (error) {
     // Something went wrong picking wrong answers: use 3 random other words instead.
     reportProblem(error);
     choices = shuffle([quiz.entry.hebrew, ...shuffle(WORDS.filter((w) => w.hebrew !== quiz.entry.hebrew)).slice(0, 3).map((w) => w.hebrew)]);
   }
+  if (quiz.keep) quizKept.set(quiz.keep, { entry: quiz.entry, choices });
   // Long sentences get smaller text so they fit in the buttons.
   quizChoices.classList.toggle("long", choices.some((hebrew) => hebrew.length > 22));
   choices.forEach((hebrew, index) => {
@@ -203,6 +210,7 @@ function quizSafely(what, action) {
 function choose(button) {
   if (quiz.locked) return;
   quiz.locked = true;
+  if (quiz.keep) quizKept.delete(quiz.keep); // (answered: next time a new one)
   const correctAnswer = quiz.entry.hebrew;
   const isRight = button.textContent === correctAnswer;
   // Only a FIRST try counts (Daniel 2026-12-13). Missed this word already in this popup (it was just

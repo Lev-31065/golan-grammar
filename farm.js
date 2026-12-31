@@ -794,4 +794,5 @@ function farmRefresh() {
   if (farm.ready && !homeEl.hidden) farmShow(true);
 }
 
-farmShow(!homeEl.hidden); // (the game opens on the home screen)
+// The game opens on the home screen. (A moment later, so the buttons already work while the 3D farm is being made: 2026-12-31.)
+setTimeout(() => farmShow(!homeEl.hidden), 80);

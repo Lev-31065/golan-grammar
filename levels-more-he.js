@@ -16,39 +16,6 @@
 // levels after its own (LEVELS_HE), their B parts to LEVEL_B and their C parts to its C lists.
 // levels-more-es.js, levels-more-de.js and levels-more-en.js use readMoreLevels below too.
 
-// Read one of these texts: { levels: [the A parts, in order], B: { id: list }, C: { id: list }, checkpoints: [ids] }.
-// The checkpoints (✅ reviews) come after the middle new level and after the last one.
-function readMoreLevels(text, fileName) {
-  const more = { levels: [], B: {}, C: {}, checkpoints: [] };
-  let level = null, part = "", lines = [];
-  const close = () => {
-    if (level && part) {
-      const list = deLines(lines.join("\n"), fileName + " " + level.id + " " + part);
-      if (part === "A") level.words = list;
-      if (part === "B" && list.length) { more.B[level.id] = list; level.noB = false; }
-      if (part === "C" && list.length) more.C[level.id] = list;
-    }
-    lines = [];
-  };
-  for (const raw of String(text).split(/\r?\n/)) {
-    const line = raw.trim();
-    const heading = line.match(/^---\s*([ABC])\b/);
-    if (line.startsWith("===")) {
-      close();
-      const [id, first, second] = line.slice(3).split("|").map((s) => s.trim());
-      // (The game's old names: "english" = the name shown first, "hebrew" = the name in the language you learn.)
-      level = { id: "level-" + id, english: first, hebrew: second, words: [], noB: true };
-      more.levels.push(level);
-      part = "";
-    } else if (heading) { close(); part = heading[1]; }
-    else lines.push(raw);
-  }
-  close();
-  const n = more.levels.length;
-  if (n) more.checkpoints = n > 5 ? [more.levels[Math.floor(n / 2) - 1].id, more.levels[n - 1].id] : [more.levels[n - 1].id];
-  return more;
-}
-
 const MORE_HE = readMoreLevels(String.raw`
 === he-nifal | Nif'al verbs: enter, stay, meet | נִפְעַל: נִכְנַס, נִשְׁאַר, נִפְגַּשׁ
 --- A

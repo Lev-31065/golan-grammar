@@ -218,7 +218,7 @@ function wbLevelPool() {
   }
   if (!pool.length) for (const deck of ladder) add(deck.words.map(forMyGender)); // (nothing near: anything)
   // Few single words here (a sentence level), or few sentences? Borrow just that kind from the levels before,
-  // so WB.singleShare holds everywhere (wbPickNext).
+  // so wbSingleShare holds everywhere (wbPickNext).
   for (const kind of ["one", "many"]) {
     for (let i = (at === -1 ? ladder.length : at) - 1; i >= 0 && count[kind] < WB.enough; i--) {
       if (!ladder[i].checkpoint) add(ladder[i].words.map(forMyGender), kind);
@@ -227,14 +227,23 @@ function wbLevelPool() {
   return pool;
 }
 
+// How often a one-word answer comes, at the level I am on: often in the easy levels, seldom higher up (WB.singleShare…).
+function wbSingleShare() {
+  const ladder = autoLadder(), at = ladder.findIndex((deck) => deck.id === currentDeckId);
+  if (at === -1 || ladder.length < 2) return WB.singleShare; // (not one of the course's own levels)
+  const up = Math.max(0, Math.min(1, (at / (ladder.length - 1) - WB.rampFrom) / (WB.rampTo - WB.rampFrom)));
+  return WB.singleShare + (WB.singleShareTop - WB.singleShare) * up;
+}
+
 // The next question: while Auto is still finding my level, a new one from the level it's trying; after
 // that the flashcard way (due ones first, then new ones). Never the same one twice in a row.
 function wbPickNext() {
+  levelCheck(); // (my real level, the same in every game: game.js)
   const pool = wbLevelPool();
   const fresh = pool.filter((w) => wordKey(w) !== lastAskedKey);
   let list = fresh.length ? fresh : pool;
-  // One word (WB.singleShare of the time) or a short sentence; a level with only one kind just uses that.
-  const wantOne = Math.random() < WB.singleShare;
+  // One word (wbSingleShare of the time) or a short sentence; a level with only one kind just uses that.
+  const wantOne = Math.random() < wbSingleShare();
   const kind = list.filter((w) => (wbAnswer(w).words.length === 1) === wantOne);
   if (kind.length) list = kind;
   const choice = placementPick(list) || flashcardPick(list);

@@ -201,7 +201,7 @@ function mkRidePlaces() {
 }
 // The usual chat buttons (after a sale or a ride said no).
 function mkChanceBack(person) {
-  const lines = shuffle([...(person.lines && person.lines.chat) || []]);
+  const lines = shuffle([...mkSpeechLines("chat", person.lines && person.lines.chat, person)]);
   let i = 0;
   mkActions([
     { english: "💬 More", hebrew: "💬 עוֹד", go: () => { const line = lines[i++ % Math.max(1, lines.length)]; mkSay(line ? mkFill(line, { name: person.name }) : { t: "🙂", n: "🙂" }, ["happy", "laugh", "calm", "think"][i % 4]); } },

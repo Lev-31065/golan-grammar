@@ -55,7 +55,22 @@ const PHONE_GAMES = {};
 
 // The game this room is playing.
 function phoneGame() {
-  return PHONE_GAMES[client.mode] || PHONE_GAMES.ctf;
+  return PHONE_GAMES[client.mode] || PHONE_GAMES.ctf || NO_GAME_YET;
+}
+// (On a page whose room games are not loaded, load.js: nothing to move or draw.)
+const NO_GAME_YET = { resetTimers() {}, clear() {}, onKey() {}, applySnapshot() {}, onEvent() {}, onPhase() {}, update() {}, render() {}, updateHud() {} };
+
+// Before going into a room: its game must be here (load.js: needRooms) and, for the race, its mountain built
+// (race-track.js: trackReady). Usually both are, and `then` runs at once; if not, the loading sign shows.
+function whenGameReady(mode, then) {
+  const go = () => { if (mode === "race") trackReady(then); else then(); };
+  if (typeof Peer !== "undefined" && PHONE_GAMES.ctf && PHONE_GAMES.race) { go(); return; }
+  if (typeof Peer !== "undefined" && PHONE_GAMES[mode] && SITE_GAME === mode) { go(); return; } // (this page's own game: enough)
+  loadingShow("Loading the game…", "טוֹעֲנִים אֶת הַמִּשְׂחָק…");
+  needRooms().then(() => { loadingHide(); go(); }, () => {
+    loadingHide();
+    showToast("No internet? The game could not load. Try again.", "אֵין אִינְטֶרְנֶט? הַמִּשְׂחָק לֹא נִטְעַן. נַסּוּ שׁוּב.");
+  });
 }
 
 // Forget every "until this time" timer. Needed when the game clock jumps (joining a
@@ -375,8 +390,14 @@ document.getElementById("play-game-button").addEventListener("click", () => {
   if (SITE_GAME && SOLO_GAMES[SITE_GAME]) {
     const solo = SOLO_GAMES[SITE_GAME];
     volumeReminder(); // ("Turn your volume up!": sound.js)
-    if (solo.noLevelAsk) solo.start(); // (a solo game that doesn't use the Auto level can skip the question)
-    else askLevelFirst(() => solo.start());
+    // (The loading sign first: drawing the whole market or tower takes a moment on an older phone.)
+    const start = () => {
+      enterFullscreen(); // (right at the tap: a phone allows it only then)
+      loadingShow("Loading the game…", "טוֹעֲנִים אֶת הַמִּשְׂחָק…");
+      afterPaint(() => { try { solo.start(); } finally { afterPaint(loadingHide); } });
+    };
+    if (solo.noLevelAsk) start(); // (a solo game that doesn't use the Auto level can skip the question)
+    else askLevelFirst(start);
     return;
   }
   client.pickingPublic = true;
@@ -540,10 +561,10 @@ document.getElementById("modes-private").addEventListener("click", () => {
 });
 // Picked a game (its button, or ▶ on that game's own page): a public game, or open the room.
 function pickMode(mode) {
-  const go = () => {
+  const go = () => whenGameReady(mode, () => {
     if (client.pickingPublic) playPublic(mode);
     else createRoom(mode);
-  };
+  });
   askLevelFirst(() => {
     if (mode === "race") askEasyFirst(go);
     else go();
@@ -724,7 +745,7 @@ joinButton.addEventListener("click", () => {
     codeInput.focus();
     return;
   }
-  askLevelFirst(() => joinWithCode(code, name));
+  askLevelFirst(() => whenGameReady(SITE_GAME === "ctf" ? "ctf" : "race", () => joinWithCode(code, name)));
 });
 function joinWithCode(code, name) {
   enterFullscreen();
@@ -897,9 +918,29 @@ try { myLevel = localStorage.getItem("golan-my-level") || AUTO; } catch {}
 // My level, but only if it still exists (a deck of mine may have been deleted, or I logged out).
 // In a normal room you can only pick Auto or one of the levels: the premade decks
 // and "My decks" are teacher tools, for class games only.
+// (Since 2026-12-31 the pick is saved in my progress, next to my Auto level: so it is the same in every game and on every phone
+// I log in on. "golan-my-level", one phone only, is the old place: used until I pick again.)
 function myLevelChoice() {
-  return DECKS.some((deck) => deck.id === myLevel) ? myLevel : AUTO;
+  const pick = autoState().pick || myLevel;
+  return DECKS.some((deck) => deck.id === pick) ? pick : AUTO;
 }
+
+// Before every question (progress.js pickNextWord, word-game.js wbPickNext): am I still on MY level? Logging in finishes a
+// moment after a game starts, and brings my real level; and another game may have moved it. (Daniel 2026-12-31: "the question
+// level should be the same across all games".)
+function levelCheck() {
+  if (roomDeckId === null || roomDeckId === undefined) return; // (not playing anything yet)
+  const played = playedDeckId();
+  if (currentDeckId !== played) useDeck(played);
+}
+// Back on this page (from another game): take the newer level, if there is one.
+function levelFromOtherPages() {
+  if (document.hidden) return;
+  const saved = loadProgressFrom(progressKey)[AUTO_SLOT];
+  if (saved && findDeck(saved.deckId) && (saved.updated || 0) > (autoState().updated || 0)) progress[AUTO_SLOT] = saved;
+}
+document.addEventListener("visibilitychange", levelFromOtherPages);
+window.addEventListener("pageshow", (event) => { if (event.persisted) levelFromOtherPages(); });
 
 // The deck this phone should be playing right now.
 function playedDeckId() {
@@ -1009,8 +1050,10 @@ deckSelect.addEventListener("change", () => {
     sendToServer({ type: "deck", deckId: deckSelect.value });
   } else {
     // Normal room: this is just MY level. Nobody else is affected.
-    myLevel = deckSelect.value;
-    try { localStorage.setItem("golan-my-level", myLevel); } catch {}
+    myLevel = AUTO;
+    try { localStorage.removeItem("golan-my-level"); } catch {} // (the old place)
+    Object.assign(autoState(), { pick: deckSelect.value, updated: Date.now() });
+    saveProgress();
     useDeck(playedDeckId());
   }
 });
@@ -1422,6 +1465,8 @@ function render() {
   if (typeof SITE_GAME !== "undefined" && SITE_GAME && SITE_GAMES[SITE_GAME].solo) return;
   const farmShowing = typeof farm !== "undefined" && farm.running && !homeEl.hidden;
   if (farmShowing) { updateHud(myPlayer()); return; } // (the farm covers the whole home screen: drawing the track under it too would only slow phones down)
+  // (The mountain is still being made in the background: don't stop everything just for a picture behind the box.)
+  if (client.phase === "home" && SITE_GAME === "race" && !trackDone) { updateHud(myPlayer()); return; }
   const backdrop = client.phase === "home" && typeof SITE_GAME !== "undefined" && PHONE_GAMES[SITE_GAME];
   (backdrop || phoneGame()).render();
   updateHud(myPlayer());

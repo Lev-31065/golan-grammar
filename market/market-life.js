@@ -334,8 +334,8 @@ function mkGiftMode(person) {
 function mkChatMode(person) {
   const f = mkFriend(person.id);
   const sc = mk.scene;
-  const lines = shuffle([...((person.lines && person.lines.chat) || [])]);
-  const gossip = shuffle([...((person.lines && person.lines.gossip) || [])]);
+  const lines = shuffle([...mkSpeechLines("chat", person.lines && person.lines.chat, person)]); // (as hard as my level: market-speech.js)
+  const gossip = mkSpeechLevel() < 5 ? [] : shuffle([...((person.lines && person.lines.gossip) || [])]); // (gossip is hard: from speech level 5)
   // friends tell you more: the gossip comes once you have a heart
   const all = mkHearts(person.id) >= 1 ? [...gossip.slice(0, 2), ...lines, ...gossip.slice(2)] : lines;
   sc.said = 0;
@@ -390,6 +390,7 @@ function mkOpenBook(tab) {
   const panel = mkPanel("📜", "My notebook", "הַמַּחְבֶּרֶת שֶׁלִּי");
   panel.classList.add("mk-wide");
   const body = panel.querySelector(".mk-panel-body");
+  mkBagTabs(body, "book"); // (the backpack window: market-bag.js)
   const tabs = mkNode("div", "mk-chips");
   if (mk.bookTab === "people") mk.bookTab = "tasks"; // (❤️ My people moved to the big map, 2026-12-24)
   for (const [id, en, he] of [["tasks", "📋 Favors & orders", "📋 טוֹבוֹת וְהַזְמָנוֹת"], ["pets", "🐾 My pets", "🐾 חַיּוֹת הַמַּחְמָד"]]) {

@@ -334,7 +334,7 @@ function mkGather(p) {
     const titleEn = g.questions > 1 ? `${g.tool === "axe" ? "🪓 Chop!" : "✨ Gather!"} (${got + 1} of ${g.questions})` : g.tool === "bucket" ? "🪣 Scoop!" : g.fruit ? "🧺 Pick!" : "✨ Gather!";
     const titleHe = g.questions > 1 ? `${g.tool === "axe" ? "🪓 חוֹטְבִים!" : "✨ אוֹסְפִים!"} (${got + 1} מִתּוֹךְ ${g.questions})` : g.tool === "bucket" ? "🪣 מְמַלְּאִים!" : g.fruit ? "🧺 קוֹטְפִים!" : "✨ אוֹסְפִים!";
     openQuiz({
-      title: titleEn, titleHe, hold: MK.quizHold,
+      title: titleEn, titleHe, hold: MK.quizHold, keep: "tree " + mk.country + " " + key, // (✕ and tap it again = the same question)
       onCorrect: ({ closed } = {}) => {
         got++;
         playSound(g.sound, 0.8);

@@ -79,6 +79,27 @@ function mkItemCard(it, tag, onTap, cls = "mk-card") {
   return card;
 }
 
+// The backpack window has 4 tabs (Daniel 2026-12-31: "the backpack button should also have a me section and favors and book
+// of items"): my things, me, favors and orders (and pets), and the album. The 👤 📜 📖 buttons open the same window.
+const MK_BAG_TABS = [
+  ["bag", "🎒", "Bag", "תִּיק", () => mkOpenBag()],
+  ["me", "👤", "Me", "אֲנִי", () => mkOpenMe()],
+  ["book", "📜", "Favors", "טוֹבוֹת", () => mkOpenBook("tasks")],
+  ["album", "📖", "Item book", "סֵפֶר הַפְּרִיטִים", () => mkOpenAlbum()],
+];
+function mkBagTabs(body, on) {
+  const row = mkNode("div", "mk-bagtabs");
+  for (const [id, icon, en, he, go] of MK_BAG_TABS) {
+    const b = mkNode("button", "mk-bagtab" + (id === on ? " on" : ""));
+    b.type = "button"; b.dataset.tab = id;
+    const words = mkNode("span", "mk-bagtab-words"); setBilingual(words, en, he);
+    b.append(mkNode("span", "mk-bagtab-icon", icon), words);
+    b.addEventListener("click", () => { playSound("tick", 0.6); go(); body.scrollTop = 0; });
+    row.append(b);
+  }
+  body.prepend(row);
+}
+
 function mkOpenBag(group, sortBy) {
   const s = mkSave();
   mk.bagView = { group: group || (mk.bagView && mk.bagView.group) || "all", sort: sortBy || (mk.bagView && mk.bagView.sort) || "value" };
@@ -87,6 +108,7 @@ function mkOpenBag(group, sortBy) {
   const panel = mkPanel("🎒", `My bag: ${ids.length} of ${mkBagSize()}`, `הַתִּיק שֶׁלִּי: ${ids.length} מִתּוֹךְ ${mkBagSize()}`);
   panel.classList.add("mk-wide");
   const body = panel.querySelector(".mk-panel-body");
+  mkBagTabs(body, "bag");
   const sum = mkNode("p", "mk-panel-sub");
   setBilingual(sum, `Money: ${mkDigits(s.money)} · Things worth about ${mkDigits(total)}`, `כֶּסֶף: ${mkDigits(s.money)} · דְּבָרִים בְּשׁוֹוִי ${mkDigits(total)} בְּעֵרֶךְ`);
   body.append(sum);

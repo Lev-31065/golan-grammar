@@ -38,7 +38,7 @@
 // Every phone builds exactly the same path, because the "random" numbers below always
 // come out the same (they start from the same seed).
 
-const TRACK = {
+const TRACK_DATA = {
   segments: [],
   length: 0,  // the whole path, start to lake (track units)
   startZ: 0,  // where the start line is
@@ -97,7 +97,44 @@ function trackProgress(z) {
   return Math.max(0, Math.min(1, (z - TRACK.startZ) / (TRACK.finishZ - TRACK.startZ)));
 }
 
-(function buildTrack() {
+// ---------- Built only when a race needs it (2026-12-31) ----------
+// Making the mountain takes a moment (1 to 8 seconds, the older the phone the longer). It used to happen while the page
+// opened, on EVERY page: no button worked until it was done. Now:
+//   * nothing happens until somebody looks at TRACK: the first look builds all of it (the little "getters" below);
+//   * on Mt Hermon Racing it is made in thin slices while the home screen shows (trackInBackground), so taps still work;
+//   * trackReady(then) = go on when it is finished, with the loading sign if there is anything left to do.
+// buildTrack is a function* ("generator"): each `yield` in it is a spot where it may stop for a moment.
+let TRACK = {};
+let trackDone = false, trackMaking = null, trackInside = false;
+for (const key of [...Object.keys(TRACK_DATA), "crags", "mounts", "canyons"]) {
+  Object.defineProperty(TRACK, key, {
+    get() { if (!trackInside) while (!trackBuildStep(1000)); return TRACK_DATA[key]; },
+    set(value) { TRACK_DATA[key] = value; },
+  });
+}
+// Work on it for about `ms` milliseconds. true = finished.
+function trackBuildStep(ms) {
+  if (trackDone) return true;
+  if (!trackMaking) trackMaking = buildTrack();
+  const until = performance.now() + ms;
+  trackInside = true;
+  try {
+    do {
+      if (trackMaking.next().done) { trackDone = true; trackMaking = null; TRACK = TRACK_DATA; }
+    } while (!trackDone && performance.now() < until);
+  } finally { trackInside = false; }
+  return trackDone;
+}
+function trackInBackground() { if (!trackBuildStep(8)) setTimeout(trackInBackground, 12); }
+function trackReady(then) {
+  if (trackDone) { then(); return; }
+  loadingShow("Building the mountain…", "בּוֹנִים אֶת הָהָר…");
+  const go = () => { if (!trackBuildStep(50)) { setTimeout(go, 0); return; } loadingHide(); then(); };
+  afterPaint(go);
+}
+
+function* buildTrack() {
+  let work = 0; // (counts the slow steps, to stop for a moment every few)
   const segments = TRACK.segments;
   const L = RACE.segmentLength;
   const K = RACE.bend3d / L; // how much one segment turns the path (in radians), for each 1 of "curve"
@@ -247,6 +284,7 @@ function trackProgress(z) {
   // (Places the secret trails start and end: filled in as the ride is laid down.)
   const mark = {};
 
+  yield;
   // ----- 1. The top of the mountain: a big snowfield, the first gate, then winding down toward the woods -----
   straight(90, 0, { calm: true }); // the start, on top of the mountain
   TRACK.startZ = 40 * L;
@@ -266,6 +304,7 @@ function trackProgress(z) {
   straight(25, 0.2);
   gate();                                   // a gate before the woods (Daniel 2026-12-09: more gates in the middle of the race)
 
+  yield;
   // ----- 2. The deep woods: a path between giant trees, hairpins and a zigzag (skid!) -----
   zone = "woods";
   width = 1.15;
@@ -290,10 +329,12 @@ function trackProgress(z) {
   width = 1.0;
   straight(15, 0.1);
 
+  yield;
   // ----- 3. Out of the woods: the first loop (over the bridge, round to the right, back under it) -----
   snow = 0.85;
   loop(1, 12);
 
+  yield;
   // ----- 3b. THE SHELF (Daniel 2026-12-16: "cruising along on the side of a small cliff is very cool…
   // it should become a much larger part of the race"): a long ride along a shelf cut into the
   // mountainside. A rock wall stands right beside the path on one side, and on the other the ground
@@ -316,6 +357,7 @@ function trackProgress(z) {
   turn(-20, 2.5, 0.12, ledge);
   straight(30, 0.1, ledge);
 
+  yield;
   // ----- 4. The side of a steep mountain: the big curve or its shortcut, then THE zigzag all the way down the face -----
   snow = 0.6;
   width = RACE.wideWidth;
@@ -334,6 +376,7 @@ function trackProgress(z) {
   zigzag(5, -1, 55, 24, 0.13);
   straight(60, 0.12);
 
+  yield;
   // ----- 4b. THE CAVE (Daniel 2026-12-16: "After the switchbacks, the path should go into an
   // underground mountain cave for a good amount of time, maybe 4 or 5 question gates"): the path
   // rides into a rock mountain and winds through it, past 7 gates (twice as long since 2026-12-18: Daniel). Nobody leaves the path in there
@@ -406,6 +449,7 @@ function trackProgress(z) {
   cave.to = segments.length;
   TRACK.caves.push(cave);
 
+  yield;
   // ----- 4c. Out of the cave: no more snow, and another shelf (the drop is on the right this time) -----
   zone = "face";
   straight(30, 0.1);                        // (a little open ground first: room to steer back to the middle after the last cave gate)
@@ -419,10 +463,12 @@ function trackProgress(z) {
   width = widthBeforeCave;
   straight(40, 0.06);                       // …and the mountain levels out
 
+  yield;
   // ----- 5. The second loop: to the left, and tilted like a bowl (zoom!) -----
   loop(-1, 12, true);
   gate();                                   // a gate on the straight out of the loop
 
+  yield;
   // ----- 6. The hills: the path weaves between them; a jump off a hill, a corner with a secret cut, another zigzag -----
   zone = "hills";
   width = 1.1;
@@ -440,10 +486,12 @@ function trackProgress(z) {
   turn(80, 7.5, 0.14, { banked: true });    // another tilted bend
   gate();                                   // gate 7
 
+  yield;
   // ----- 7. The third loop -----
   loop(1, 12);
   gate();                                   // a gate on the way out of the third loop
 
+  yield;
   // ----- 8. The last stretch down to the Kinneret: one more zigzag -----
   zone = "valley";
   width = RACE.pathWidth;
@@ -481,6 +529,7 @@ function trackProgress(z) {
 
   // ===================== Turning the pieces into a mountain =====================
 
+  yield;
   // ----- Heights -----
   // Each piece said how steep it is. Smooth that out (so slopes change gently), then add it
   // all up, going down from the top.
@@ -513,6 +562,7 @@ function trackProgress(z) {
   for (const c of TRACK.cliffs) { for (let n = c.index + 1; n <= N; n++) cliffDrop[n] -= c.drop; segments[c.index].cliff = c; }
   segments.forEach((seg, n) => { seg.p1.world.y = height[n] + bump[n] + cliffDrop[n]; seg.p2.world.y = height[n + 1] + bump[n + 1] + cliffDrop[n + 1]; });
 
+  yield;
   // ----- Path width, snow and sand -----
   // Smooth the widths, so the path gets wider and narrower gently instead of in sudden steps.
   const smoothWidth = segments.map((_, n) => {
@@ -526,6 +576,7 @@ function trackProgress(z) {
   for (let n = 1; n < N; n++) smoothWidth[n] = Math.min(smoothWidth[n], smoothWidth[n - 1] + 0.08);
   const plannedSnow = segments.map((seg) => seg.snow);
   for (const seg of segments) {
+    if (seg.index % 150 === 0) yield;
     // The snow melts away gently from one part of the ride to the next.
     let sum = 0, count = 0;
     for (let k = seg.index - 60; k <= seg.index + 60; k++) { if (k >= 0 && k < N) { sum += plannedSnow[k]; count++; } }
@@ -580,6 +631,7 @@ function trackProgress(z) {
   // Each gate stands on its own piece of path (that's how the drawing finds it).
   for (const gate of TRACK.gates) segments[gate.index].gate = gate;
 
+  yield;
   // ----- The map: where every piece of the path really is -----
   // Start at (0, 0) heading "forward", and walk down the path: every segment goes one step
   // the way the path is heading, then turns a little (its curve). x = sideways, z = forward
@@ -595,6 +647,7 @@ function trackProgress(z) {
   }
   map.heading[N] = heading;
 
+  yield;
   // ----- The bridges and the tunnels (one of each for every loop) -----
   for (const loop of loops) {
     // Find the spot where the stretch after the loop passes under the stretch before it:
@@ -619,6 +672,7 @@ function trackProgress(z) {
     for (let n = Math.max(0, bridge[0] - 10); n <= Math.min(N - 1, bridge[1] + 10); n++) segments[n].walled = true;
   }
 
+  yield;
   // ----- How much room there is beside the path -----
   // Normally a strip of ground runs along both sides of the path. But where another stretch
   // of path passes close by (the next leg of a zigzag, the inside of a hairpin), each can only
@@ -675,6 +729,7 @@ function trackProgress(z) {
     for (let n = Math.max(0, c.upper - out); n <= Math.min(N - 1, c.upper + out); n++) if (!segments[n].bridge) gorge[n] = 1;
   }
   for (let n = 0; n < N; n++) {
+    if (n % 40 === 0) yield;
     const h = map.heading[n], half = segments[n].width * RW;
     const cx = Math.floor(map.x[n] / GRID), cz = Math.floor(map.z[n] / GRID);
     for (let s = 0; s < 2; s++) {
@@ -729,6 +784,7 @@ function trackProgress(z) {
   // Where a spot beside point n of the path is on the map (lat = how far to the right, in map units).
   const spotOnMap = (n, lat) => [map.x[n] + Math.cos(map.heading[n]) * lat, map.z[n] + Math.sin(map.heading[n]) * lat];
 
+  yield;
   // ----- The canyons round every bridge (Daniel 2026-12-14) -----
   // Round every bridge the mountain is one big rock formation (RACE.rock; race-3d.js draws it),
   // filling all 4 corners between the path over the bridge and the path under it. Through ONE of
@@ -790,6 +846,7 @@ function trackProgress(z) {
     return false;
   });
 
+  yield;
   // ----- Things beside the path -----
   const add = (n, type, offset) => { if (segments[n]) segments[n].sprites.push({ type, offset }); };
 
@@ -873,6 +930,7 @@ function trackProgress(z) {
     add(n, type, (random() * 2 - 1) * (seg.width - 0.5));
   }
 
+  yield;
   // ----- The secret shortcuts -----
   // A row of trees hides the narrow way behind it, and big bushes hide its two ends (you ride
   // right through those). There are no marker poles on that side. Inside, rocks stand first
@@ -913,6 +971,7 @@ function trackProgress(z) {
     }
   }
 
+  yield;
   // ----- The islands where the path splits -----
   // A big rock at the island's tip, poles along its edges, and rocks, trees and bushes down the middle.
   for (const fork of TRACK.forks) {
@@ -946,6 +1005,7 @@ function trackProgress(z) {
     }
   }
 
+  yield;
   // ----- Snow jumps -----
   // A ramp is a wedge of packed snow: ride up it and you fly. Small ramps cover part of the
   // path (so you can choose to take them or not); some go right across. On wide stretches
@@ -1044,6 +1104,7 @@ function trackProgress(z) {
     }
   }
 
+  yield;
   // ----- The zigzags: a secret gap between each leg and the next one below it -----
   // Somewhere along every leg the rock towers between it and the next leg (the crags, further
   // down) leave a wider GAP: drop through it and you land on the next leg, skipping the hairpin.
@@ -1065,6 +1126,7 @@ function trackProgress(z) {
     });
   }
 
+  yield;
   // ----- Mountain goats -----
   // Every so often a goat lives on the path, wandering from side to side (see goatSpot below).
   // Never on a calm piece, where the path splits, on a jump or in a sharp bend.
@@ -1083,6 +1145,7 @@ function trackProgress(z) {
   }
 
 
+  yield;
   // ----- Llamas (Daniel 2026-12-21: "llamas should be in the path like the goats and not a gift") -----
   // RACE.llamaCount of them, spread down the mountain, each on a good spot (no gate, split, jump, sharp bend or bridge;
   // not close to a goat or another llama), somewhere across the path. (With their own dice, so the rest of the
@@ -1107,6 +1170,7 @@ function trackProgress(z) {
     }
   }
 
+  yield;
   // ----- The secret trails -----
   // A trail is a narrow, winding way across the mountainside, off the path: it leaves the path
   // at one place and comes back to it further down. On a trail a sled is not slowed down by
@@ -1171,6 +1235,7 @@ function trackProgress(z) {
     seg.sprites = seg.sprites.filter((s) => { if (!SPRITE_SIZES[s.type].solid) return true; const p = spotOnMap(n, s.offset * RW); return !onATrail(p[0], p[1], 3.5) && !clearings.some((c) => Math.hypot(c[0] - p[0], c[1] - p[1]) < 7); });
   });
 
+  yield;
   // ----- Every solid thing, sorted into squares on the map -----
   // (So a sled can ask "what is near me?" wherever it is, even off the path or beside another stretch of it.)
   const SOLID_GRID = 40;
@@ -1185,6 +1250,7 @@ function trackProgress(z) {
     }
   });
 
+  yield;
   // ----- CRAGS: huge towers of rock, like little mountains (RACE.crags) -----
   // Daniel 2026-12-14: instead of lots of boulders, a few much bigger, taller rocks, with gaps
   // between them just wide enough to ride through ("shortcuts if they dare"). Three kinds:
@@ -1297,6 +1363,7 @@ function trackProgress(z) {
       let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
       for (let n = 0; n <= N; n++) { ax = Math.min(ax, map.x[n]); bx = Math.max(bx, map.x[n]); az = Math.min(az, map.z[n]); bz = Math.max(bz, map.z[n]); }
       for (let gx = Math.floor((ax - 60) / S); gx <= Math.ceil((bx + 60) / S); gx++) for (let gz = Math.floor((az - 60) / S); gz <= Math.ceil((bz + 60) / S); gz++) {
+        if (++work % 40 === 0) yield;
         const x = gx * S, z = gz * S, q = roomAt(x, z, 10, false, true);
         if (q.j1 < 0 || q.r < RK.mountSize[0] || q.d1 > 280) continue;
         // (The closest stretch far along the race from the closest one: about as far away? Then this is half way.)
@@ -1335,6 +1402,7 @@ function trackProgress(z) {
       // enough to the line are its 4 spots looked at. Moving one step can change d2 − d1 by at most
       // twice the step, so this finds every spot the slow way would.)
       for (let cx = Math.floor(x0 / S / 2); cx <= Math.ceil(x1 / S / 2); cx++) for (let cz = Math.floor(z0 / S / 2); cz <= Math.ceil(z1 / S / 2); cz++) {
+        if (++work % 40 === 0) yield;
         const key = cx + "," + cz;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -1350,6 +1418,7 @@ function trackProgress(z) {
     }
     spots.sort((a, b) => b[2] - a[2] || a[3] - b[3]); // (the biggest first, where there is most room)
     for (const [x, z, rMax, k] of spots) {
+      if (++work % 40 === 0) yield;
       if (rMax < CR.size[0]) continue;
       const r = Math.max(CR.size[0], rMax * (0.75 + 0.25 * k));
       if (blocked(x, z, r) || crowded(x, z, r, CR.gap[0] + k * (CR.gap[1] - CR.gap[0]))) continue;
@@ -1365,6 +1434,7 @@ function trackProgress(z) {
       return r;
     };
     for (const [x, z, rMax] of spots) {
+      if (++work % 40 === 0) yield;
       const r = Math.min(rMax, fit(x, z, CR.gap[0]));
       if (r < CR.fill || blocked(x, z, r)) continue;
       addFree(x, z, r, tall(r, x - z), Math.floor(x * 5 + z * 3));
@@ -1372,6 +1442,7 @@ function trackProgress(z) {
 
     // 3. Here and there: beside the path (just past the strip), and further out on the mountainside.
     for (let n = 40; n < finishN - 40; n += CR.pathEvery) {
+      if (++work % 40 === 0) yield;
       if (hash(n, 3) > CR.pathChance) continue;
       const side = hash(n, 5) < 0.5 ? -1 : 1, seg = segments[n];
       const r = CR.size[0] + hash(n, 7) * (CR.size[1] - CR.size[0]);
@@ -1388,6 +1459,7 @@ function trackProgress(z) {
     for (let n = 0; n <= N; n++) { x0 = Math.min(x0, map.x[n]); x1 = Math.max(x1, map.x[n]); z0 = Math.min(z0, map.z[n]); z1 = Math.max(z1, map.z[n]); }
     const A = CR.landEvery;
     for (let gx = Math.floor((x0 - 300) / A); gx <= Math.ceil((x1 + 300) / A); gx++) for (let gz = Math.floor((z0 - 300) / A); gz <= Math.ceil((z1 + 300) / A); gz++) {
+      if (++work % 40 === 0) yield;
       if (hash(gx + 0.5, gz) > CR.landChance) continue;
       const x = (gx + hash(gx, gz + 1)) * A, z = (gz + hash(gx + 2, gz)) * A, q = roomAt(x, z, CR.clear, false, true);
       if (q.d1 > 320 || q.r < CR.size[0] * 1.3) continue; // (not past the edge of the mountain)
@@ -1405,6 +1477,7 @@ function trackProgress(z) {
     // formations / large rocks in the forest"). Smaller crags, often two or three together.
     const B = CR.woodsEvery;
     for (let gx = Math.floor((x0 - 300) / B); gx <= Math.ceil((x1 + 300) / B); gx++) for (let gz = Math.floor((z0 - 300) / B); gz <= Math.ceil((z1 + 300) / B); gz++) {
+      if (++work % 40 === 0) yield;
       if (hash(gx + 0.25, gz + 0.75) > CR.woodsChance) continue;
       const x = (gx + hash(gx + 4, gz)) * B, z = (gz + hash(gx, gz + 4)) * B, q = roomAt(x, z, CR.clear, false, true);
       if (q.j1 < 0 || segments[Math.min(N - 1, q.j1)].zone !== "woods" || q.d1 > 300) continue;
@@ -1426,7 +1499,7 @@ function trackProgress(z) {
       seg.sprites = seg.sprites.filter((s) => { if (Math.abs(s.offset) < seg.width + 0.3) return true; const p = spotOnMap(n, s.offset * RW); return !inCrag(p[0], p[1]); });
     });
   }
-})();
+}
 
 // ---------- Where things are on the map ----------
 // A sled on the path is at (y, x): y = how far along the path, x = how far to the side. The

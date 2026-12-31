@@ -128,7 +128,7 @@ function mkOpenMaker(first) {
   const m = mkMe();
   const draft = { name: m.name || "", g: m.g, skin: m.skin, hairColor: m.hairColor, face: m.face };
   const panel = mkPanel("🧑", first ? "Who are you?" : "Change how I look", first ? "מִי אַתֶּם?" : "לְשַׁנּוֹת אֶת הַמַּרְאֶה");
-  panel.classList.toggle("mk-first", Boolean(first)); // (the first time there's no ✕: a name is needed)
+  panel.classList.toggle("mk-first", Boolean(first)); // (the first time the ✕ leaves the game: market-game.js)
   const body = panel.querySelector(".mk-panel-body");
   const box = mkNode("div", "mk-maker");
   // the pictures: my face, and me standing
@@ -232,6 +232,7 @@ function mkOpenMe() {
   const m = mkMe();
   const panel = mkPanel("👤", m.name || "Me", m.name || "אֲנִי");
   const body = panel.querySelector(".mk-panel-body");
+  mkBagTabs(body, "me"); // (the backpack window: market-bag.js)
   const top = mkNode("div", "mk-me-top");
   const pics = mkNode("div", "mk-maker-pics");
   const face = mkNode("canvas", "mk-maker-face"), walker = mkNode("canvas", "mk-maker-walker");

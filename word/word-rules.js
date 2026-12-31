@@ -19,8 +19,14 @@ const WB = {
   shortest: 2,           // …and at least this many
   enough: 12,            // a level with fewer short questions than this borrows from the levels just before it
   extraUntil: "review-6",// the 300 everyday words (word-extra-he.js) are mixed in up to this level (Hebrew course)
-  singleShare: 0.6,      // this share of the questions has a ONE-word answer, the rest are short sentences (Daniel
-                         // 2026-12-22: "60 percent of questions to be a single word answer"; a level with only one kind uses that)
+  // How many of the questions have a ONE-word answer; the rest are sentences and phrases of 2 or 3 words.
+  // Daniel 2026-12-22: "60 percent single word"; 2026-12-31: "more sentences / 2 or 3 word answers as the level gets out
+  // of the easier levels". So: 60% in the easy levels, then fewer and fewer, down to 15%. (rampFrom, rampTo: where on the
+  // way up the levels that starts and ends; 0 = the first level, 1 = the last. Hebrew: from "Sentences" to about level 13.)
+  singleShare: 0.6,
+  singleShareTop: 0.15,
+  rampFrom: 0.1,
+  rampTo: 0.4,
   knewIt: 3,             // got it in this many tries or fewer = RIGHT (your Auto level, the flashcard review and
                          // farm points); more tries, or not at all = wrong (it comes back soon)
 
