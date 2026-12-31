@@ -2,7 +2,13 @@
 
 **Session 2026-12-31: 31b = all my pets walk with me, 8 more kinds of animals, set a pet free, doors that lock pets in rooms, more things at home. 31a = loading is much faster, one question level in all the games, traders talk at my level, a better market map.** Both are live for everyone.
 
-## Latest (2026-12-31b): PETS AND THE HOUSE
+## Latest (2026-12-31c): THE RED WAY OUT
+Daniel: "the x for leaving should be a door or red arrow or red x which pops up leave the game".
+- Market Traders (also its first page), Gamla Tower and Word by Word: a red round button with a door and arrow instead of ✕. It opens the same "Leave the game?" window as the racing and flag games (`askToLeaveSolo`, game.js; look: `.leave-game`). The tower waits meanwhile.
+- Inside a building it leaves the GAME too (before, ✕ walked out of the building); the yellow 🚪 Exit goes outside.
+- Checked by code in the 3 games, inside a building, and in Spanish. NOT checked: a real phone.
+
+## 2026-12-31b: PETS AND THE HOUSE
 Daniel: "bring all your pets with you at once", "place the pet bed and scratching post", "furniture should automatically change orientation", "more plus signs for placing should open when others are taken", "more kinds of animals", "doors to lock animals in rooms", "we need to be able to let pets free".
 - **New file market/market-homeplus.js** (loaded last): beds and scratching posts, side / back drawings, extra places, doors.
 - **All pets come along** (up to 50): button "Everyone comes with me / stays home" in the pets list. They walk behind me and sit around me; with more than 4 pets, a tap on a person wins over a tap on a pet.

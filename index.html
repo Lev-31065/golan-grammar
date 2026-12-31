@@ -26,9 +26,9 @@
   <!-- (media="print" until it is here: the page does not wait for the font.) -->
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <!-- ?v=… = the version: a new number makes phones download the new file instead of using an old saved copy. -->
-  <link rel="stylesheet" href="style.css?v=2026-12-31b">
+  <link rel="stylesheet" href="style.css?v=2026-12-31c">
   <!-- Which files this page loads (its own game, my language), the loading sign, early taps: load.js. -->
-  <script src="load.js?v=2026-12-31b"></script>
+  <script src="load.js?v=2026-12-31c"></script>
 </head>
 <body>
   <!-- The canvas is a blank drawing area. All of the map and players are painted onto it by draw.js. -->
@@ -687,7 +687,7 @@
     <canvas id="tower3d" class="tower-canvas"></canvas>
     <div id="tower-flash" class="tower-flash"></div>
     <div class="tower-top">
-      <button id="tower-exit" class="tower-round" type="button" aria-label="Leave · יְצִיאָה">✕</button>
+      <button id="tower-exit" class="tower-round leave-game" type="button" aria-label="Leave the game · לָצֵאת מֵהַמִּשְׂחָק"></button>
       <span id="tower-hearts" class="tower-hearts"></span>
       <b id="tower-score" class="tower-score">0</b>
       <span id="tower-best" class="tower-best"></span>
@@ -719,7 +719,7 @@
        One English word; type it in Hebrew; 6 tries; green / yellow / gray letters. -->
   <div id="wb" class="wb" hidden>
     <div class="wb-top">
-      <button id="wb-exit" class="tower-round" type="button" aria-label="Leave · יְצִיאָה">✕</button>
+      <button id="wb-exit" class="tower-round leave-game" type="button" aria-label="Leave the game · לָצֵאת מֵהַמִּשְׂחָק"></button>
       <b id="wb-bank-top" class="wb-bank-top"></b>
     </div>
     <div class="wb-main">
@@ -767,7 +767,7 @@
   <div id="mk" class="mk" hidden>
     <canvas id="mk-map" class="mk-map"></canvas>
     <div class="mk-top">
-      <button id="mk-exit" class="mk-round" type="button" aria-label="Leave · יְצִיאָה">✕</button>
+      <button id="mk-exit" class="mk-round leave-game" type="button" aria-label="Leave the game · לָצֵאת מֵהַמִּשְׂחָק"></button>
       <div id="mk-place" class="mk-place"></div>
       <b class="mk-money mk-chip"></b>
     </div>

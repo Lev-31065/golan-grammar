@@ -10,7 +10,7 @@
 //   needRooms()  the files of the room games (Hermon Racing, Capture the Flag) on a page that didn't load them: a
 //                teacher can open a class game from any page. It gives a promise; whenGameReady (game.js) waits for it.
 
-const LOAD_V = "2026-12-31b";
+const LOAD_V = "2026-12-31c";
 const LOAD_GAMES = ["race", "ctf", "tower", "word", "market"];
 // Which page is this? (The same rule as SITE_GAME in site.js: an old invite link with only ?room= = racing.)
 const LOAD_PAGE = (() => {

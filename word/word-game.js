@@ -786,7 +786,7 @@ window.addEventListener("keydown", (event) => {
 });
 
 wbCard.addEventListener("click", () => { if (wb.phase === "done") wbNext(); });
-document.getElementById("wb-exit").addEventListener("click", wbLeave);
+document.getElementById("wb-exit").addEventListener("click", () => askToLeaveSolo(wbLeave, "Your words are saved.", "הַמִּלִּים שֶׁלָּכֶם נִשְׁמָרוֹת."));
 document.getElementById("wb-bank-button").addEventListener("click", wbOpenBank);
 document.getElementById("wb-bank-close").addEventListener("click", () => { document.getElementById("wb-bank").hidden = true; });
 window.addEventListener("resize", () => { if (wb.on) wbFit(); });

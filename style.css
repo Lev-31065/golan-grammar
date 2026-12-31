@@ -394,6 +394,7 @@ button, select, input { touch-action: manipulation; }
 }
 /* "Are you sure?" popups can open on top of the home and lobby screens (z-index 30),
    so they need to be higher still, or they'd be hidden underneath. */
+#leave-confirm { z-index: 45 !important; } /* (also above Market Traders' windows) */
 #leave-confirm, #delete-confirm, #easy-ask, #level-ask, #looks, #login-nudge, #stats, #home-tip { z-index: 40; }
 /* The iPhone "Add to Home Screen" tip (#home-tip) */
 .home-tip-steps { margin: 10px 0; padding-left: 22px; text-align: left; font-size: 15px; line-height: 1.35; }
@@ -711,6 +712,12 @@ body[data-game="race"] .drop-button { top: 142px; }
 
 /* "Leave the game?" popup */
 .leave-panel { text-align: center; }
+/* The red way out of a game: a door with an arrow (the solo games' corner button, and the first page of Market Traders).
+   It asks "Leave the game?" first (game.js askToLeaveSolo). */
+button.leave-game, .mk-first #mk-panel-close {
+  background: #dc2626 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3.5H20.5V20.5H13M15 12H3.5M8 7.2L3.2 12L8 16.8'/%3E%3C/svg%3E") center / 58% no-repeat;
+  color: transparent; border: 2px solid white;
+}
 .leave-yes { background: #dc2626; margin-bottom: 10px; }
 .leave-no { margin-bottom: 0; }
 

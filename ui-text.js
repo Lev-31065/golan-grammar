@@ -191,6 +191,10 @@ Level {} | Nivel {} | Level {}
 🚪 Leave the game? | 🚪 ¿Salir del juego? | 🚪 Spiel verlassen?
 Yes, leave | Sí, salir | Ja, verlassen
 No, stay | No, me quedo | Nein, bleiben
+Your things and your money are saved. | Tus cosas y tu dinero están guardados. | Deine Sachen und dein Geld sind gespeichert.
+You can come back any time. | Puedes volver cuando quieras. | Du kannst jederzeit wiederkommen.
+This tower ends. Your words are saved. | Esta torre se termina. Tus palabras están guardadas. | Dieser Turm ist dann zu Ende. Deine Wörter sind gespeichert.
+Your words are saved. | Tus palabras están guardadas. | Deine Wörter sind gespeichert.
 🧭 Start with assisted steering? | 🧭 ¿Empezar con dirección asistida? | 🧭 Mit Lenkhilfe anfangen?
 The sled follows the path by itself, and you only change lanes. You can change this any time in the room. | El trineo sigue el camino solo, y tú solo cambias de carril. Puedes cambiarlo cuando quieras en la sala. | Der Schlitten folgt der Piste von selbst, und du wechselst nur die Spur. Du kannst das jederzeit im Raum ändern.
 Yes, start with assisted steering | Sí, empezar con dirección asistida | Ja, mit Lenkhilfe anfangen

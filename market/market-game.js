@@ -2023,16 +2023,17 @@ document.getElementById("mk-bubble").addEventListener("click", () => {
   const peek = document.querySelector("#mk-bubble .mk-peek");
   if (peek) peek.remove();
 });
-document.getElementById("mk-exit").addEventListener("click", () => { if (mk.zone && mk.zone.indoor && !mk.scene && !mk.busy) mkGoOut(); else mkLeave(); }); // (an arrow: later files wrap mkLeave, and a plain name would keep the first one)
+document.getElementById("mk-exit").addEventListener("click", () => askToLeaveSolo(() => mkLeave(), "Your things and your money are saved.", "הַדְּבָרִים וְהַכֶּסֶף שֶׁלָּכֶם נִשְׁמָרִים.")); // (an arrow: later files wrap mkLeave, and a plain name would keep the first one)
 document.getElementById("mk-scene-back").addEventListener("click", () => mkCloseScene());
 document.getElementById("mk-bag").addEventListener("click", () => mkOpenBag());
 document.getElementById("mk-book").addEventListener("click", () => mkOpenBook()); // 📜 my tasks and my people (market-life.js)
 document.getElementById("mk-album").addEventListener("click", mkOpenAlbum);
-// (on the first "Who are you?" page the ✕ leaves the game: nothing is started yet, and next time it asks again. Daniel 2026-12-31)
+// (on the first "Who are you?" page this button is the red way out too: it asks, then leaves the game. Nothing is started
+// yet, and next time it asks who I am again. Daniel 2026-12-31)
 document.getElementById("mk-panel-close").addEventListener("click", () => {
   const first = document.getElementById("mk-panel").classList.contains("mk-first");
+  if (first) { askToLeaveSolo(() => { mkClosePanel(); mkLeave(); }, "You can come back any time.", "אֶפְשָׁר לַחֲזֹר בְּכָל זְמַן."); return; }
   mkClosePanel(); // (called by name here: other files wrap it)
-  if (first) mkLeave();
 });
 window.addEventListener("resize", () => { if (mk.on) mkResize(); });
 

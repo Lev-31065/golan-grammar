@@ -4,8 +4,8 @@
 // things." + "I can't put down a shelving unit in the house, even on the floor."
 //
 // • THE ROW (.mk-indoor-bar, above 🧭 💬 👤 🎒 📜 📖): inside every shop and house the first button is a big yellow 🚪 Exit.
-//   It always works, wherever I stand and wherever the camera looks. The ✕ at the top goes out of the building too
-//   (outside it leaves the game, as always). Tapping the door on the map still works (market-inside.js).
+//   It always works, wherever I stand and wherever the camera looks. The red button at the top leaves
+//   the GAME, everywhere, and asks first (since 2026-12-31c). Tapping the door on the map still works (market-inside.js).
 // • In my house the row also has 🪑 Put down (everything in my bag that can stand in a house; it goes to the nearest
 //   free place) and 🏠 My home (pets, invite, where to buy, how cozy: these used to be 4 buttons on top of the door).
 // • What can stand in a house: the things made for a home (it.home), and now also stall furniture (the shelf unit, the

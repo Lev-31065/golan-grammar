@@ -948,7 +948,7 @@ function towerFrame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - tower.lastFrame) / 1000));
   tower.lastFrame = now;
   try {
-    towerUpdate(dt);
+    if (leaveEl.hidden) towerUpdate(dt); // ("Leave the game?" is open: everything waits)
     towerRender();
   } catch (error) {
     reportProblem(error, "tower");
@@ -1179,7 +1179,10 @@ for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
   towerCanvas.addEventListener(name, () => { tower.dragX = null; });
 }
 
-document.getElementById("tower-exit").addEventListener("click", towerLeave);
+document.getElementById("tower-exit").addEventListener("click", () => {
+  if (tower.over) towerLeave(); // (the game is over: nothing to lose, so no question)
+  else askToLeaveSolo(towerLeave, "This tower ends. Your words are saved.", "הַמִּגְדָּל הַזֶּה נִגְמָר. הַמִּלִּים שֶׁלָּכֶם נִשְׁמָרוֹת."); // (the ball waits meanwhile: towerFrame)
+});
 document.getElementById("tower-home").addEventListener("click", towerLeave);
 document.getElementById("tower-again").addEventListener("click", towerStart);
 

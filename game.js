@@ -854,6 +854,7 @@ const leaveEl = document.getElementById("leave-confirm");
 const leaveNote = document.getElementById("leave-note");
 
 function askToLeave() {
+  leaveSoloThen = null;
   resetStick();
   if (client.isHost) {
     setBilingual(leaveNote, "You're the host: if you leave, the room closes for everyone.",
@@ -865,12 +866,27 @@ function askToLeave() {
   leaveEl.hidden = false;
 }
 
+// The solo games (Market Traders, Gamla Tower, Word by Word) ask with the same window. Daniel 2026-12-31: "the x for leaving
+// should be a door or red arrow … which pops up leave the game". go() = what happens after "Yes, leave".
+let leaveSoloThen = null;
+function askToLeaveSolo(go, english, hebrew) {
+  leaveSoloThen = go;
+  setBilingual(leaveNote, english, hebrew);
+  leaveEl.hidden = false;
+}
+
 function leaveRoom() {
   backToHome("", ""); // hangs up and hides the popup
   showScreen("home");
 }
 
-document.getElementById("leave-yes").addEventListener("click", leaveRoom);
+document.getElementById("leave-yes").addEventListener("click", () => {
+  const go = leaveSoloThen;
+  leaveSoloThen = null;
+  if (!go) { leaveRoom(); return; }
+  leaveEl.hidden = true;
+  go();
+});
 document.getElementById("leave-no").addEventListener("click", () => { leaveEl.hidden = true; });
 document.getElementById("leave-button").addEventListener("click", askToLeave);
 document.getElementById("lobby-home").addEventListener("click", () => {
