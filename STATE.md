@@ -1,6 +1,6 @@
 # State
 
-**Session 2026-12-31: 31b = all my pets walk with me, 8 more kinds of animals, set a pet free, doors that lock pets in rooms, more things at home. 31a = loading is much faster, one question level in all the games, traders talk at my level, a better market map.** Both are live for everyone.
+**Session 2026-12-31 (ended, everything is live): 31c = a red leave button that asks first. 31b = all my pets walk with me, 8 more kinds of animals, set a pet free, doors that lock pets in rooms, more things at home. 31a = loading is much faster, one question level in all the games, traders talk at my level, a better market map.** Daniel: "ok its much better".
 
 ## Latest (2026-12-31c): THE RED WAY OUT
 Daniel: "the x for leaving should be a door or red arrow or red x which pops up leave the game".

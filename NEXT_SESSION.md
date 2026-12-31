@@ -1,17 +1,18 @@
 # Next session
 
 ## Where we stopped (2026-12-31)
-Live for everyone: **v 2026-12-31c** (31c = a red leave button that asks first). Two lists from Daniel are done (details: STATE.md):
-- **31a:** fast loading + loading signs, the home screen on iPhones, one question level in all the games, 8 levels of trader speech, a new market map, Me / Favors / Item book in the backpack, more sentences in Word by Word, ✕ on "Who are you?".
+Live for everyone and uploaded: **v 2026-12-31c**. Nothing is half done. Daniel after 31c: "ok its much better". Details: STATE.md.
+- **31a:** fast loading + loading signs, home screen on iPhones, one question level in all the games, 8 levels of trader speech, new market map, Me / Favors / Item book in the backpack, more sentences in Word by Word.
 - **31b:** all pets walk with me, 8 more kinds of animals, set a pet free, doors in the house, pet bed and scratching post at home, furniture turns to its wall, more ＋ signs.
-The teacher's plan (steps 1 to 5 of 6) was done before that; step 6 is still open.
+- **31c:** a red leave button that asks "Leave the game?" first (Market Traders, Gamla Tower, Word by Word).
 
 ## Next steps, one at a time (Daniel tests after each)
-1. **Daniel tries 31c on his phone.** Fix what he finds.
-2. **Step 6: the teacher tries again** (Daniel sends the link). Her notes come first; she should also check the new Hebrew.
+1. **Ask what he found in 31a–31c** (the questions below) and fix it.
+2. **Step 6 of the teacher's plan: the teacher tries again** (Daniel sends the link). Her notes come first; she should also check the new Hebrew, also the trader speech (market-speech.js) and the pet and door texts.
 3. **Then Mexico, Seattle, Berlin** get clear areas, missions (`MK_MISSIONS`, only `il` now) and shorter trader lines.
 
 ## Ask Daniel
+- **Not tried yet, as far as we know:** a real log-in with 31b, and his sister visiting a house with doors.
 - **31b:** are many pets walking along smooth on his phone? Do the doors feel right (price about ₪60 each)? Are the new animals easy to recognize? Does his sister see the doors when she visits?
 - **31a:** does the game open fast on the slow phones now? Does the traders' speech fit his level, or is it too easy / too hard? Is the red pointer on the map clear?
 - **30e:** does the hand come at the right moment (4 s; 8 s before it shows the right sentence)? In the way, or pointing at something silly? Did he or his sister see "📦 Your lost things are back"? The ✨ word questions have no hand, because it would give the answer away: OK?
@@ -30,7 +31,7 @@ The teacher's plan (steps 1 to 5 of 6) was done before that; step 6 is still ope
 ## Small open things
 - Mexico: a long place name is cut off at the top ("Mercado de Coyoacán").
 - When Daniel is happy with the new map: delete the old Jerusalem code and `?newmap=0` (mkmJerusalem, mkmStreets, mkmOldCity, the old MKM_* places; first check that the other countries don't use them).
-- Four places were rented by old test runs as "Test"; they end by themselves on Dec 31. Still there after that? Supabase → SQL Editor: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
+- Four places were rented by old test runs as "Test"; they end by themselves on Dec 31, 2026. Still there in January? Supabase → SQL Editor: `update public.mk_estates set owner = null, owner_name = null, paid_to = null where owner_name = 'Test';`
 - Speakers should check: the new Hebrew; Spanish and German of the newer lines and privacy.html; Hebrew levels 24–40, the C lists, levels-short-he.js, word/word-extra-he.js; the top Spanish / German / English levels.
 - Never tried on a phone: math courses (Auto start, pictures, voice); lag when someone else hosts (22a).
 - Dead code: the anona gift, `L.ledge` (racing). Weak drawings: croissant, steak, falafel, tiara, sandals, oil lamp.
