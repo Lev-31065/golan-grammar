@@ -205,6 +205,10 @@ MK_PET_NAMES.es = {
   parrot: ["Lorenzo", "Paco", "Kiwi", "Pepe", "Rosita", "Chicharrón"],
   tortoise: ["Manuelita", "Don Lento", "Tortu", "Pedrito", "Piedrita", "Chabelo"],
   rabbit: ["Copito", "Saltarín", "Zanahoria", "Orejas", "Algodón", "Pelusín"],
+  fox: ["Zorrito", "Canelo", "Fuego", "Astuto", "Rojo", "Chispas"], squirrel: ["Nuez", "Bellota", "Colita", "Avellana", "Brinco", "Almendra"],
+  hamster: ["Cachetes", "Bolita", "Galleta", "Maní", "Rueda", "Pompón"], goat: ["Cuernitos", "Barbas", "Travieso", "Saltamontes", "Quesito", "Trueno"],
+  lamb: ["Lanita", "Nube", "Algodón", "Rizos", "Copo", "Borreguito"], duck: ["Cuac", "Patito", "Charco", "Plumas", "Gotita", "Donaldo"],
+  chicken: ["Pío", "Clarita", "Plumitas", "Maíz", "Coqueta", "Kika"], frog: ["Croac", "Verdi", "Saltos", "Charquito", "Pepino", "Príncipe"],
 };
 MK_PET_NAMES.de = {
   cat: ["Mieze", "Minka", "Felix", "Tiger", "Luna", "Schnurri", "Krümel", "Mausi", "Socke", "Nala", "Pünktchen", "Flocke"],
@@ -214,6 +218,10 @@ MK_PET_NAMES.de = {
   parrot: ["Coco", "Kiki", "Lora", "Plapper", "Pauli", "Rio"],
   tortoise: ["Schildi", "Kurt", "Oskar", "Hilde", "Trödel", "Langsam"],
   rabbit: ["Hoppel", "Möhre", "Schnuffel", "Flöckchen", "Mümmel", "Löffel"],
+  fox: ["Foxi", "Rotpelz", "Funke", "Rusty", "Zimt", "Schlaufuchs"], squirrel: ["Nüsschen", "Hörnchen", "Puschel", "Eichel", "Hasel", "Flitzi"],
+  hamster: ["Bäckchen", "Kugel", "Keks", "Erdnuss", "Rädchen", "Krümel"], goat: ["Mecki", "Bart", "Hörnle", "Hops", "Heidi", "Käse"],
+  lamb: ["Wölkchen", "Wolle", "Locke", "Flocke", "Watte", "Schäfchen"], duck: ["Quak", "Pfütze", "Feder", "Tröpfchen", "Schnabel", "Erpel"],
+  chicken: ["Berta", "Gackel", "Eierkuchen", "Henne", "Korn", "Lotte"], frog: ["Quaki", "Prinz", "Hüpfer", "Gurke", "Pfützi", "Grüni"],
 };
 MK_PET_NAMES.en = {
   cat: ["Whiskers", "Mittens", "Shadow", "Pumpkin", "Luna", "Oliver", "Cleo", "Tiger", "Pepper", "Smokey", "Ginger", "Biscuit"],
@@ -223,6 +231,10 @@ MK_PET_NAMES.en = {
   parrot: ["Polly", "Kiwi", "Mango", "Captain", "Rio", "Pickles"],
   tortoise: ["Shelly", "Sheldon", "Speedy", "Tank", "Myrtle", "Franklin"],
   rabbit: ["Thumper", "Clover", "Cocoa", "Hopper", "Snowball", "Bun Bun"],
+  fox: ["Rusty", "Foxy", "Ember", "Copper", "Maple", "Scarlet"], squirrel: ["Acorn", "Hazelnut", "Nutmeg", "Zippy", "Twig", "Chestnut"],
+  hamster: ["Peanut", "Cheeks", "Cookie", "Wheelie", "Nibbles", "Pudding"], goat: ["Billy", "Pickle", "Bounce", "Feta", "Thunder", "Whiskery"],
+  lamb: ["Cotton", "Cloud", "Curly", "Woolly", "Marshmallow", "Fluffy"], duck: ["Puddles", "Quackers", "Feathers", "Waddles", "Splash", "Bill"],
+  chicken: ["Henrietta", "Nugget", "Omelet", "Clucky", "Popcorn", "Penny"], frog: ["Ribbit", "Lily", "Hoppy", "Prince", "Pickle", "Bubbles"],
 };
 MK_PET_NAMES.mx = MK_PET_NAMES.es;
 MK_PET_NAMES.us = MK_PET_NAMES.en;

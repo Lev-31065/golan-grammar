@@ -114,13 +114,15 @@ mkMakeZone = function (country, zoneId) {
 };
 // A plan's places in the shape market-house.js knows (MKH_LAYOUT).
 function mkHousePlaces(P) {
-  const [dx, dy] = P.dresser;
+  const [dx, dy] = P.dresser, M = MK_HOUSE_MORE[Object.keys(MK_HOUSE_PLANS).find((id) => MK_HOUSE_PLANS[id] === P)] || { floor: [], wall: [] };
+  const room = (x, y) => (mkHouseRoomOf(P, Math.floor(x), y) || {}).id;
   return {
-    wall: P.wall.map(([x, y]) => [x, y - 0.92]), wallCap: 128,
+    // (each place knows its room; more = an extra one, shown when the others are taken: market-homeplus.js)
+    wall: [...P.wall, ...M.wall].map(([x, y], i) => Object.assign([x, y - 0.92], { room: room(x, y), more: i >= P.wall.length })), wallCap: 128,
     wins: P.wins.map(([x, y]) => ({ x, top: y - 1.43, w: 1.42, h: 1.0 })),
     dresser: { x: dx, base: dy + 0.9, size: 235, tiles: [[Math.round(dx) - 1, dy], [Math.round(dx), dy]] },
     top: [-0.5, 0, 0.5], topCap: 76,
-    floor: P.floor.map(([x, base, cap, tiles]) => ({ x, base, cap, tiles })),
+    floor: [...P.floor, ...M.floor].map(([x, base, cap, tiles], i) => ({ x, base, cap, tiles, room: room(...tiles[0]), more: i >= P.floor.length, face: mkHouseFaceOf(P, tiles) })),
     bowls: P.bowls,
   };
 }

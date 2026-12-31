@@ -46,8 +46,9 @@ const MK = {
   petTrust: 1,           // how many times to feed a street animal before it comes home with me (it was 3: Daniel 2026-12-29 "only one thing")
   maxPets: 50,           // how many pets I can have (it was 8; 2026-12-29, Daniel: "maybe a limit of 50")
   strayBack: 30,         // minutes until another street animal comes where I adopted one
-  petsNoHome: 8,         // if I lose my home: this many walk with me at most, the others wait until I have a home again
-  petsWithMe: 4,         // how many can walk with me at once (the rest stay home)
+  petsNoHome: 50,        // if I lose my home: this many walk with me at most, the others wait until I have a home again
+  petsWithMe: 50,        // how many can walk with me at once (it was 4; Daniel 2026-12-31: "bring all your pets with you at once")
+  petsNew: 2,            // how many visiting animals of other kinds (fox, duck, goat…) wait in each place, others every day
   requestsPerDay: 3,     // traders who have a favor to ask each day
   // Market Traders 4 (2026-12-23): needs, fruit trees, shops and houses for sale (market-needs.js, market-own.js)
   hungerMinutes: 45,     // real minutes of playing from full to empty (only while playing)

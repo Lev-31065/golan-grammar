@@ -10,7 +10,7 @@
 //   needRooms()  the files of the room games (Hermon Racing, Capture the Flag) on a page that didn't load them: a
 //                teacher can open a class game from any page. It gives a promise; whenGameReady (game.js) waits for it.
 
-const LOAD_V = "2026-12-31a";
+const LOAD_V = "2026-12-31b";
 const LOAD_GAMES = ["race", "ctf", "tower", "word", "market"];
 // Which page is this? (The same rule as SITE_GAME in site.js: an old invite link with only ?room= = racing.)
 const LOAD_PAGE = (() => {
@@ -54,7 +54,7 @@ const LOAD_REST = [
   ...(loadOn("ctf") ? LOAD_CTF.slice(3) : []),
   ...(loadOn("tower") ? ["three.min.js", "tower/tower-game.js"] : []),
   ...(loadOn("word") ? ["word/word-extra-he.js", "word/word-game.js"] : []),
-  ...(loadOn("market") ? loadMarket("draw art art-a art-b pets scenes map town tiles game singular speech talk life bag craft home night minimap world week house me needs own hire supply guide gather salon clothes food work street online inside waiter rooms visit quarter homes deliver cash exit myrest players reward trade jerusalem missions hand") : []),
+  ...(loadOn("market") ? loadMarket("draw art art-a art-b pets scenes map town tiles game singular speech talk life bag craft home night minimap world week house me needs own hire supply guide gather salon clothes food work street online inside waiter rooms visit quarter homes deliver cash exit myrest players reward trade jerusalem missions hand homeplus") : []),
   "farm.js", "feedback.js",
 ];
 // The two outside libraries, kept on our own site (no waiting for two more servers): log-ins, and phone-to-phone rooms.

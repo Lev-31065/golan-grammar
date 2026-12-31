@@ -2706,6 +2706,7 @@ body.mk-shining .toast-area { top: 100px; bottom: auto; left: 12px; right: 12px;
 @media (max-height: 500px) { .mk-choose-icon { font-size: 28px; } .mk-start .mk-choose { padding: 6px; } }
 .mk-pet-row .mk-row-mid { flex: 0 0 66px; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .mk-pet-row .mk-mini { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
+.mk-mini.mk-free, .mk-pet-row .mk-mini.mk-free { flex: 0 0 38px; padding: 6px 0; font-size: 18px; }
 
 /* ---------- Market Traders 30c: 🎯 the mission card (market-missions.js) ----------
    Upright: between 📣 (left) and the little map (right). Sideways: next to 📣. */

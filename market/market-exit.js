@@ -25,14 +25,18 @@ function mkHomeKind(it) {
   if (!it) return null;
   if (it.home) return it.home;
   if (it.cat === "decor") return it.decor === "hang" ? "wall" : "floor";
+  if (it.id === "pet-bed" || it.id === "scratcher") return "floor";  // (2026-12-31b: the pet shop's bed and scratching post)
+  if (MK_HOME_SMALL.has(it.cat)) return "top";                       // (small things: on the dresser, or on the floor: mkHomeKinds)
   if (it.cat !== "fixture" && it.cat !== "furniture") return null;
   const T = it.art && MK_HOME_OTHER[it.art.type];
   return T ? T.kind : it.cat === "fixture" ? "floor" : "top";
 }
-mkHomeFits = function (it, kind) { return Boolean(it) && mkHomeKind(it) === kind; };
+mkHomeFits = function (it, kind) { return Boolean(it) && mkHomeKinds(it).includes(kind); };
 // How big it is in the house (market-house.js mkHouseScene).
 function mkHomeType(it) {
   if (!it || !it.art) return null;
+  if (MK_HOME_PETSHOP[it.id]) return MK_HOME_PETSHOP[it.id];
+  if (MK_HOME_SMALL.has(it.cat) && !it.home) return MKH_SMALL_TYPE;
   if (it.cat === "decor") return it.id === "decor-rug" ? { size: 260, under: true, box: [46, 10] } : { size: it.decor === "hang" ? 118 : 170 };
   if (it.cat === "fixture" || it.cat === "furniture") return MK_HOME_OTHER[it.art.type] || null;
   return MK_HOME_TYPE[it.art.type] || null;
@@ -57,9 +61,10 @@ function mkPutDownOpen() {
 }
 // The nearest free place of the right kind (a big thing: one where it isn't squeezed small).
 function mkPutDownSpot(it) {
-  const kind = mkHomeKind(it), T = mkHomeType(it), size = ((T && T.size) || 0) * MKH_F, t = MK.tile;
+  const kinds = mkHomeKinds(it), T = mkHomeType(it), size = ((T && T.size) || 0) * MKH_F, t = MK.tile;
   const far = (sp) => Math.hypot(sp.x - mk.me.x, (sp.base || sp.y) - mk.me.y) + (sp.cap && sp.cap < size * 0.85 ? t * 5 : 0);
-  return mkHouseScene().filter((sp) => sp.kind === kind && !sp.it).sort((a, b) => far(a) - far(b))[0] || null;
+  for (const kind of kinds) { const sp = mkHouseScene().filter((q) => q.kind === kind && !q.it).sort((a, b) => far(a) - far(b))[0]; if (sp) return sp; }
+  return null;
 }
 function mkPutDown(id) {
   const it = mkItem(id), sp = mkInHouse() && it ? mkPutDownSpot(it) : null;
@@ -90,6 +95,7 @@ function mkMyHomeOpen() {
   const add = (en, he, go) => { const b = mkNode("button", "mk-act"); b.type = "button"; setBilingual(b, en, he); b.addEventListener("click", () => { mkClosePanel(); go(); }); row.append(b); };
   add("🪑 Put something down", "🪑 לָשִׂים מַשֶּׁהוּ בַּבַּיִת", mkPutDownOpen);
   add(`🐾 Pets${pets ? " " + pets : ""}`, `🐾 חַיּוֹת${pets ? " " + pets : ""}`, mkHomeOpenPets);
+  if (mkHouseDoors().length) add("🚪 Doors", "🚪 דְּלָתוֹת", mkDoorsOpen);
   add("🎮 Invite", "🎮 לְהַזְמִין", mkvOpenInvite);
   add("🛍️ Where to buy", "🛍️ אֵיפֹה קוֹנִים", mkHomeOpenShops);
 }

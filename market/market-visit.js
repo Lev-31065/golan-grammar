@@ -28,7 +28,8 @@ function mkvMyHome() {
   const h = mkHomeSave(), home = {};
   for (const kind of MKV_WALLS) home[kind] = h[kind].slice(0, MK_HOME_SPOTS[kind]).map((id) => (id && mkItem(id) ? id : 0));
   const pets = mkPetsAtHome().slice(0, 12).map((p) => ({ kind: p.kind, name: p.name, c1: p.c1, c2: p.c2, pat: p.pat }));
-  return { home, pets };
+  const est = mkvMyHouse(), doors = (est && mkSave().doors && mkSave().doors[est]) || {};
+  return { home, pets, doors };
 }
 function mkvCleanHome(m) {
   const home = {}, from = m && typeof m.home === "object" && m.home ? m.home : {};
@@ -42,7 +43,9 @@ function mkvCleanHome(m) {
     if (!name || mkNameProblem(name)) name = "🐾";
     return { kind: p.kind, name, c1: hex(p.c1), c2: hex(p.c2), pat: typeof p.pat === "string" ? p.pat.slice(0, 12) : undefined, home: true };
   });
-  return { home, pets };
+  const doors = {}; // (their doors: open or closed, market-homeplus.js)
+  if (m && m.doors && typeof m.doors === "object") for (const k of ["h0", "h1", "h2", "v0", "v1", "v2", "v3"]) if (m.doors[k] === 1 || m.doors[k] === 2) doors[k] = m.doors[k];
+  return { home, pets, doors };
 }
 
 // ---------- The house shows THEIR things while I visit (market-house.js) ----------
@@ -104,7 +107,7 @@ function mkvGo(inv) {
   if (mkVisiting()) mkSend({ t: "home-out", to: mk.visit.host });
   const back = mk.visit ? mk.visit.back : { zone: here, x: mk.me.x, y: mk.me.y };
   mk.goal = null;
-  mk.visit = { est: inv.est, host: inv.from, name: o.name, look: o.look, home: inv.home, pets: inv.pets, back };
+  mk.visit = { est: inv.est, host: inv.from, name: o.name, look: o.look, home: inv.home, pets: inv.pets, doors: inv.doors, back };
   if (!mkIndoorEnter("in-house-" + inv.est)) { mk.visit = null; return false; }
   // (a shop or a house I was in: go back to the street in front of it)
   back.out = back.zone.startsWith("in-");
@@ -199,7 +202,7 @@ mkOnlineMessage = function (m) {
   } else if (m.t === "home-upd") {
     if (!v || m.est !== v.est) return;
     const c = mkvCleanHome(m), key = (p) => p.kind + "|" + p.name + "|" + p.c1;
-    v.home = c.home;
+    v.home = c.home; v.doors = c.doors;
     v.pets = c.pets.map((p) => v.pets.find((q) => key(q) === key(p)) || p); // (the same pet keeps walking)
   } else if (m.t === "home-out") {
     if (mkv.guests.delete(from)) mkHint(`👋 ${o.name} went out.`, `👋 ${o.name} ${mkOneOf(o, "יָצָא", "יָצְאָה")}.`);

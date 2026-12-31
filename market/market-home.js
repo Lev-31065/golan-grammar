@@ -913,7 +913,8 @@ function mkhPawPrint(ctx, x, y, s) {
 
 // How many places of each kind the biggest house has (2026-12-25a: houses have rooms, a small one uses only the first
 // ones: market-rooms.js mkHousePlaces).
-const MK_HOME_SPOTS = { wall: 12, window: 3, top: 3, floor: 21 };
+// (31b: more, for the extra places of market-homeplus.js MK_HOUSE_MORE)
+const MK_HOME_SPOTS = { wall: 20, window: 3, top: 3, floor: 56 };
 const MK_HOME_FULL = 16; // (this many filled places = as cozy as it gets, in any house)
 
 // My house in the save (made the first time).
@@ -1048,7 +1049,7 @@ function mkHomeCozy() {
   let filled = 0;
   for (const kind of Object.keys(MK_HOME_SPOTS)) for (let i = 0; i < MK_HOME_SPOTS[kind]; i++) { if (h[kind][i] && mkItem(h[kind][i])) filled++; }
   let score = Math.min(1, filled / MK_HOME_FULL) * 4.4;
-  if (h.floor.some((id) => id === "home-petbed")) score += 0.6;
+  if (h.floor.some((id) => mkHomeIsBed(mkItem(id)))) score += 0.6;
   return Math.max(0, Math.min(5, Math.round(score)));
 }
 
@@ -1168,6 +1169,7 @@ function mkHomeOpenPets() {
   const panel = mkPanel("🐾", "My pets", "חַיּוֹת הַמַּחְמָד");
   const body = panel.querySelector(".mk-panel-body");
   if (!s.pets.length) { const p = mkNode("p", "mk-panel-sub"); setBilingual(p, "No pets yet. Feed a street animal 🐈 and take it home!", "עוֹד אֵין חַיּוֹת. מַאֲכִילִים חַיַּת רְחוֹב 🐈 וְלוֹקְחִים אוֹתָהּ הַבַּיְתָה!"); body.append(p); return; }
+  mkPetsAllRow(body, mkHomeOpenPets);
   s.pets.forEach((pet, i) => {
     const r = mkNode("div", "mk-row mk-pet-row");
     if (typeof mkPetPic === "function") { const img = mkNode("img", "mk-row-pic"); img.src = mkPetPic(pet, "pet-" + i + pet.kind + pet.c1); r.append(img); }
@@ -1186,6 +1188,7 @@ function mkHomeOpenPets() {
       b.addEventListener("click", () => set(atHome));
       r.append(b);
     }
+    r.append(mkFreeButton(pet));
     body.append(r);
   });
   const tip = mkNode("p", "mk-panel-tip"); setBilingual(tip, "Pets at home are happier when your home is cozy.", "חַיּוֹת בַּבַּיִת שְׂמֵחוֹת יוֹתֵר כְּשֶׁהַבַּיִת נָעִים."); body.append(tip);
@@ -1312,7 +1315,7 @@ function mkHomeMovePets(dt, L, scene) {
 const mkHomeSprites = new Map();
 function mkHomeSprite(art, seed, px) {
   px = Math.max(16, Math.min(640, Math.ceil(px / 8) * 8));
-  const key = seed + "|" + (art.room ? "r" : "") + (art.noHands ? "h" : "") + "@" + px;
+  const key = seed + "|" + (art.room ? "r" : "") + (art.noHands ? "h" : "") + (art.face || "") + "@" + px;
   let c = mkHomeSprites.get(key);
   if (c) return c;
   c = document.createElement("canvas");

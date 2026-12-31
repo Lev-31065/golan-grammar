@@ -1447,4 +1447,26 @@ Bag | Mochila | Tasche
 Me | Yo | Ich
 Favors | Favores | Gefallen
 Item book | Álbum | Sammelalbum
+# ----- More in my house, all my pets, more animals (31b) -----
+🐾 Everyone comes with me | 🐾 Todos vienen conmigo | 🐾 Alle kommen mit
+🏠 Everyone stays home | 🏠 Todos se quedan en casa | 🏠 Alle bleiben zu Hause
+🚪 Doors | 🚪 Puertas | 🚪 Türen
+Doors | Puertas | Türen
+A closed door keeps your pets in the room. | Una puerta cerrada deja a tus mascotas en el cuarto. | Eine geschlossene Tür hält deine Tiere im Zimmer.
+🚪 Put a door: {} | 🚪 Poner una puerta: {} | 🚪 Tür einbauen: {}
+Open | Abierta | Offen
+Closed | Cerrada | Zu
+✕ Take it away | ✕ Quitarla | ✕ Entfernen
+Not enough money for a door. | No te alcanza para una puerta. | Nicht genug Geld für eine Tür.
+🚪 Tap the door to close it. | 🚪 Toca la puerta para cerrarla. | 🚪 Tippe auf die Tür, um sie zu schließen.
+🚪 Closed. Pets stay in. You can still walk through. | 🚪 Cerrada. Las mascotas se quedan dentro. Tú sí puedes pasar. | 🚪 Zu. Die Tiere bleiben drin. Du kannst trotzdem durch.
+🌳 Set it free | 🌳 Dejar libre | 🌳 Freilassen
+Set {} free? | ¿Dejar libre a {}? | {} freilassen?
+🌳 Yes, set it free | 🌳 Sí, dejarlo libre | 🌳 Ja, freilassen
+❤️ No, it stays with me | ❤️ No, se queda conmigo | ❤️ Nein, es bleibt bei mir
+🌳 {} is free! You can find it here again. | 🌳 ¡{} está libre! Puedes volver a encontrarlo aquí. | 🌳 {} ist frei! Du kannst es hier wiederfinden.
+🐾 Come back to me | 🐾 Vuelve conmigo | 🐾 Komm zurück zu mir
+🐾 {} is yours again! | 🐾 ¡{} es tuyo otra vez! | 🐾 {} gehört wieder dir!
+{} remembers you! ❤️ | ¡{} se acuerda de ti! ❤️ | {} erinnert sich an dich! ❤️
+🚪 Open. Pets can walk through. | 🚪 Abierta. Las mascotas pueden pasar. | 🚪 Offen. Die Tiere können durch.
 `;
