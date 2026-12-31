@@ -1,17 +1,19 @@
 # Next session
 
-## Where we stopped (2026-12-30)
-Live for everyone: **v 2026-12-30e**. The Hebrew teacher's plan (approved 2026-12-29), steps 1 to 5 of 6 are done:
-short instructions, ✨ sparkle for finds, clearer traders (Buy / Sell), the new Jerusalem in clear areas, 14 missions.
-Then: a right answer stays green in all the games (30d); the 👆 helping hand and the needed thing first on the shelf (30e).
-Daniel likes the missions. He has not tried 30e yet. Details: STATE.md.
+## Where we stopped (2026-12-31)
+Live for everyone: **v 2026-12-31b**. Two lists from Daniel are done (details: STATE.md):
+- **31a:** fast loading + loading signs, the home screen on iPhones, one question level in all the games, 8 levels of trader speech, a new market map, Me / Favors / Item book in the backpack, more sentences in Word by Word, ✕ on "Who are you?".
+- **31b:** all pets walk with me, 8 more kinds of animals, set a pet free, doors in the house, pet bed and scratching post at home, furniture turns to its wall, more ＋ signs.
+The teacher's plan (steps 1 to 5 of 6) was done before that; step 6 is still open.
 
 ## Next steps, one at a time (Daniel tests after each)
-1. **Daniel tries 30e on his phone** (a private window = a new player). Fix what he finds.
+1. **Daniel tries 31b on his phone.** Fix what he finds.
 2. **Step 6: the teacher tries again** (Daniel sends the link). Her notes come first; she should also check the new Hebrew.
 3. **Then Mexico, Seattle, Berlin** get clear areas, missions (`MK_MISSIONS`, only `il` now) and shorter trader lines.
 
 ## Ask Daniel
+- **31b:** are many pets walking along smooth on his phone? Do the doors feel right (price about ₪60 each)? Are the new animals easy to recognize? Does his sister see the doors when she visits?
+- **31a:** does the game open fast on the slow phones now? Does the traders' speech fit his level, or is it too easy / too hard? Is the red pointer on the map clear?
 - **30e:** does the hand come at the right moment (4 s; 8 s before it shows the right sentence)? In the way, or pointing at something silly? Did he or his sister see "📦 Your lost things are back"? The ✨ word questions have no hand, because it would give the answer away: OK?
 - **30d:** is the green time right? Too slow in a race?
 - **30c:** is the mission card in the way? Good order, right pay (₪20 to ₪120)?
@@ -22,7 +24,6 @@ Daniel likes the missions. He has not tried 30e yet. Details: STATE.md.
 
 ## Later (Daniel's ideas)
 - A real use for furniture, fridges and shelves. Prizes for opening the game.
-- Better pet pictures and more kinds of pets.
 - **Hermon Racing:** remove the llama; make gifts more or less common so the racers stay closer together (idea: racers behind find gifts more often, the leader less).
 - App store and ads, nothing decided: own domain → Google Play → ads (kids' rules apply).
 
@@ -40,10 +41,11 @@ Daniel likes the missions. He has not tried 30e yet. Details: STATE.md.
 - End every reply with short "Next steps". Upload every tested change without asking, live for everyone (only Daniel and his sister play). Never lose saves.
 - Upload to **Lev-31065/golan-grammar** only (never battle-of-the-golan): clone it, copy the changed files, ADD new files by name, commit, push, wait until the live rules.js shows the version. If the push check asks to repeat the same command, repeat it once. Also copy STATE.md, NEXT_SESSION.md and AGENTS.md.
 - Never upload `supabase/` (a local file has his email) or `plans/`. Search the diff for his email and keys before pushing.
-- Version bump: `GAME_VERSION` in rules.js + every `?v=` in index.html (114 now). An editor save once put the old number back: check it.
+- Version bump: `GAME_VERSION` in rules.js, `LOAD_V` in load.js, and the two `?v=` in index.html. A new file = its name in the right list in load.js (order matters).
 - **Tests must NEVER touch the live world:** block.js must be the first script (sync.sh does it).
-- **Test tools: `plans/test-rig/`.** Copy it to a new scratchpad and fix the folder paths in the scripts. `x5.sh 55000 "mis" "hold"` runs up to 5 tests side by side; `r.sh out.txt "T=2&s=…" shot.png 390,844 14000` takes a picture (sideways: `&PW=844&PH=390`); `C=es|de|en|mh` = another course.
+- **Test tools: `plans/test-rig/`.** Copy it to a new scratchpad and fix the folder paths in the scripts. `x5.sh 6000 "mis" "hold"` runs up to 5 tests side by side; `r.sh out.txt "T=2&s=…" shot.png 390,844 14000` takes a picture (sideways: `&PW=844&PH=390`); `C=es|de|en|mh` = another course.
   - t2 town, jobs, shops, eating · t3 traders, finds, welcome · t4 the old / new map · t6 the new Jerusalem · t7 missions · t8 green answers (all games) · t9 the hand (`hand`, `handoff`, `handpic`, `boxes`).
+  - **t = pt.js, pt2.js, pt3.js (2026-12-31):** `mk.sh` makes `tsite/`, `vt.sh tag "?s=house&game=market&plan=medium" 3500` runs one (also gen, wild with `&a=0&b=4`, free, herd, bench, petlist), `shot.sh` takes a picture. A NEW tag every time (an old tag loads its old save), at most 3 side by side (outdoors 2): no output = out of time, not a pass.
   - Known false alarms: "PROBLEMS n (other than sign-in: 0)", "BAD PERSON" in `homes`, "BAD all done" when `steps` runs out. `mis` is too long for one run: split it with `n` and `steps`.
 - New instructions: one idea, about 8 words. New text needs a row in ui-text.js (English | Spanish | German).
 - No `node`, no `python`. Perl with Hebrew patterns can fail silently: use the Edit tool.

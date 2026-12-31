@@ -1,8 +1,27 @@
 # State
 
+**Session 2026-12-31: 31b = all my pets walk with me, 8 more kinds of animals, set a pet free, doors that lock pets in rooms, more things at home. 31a = loading is much faster, one question level in all the games, traders talk at my level, a better market map.** Both are live for everyone.
+
+## Latest (2026-12-31b): PETS AND THE HOUSE
+Daniel: "bring all your pets with you at once", "place the pet bed and scratching post", "furniture should automatically change orientation", "more plus signs for placing should open when others are taken", "more kinds of animals", "doors to lock animals in rooms", "we need to be able to let pets free".
+- **New file market/market-homeplus.js** (loaded last): beds and scratching posts, side / back drawings, extra places, doors.
+- **All pets come along** (up to 50): button "Everyone comes with me / stays home" in the pets list. They walk behind me and sit around me; with more than 4 pets, a tap on a person wins over a tap on a pet.
+- **New kinds:** fox, squirrel, hamster, goat, lamb, duck, chicken, frog. Rabbit, hedgehog, tortoise and parrot can now be met outside too. Every place has 2 visiting animals (4 in the big one), other kinds every day.
+- **Set free:** 🌳 in the pets list or on the pet's page. It asks first. The pet stays where I let it go (the last 20: `s.free`) and can come back with its name and its love.
+- **Home:** pet bed, scratching post and other small things can stand on the floor. Furniture shows its side or back, depending on its wall (the chest looks the same everywhere). When the usual places of a room are full, 2 more ＋ open at a time.
+- **Doors:** bought per doorway (about ₪60, money back when taken away), open / closed with a tap or in the doors window. Pets stay in their room when it's closed. Visitors see the doors.
+- Checked by code: 3 house sizes (everything can be reached, also when full), 30 pets behind closed doors for 90 s (0 got out), 50 pets walking (0 in walls), animals in all the countries, setting free and taking back, saving, all 6 pages without errors. NOT checked: a real phone, a real log-in, two players visiting a house with doors, the new Hebrew / Spanish / German by a speaker.
+
+## 2026-12-31a: FAST LOADING, ONE LEVEL, TRADERS WHO TALK AT MY LEVEL
+- **Why it was slow:** every page loaded all 117 files (all 5 games, all the languages) and built the race mountain before any button worked. It had nothing to do with the relay server (that one only helps phones join a room). Now **load.js** picks the files per page and language, taps made too early are remembered, and there are loading signs.
+- Home screen fits an iPhone. ✕ on the first "Who are you?" page leaves the game.
+- **One question level** for all the games. **Trader speech:** 8 levels by the percentage through the course (market/market-speech.js).
+- **Market map:** tap a place = a red pointer with a Go button. **Backpack window:** Me / Favors / Item book. A question closed with ✕ comes back the same.
+- Word by Word: more sentences and answers of 2 or 3 words at the higher levels.
+
 **Session 2026-12-30: 30e = 👆 a hand shows what to tap in the missions, and the needed thing is first on the shelf. 30d = a right answer stays in green, in all the games. 30c = 🎯 missions in Jerusalem, live for everyone.** 30b = the new Jerusalem in clear areas is live for everyone, with a one-time "Jerusalem was rebuilt!" note. 30a = the same, private.
 
-## Latest (2026-12-30e): 👆 the helping hand, and the shelf in the right order
+## Before (2026-12-30e): 👆 the helping hand, and the shelf in the right order
 - Daniel: "just make sure the thing you need to buy shows up first in the buying shelf, and maybe you could use little hands as pointers for what they need to click on at any time until they complete the missions".
 - **Shelf:** what my mission or order needs is first and shines, on Buy and on Sell.
 - **Hand (market/market-hand.js):** nothing tapped for 4 seconds = a hand on the next thing to tap (a right sentence to say, or a work exercise: 8 seconds; after following it, the next hand comes in 2). Everywhere in a mission: name, welcome, 🧭, bus, shops, paying, barber, clothes, jobs, order board, renting, my stall. Any tap hides it. No hand when the missions are done or hidden, or in Mexico / Seattle / Berlin / math (no missions there yet).
